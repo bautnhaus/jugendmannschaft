@@ -1,8 +1,8 @@
 // AP-BR02 target-state preview endpoint. SELECT-only; no Storage and no writes.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { authorizePreviewTeam } from "./restore-preview-auth.ts";
-import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "../../../src/backup/restore-planner.js";
-import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "../../../src/backup/restore-preview-contract.js";
+import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
+import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
