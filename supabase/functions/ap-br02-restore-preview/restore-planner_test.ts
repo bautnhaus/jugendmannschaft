@@ -1,0 +1,30 @@
+import { buildMergePreview } from "./restore-planner.js";
+
+Deno.test("AP-BR02 conflict preview exposes row identity and field differences", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  const player = "22222222-2222-4222-8222-222222222222";
+  const backup = { matchdays: [{ id, team_id: "33333333-3333-4333-8333-333333333333" }], matchday_players: [{ matchday_id: id, player_id: player, team_number: 2, goalkeeper: false, played: false }] };
+  const current = { matchdays: backup.matchdays, matchday_players: [{ matchday_id: id, player_id: player, team_number: 1, goalkeeper: false, played: false }] };
+  const plan = buildMergePreview(backup, current, ["matchday_players"]);
+  if (plan.conflicts !== 1) throw new Error("Expected one conflict");
+  const conflict = plan.tables[0].conflictDetails?.[0];
+  if (conflict?.reason !== "INSERT_ONLY_ID_COLLISION") throw new Error("Wrong conflict reason");
+  if (conflict?.identity?.matchday_id !== id || conflict?.identity?.player_id !== player) throw new Error("Conflict identity missing");
+  const teamNumber = conflict?.differences?.find((x: any) => x.field === "team_number");
+  if (teamNumber?.backup_value !== 2 || teamNumber?.current_value !== 1) throw new Error("Field-level values missing");
+});
+
+Deno.test("AP-BR02 unique constraint conflict exposes both colliding values", () => {
+  const team = "33333333-3333-4333-8333-333333333333";
+  const backupId = "11111111-1111-4111-8111-111111111111";
+  const currentId = "44444444-4444-4444-8444-444444444444";
+  const plan = buildMergePreview(
+    { positions: [{ id: backupId, team_id: team, name: "Torwart" }] },
+    { positions: [{ id: currentId, team_id: team, name: "Torwart" }] },
+    ["positions"]
+  );
+  const conflict = plan.tables[0].conflictDetails?.[0];
+  if (conflict?.reason !== "UNIQUE_CONSTRAINT_COLLISION") throw new Error("Wrong unique conflict reason");
+  if (conflict?.current_identity?.id !== currentId) throw new Error("Current colliding row identity missing");
+  if (conflict?.backup_values?.name !== "Torwart" || conflict?.current_values?.name !== "Torwart") throw new Error("Colliding values missing");
+});
