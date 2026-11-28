@@ -199,6 +199,24 @@ function uniqueConflict(table, incoming, currentRows) {
   return null;
 }
 
+function conflictIdentity(table, row) {
+  return Object.fromEntries((TABLE_KEYS[table] || []).map(field => [field, row?.[field] ?? null]));
+}
+
+function conflictFieldDifferences(backupRow, currentRow, fields = null) {
+  const candidates = fields || [...new Set([...Object.keys(backupRow || {}), ...Object.keys(currentRow || {})])];
+  return candidates
+    .filter(field => JSON.stringify(backupRow?.[field]) !== JSON.stringify(currentRow?.[field]))
+    .map(field => ({ field, backup_value: backupRow?.[field] ?? null, current_value: currentRow?.[field] ?? null }));
+}
+
+function pushConflict(detail, counter, item) {
+  detail.conflict++;
+  counter.conflicts++;
+  detail.conflictDetails ||= [];
+  detail.conflictDetails.push(item);
+}
+
 /**
  * Deterministic merge preview: missing rows are additions; existing rows are never deleted.
  * On changed matching keys, only a provably newer backup row is proposed as update.
@@ -226,7 +244,15 @@ export function buildMergePreview(backupData, currentData, tableNames = Object.k
         const unique = uniqueConflict(table, row, current);
         if (unique || duplicateIncomingUnique) {
           detail.conflict++; conflicts++; detail.conflictDetails ||= [];
-          detail.conflictDetails.push({ reason: duplicateIncomingUnique ? "BACKUP_UNIQUE_CONSTRAINT_COLLISION" : "UNIQUE_CONSTRAINT_COLLISION", fields: duplicateIncomingUnique || unique.fields });
+          const fields = duplicateIncomingUnique || unique.fields;
+          const currentHit = unique ? current.find(candidate => fields.every((field, i) => candidate[field] === row[fields[i]])) : null;
+          detail.conflict++; conflicts++; detail.conflictDetails ||= [];\n          detail.conflictDetails.push({
+            reason: duplicateIncomingUnique ? "BACKUP_UNIQUE_CONSTRAINT_COLLISION" : "UNIQUE_CONSTRAINT_COLLISION",
+            identity: conflictIdentity(table, row), fields,
+            backup_values: Object.fromEntries(fields.map(field => [field, row[field] ?? null])),
+            current_identity: currentHit ? conflictIdentity(table, currentHit) : null,
+            current_values: currentHit ? Object.fromEntries(fields.map(field => [field, currentHit[field] ?? null])) : null
+          });
         } else { detail.add++; additions++; }
         continue;
       }
@@ -244,7 +270,11 @@ export function buildMergePreview(backupData, currentData, tableNames = Object.k
         detail.keep++; kept++;
         // Same identity but differing content in an append-only or non-versioned table is a review conflict.
         if (INSERT_ONLY_TABLES.has(table) || !mutableDifference || backupTime === null || currentTime === null) {
-          detail.conflict++; conflicts++; detail.conflictDetails ||= []; detail.conflictDetails.push({ reason: INSERT_ONLY_TABLES.has(table) ? "INSERT_ONLY_ID_COLLISION" : "NO_VALID_NEWER_MUTABLE_FIELDS" });
+          detail.conflict++; conflicts++; detail.conflictDetails ||= []; detail.conflictDetails.push({
+            reason: INSERT_ONLY_TABLES.has(table) ? "INSERT_ONLY_ID_COLLISION" : "NO_VALID_NEWER_MUTABLE_FIELDS",
+            identity: conflictIdentity(table, row),
+            differences: conflictFieldDifferences(row, old, INSERT_ONLY_TABLES.has(table) ? null : allowed)
+          });
         }
       }
     }
