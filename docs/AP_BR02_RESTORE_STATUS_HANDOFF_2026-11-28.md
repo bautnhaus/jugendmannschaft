@@ -82,3 +82,24 @@ Implementiert auf develop: `src/backup/restore-scope-contract.js` und `tests/bac
 - Synthetischer Regressionstest ergänzt: Teamgrant + abweichende Clubzugehörigkeit → deny vor Service-Role-Client.
 - Aktuelle relevante Folgecommits: `4f08016` (korrekter Auth-Modulpfad), `3ff0ad4` (Club-Paket-Ancestry auch bei Teamgrant), `fd9f236` (Regressionstest). Versehentlich zunächst angelegter Root-Helfer wurde entfernt (`dc2ff77`).
 - Lokales Deno ist in der Arbeitsumgebung nicht installiert; Typecheck/Tests können hier nicht lokal behauptet werden. GitHub Actions muss den bestehenden Workflow `AP-BR02 Preview Handler Check` ausführen. Danach erst DEV-Deploy und realer read-only Rollen-Praxistest.
+
+
+## RS04 – DEV Edge Function Deployment und CI-Nachweis (28.11.2026, abends)
+
+- Verifiziert: GitHub Actions `AP-BR02 Preview Handler Check` Run `46160104934` (Commit `fd9f236`) erfolgreich; Deno-Typecheck, Preview-Contract-Check und synthetische Auth-Tests PASS.
+- Verifiziert: GitHub Actions `Deploy DEV` Run `46160131681` (Commit `7d2d61d`) erfolgreich. Dieser Workflow veröffentlicht die Web-App, nicht die Supabase Edge Function.
+- Zunächst wurde festgestellt, dass Supabase DEV `ap-br02-restore-preview` noch Version 1 mit altem Teamadmin-only-Code ausführte. Das ist nun behoben.
+- Für den Supabase-Bundler wurden die beiden reinen Module `restore-planner.js` und `restore-preview-contract.js` als lokale Edge-Function-Abhängigkeiten unter `supabase/functions/ap-br02-restore-preview/` gespiegelt; `index.ts` importiert diese lokalen Module. Die kanonischen Quellen unter `src/backup/` bleiben unverändert. Das vermeidet unaufgelöste Imports beim Supabase-Bundling.
+- Supabase DEV-Projekt `pzazqvvoruqnqhcorbwx`: Edge Function `ap-br02-restore-preview` erfolgreich auf **Version 2** deployed; `verify_jwt=true). Anschließend per `get_edge_function` gegengeprüft: Version 2 aktiv und Bundle enthält `index.ts`, `restore-preview-auth.ts`, `restore-planner.js`, `restore-preview-contract.js`.
+- Neueste GitHub-Actions-Nachweise nach dem Vendor-Bundle-Fix: DEV Deploy Run `46189092915` erfolgreich; Preview Handler Check Run `46189092924` erfolgreich (Deno-Typecheck und synthetische Auth-Tests).
+- Kein SQL/DDL, keine DB-/Storage-Writes, kein Restore, kein PROD-Deploy.
+
+### Noch erforderlicher RS04-Praxistest
+
+Die automatisierten Tests beweisen den Codepfad, aber noch nicht die tatsächliche Supabase-Rollenintegration. Im DEV-Frontend muss die Restore-Vorschau mit echten, angemeldeten Testkonten geprüft werden:
+1. Mannschaftsadmin im eigenen Team: erlaubt.
+2. Vereinsadmin im ausdrücklich ausgewählten eigenen Verein / zugehöriger Mannschaft: erlaubt.
+3. Vereinsadmin mit Mannschaft eines fremden Vereins: abgelehnt.
+4. Superadmin im ausdrücklich gewählten Teamkontext: gemäß `is_team_admin` erlaubt; ohne passenden Kontext abgelehnt.
+5. Trainer ohne Adminrecht: abgelehnt.
+Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf kein privilegierter Ziel-Read erfolgen. Bis diese Fälle geprüft sind, bleibt RS04 nicht als Laufzeit-abgenommen markiert. Restore-Write, SQL/RPC-Executor und PROD bleiben gesperrt.
