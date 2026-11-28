@@ -7,7 +7,7 @@ Deno.test("AP-BR02 conflict preview exposes row identity and field differences",
   const current = { matchdays: backup.matchdays, matchday_players: [{ matchday_id: id, player_id: player, team_number: 1, goalkeeper: false, played: false }] };
   const plan = buildMergePreview(backup, current, ["matchday_players"]);
   if (plan.conflicts !== 1) throw new Error("Expected one conflict");
-  const conflict = plan.tables[0].conflictDetails?.[0];
+  const conflict = (plan.tables[0] as any).conflictDetails?.[0];
   if (conflict?.reason !== "INSERT_ONLY_ID_COLLISION") throw new Error("Wrong conflict reason");
   if (conflict?.identity?.matchday_id !== id || conflict?.identity?.player_id !== player) throw new Error("Conflict identity missing");
   const teamNumber = conflict?.differences?.find((x: any) => x.field === "team_number");
