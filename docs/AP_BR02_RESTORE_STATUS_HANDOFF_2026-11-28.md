@@ -103,3 +103,35 @@ Die automatisierten Tests beweisen den Codepfad, aber noch nicht die tatsächlic
 4. Superadmin im ausdrücklich gewählten Teamkontext: gemäß `is_team_admin` erlaubt; ohne passenden Kontext abgelehnt.
 5. Trainer ohne Adminrecht: abgelehnt.
 Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf kein privilegierter Ziel-Read erfolgen. Bis diese Fälle geprüft sind, bleibt RS04 nicht als Laufzeit-abgenommen markiert. Restore-Write, SQL/RPC-Executor und PROD bleiben gesperrt.
+
+
+## RS04 Fortsetzung – Konfliktdetails in der Preview (28.11.2026, später Abend)
+
+### Umgesetzt auf develop / DEV
+- `src/backup/restore-planner.js` und das Edge-Function-Bundle `supabase/functions/ap-br02-restore-preview/restore-planner.js` liefern jetzt strukturierte Konfliktdetails:
+  - Konfliktgrund
+  - Identität des Backup-Datensatzes
+  - kollidierende Unique-Felder und deren Backup-/Ist-Werte
+  - Identität des kollidierenden aktuellen Datensatzes, soweit vorhanden
+  - Feldunterschiede bei Datensatzkollisionen.
+- DEV-Weboberfläche in `index.html` rendert Konfliktgrund, Identität und Feldwerte je Konflikt.
+- Regressionstestdatei `supabase/functions/ap-br02-restore-preview/restore-planner_test.ts` ergänzt; Workflow `.github/workflows/ap-br02-preview-handler-check.yml` führt diese Tests aus.
+- Ein erster Testlauf scheiterte an TypeScript-Typannotationen in den Tests. Die Annotationen wurden korrigiert.
+- Finaler Workflow-Lauf auf Commit `a9835d9d3dfb51412613d2670bd837fe5ae40eb2`: **success**. Schritte: Edge-Handler Typecheck, Preview-Contract Check, Planner-Konflikttests, synthetische Authorization-Gate-Tests alle erfolgreich.
+- Deploy DEV Workflow auf demselben Commit: **success** (Web-App).
+- Supabase DEV Edge Function `ap-br02-restore-preview` separat auf Version **3**, Status ACTIVE, `verify_jwt=true` deployed. Projekt `pzazqvvoruqnqhcorbwx`.
+- Deployment danach per `get_edge_function` kontrolliert: Bundle enthält `index.ts`, `restore-preview-auth.ts`, `restore-planner.js`, `restore-preview-contract.js`; Planner enthält `conflictIdentity` und `conflictFieldDifferences`. Keine PROD-Funktion deployed.
+- Edge Function bleibt SELECT-only; kein Restore-Aufruf und keine Daten-/Storage-/SQL-Schreiboperation.
+
+### Nächster Schritt
+1. In DEV mit unverändertem Testbackup eine Vorschau starten.
+2. Prüfen, ob Konfliktdetails für `matchday_players` angezeigt werden (Identität über `matchday_id` + `player_id`, Unterschiede z.B. `team_number`).
+3. Falls Vorschau weiterhin Konflikte meldet, Screenshot/Details sichern und fachlich klären. Keine Restore-Ausführung.
+4. Erst danach restliche Rollen-/Scope-Praxistests durchführen. Club-Admin-Zugriff ist im Handler über `can_manage_club_context` vorgesehen; nur nach positiver Praxisprüfung als bestätigt dokumentieren.
+
+### Sicherheitsstatus
+- DEV only.
+- Keine SQL-/Schemaänderungen.
+- Keine Daten- oder Storage-Schreibzugriffe.
+- Kein Restore ausgeführt.
+- PROD unverändert.
