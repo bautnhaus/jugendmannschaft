@@ -23,7 +23,7 @@ Deno.test("AP-BR02 unique constraint conflict exposes both colliding values", ()
     { positions: [{ id: currentId, team_id: team, name: "Torwart" }] },
     ["positions"]
   );
-  const conflict = plan.tables[0].conflictDetails?.[0];
+  const conflict = (plan.tables[0] as any).conflictDetails?.[0];
   if (conflict?.reason !== "UNIQUE_CONSTRAINT_COLLISION") throw new Error("Wrong unique conflict reason");
   if (conflict?.current_identity?.id !== currentId) throw new Error("Current colliding row identity missing");
   if (conflict?.backup_values?.name !== "Torwart" || conflict?.current_values?.name !== "Torwart") throw new Error("Colliding values missing");
