@@ -12,6 +12,7 @@ function clientStub({ user = { id: "synthetic-user" }, authError = null, allowed
         calls.push({ type: "rpc", name, args });
         return { data: allowed, error: rpcError };
       },
+      from: (_table: string) => ({ select: (_columns: string) => ({ eq: (_field: string, _value: string) => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
     };
   };
   return { createClient, calls };
