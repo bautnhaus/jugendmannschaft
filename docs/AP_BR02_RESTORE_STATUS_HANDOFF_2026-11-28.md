@@ -187,3 +187,26 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 ### RS05 Sicherheitsstatus
 - Read-only Metadaten-/Policy-/Triggerprüfung in Supabase DEV abgeschlossen.
 - Keine SQL-/DDL-/DML-Änderung; keine Daten-/Storage-Writes; kein Restore; kein PROD-Deploy.
+
+
+## RS05.1 – Synthetischer Restore-Ausführungsvertrag (29.11.2026)
+
+### Implementiert auf develop
+- Neue reine Funktion src/backup/restore-execution-contract.js.
+- Kein Supabase-Client, kein SQL, kein Netzwerk, keine Auth-Abfrage und keinerlei Schreibzugriff.
+- Der Vertrag akzeptiert nur serverseitig abgeleitete Entscheidungen (INSERT / UPDATE_NEWER / KEEP / CONFLICT / BLOCKED) und erzeugt daraus einen synthetischen Operationsplan ohne Row-Payload. Ein Client darf daraus keine frei definierbaren Schreibdaten einspeisen.
+- Feste Eltern-vor-Kind-Tabellenreihenfolge für die 25 Restore-Tabellen.
+- KEEP_CURRENT_SKIP_BACKUP wird ausschließlich als SKIP abgebildet; ungelöste Konflikte und BLOCKED-Entscheidungen sperren den gesamten Plan.
+- Fail-closed-Prüfungen für Tabellen-Allowlist, Team-Scope, Preview-Fingerprint/Bestätigung, fehlende Identität, doppelte Entscheidungen und leere UPDATE-Feldlisten.
+- Attempt-Token wird an Team-Scope und Preview-Fingerprint gebunden.
+- Explizite zukünftige Ausführungsrichtlinie: eine atomare Transaktion, bei unerwartetem Fehler vollständiger Rollback, keine Teil-Commits, keine Deletes, keine Storage-Writes.
+- Tests: supabase/functions/ap-br02-restore-preview/restore-execution-contract_test.ts; 10 synthetische Deno-Fälle.
+- Workflow .github/workflows/ap-br02-preview-handler-check.yml erweitert: Test wird automatisch ausgeführt; Workflow-Trigger überwacht zusätzlich die neue Contract-Quelldatei.
+- Relevante Commits: 3d1176b (Contract), 6591d4f (Tests), dd71a30 (Testschritt), fa462f1 (Triggerpfad).
+
+### Bewusste Grenzen / offene Punkte
+- Dieser Contract ist noch kein vollständiger Executor. Er validiert Entscheidungen und ordnet Operationen; er enthält keine DB-Row-Payloads und führt nichts aus.
+- Der UPDATE-Feldschutz muss vor dem späteren RPC zusätzlich gegen eine serverseitige Tabellen-/Feld-Allowlist geprüft werden. Die bloße Feldliste einer Entscheidung ist keine Autorität.
+- Idempotenz ist konzeptionell an Attempt-ID + Fingerprint gebunden; eine persistente Replay-Sperre/Audit-Tabelle existiert noch nicht und benötigt spätere SQL-Spezifikation/Freigabe.
+- Triggerverhalten, FK-Zielbestand und tatsächliche Rollback-Wirkung müssen in einer isolierten DEV-Testumgebung vor einem echten Restore geprüft werden.
+- Keine Edge Function für Writes, keine SQL-/Schemaänderung, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
