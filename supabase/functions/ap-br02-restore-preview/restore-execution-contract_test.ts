@@ -33,6 +33,7 @@ Deno.test("RS05.1 INSERT-only identity conflict is skipped, never overwritten", 
     decisions: [{
       table: "matchday_players",
       operation: "conflict",
+      reason: "INSERT_ONLY_IDENTITY_COLLISION",
       resolution: "KEEP_CURRENT_SKIP_BACKUP",
       rowKey: "md-1|p-1"
     }]
@@ -97,7 +98,7 @@ Deno.test("RS05.1 update requires an explicit non-empty field allowlist", () => 
     ...base,
     decisions: [{ table: "players", operation: "update_newer", rowKey: "p-1", fields: [] }]
   });
-  if (result.status !== "blocked" || result.reason !== "UPDATE_FIELDS_INVALID") throw new Error(JSON.stringify(result));
+  if (result.status !== "blocked" || result.reason !== "UPDATE_FIELDS_NOT_ALLOWLISTED") throw new Error(JSON.stringify(result));
 });
 
 Deno.test("RS05.1 attempt token is bound to scope and preview", () => {
