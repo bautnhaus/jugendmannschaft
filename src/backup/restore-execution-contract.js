@@ -72,6 +72,7 @@ function hasOwn(object, key) {
  * derive and validate rows from the uploaded package on the server, never trust
  * a client-provided INSERT/UPDATE payload.
  */
+/** @param {{ decisions?: any[], allowedTables?: string[], scopeTeamId?: string, targetTeamId?: string, previewFingerprint?: string, confirmedPreviewFingerprint?: string }} input */
 export function buildRestoreExecutionPlan({
   decisions,
   allowedTables = [],
