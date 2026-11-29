@@ -245,3 +245,17 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Prüfen, ob Paketgröße/Zeilenanzahl innerhalb Supabase Edge-/Postgres-Limits bleibt.
 - Entscheidung treffen, ob eine einzelne RPC mit JSONB-Plan oder eine Edge Function mit einer einzigen RPC-Transaktion verwendet wird. Bevorzugt: Edge Function validiert und erstellt serverseitigen Plan; RPC nimmt nur eng typisierte Daten entgegen und prüft alle Invarianten erneut.
 - Noch keine SQL-Datei oder Migration angelegt. Jede SQL-/RPC-Migration benötigt gesonderte ausdrückliche Freigabe.
+
+### RS05.3 – Read-only Audit der vorhandenen RPC-Rechte und Constraints (29.11.2026)
+
+- DEV-Metadatenprüfung ausschließlich per SELECT abgeschlossen. Es existiert derzeit keine Restore-/Backup-RPC.
+- Vorhandene Berechtigungs-RPCs: `is_team_admin(uuid)` und `can_manage_club_context(uuid)` sind SECURITY DEFINER und für `authenticated` sowie `service_role` ausführbar. Die überladene `is_team_admin(user_id, team_id)`-Variante ist nur für `postgres`/`service_role` ausführbar. `search_path` ist bei diesen Funktionen explizit eingeschränkt.
+- Konsequenz: Die spätere Restore-RPC darf nicht pauschal für `authenticated` freigegeben werden. Ein neuer privilegierter Schreibpfad benötigt eine eigene minimale EXECUTE-Freigabe und eine explizite serverseitige Actor-/Scope-Prüfung.
+- FK-Audit bestätigt viele Eltern-Kind-Beziehungen (u.a. Trainings → Attendance/Training Players/Trainers/Responses; Spieltage → Matchday Players/Attendance/Trainers/Recommendation Runs; Spieler → Positionszuordnungen/Attendance/Nominierungen). Die vorherige statische Reihenfolge darf daher nicht als final betrachtet werden; die tatsächlichen FK-Kanten und nullable/set-null/restrict/cascade-Regeln müssen pro Tabelle in eine topologische Insert-Reihenfolge übersetzt werden.
+- Mehrere FKs besitzen ON DELETE CASCADE, andere SET NULL oder RESTRICT. Obwohl Restore V1 keine Löschoperation enthält, bestätigt dies die Notwendigkeit eines technisch vollständigen Delete-Verbots im späteren RPC.
+- Fachliche Check-Constraints bestehen u.a. für Dauer-/Statusfelder und Disziplinvorgänge (Sperren, Ausnahmen, vorzeitige Rücksetzungen, Nominierungserinnerungen). Ein Restore darf solche Werte nicht umgehen; ein Constraint-Fehler muss die gesamte Transaktion zurückrollen.
+- Kein DDL/DML ausgeführt, keine Daten-/Storage-Writes, keine Migration, kein Restore, kein PROD-Deploy.
+
+### RS05.3 – nächste konkrete Arbeit
+- Vor Erstellung einer SQL-Migration wird eine tabellenweise Matrix erstellt: Insert erlaubt ja/nein, Update-Felder, PK/Unique-Key, FK-Eltern, Pflichtfelder/Defaults, Check-Constraints, Trigger-/Nebenwirkungen, Scope-Feld, User-ID-Bezug und Entscheidung (freigegeben oder vorerst blockiert).
+- Erst nach dieser Matrix wird eine transaktionale RPC-Signatur samt minimalen Grants, Attempt-/Audit-Idempotenz und Rollback-Tests als SQL-Entwurf vorbereitet. Ausführung bleibt gesondert freigabepflichtig.
