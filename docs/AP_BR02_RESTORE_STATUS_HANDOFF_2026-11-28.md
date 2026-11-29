@@ -210,3 +210,38 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Idempotenz ist konzeptionell an Attempt-ID + Fingerprint gebunden; eine persistente Replay-Sperre/Audit-Tabelle existiert noch nicht und benötigt spätere SQL-Spezifikation/Freigabe.
 - Triggerverhalten, FK-Zielbestand und tatsächliche Rollback-Wirkung müssen in einer isolierten DEV-Testumgebung vor einem echten Restore geprüft werden.
 - Keine Edge Function für Writes, keine SQL-/Schemaänderung, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+
+## RS05.2 – Sicherheitsprüfung Execution Contract (29.11.2026)
+
+- Sicherheitslücke im ersten Contract-Entwurf geschlossen: UPDATE-Felder werden nun gegen eine zweite, serverseitig im Contract definierte Feld-Allowlist geprüft. Die Felder aus einer Planner-Entscheidung sind nicht selbst die Autorität.
+- INSERT-only-Tabellen können nicht aktualisiert werden.
+- UPDATE wird nur mit reason BACKUP_STRICTLY_NEWER akzeptiert.
+- KEEP_CURRENT_SKIP_BACKUP wird nur für INSERT_ONLY_IDENTITY_COLLISION auf einer INSERT-only-Tabelle akzeptiert.
+- Tests für geschützte Felder (team_id, id, created_at, team_number, goalkeeper), unbekannte Felder, INSERT-only-UPDATE, falschen UPDATE-Grund, gültiges Newer-wins-UPDATE und unzulässige Konfliktauflösung ergänzt.
+- Ein Testlauf scheiterte zunächst wegen veralteter Testannahmen und TypeScript-Optionalität; Testfälle wurden an den verschärften Contract angepasst.
+- Finaler GitHub Actions Lauf 46289963630 auf Commit 7500efb17c4b4e7a71579ccbc41674cf68fe90e7: success. Typecheck + Planner-Tests + Execution-Contract-Tests + 21 Auth-/Scope-Tests erfolgreich.
+- DEV-Webdeploy Run 46289963626 auf demselben Commit: success.
+- Keine SQL-/Schemaänderung, keine Daten-/Storage-Writes, keine Restore-Ausführung, kein PROD-Deploy.
+
+### RS05.3 – Anforderungen für die spätere transaktionale RPC (Spezifikation, noch kein SQL)
+
+1. Aufrufgrenze: Nur über eine authentifizierte Edge Function mit JWT. RPC nicht direkt für anon/authenticated freigeben; EXECUTE nur für einen eng begrenzten serverseitigen Aufrufer. Service-Role-Key bleibt ausschließlich serverseitig.
+2. Scope-Prüfung: Edge Function prüft JWT, ausgewählten Verein-/Teamkontext, Rollen und Paketzugehörigkeit vor jedem privilegierten Zugriff. RPC prüft zusätzlich die erwartete Ziel-Team-ID und bindet sie an den serverseitig verifizierten Scope. Keine Manifest-Rolle und kein Client-Flag ist Berechtigungsquelle.
+3. Payload-Vertrauen: Client sendet Paket/Backup und bestätigte Preview-Fingerprint/Attempt-ID. Edge Function validiert Paketformat, Tabellen, Zeilen, Beziehungen und Team-Closure erneut und berechnet den Merge-Plan frisch. Client sendet niemals SQL, frei definierte Operationen oder Feld-Allowlists.
+4. Serverseitige Allowlist: RPC akzeptiert nur feste Tabellen und feste Spalten. UPDATE nur für die im Planner und Execution Contract freigegebenen Felder; Identitäts-, Team-, Club-, Status-, Audit- und sonstige geschützte Felder bleiben unveränderbar. INSERT nur für explizit freigegebene Tabellen/Spalten.
+5. Konflikte: KEEP_CURRENT_SKIP_BACKUP bedeutet ausschließlich SKIP. Ungelöste Konflikte oder BLOCKED-Operationen verhindern den Commit vollständig. Für matchday_players bleibt team_number unverändert; kein Update und kein Duplikat.
+6. Atomarität: Alle zulässigen Operationen eines Restore-Laufs innerhalb einer DB-Transaktion. Jede unerwartete FK-, Unique-, Check-, Trigger- oder Berechtigungsverletzung führt zum vollständigen Rollback. Kein Teil-Commit.
+7. Never-delete: Kein DELETE, TRUNCATE oder sonstiger Löschpfad in Funktion oder RPC. Nicht im Backup vorhandene aktuelle Datensätze bleiben erhalten.
+8. Idempotenz / Replay: Attempt-ID + Scope + Fingerprint werden serverseitig persistent registriert. Wiederholung derselben Attempt-ID darf nicht erneut schreiben; abweichender Fingerprint mit gleicher ID wird abgelehnt. Benötigt eine dedizierte Audit-/Attempt-Tabelle (SQL-Freigabe erforderlich).
+9. Trigger-/Nebenwirkungen: Trigger dürfen nicht pauschal deaktiviert werden. Vor Freigabe sind alle betroffenen Triggerwirkungen zu inventarisieren und in DEV-Tests zu validieren. Tabellen mit nicht sicher reproduzierbaren Nebenwirkungen werden zunächst für Restore blockiert.
+10. Ergebnisbericht: Persistentes Ergebnis mit Insert-/Update-/Skip-/Konfliktzahlen, betroffenen Tabellen, Attempt-ID, Fingerprint, Actor-ID und Zeitstempel. Keine sensiblen Backup-Inhalte oder unnötigen personenbezogenen Daten im Log.
+11. Größen-/Zeitgrenzen: Paketgrößen, Zeilenanzahl und Ausführungsdauer müssen begrenzt werden; große Restore-Vorgänge dürfen nicht unbemerkt in Teil-Commits zerfallen.
+12. Staging: Erst isolierter DEV-Test mit synthetischen Daten und Rollback-Nachweis; danach gesonderter realer DEV-Praxistest mit vorherigem Backup. PROD bleibt eigener späterer Freigabeschritt.
+
+### RS05.3 – offene technische Prüfungen vor SQL-Entwurf
+- Tatsächliche EXECUTE-Berechtigungen und Security-Definer-Konvention der vorhandenen RPCs prüfen.
+- Alle Tabellen-FK-Kanten und Unique-/Check-Constraints gegen die geplante Einfügereihenfolge abgleichen; Tabellenreihenfolge nicht allein aus Namen ableiten.
+- Trigger-Quellcode und Seiteneffekte jeder Insert-/Update-Tabelle vollständig inventarisieren.
+- Prüfen, ob Paketgröße/Zeilenanzahl innerhalb Supabase Edge-/Postgres-Limits bleibt.
+- Entscheidung treffen, ob eine einzelne RPC mit JSONB-Plan oder eine Edge Function mit einer einzigen RPC-Transaktion verwendet wird. Bevorzugt: Edge Function validiert und erstellt serverseitigen Plan; RPC nimmt nur eng typisierte Daten entgegen und prüft alle Invarianten erneut.
+- Noch keine SQL-Datei oder Migration angelegt. Jede SQL-/RPC-Migration benötigt gesonderte ausdrückliche Freigabe.
