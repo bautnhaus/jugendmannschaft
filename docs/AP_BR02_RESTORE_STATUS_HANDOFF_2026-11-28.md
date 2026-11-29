@@ -163,3 +163,27 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - UI in index.html zeigt für diese Konflikte die konkrete Restore-V1-Entscheidung an. UI-Commit 9a0cfcbd77ccdc85197dc9212c67eb1fbde4b074; Deploy DEV Run 46271177787 war zum Zeitpunkt dieser Dokumentation queued.
 - Dies ist weiterhin nur Vorschau-/Planungsmetadatum. Kein Write-Executor, keine Konflikt-Übernahme, kein Restore-Commit.
 - Keine SQL-/Schemaänderung, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+
+
+## RS05 – Vorbereitung Restore-Ausführung: Read-only Schema-/Policy-/Trigger-Audit (29.11.2026)
+
+### Geprüft in Supabase DEV (nur SELECT/Metadaten)
+- Aktueller Restore-Preview-Handler bleibt SELECT-only. Er authentifiziert den Aufrufer, prüft Team-/Clubkontext, liest Zielbestand über Service Role und berechnet den Merge-Plan. Der Client-Request liefert Manifest/Snapshot; ein späterer Executor darf daraus nicht ungeprüft einen Schreibpayload übernehmen.
+- Restore-Operation-Contract `src/backup/restore-operation-contract.js` ist reine synthetische Entscheidungshilfe (INSERT / UPDATE_NEWER / KEEP / CONFLICT / BLOCKED), kein Executor und ohne Auth/DB-Zugriff.
+- Information-Schema-Spalten für alle 25 Restore-Tabellen gelesen; keine Schemaänderung vorgenommen. Relevante Beispiele: `matchday_players` hat zusammengesetzten Schlüssel (matchday_id, player_id), `team_number` nullable integer, `goalkeeper`/`available` booleans; `matchday_attendance` hat `updated_at` und `present`.
+- RLS-Policies sind tabellenweise unterschiedlich. Mehrere Tabellen haben neben Team-Mitgliedschaft auch explizite ausgewählte Kontext-/Superadmin-Policies. Ein Service-Role-Executor umgeht RLS; deshalb muss das Rollen-/Scope-Gate zwingend vor jedem privilegierten Lese- oder Schreibzugriff serverseitig erfolgen.
+- Trigger-Audit: `matchday_players` INSERT triggert u.a. `prevent_suspended_matchday_nomination`, `e05_cancel_early_reset_on_nomination` und `epic23_fulfill_nomination_reminder`. Ein Insert kann also fachliche Seiteneffekte in Sperren-/Erinnerungsabläufen auslösen und darf nicht als bloßer Tabellenimport behandelt werden.
+- `players` hat Trigger zum Schutz von Teamwechsel und Aktivstatus sowie Cleanup vor DELETE; `team_season_closure_audit` blockiert UPDATE/DELETE/TRUNCATE. `matchdays`, `trainings`, `players`, `teams`, `seasons`, `training_series` besitzen updated_at-Trigger.
+- Daraus folgt: Restore-Executor muss je Tabelle allowlisted sein, Eltern vor Kindern einfügen, Trigger-/Geschäftsregeln berücksichtigen und jede Löschung kategorisch ausschließen. Triggerwirkungen müssen entweder sicher akzeptiert und getestet oder betreffende Tabellen/Operationen zunächst blockiert werden.
+
+### Architekturentscheidung / nächster Umsetzungsschritt
+- Kein direkter Edge-Function-Loop mit vielen Supabase INSERT/UPDATE-Aufrufen: Das wäre bei Teilfehlern nicht atomar und könnte einen unvollständigen Restore hinterlassen.
+- Bevorzugtes Ziel: separater authentifizierter Restore-Commit-Endpoint, der denselben Rollen-/Scope-Gate-Ansatz wie Preview verwendet, den Paketinhalt serverseitig erneut validiert, den Zielbestand unmittelbar vor Ausführung neu liest/Plan neu berechnet (Preview ist nicht vertrauenswürdig und kann veraltet sein) und nur den serverseitig erzeugten Plan ausführt.
+- Für einen atomaren Commit über mehrere Tabellen wird voraussichtlich eine eng begrenzte PostgreSQL-RPC/SQL-Funktion benötigt. Diese muss innerhalb einer Transaktion laufen, Tabellen-/Feld-Allowlist erzwingen, ausschließlich INSERT und explizit erlaubte UPDATE_NEWER-Felder ausführen, Konflikte KEEP_CURRENT_SKIP_BACKUP überspringen, niemals DELETE/TRUNCATE ausführen, und bei unerwartetem Fehler vollständig zurückrollen.
+- RPC muss serverseitig Rolle/Scope erneut prüfen oder ausschließlich von einem streng begrenzten Edge-Function-Service-Role-Aufruf erreichbar sein; keine öffentliche direkte Ausführbarkeit. Service Role darf nie vom Client aufrufbar sein. Idempotenz/Replay-Schutz und Audit-Ergebnis müssen vor Freigabe spezifiziert werden.
+- Vor SQL/RPC-Erstellung: reiner synthetischer Executor-/Plan-Contract mit Fixtures für Eltern-Kind-Reihenfolge, INSERT_ONLY-Konflikt, Newer-wins nur bei verifizierbaren Zeitstempeln, Unique/FK-Kollision, geschützte Felder, fremde Team-ID, Triggerblockade, Wiederholungs-/Idempotenzfall und Rollback-Szenario.
+- SQL-/RPC-Migration ist ein separater Schritt und erfordert die bereits geltende ausdrückliche Freigabe. Bis dahin keine Writes, kein Restore, keine Storage-Änderung, kein PROD.
+
+### RS05 Sicherheitsstatus
+- Read-only Metadaten-/Policy-/Triggerprüfung in Supabase DEV abgeschlossen.
+- Keine SQL-/DDL-/DML-Änderung; keine Daten-/Storage-Writes; kein Restore; kein PROD-Deploy.
