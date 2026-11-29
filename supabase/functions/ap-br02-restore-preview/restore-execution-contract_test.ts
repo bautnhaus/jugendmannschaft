@@ -157,3 +157,17 @@ Deno.test("RS05.2 valid allowlisted Newer-wins update is accepted", () => {
   if (result.status !== "ready" || result.updateCount !== 1 ||
       result.operations[0].fields.join(",") !== "name,notes") throw new Error(JSON.stringify(result));
 });
+
+Deno.test("RS05.2 KEEP_CURRENT_SKIP_BACKUP is limited to insert-only identity conflicts", () => {
+  const wrongTable = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "players", operation: "conflict", reason: "INSERT_ONLY_IDENTITY_COLLISION", resolution: "KEEP_CURRENT_SKIP_BACKUP", rowKey: "p-1" }]
+  });
+  const wrongReason = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "matchday_players", operation: "conflict", reason: "TIMESTAMP_UNVERIFIABLE", resolution: "KEEP_CURRENT_SKIP_BACKUP", rowKey: "md-1|p-1" }]
+  });
+  if (wrongTable.status !== "blocked" || wrongReason.status !== "blocked") {
+    throw new Error("Conflict resolution accepted outside its defined case");
+  }
+});
