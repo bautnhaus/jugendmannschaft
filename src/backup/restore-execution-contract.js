@@ -132,6 +132,7 @@ export function buildRestoreExecutionPlan({
     seen.add(identity);
 
     if (operation === "conflict" && resolution === "KEEP_CURRENT_SKIP_BACKUP") {
+      if (!INSERT_ONLY_TABLES.has(table) || reason !== "INSERT_ONLY_IDENTITY_COLLISION") return fail("CONFLICT_RESOLUTION_NOT_ALLOWED", { table, rowKey, reason });
       operations.push({ table, action: EXECUTION_ACTION.SKIP, reason: "KEEP_CURRENT_SKIP_BACKUP", rowKey });
       continue;
     }
