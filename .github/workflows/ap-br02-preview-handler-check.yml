@@ -7,6 +7,7 @@ on:
       - "supabase/functions/ap-br02-restore-preview/**"
       - "src/backup/restore-preview-contract.js"
       - "src/backup/restore-planner.js"
+      - "src/backup/restore-execution-contract.js"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   pull_request:
     branches: [develop]
@@ -14,6 +15,7 @@ on:
       - "supabase/functions/ap-br02-restore-preview/**"
       - "src/backup/restore-preview-contract.js"
       - "src/backup/restore-planner.js"
+      - "src/backup/restore-execution-contract.js"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   workflow_dispatch:
 
