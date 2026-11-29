@@ -24,8 +24,11 @@ export async function authorizePreviewTeam({ createClient, url, anonKey, authHea
   // Superadmin team context. No service-role client exists at this point.
   const teamGrant = await userClient.rpc("is_team_admin", { p_team_id: teamId });
   if (teamGrant.error) return { ok: false, status: 500, code: "PERMISSION_CHECK_FAILED" };
+
+  // For a team grant, a club package must still prove its club ancestry.
   if (teamGrant.data === true) {
-    if (packageScopeType === "club" && packageClubId) {
+    if (packageScopeType === "club") {
+      if (!packageClubId) return { ok: false, status: 403, code: "TEAM_OUTSIDE_SELECTED_CLUB" };
       const { data: team, error: teamError } = await userClient.from("teams")
         .select("id,club_id").eq("id", teamId).maybeSingle();
       if (teamError) return { ok: false, status: 500, code: "CLUB_TEAM_CHECK_FAILED" };
@@ -35,20 +38,23 @@ export async function authorizePreviewTeam({ createClient, url, anonKey, authHea
     return { ok: true, userClient, userId: authData.user.id, grant: "team" };
   }
 
-  // Club-admin fallback for a one-team subset of a club package. The RPC
-  // checks club membership and explicit selected-club context; the team/club
-  // relationship is then verified through the caller's RLS client.
-  if (packageScopeType === "club" && packageClubId) {
-    const clubGrant = await userClient.rpc("can_manage_club_context", { p_club_id: packageClubId });
-    if (clubGrant.error) return { ok: false, status: 500, code: "PERMISSION_CHECK_FAILED" };
-    if (clubGrant.data === true) {
-      const { data: team, error: teamError } = await userClient.from("teams")
-        .select("id,club_id").eq("id", teamId).maybeSingle();
-      if (teamError) return { ok: false, status: 500, code: "CLUB_TEAM_CHECK_FAILED" };
-      if (!team || String(team.club_id || "") !== String(packageClubId))
-        return { ok: false, status: 403, code: "TEAM_OUTSIDE_SELECTED_CLUB" };
-      return { ok: true, userClient, userId: authData.user.id, grant: "club" };
-    }
+  // A club admin may preview a team-scoped package while explicitly inside
+  // the selected club context. Resolve the team's club through the caller's
+  // RLS client (never from the untrusted backup manifest), then ask the DB
+  // RPC to validate club membership and selected-club context.
+  const { data: team, error: teamError } = await userClient.from("teams")
+    .select("id,club_id").eq("id", teamId).maybeSingle();
+  if (teamError) return { ok: false, status: 500, code: "CLUB_TEAM_CHECK_FAILED" };
+  if (!team || !team.club_id) return { ok: false, status: 403, code: "TEAM_ACCESS_DENIED" };
+
+  // For a club package, the manifest club must match the RLS-resolved team club.
+  if (packageScopeType === "club" && String(team.club_id) !== String(packageClubId || ""))
+    return { ok: false, status: 403, code: "TEAM_OUTSIDE_SELECTED_CLUB" };
+
+  const clubGrant = await userClient.rpc("can_manage_club_context", { p_club_id: team.club_id });
+  if (clubGrant.error) return { ok: false, status: 500, code: "PERMISSION_CHECK_FAILED" };
+  if (clubGrant.data === true) {
+    return { ok: true, userClient, userId: authData.user.id, grant: "club" };
   }
   return { ok: false, status: 403, code: "TEAM_ACCESS_DENIED" };
 }
