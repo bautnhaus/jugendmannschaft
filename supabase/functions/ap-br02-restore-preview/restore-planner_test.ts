@@ -9,6 +9,7 @@ Deno.test("AP-BR02 conflict preview exposes row identity and field differences",
   if (plan.conflicts !== 1) throw new Error("Expected one conflict");
   const conflict = (plan.tables[0] as any).conflictDetails?.[0];
   if (conflict?.reason !== "INSERT_ONLY_ID_COLLISION") throw new Error("Wrong conflict reason");
+  if (conflict?.resolution !== "KEEP_CURRENT_SKIP_BACKUP") throw new Error("Restore V1 conflict resolution missing");
   if (conflict?.identity?.matchday_id !== id || conflict?.identity?.player_id !== player) throw new Error("Conflict identity missing");
   const teamNumber = conflict?.differences?.find((x: any) => x.field === "team_number");
   if (teamNumber?.backup_value !== 2 || teamNumber?.current_value !== 1) throw new Error("Field-level values missing");
