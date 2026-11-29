@@ -52,6 +52,26 @@ export const RESTORE_TABLE_ORDER = Object.freeze([
 const TABLE_ORDER = new Map(RESTORE_TABLE_ORDER.map((name, index) => [name, index]));
 const ALLOWED_ACTIONS = new Set(Object.values(EXECUTION_ACTION));
 
+const INSERT_ONLY_TABLES = new Set([
+  "positions", "player_positions", "attendance", "training_players", "training_trainers", "training_responses",
+  "matchday_players", "matchday_trainers", "matchday_recommendation_runs", "matchday_recommendation_players",
+  "training_behavior_events", "training_suspensions", "training_suspension_exceptions",
+  "matchday_early_suspension_resets", "matchday_nomination_reminders",
+  "team_suspension_game_type_settings", "team_suspension_game_types", "team_season_closure_audit"
+]);
+
+// Must remain aligned with restore-operation-contract.js MUTABLE_FIELDS.
+// This second server-side allowlist is intentional defense in depth.
+const UPDATE_FIELD_ALLOWLIST = Object.freeze({
+  teams: ["name", "recommended_squad_size", "birth_cohorts", "abbreviation"],
+  players: ["name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes"],
+  seasons: ["name", "start_date", "end_date", "is_active"],
+  training_series: ["start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name"],
+  trainings: ["training_date", "name", "start_time", "duration_minutes", "location", "note", "series_id", "overrides", "season_id"],
+  matchdays: ["match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "season_id"],
+  matchday_attendance: ["present"]
+});
+
 const fail = (code, details = {}) => ({
   status: EXECUTION_STATUS.BLOCKED,
   reason: code,
@@ -120,15 +140,20 @@ export function buildRestoreExecutionPlan({
       continue;
     }
     if (operation === "insert") {
+      if (INSERT_ONLY_TABLES.has(table) === false && !UPDATE_FIELD_ALLOWLIST[table] && !["teams", "positions", "players", "seasons", "training_series", "trainings", "matchdays"].includes(table)) return fail("TABLE_INSERT_NOT_SUPPORTED", { table });
       operations.push({ table, action: EXECUTION_ACTION.INSERT, reason: reason || "MISSING_ALLOWED_ROW", rowKey });
       continue;
     }
     if (operation === "update_newer") {
+      const allowedFields = UPDATE_FIELD_ALLOWLIST[table] || [];
+      if (INSERT_ONLY_TABLES.has(table)) return fail("UPDATE_FOR_INSERT_ONLY_TABLE", { table, rowKey });
       if (!Array.isArray(fields) || !fields.length ||
-          fields.some(field => typeof field !== "string" || !field)) {
-        return fail("UPDATE_FIELDS_INVALID", { table, rowKey });
+          fields.some(field => typeof field !== "string" || !allowedFields.includes(field)) ||
+          new Set(fields).size !== fields.length) {
+        return fail("UPDATE_FIELDS_NOT_ALLOWLISTED", { table, rowKey, fields });
       }
-      operations.push({ table, action: EXECUTION_ACTION.UPDATE, reason: reason || "BACKUP_STRICTLY_NEWER", rowKey, fields: [...new Set(fields)] });
+      if (reason !== "BACKUP_STRICTLY_NEWER") return fail("UPDATE_REASON_INVALID", { table, rowKey, reason });
+      operations.push({ table, action: EXECUTION_ACTION.UPDATE, reason: "BACKUP_STRICTLY_NEWER", rowKey, fields: [...fields] });
       continue;
     }
     if (operation === "conflict") return fail("UNRESOLVED_CONFLICT", { table, rowKey, resolution: resolution || null });
