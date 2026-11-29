@@ -135,3 +135,21 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Keine Daten- oder Storage-Schreibzugriffe.
 - Kein Restore ausgeführt.
 - PROD unverändert.
+
+
+## RS04 – Vereinsadmin-Praxistest und Konfliktanzeige (29.11.2026)
+
+- Nutzer-Praxistest in DEV mit Vereinsadmin und demselben Mannschaftsbackup vom 27.11.2026 erfolgreich: Paketprüfung erfolgreich; Zielvorschau vollständig (read_only_ready), write_count=0.
+- Ergebnis: Ergänzungen 0, Aktualisierungen 0, Beibehalten 655, Konflikte zur Prüfung 2, Never-delete 677, Deletes 0.
+- Beide Konflikte liegen in matchday_players. Identität jeweils über matchday_id + player_id; Feldabweichung team_number: Backup null, Zielbestand 2. Der Planner klassifiziert sie als INSERT_ONLY_ID_COLLISION; kein automatisches Überschreiben.
+- Damit ist der positive Vereinsadmin-Praxistest für ein Mannschaftsbackup im ausgewählten eigenen Vereins-/Mannschaftskontext bestätigt. Fremdverein-, Trainer- und Superadmin-Negativ-/Positivfälle bleiben separat zu prüfen.
+- UI-Darstellung hatte zunächst literale Backslash-n statt Zeilenumbrüche. Auf develop korrigiert in Commit 1f3156944052be1b64e7eedf7a0f436d803da900; Deploy DEV Run 46228718580 erfolgreich. Die Ausgabe verwendet nun echte Zeilenumbrüche im Textinhalt.
+- Supabase DEV Edge Function bleibt Version 4 aktiv; keine Änderung an der Edge Function in diesem UI-Fix.
+- Keine SQL-/Schemaänderung, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+
+### Nächste fachliche Klärung vor einem Konflikt-Auswahl-UI
+
+- src/backup/restore-operation-contract.js ist weiterhin nur ein synthetischer Entscheidungsvertrag, kein Executor. Für matchday_players ist die Tabelle ausdrücklich INSERT-only; team_number ist zudem als geschütztes Feld definiert.
+- Deshalb darf die Oberfläche für den konkreten Konflikt nicht einfach „Backup-Wert übernehmen“ anbieten: Das wäre eine Änderung an einem INSERT-only-Datensatz und würde die bisherige Restore-V1-Regel umgehen.
+- Vor Umsetzung eines Auswahl-UI muss fachlich festgelegt werden, welche zulässigen Entscheidungen für INSERT-only-Identitätskonflikte gelten. Sicherer aktueller Standard bleibt: Zielwert beibehalten, Konflikt protokollieren/anzeigen und Restore dieses Datensatzes auslassen. Eine manuelle Korrektur des Live-Datensatzes wäre ein separater normaler App-Vorgang, nicht Teil des Restore-Previews.
+- Kein Konflikt-Auswahl-UI und kein Write-Executor umgesetzt. Vor jeder späteren Write-Stufe sind gesonderte Spezifikation, Freigabe und Tests erforderlich.
