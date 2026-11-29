@@ -31,5 +31,7 @@ jobs:
         run: deno check src/backup/restore-preview-contract.js
       - name: Test row-level restore conflict details (pure planner)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-planner_test.ts
+      - name: Test synthetic restore execution contract (no writes)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-execution-contract_test.ts
       - name: Run synthetic authorization gate tests (no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-auth_test.ts
