@@ -4247,7 +4247,7 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
                 const differences=conflict.differences||[];
                 const values=conflict.fields?.map(field=>({field,backup_value:conflict.backup_values?.[field],current_value:conflict.current_values?.[field]}))||differences;
                 detail.textContent='Konflikt: '+(reasonLabels[conflict.reason]||conflict.reason)+(identityText?' · '+identityText:'')+
-                  (values.length?'\\n'+values.map(item=>item.field+': Backup = '+JSON.stringify(item.backup_value)+' | Aktuell = '+JSON.stringify(item.current_value)).join('\\n'):'');
+                  (values.length?'\n'+values.map(item=>item.field+': Backup = '+JSON.stringify(item.backup_value)+' | Aktuell = '+JSON.stringify(item.current_value)).join('\n'):'');
                 table.appendChild(detail);
               }
             }
