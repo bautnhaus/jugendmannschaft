@@ -120,3 +120,40 @@ Deno.test("RS05.1 atomic rollback and never-delete invariants are explicit", () 
     throw new Error("Unsafe execution failure policy");
   }
 });
+
+Deno.test("RS05.2 protected and unknown UPDATE fields are rejected", () => {
+  for (const field of ["team_id", "id", "created_at", "team_number", "goalkeeper", "arbitrary_column"]) {
+    const result = buildRestoreExecutionPlan({
+      ...base,
+      decisions: [{ table: "players", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "p-1", fields: [field] }]
+    });
+    if (result.status !== "blocked" || result.reason !== "UPDATE_FIELDS_NOT_ALLOWLISTED") {
+      throw new Error("Unsafe field accepted: " + field + " " + JSON.stringify(result));
+    }
+  }
+});
+
+Deno.test("RS05.2 INSERT-only tables cannot receive UPDATE decisions", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "matchday_players", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "md-1|p-1", fields: ["team_number"] }]
+  });
+  if (result.status !== "blocked" || result.reason !== "UPDATE_FOR_INSERT_ONLY_TABLE") throw new Error(JSON.stringify(result));
+});
+
+Deno.test("RS05.2 UPDATE requires the exact Newer-wins reason", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "players", operation: "update_newer", reason: "USER_REQUESTED", rowKey: "p-1", fields: ["name"] }]
+  });
+  if (result.status !== "blocked" || result.reason !== "UPDATE_REASON_INVALID") throw new Error(JSON.stringify(result));
+});
+
+Deno.test("RS05.2 valid allowlisted Newer-wins update is accepted", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "players", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "p-1", fields: ["name", "notes"] }]
+  });
+  if (result.status !== "ready" || result.updateCount !== 1 ||
+      result.operations[0].fields.join(",") !== "name,notes") throw new Error(JSON.stringify(result));
+});
