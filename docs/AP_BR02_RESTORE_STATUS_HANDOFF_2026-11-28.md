@@ -153,3 +153,13 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Deshalb darf die Oberfläche für den konkreten Konflikt nicht einfach „Backup-Wert übernehmen“ anbieten: Das wäre eine Änderung an einem INSERT-only-Datensatz und würde die bisherige Restore-V1-Regel umgehen.
 - Vor Umsetzung eines Auswahl-UI muss fachlich festgelegt werden, welche zulässigen Entscheidungen für INSERT-only-Identitätskonflikte gelten. Sicherer aktueller Standard bleibt: Zielwert beibehalten, Konflikt protokollieren/anzeigen und Restore dieses Datensatzes auslassen. Eine manuelle Korrektur des Live-Datensatzes wäre ein separater normaler App-Vorgang, nicht Teil des Restore-Previews.
 - Kein Konflikt-Auswahl-UI und kein Write-Executor umgesetzt. Vor jeder späteren Write-Stufe sind gesonderte Spezifikation, Freigabe und Tests erforderlich.
+
+
+## RS04 – Restore-V1-Konfliktregel für INSERT-only (29.11.2026)
+
+- Nutzer hat die Regel bestätigt: Bei jedem INSERT-only-Identitätskonflikt bleibt der aktuelle Zieldatensatz unverändert; der Backup-Datensatz wird für diesen Konflikt übersprungen; der Konflikt bleibt sichtbar/dokumentiert. Keine automatische Übernahme oder Änderung geschützter Felder.
+- Planner-Änderung auf develop: Konfliktdetails für INSERT_ONLY_ID_COLLISION erhalten resolution=KEEP_CURRENT_SKIP_BACKUP. Kanonische Quelle src/backup/restore-planner.js und lokales Edge-Bundle supabase/functions/ap-br02-restore-preview/restore-planner.js wurden synchron aktualisiert.
+- Regressionstest in restore-planner_test.ts prüft nun zusätzlich die explizite resolution. AP-BR02 Preview Handler Check Run 46271151840 auf Commit 448bb22f9b30b0d87144e181a28053c5f1413e21 erfolgreich.
+- UI in index.html zeigt für diese Konflikte die konkrete Restore-V1-Entscheidung an. UI-Commit 9a0cfcbd77ccdc85197dc9212c67eb1fbde4b074; Deploy DEV Run 46271177787 war zum Zeitpunkt dieser Dokumentation queued.
+- Dies ist weiterhin nur Vorschau-/Planungsmetadatum. Kein Write-Executor, keine Konflikt-Übernahme, kein Restore-Commit.
+- Keine SQL-/Schemaänderung, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
