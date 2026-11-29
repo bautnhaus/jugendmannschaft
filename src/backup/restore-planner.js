@@ -275,6 +275,7 @@ export function buildMergePreview(backupData, currentData, tableNames = Object.k
         if (INSERT_ONLY_TABLES.has(table) || !mutableDifference || backupTime === null || currentTime === null) {
           detail.conflict++; conflicts++; detail.conflictDetails ||= []; detail.conflictDetails.push({
             reason: INSERT_ONLY_TABLES.has(table) ? "INSERT_ONLY_ID_COLLISION" : "NO_VALID_NEWER_MUTABLE_FIELDS",
+            resolution: INSERT_ONLY_TABLES.has(table) ? "KEEP_CURRENT_SKIP_BACKUP" : "MANUAL_REVIEW",
             identity: conflictIdentity(table, row),
             differences: conflictFieldDifferences(row, old, INSERT_ONLY_TABLES.has(table) ? null : allowed)
           });
