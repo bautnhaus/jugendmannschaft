@@ -149,7 +149,7 @@ Deno.test("club admin grant is checked through selected-club RPC and team RLS be
   const result=await authorizePreviewTeam({ ...stub,url:"synthetic",anonKey:"synthetic",authHeader:"Bearer fixture",teamId:TEAM,packageScopeType:"club",packageClubId:CLUB_FIXTURE});
   assert(result.ok);
   assertEquals(result.grant,"club");
-  assertEquals(stub.calls,["rpc:is_team_admin:"+TEAM,"rpc:can_manage_club_context:"+CLUB_FIXTURE,"from:teams"]);
+  assertEquals(stub.calls,["rpc:is_team_admin:"+TEAM,"from:teams","rpc:can_manage_club_context:"+CLUB_FIXTURE]);
   assertEquals(stub.clients,1);
 });
 Deno.test("club admin cannot cross club boundary and fails before privileged client",async()=>{
@@ -174,4 +174,27 @@ Deno.test("team grant cannot bypass club-package ancestry check",async()=>{
   const result=await authorizePreviewTeam({ ...stub,url:"synthetic",anonKey:"synthetic",authHeader:"Bearer fixture",teamId:TEAM,packageScopeType:"club",packageClubId:CLUB_FIXTURE});
   assertEquals(result,{ok:false,status:403,code:"TEAM_OUTSIDE_SELECTED_CLUB"});
   assertEquals(stub.clients,1);
+});
+
+
+Deno.test("club admin can preview a team-scoped backup only in the selected own club context",async()=>{
+  const stub=clubAdminStub();
+  const result=await authorizePreviewTeam({ ...stub,url:"synthetic",anonKey:"synthetic",authHeader:"Bearer fixture",teamId:TEAM,packageScopeType:"team",packageClubId:null});
+  assert(result.ok);
+  assertEquals(result.grant,"club");
+  assertEquals(stub.calls,["rpc:is_team_admin:"+TEAM,"from:teams","rpc:can_manage_club_context:"+CLUB_FIXTURE]);
+  assertEquals(stub.clients,1);
+});
+Deno.test("club admin cannot preview a team outside their club",async()=>{
+  const stub=clubAdminStub({teamClub:"33333333-3333-4333-8333-333333333333",clubAllowed:false});
+  const result=await authorizePreviewTeam({ ...stub,url:"synthetic",anonKey:"synthetic",authHeader:"Bearer fixture",teamId:TEAM,packageScopeType:"team",packageClubId:null});
+  assertEquals(result,{ok:false,status:403,code:"TEAM_ACCESS_DENIED"});
+  assertEquals(stub.calls,["rpc:is_team_admin:"+TEAM,"from:teams","rpc:can_manage_club_context:33333333-3333-4333-8333-333333333333"]);
+  assertEquals(stub.clients,1);
+});
+Deno.test("team-scoped club fallback fails closed when RLS cannot resolve the team",async()=>{
+  const stub=clubAdminStub({teamClub:null});
+  const result=await authorizePreviewTeam({ ...stub,url:"synthetic",anonKey:"synthetic",authHeader:"Bearer fixture",teamId:TEAM,packageScopeType:"team",packageClubId:null});
+  assertEquals(result,{ok:false,status:403,code:"TEAM_ACCESS_DENIED"});
+  assertEquals(stub.calls,["rpc:is_team_admin:"+TEAM,"from:teams"]);
 });
