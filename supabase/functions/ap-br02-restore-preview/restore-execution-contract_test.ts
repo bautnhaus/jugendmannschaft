@@ -155,7 +155,7 @@ Deno.test("RS05.2 valid allowlisted Newer-wins update is accepted", () => {
     decisions: [{ table: "players", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "p-1", fields: ["name", "notes"] }]
   });
   if (result.status !== "ready" || result.updateCount !== 1 ||
-      result.operations[0].fields.join(",") !== "name,notes") throw new Error(JSON.stringify(result));
+      (result.operations[0] as any).fields.join(",") !== "name,notes") throw new Error(JSON.stringify(result));
 });
 
 Deno.test("RS05.2 KEEP_CURRENT_SKIP_BACKUP is limited to insert-only identity conflicts", () => {
