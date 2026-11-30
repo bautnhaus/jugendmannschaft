@@ -36,9 +36,9 @@ DEV-Schema:
 
 Restore-Vorschlag:
 - INSERT-Projektion: id, team_id, name, sort_order, color; created_at aus DB-Default. team_id muss exakt das Zielteam sein.
-- UPDATE-Newer: name, sort_order, color nur nach fachlicher Konfliktprüfung. Die DB-Unique-Regel (team_id,name) muss vor jedem Update gegen andere Positionszeilen geprüft werden.
-- Konflikt bei gleicher ID aber anderem Namen/Unique-Kollision: keine automatische Überschreibung; Vorschauentscheidung erforderlich.
-- Vorläufig: INSERT-Kandidat, UPDATE-Kandidat mit Unique-Check.
+- UPDATE: **kein Newer-wins-Update**, da `positions` keinen belastbaren `updated_at`-Änderungsmarker besitzt. Bestehende Position behalten.
+- Konflikt bei gleicher ID oder Unique-Kollision `(team_id,name)`: melden und behalten; nicht umbenennen oder überschreiben.
+- Vorläufig: INSERT-Kandidat; UPDATE ausgeschlossen.
 
 ### 2.2 players
 
@@ -181,3 +181,17 @@ Die Tabelle ist eine technische Vorschlagsmatrix, keine Berechtigung für tatsä
 ## 7. Prüfgrenze
 
 Diese Matrix wurde aus DEV-Metadaten und Exportcode abgeleitet. Es wurden keine Fachdaten gelesen oder verändert. Keine SQL-Migration, kein RPC-Code, kein Edge-Deploy, kein Storage-Write, kein Restore und kein PROD-Deploy.
+
+
+## 8. Abgleich mit dem verbindlichen Restore-Mapping vom 25.11.2026 (RS05.9)
+
+Die erneute Prüfung von `docs/AP_BR02_RESTORE_MAPPING_READONLY_2026-11-25.md`, Abschnitt 8.2, korrigiert vier zu konservative bzw. widersprüchliche Annahmen dieser Matrix:
+
+1. **positions:** Das Mapping schließt Newer-wins ausdrücklich aus, weil kein `updated_at` vorhanden ist. Vorhandene Position behalten; Unique-Konflikt melden. INSERT bleibt Kandidat.
+2. **players.active:** Das Mapping sagt: `active` nicht restore-updaten, kein Deaktivieren/Reaktivieren bestehender Spieler. Beim INSERT muss der Backup-Snapshotwert erhalten bleiben; niemals den DB-Default `true` still verwenden. Damit ist `active=false` kein pauschaler Blocker für eine fehlende Spieler-ID.
+3. **trainings.status:** Das Mapping führt `status` ausdrücklich als Update-Kandidat nach Newer-wins. Der vorhandene Trainings-Trigger ist nur der `updated_at`-Trigger; eine matchday-artige Sperren-Reconciliation ist hier nicht dokumentiert. Statuswerte müssen dennoch strikt validiert werden.
+4. **matchdays.status:** Status-UPDATE bleibt gesperrt wegen des bestätigten Early-Reset-Reconciliation-Triggers. Beim INSERT soll der fachliche Snapshotstatus erhalten bleiben, nicht still auf `planned` normalisiert werden. Vor Apply bleibt zu prüfen, dass kein anderer Insert-Trigger/Constraint eine unerwartete Nebenwirkung auslöst.
+
+**seasons.is_active:** Das Mapping vom 25.11. fordert vor Insert Prüfung auf mehrere aktive Saisonwerte und Saisonabschluss-Auditdaten. Es legt aber keine automatische Konfliktregel oder generische Newer-wins-Freigabe fest. Deshalb bleibt Saison-UPDATE vorerst gesperrt; Insert nur nach Prüfung der Aktivitäts-/Auditlage.
+
+Diese Korrektur ersetzt die zuvor in Abschnitt 2/5 formulierten Annahmen zu diesen Feldern. Die FK-/Scope-Closure bleibt unverändert. Keine SQL-/DDL-/DML-Ausführung und keine Schreibfreigabe.
