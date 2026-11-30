@@ -12,7 +12,7 @@ const base = {
   confirmedPreviewFingerprint: "preview-fingerprint-0001"
 };
 
-Deno.test("RS05.1 parent rows are ordered before dependent rows", () => {
+Deno.test("RS05.1 deterministic table ordering is retained for safe core rows", () => {
   const result = buildRestoreExecutionPlan({
     ...base,
     decisions: [
@@ -22,12 +22,12 @@ Deno.test("RS05.1 parent rows are ordered before dependent rows", () => {
     ]
   });
   if (result.status !== "ready") throw new Error(JSON.stringify(result));
-  if (result.operations.map(x => x.table).join(",") !== "teams,players,matchday_players") {
+  if (result.operations.map(x => x.table).join(",") !== "teams,positions,players") {
     throw new Error("Unexpected table order");
   }
 });
 
-Deno.test("RS05.1 INSERT-only identity conflict is skipped, never overwritten", () => {
+Deno.test("RS05.3 trigger-sensitive matchday player conflict remains blocked pending review", () => {
   const result = buildRestoreExecutionPlan({
     ...base,
     decisions: [{
@@ -170,5 +170,36 @@ Deno.test("RS05.2 KEEP_CURRENT_SKIP_BACKUP is limited to insert-only identity co
   });
   if (wrongTable.status !== "blocked" || wrongReason.status !== "blocked") {
     throw new Error("Conflict resolution accepted outside its defined case");
+  }
+});
+
+Deno.test("RS05.3 team rows are context-only and cannot be inserted or updated", () => {
+  for (const operation of ["insert", "update_newer"]) {
+    const result = buildRestoreExecutionPlan({
+      ...base,
+      decisions: [{
+        table: "teams",
+        operation,
+        reason: operation === "update_newer" ? "BACKUP_STRICTLY_NEWER" : "MISSING_ALLOWED_ROW",
+        rowKey: "team-a",
+        fields: operation === "update_newer" ? ["name"] : undefined
+      }]
+    });
+    if (result.status !== "blocked" || result.reason !== "CONTEXT_TABLE_WRITE_FORBIDDEN") {
+      throw new Error("Team context write was not blocked: " + JSON.stringify(result));
+    }
+  }
+});
+
+Deno.test("RS05.3 actor-, audit- and trigger-sensitive tables fail closed", () => {
+  for (const table of ["training_trainers", "matchday_trainers", "training_suspensions", "team_season_closure_audit", "matchday_recommendation_runs"]) {
+    const result = buildRestoreExecutionPlan({
+      ...base,
+      allowedTables: [table],
+      decisions: [{ table, operation: "insert", rowKey: "synthetic-row" }]
+    });
+    if (result.status !== "blocked" || result.reason !== "TABLE_INSERT_NOT_SUPPORTED") {
+      throw new Error("Sensitive table was not blocked: " + table + " " + JSON.stringify(result));
+    }
   }
 });
