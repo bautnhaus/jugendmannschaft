@@ -461,3 +461,23 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Tabellen mit Trigger-, Audit-, Disziplin- oder User-ID-Semantik bleiben gesperrt. Selbst die Kernkandidaten (positions, players, seasons, training_series, trainings, matchdays) sind noch nicht endgültig freigegeben; vollständige Spalten-/Trigger-/Constraint-Matrix ist Voraussetzung.
 - Keine SQL-Datei/Migration erstellt oder ausgeführt, keine Edge Function geändert/deployed, keine DB-/Storage-Writes, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: offene Punkte im Design anhand vollständiger Tabellen-/Trigger-Matrix und Fingerprint-/Attempt-Semantik schließen. Danach Review durch Nutzer; SQL-Erstellung bleibt separat freigabepflichtig.
+
+ 
+## RS05.6 – DEV-Triggerprüfung der Restore-Kernkandidaten (30.11.2026)
+- Read-only Metadatenabfrage auf DEV-Projekt `pzazqvvoruqnqhcorbwx`: `pg_trigger`, `pg_class`, `pg_proc`, `pg_get_triggerdef`, `pg_get_functiondef`. Keine Datenzeilen gelesen/geändert.
+- Untersuchte Tabellen: alle 25 Tabellen aus dem Restore-Exportvertrag.
+- Triggerbefunde für die sechs Kernkandidaten:
+  - `positions`: kein benutzerdefinierter Trigger gefunden.
+  - `seasons`: nur BEFORE UPDATE `seasons_updated_at` → `set_updated_at()`; setzt `updated_at=now()`.
+  - `training_series`: kein benutzerdefinierter Trigger gefunden.
+  - `trainings`: nur BEFORE UPDATE `trainings_updated_at` → `set_updated_at()`; setzt `updated_at=now()`.
+  - `players`: BEFORE UPDATE `players_updated_at`; BEFORE UPDATE OF `team_id` `prevent_player_team_change`; BEFORE UPDATE OF `active` `protect_player_active_status`; BEFORE DELETE Recommendation-Cleanup. Der DELETE-Trigger ist durch Never-delete nicht auslösbar. UPDATE-Allowlist schließt `team_id` und `active` aus. Kein INSERT-Trigger gefunden.
+  - `matchdays`: BEFORE UPDATE `matchdays_updated_at`; AFTER UPDATE OF `status` `e05_reconcile_early_resets_on_matchday_status`. Der Status-Trigger storniert oder appliziert offene vorzeitige Sperrausgleiche bei Statuswechsel zu `cancelled` bzw. `done`; Status bleibt geschützt und ist nicht in der UPDATE-Allowlist. Kein INSERT-Trigger gefunden.
+- Zusätzliche relevante Befunde:
+  - `training_players`: INSERT/UPDATE-Trigger prüft, dass neu zugeordnete Spieler aktiv sind. Diese Tabelle bleibt gesperrt, bis fachliche Behandlung und FK-/Trigger-Interaktion separat freigegeben sind.
+  - `matchday_players`: BEFORE-Trigger prüft aktive Spieler und bestehende Sperren; AFTER-Trigger storniert vorzeitige Sperrausgleiche und erfüllt Vormerkungen inkl. Audit-Einträgen. Bestätigt die bestehende BLOCKED-Einstufung.
+  - `team_season_closure_audit`: BEFORE DELETE/UPDATE/TRUNCATE Statement-Trigger wirft immer Fehler (append-only).
+  - `matchday_attendance`: nur `updated_at`-Trigger bei UPDATE.
+  - `teams`: nur `updated_at`-Trigger bei UPDATE; bleibt dennoch Kontext-only.
+- Vorläufige Einschätzung (keine Schreibfreigabe): Die Kernkandidaten `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays` haben keine erkennbaren INSERT-Trigger mit Nebenwirkungen. UPDATE-Trigger sind bei den freigegebenen Feldern weitgehend kontrollierbar; `players.team_id/active` und `matchdays.status` bleiben ausgeschlossen. Das reicht allein noch nicht für die endgültige Freigabe: Constraints, RLS-/Policy-Semantik, FK-Teamclosure, NOT NULL/Defaults und die tatsächlichen RPC-INSERT-Spalten müssen im nächsten Schritt pro Tabelle zusammengeführt werden.
+- Keine DDL/DML, keine Daten-/Storage-Writes, keine Migration, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
