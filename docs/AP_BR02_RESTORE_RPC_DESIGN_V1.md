@@ -1,0 +1,206 @@
+# AP-BR02 – Transaktionaler Restore-RPC V1 (Design, kein SQL)
+
+- Stand: 30.11.2026
+- Branch: develop
+- Status: **Entwurf zur fachlich-technischen Prüfung**
+- Geltungsbereich: Restore V1, genau eine bestehende Mannschaft, Merge / Never-delete
+- PROD: unverändert
+- Datenbank/Storage: keine Writes in dieser Spezifikationsstufe
+
+## 1. Ziel und klare Abgrenzung
+
+Der Restore soll ein zuvor exportiertes KADAssist-Backup kontrolliert in genau den ausgewählten bestehenden Mannschaftskontext integrieren. Fehlende zulässige Datensätze dürfen ergänzt werden. Bestehende Datensätze dürfen nur nach der bereits definierten Newer-wins-Regel und ausschließlich für freigegebene Felder aktualisiert werden. Konflikte müssen vor der Ausführung sichtbar entschieden sein. Daten, die im Backup fehlen, werden niemals gelöscht.
+
+Diese Spezifikation beschreibt den späteren transaktionalen Schreibpfad. Sie implementiert noch keine RPC, Edge Function, Migration oder UI und führt keine Datenänderung aus.
+
+Nicht Teil von V1:
+- Plattform-Restore
+- Vereins-Restore mit mehreren Mannschaften
+- Anlage/Änderung/Löschung von Mannschaften
+- Auth-User, Profile, Teammitgliedschaften oder Rollen wiederherstellen
+- Storage-Dateien, Spielerbilder, Vereinswappen oder sonstige Assets schreiben
+- gesperrte Disziplin-, Audit-, Trainer- und Nominierungs-Tabellen importieren
+- SQL-/DDL-Ausführung oder PROD-Rollout
+
+## 2. Empfohlene Architektur
+
+**Ein authentifizierter Edge-Function-Endpunkt + genau ein transaktionaler Postgres-RPC-Aufruf.**
+
+1. Browser übermittelt das entschlüsselte Backup-Paket, die ausdrücklich gewählte Team-ID, die bestätigte Preview-Fingerprint und eine Attempt-ID an die Edge Function.
+2. Edge Function authentifiziert den JWT mit `auth.getUser()`. Rollen und Kontext werden ausschließlich aus den Datenbankfunktionen und dem JWT/RLS-Kontext ermittelt – nie aus Manifest-Rollen oder Client-Flags.
+3. Edge Function validiert Paketformat, Versionen, Kategorien, Größenlimits, Tabellen-/Spalten-Allowlist und Team-Closure. Das ist Vorprüfung, nicht die letzte Sicherheitsgrenze.
+4. Edge Function ruft die RPC **mit dem Nutzer-JWT** auf (nicht mit einem Service-Role-Client). Dadurch bleibt `auth.uid()` in PostgreSQL der authentifizierte Actor. Die RPC ist zusätzlich SECURITY DEFINER, um die eng begrenzten Tabellenoperationen kontrolliert auszuführen, prüft aber vor jedem Schreibpfad selbst `auth.uid()`, Team-/Vereinskontext und Berechtigung.
+5. Die RPC liest Zielbestand und prüft den Merge-Plan erneut innerhalb derselben Datenbanktransaktion. Sie vertraut weder dem Client-Plan noch einem vom Client gelieferten Feld-Allowlist-Array.
+6. Die RPC führt alle zulässigen Änderungen in derselben Transaktion aus und liefert einen strukturierten Ergebnisbericht zurück. Jeder unerwartete Fehler führt zum vollständigen Rollback.
+
+**Wichtig:** Die RPC darf nicht über einen Service-Role-Aufruf mit frei übergebener `actor_user_id` abgesichert werden. Ein solcher Parameter wäre keine vertrauenswürdige Identität. Falls die Supabase-Integration die Weitergabe des Nutzer-JWTs nicht zuverlässig gewährleistet, muss die Architektur vor SQL-Erstellung neu entschieden werden.
+
+## 3. RPC-Schnittstelle – logischer Vertrag
+
+Vorgeschlagener Name: `ap_br02_restore_team_v1`
+
+Eingabe (konzeptionell, noch keine SQL-Typen):
+- `p_team_id`: ausdrücklich ausgewähltes bestehendes Zielteam.
+- `p_package`: validierter Snapshot-Datenkörper; enthält Manifest-Metadaten und ausgewählte Tabellendaten, aber keine clientseitigen SQL-/Operationsanweisungen.
+- `p_confirmed_preview_fingerprint`: Fingerprint der vom Nutzer bestätigten Vorschau.
+- `p_attempt_id`: zufällige UUID für genau einen Restore-Versuch.
+- `p_expected_contract_version`: erwartete Restore-/Mapping-Vertragsversion.
+
+Nicht als Eingabe zulässig:
+- Actor-ID / Benutzer-ID als Berechtigungsquelle
+- Rollen, Vereinsmitgliedschaften oder Berechtigungsflags
+- freie Tabellennamen, SQL-Fragmente oder Select-Ausdrücke
+- clientdefinierte INSERT-/UPDATE-Operationen
+- clientdefinierte Feld-Allowlists
+- clientdefinierte Ziel-Team-Zuordnungen für einzelne Zeilen
+
+Die RPC bestimmt Actor über `auth.uid()`. Der Zielscope wird aus dem expliziten `p_team_id` und der serverseitig geprüften Mitgliedschaft/Kontextauswahl abgeleitet. Die Team-ID im Manifest muss zum Paket-Scope passen; bei Club-Paketen ist V1 nur zulässig, wenn das Manifest exakt eine Team-ID enthält und diese zum ausgewählten Team gehört. Plattform- und Mehrteam-Pakete werden abgelehnt.
+
+## 4. Berechtigungsprüfung und EXECUTE-Rechte
+
+- Edge Function verlangt Bearer-JWT und validiert ihn vor dem RPC-Aufruf.
+- RPC prüft `auth.uid()` auf NULL und lehnt anon/service-Kontexte ohne Actor ab.
+- Mannschaftsadmin: nur eigenes autorisiertes Team.
+- Vereinsadmin: nur bei bestätigtem Vereinskontext und wenn das Zielteam zum eigenen Verein gehört.
+- Superadmin: nur im ausdrücklich gewählten Team-/Vereinskontext; neutraler/globaler Kontext reicht nicht.
+- Keine Berechtigung aus `manifest.created_by`, Exporteur-Rolle, `scope_type` allein oder einem UI-Flag ableiten.
+- RPC soll SECURITY DEFINER mit festem, minimalem `search_path` erhalten. Alle Tabellen-/Funktionsnamen in der Implementierung schemaqualifizieren.
+- EXECUTE nur an `authenticated` vergeben, falls die Funktion jede Berechtigung selbst prüft. `PUBLIC` und `anon` ausdrücklich entziehen. Kein direkter Service-Role-Bypass als normaler App-Pfad.
+- Vor Implementierung muss der genaue bestehende Grant-/RPC-Stil in DEV geprüft werden. Keine Grant-Annahme ohne Metadatenprüfung.
+
+## 5. Paket- und Datenvalidierung
+
+Die RPC prüft erneut:
+- Package-Format `KADAssist-Backup-Package`, Package-Version 1 und Snapshot-Version 16 (oder eine ausdrücklich freigegebene spätere Version).
+- genau eine Team-ID in `manifest.scope.team_ids`, passend zu `p_team_id`.
+- erlaubte Kategorien und daraus serverseitig abgeleitete Tabellenmenge.
+- keine unbekannten Tabellen oder Felder; unbekannte Felder führen zu BLOCKED statt Ignorieren.
+- JSON-Objekte, Datentypen, UUIDs, Pflichtfelder, Zeilenlimits und Gesamt-Payload-Limit.
+- jede Zeile muss direkt oder über vollständige FK-Elternkette dem Zielteam angehören.
+- alle referenzierten Eltern müssen entweder im Paket enthalten und gültig sein oder im Zielbestand desselben Teams bereits existieren.
+- keine Umdeutung fremder Team-IDs in die Ziel-Team-ID.
+- Auth-/Actor-IDs werden nicht remappt. Für V1 werden Tabellen mit Actor-User-FKs gesperrt, solange keine sichere Zielidentitätsauflösung und klare fachliche Semantik existiert.
+
+Die Edge Function darf Vorvalidierung leisten; die RPC wiederholt alle sicherheitskritischen Prüfungen unabhängig. Eine Client-Prüfung zählt nie als Sicherheitsgrenze.
+
+## 6. Tabellen- und Feldpolitik V1
+
+### 6.1 Kontext-only
+- `teams`: ausschließlich Referenz-/Scope-Datensatz. Kein INSERT, UPDATE oder DELETE.
+
+### 6.2 Vorläufige Kernmenge für weitere Prüfung
+Die folgenden Tabellen sind Kandidaten, keine automatische Freigabe. Die endgültige Freigabe erfolgt erst nach vollständiger Constraint-/Trigger-/RLS-/Spaltenmatrix:
+- `positions`
+- `players`
+- `seasons`
+- `training_series`
+- `trainings`
+- `matchdays`
+
+Für INSERT gelten pro Tabelle feste Spaltenprojektionen. IDs dürfen nur übernommen werden, wenn die Same-scope-Identität und alle FK-Beziehungen validiert sind. Systemfelder wie `created_at` / `updated_at` werden nicht ungeprüft importiert; DB-Defaults und Trigger sollen sie setzen, sofern keine ausdrücklich dokumentierte historische Semantik dies erfordert.
+
+Für UPDATE gilt ausschließlich die serverseitige Feld-Allowlist des endgültig freigegebenen Mappings. Geschützt sind mindestens IDs, Team-/Club-Zuordnung, Aktivstatus, Statusfelder, Actor-Felder, Erstellungs-/Änderungsmetadaten und fachliche Zustandsfelder. UPDATE ist nur bei nachweislich neuerem Backup-Datensatz zulässig.
+
+### 6.3 Derzeit gesperrt
+- `matchday_players` wegen Trigger-Nebenwirkungen bei Sperren und Nominierungserinnerungen.
+- `training_behavior_events`, `training_suspensions`, `training_suspension_exceptions`, `matchday_early_suspension_resets`, `matchday_nomination_reminders` wegen Disziplin-/Status-/Actor-Semantik.
+- `team_season_closure_audit` wegen append-only-/Audit-Semantik.
+- `training_trainers`, `matchday_trainers` wegen `auth.users`-Referenzen.
+- `matchday_recommendation_runs`, `matchday_recommendation_players` als abgeleitete Zustände und wegen Actor-Referenzen.
+- `team_suspension_game_type_settings`, `team_suspension_game_types` bis Constraint-/Policy-/Fachlogik vollständig freigegeben ist.
+- `attendance`, `training_players`, `training_responses`, `player_positions`, `matchday_attendance` bleiben zunächst gesperrt, bis ihre INSERT-/UPDATE-/Trigger-/FK-Semantik in der vollständigen Matrix einzeln freigegeben ist. Der bisherige synthetische Contract allein reicht dafür nicht.
+- `files_images`: vollständig außerhalb dieser RPC; keine Storage-Writes und keine Aktualisierung von `photo_path` / `photo_data`.
+
+## 7. Konflikt- und Vorschau-Bindung
+
+Der bestätigte Preview-Fingerprint muss binden:
+- kanonisch normalisiertes Paket (inkl. Kategorien, Scope und ausgewählter Tabellen-/Zeileninhalte),
+- Ziel-Team-ID,
+- Restore-Mapping-/Contract-Version,
+- den bei Preview ermittelten Zielbestand bzw. dessen deterministischen Fingerprint.
+
+Vor dem ersten Write liest die RPC den relevanten Zielbestand erneut und berechnet den Fingerprint neu. Weicht er vom bestätigten Fingerprint ab, wird der Restore als `PREVIEW_STALE` vollständig abgebrochen. Damit werden Änderungen verhindert, die zwischen Vorschau und Bestätigung entstanden sind.
+
+Der Client sendet keine Einzelentscheidungen als Schreibbefehle. Die RPC berechnet INSERT / UPDATE_NEWER / KEEP / CONFLICT / BLOCKED erneut. Jede ungelöste Kollision, jede blockierte Zeile oder jede nicht auflösbare FK-Referenz beendet den gesamten Versuch vor dem ersten Write.
+
+`KEEP_CURRENT_SKIP_BACKUP` darf nur ein explizit bestätigtes Überspringen eines fachlich zulässigen Konflikts bedeuten. Es darf niemals ein UPDATE auslösen. Trigger-sensitive Tabellen bleiben unabhängig davon gesperrt.
+
+## 8. Transaktion, Reihenfolge und Rollback
+
+- Ein RPC-Aufruf entspricht genau einer Postgres-Transaktion.
+- Zuerst werden sämtliche Paket-, Scope-, Berechtigungs-, FK-, Constraint-, Trigger- und Konfliktprüfungen durchgeführt.
+- Danach werden alle Operationen in einer aus den tatsächlichen FK-Kanten topologisch abgeleiteten Reihenfolge ausgeführt.
+- Tabellen-/Spaltennamen stammen ausschließlich aus fest codierten CASE-Zweigen bzw. festen SQL-Anweisungen. Keine dynamischen Namen aus JSON.
+- Keine Teil-Commits, keine asynchronen Teiljobs, kein automatisches Chunking in mehrere Transaktionen.
+- Jeder unerwartete Constraint-, Trigger-, FK-, Unique-, Timeout- oder Schreibfehler führt zum vollständigen Rollback.
+- Keine Löschoperation: kein DELETE, TRUNCATE, Upsert mit implizitem Überschreiben und kein Cascading-Delete-Pfad.
+- Es wird kein Trigger deaktiviert oder umgangen.
+- Falls die Paketgröße nicht in eine einzelne sichere Transaktion passt, muss V1 den Restore ablehnen. Kein stiller Wechsel zu Teil-Commits.
+
+## 9. Idempotenz und Audit
+
+Dedizierte Attempt-/Audit-Tabelle ist erforderlich und benötigt eine spätere gesonderte SQL-Freigabe.
+
+Mindestens zu speichern:
+- `attempt_id` (UNIQUE)
+- `team_id`
+- `actor_user_id` aus `auth.uid()`
+- Paket-/Preview-Fingerprint
+- Contract-/Mapping-Version
+- Status (started/succeeded/failed)
+- Zähler INSERT/UPDATE/KEEP/SKIP/BLOCKED
+- Start-/Endzeit
+- Fehlercode ohne Backup-Personendaten oder vollständige Row-Payloads
+
+Regeln:
+- Dieselbe Attempt-ID darf niemals ein zweites Mal schreiben.
+- Gleiche ID mit abweichendem Team/Fingerprint wird abgelehnt.
+- Erfolgreicher Attempt liefert beim Retry nur den gespeicherten Ergebnisbericht zurück.
+- Fehlgeschlagene Transaktion hinterlässt keine teilweise geschriebenen Fachdaten. Ob ein Fehlversuch-Audit außerhalb der atomaren Fachdaten-Transaktion separat protokolliert werden kann, muss technisch sauber entworfen werden; kein autonomer Neben-Commit.
+- Auditdaten selbst sind append-only und dürfen nicht über den Restore importiert oder verändert werden.
+
+## 10. Ergebnisvertrag
+
+Erfolg:
+- `status: "succeeded"`
+- `attempt_id`, `team_id`, `contract_version`
+- Zähler je Aktion und Tabelle
+- `preview_fingerprint`
+- Zeitstempel
+- keine vollständigen personenbezogenen Row-Daten
+
+Abbruch:
+- `status: "blocked"` oder `"failed"`
+- stabiler maschinenlesbarer Fehlercode (z.B. `AUTH_REQUIRED`, `SCOPE_DENIED`, `PACKAGE_INVALID`, `PREVIEW_STALE`, `UNRESOLVED_CONFLICT`, `TABLE_NOT_ALLOWED`, `FK_SCOPE_INVALID`, `CONSTRAINT_VIOLATION`)
+- `write_count: 0`, sofern vor Commit abgebrochen wurde
+- keine partiellen Fachdatenänderungen
+
+## 11. Größen- und Laufzeitgrenzen
+
+Vor SQL-Entwurf festlegen:
+- maximale Request-Bytes und Zeilen pro Tabelle/Gesamtpaket
+- maximal zulässige Laufzeit der Edge Function und Postgres-Transaktion
+- Verhalten bei Überschreitung: vollständige Ablehnung, niemals Teil-Restore
+- keine Ausgabe kompletter Backup-Zeilen oder sensibler Inhalte in Logs
+
+Die bereits vorhandenen Preview-Limits (u.a. maximal 5.000 Zielzeilen pro Tabelle) dürfen nicht ungeprüft als sichere Write-Limits übernommen werden.
+
+## 12. Erforderliche Vorarbeiten vor SQL-Migration
+
+1. Vollständige Tabellenmatrix für alle 25 Tabellen finalisieren: Spalten, NOT NULL, Defaults, PK/Unique/FK, Checks, RLS/Policies, Trigger/Funktionen, Actor-FKs, Exportfelder.
+2. Kandidaten-Kernmenge Tabelle für Tabelle freigeben oder blockieren. Insbesondere prüfen, ob Inserts auf `players` / `positions` fachliche Nebenwirkungen auslösen.
+3. Alle Triggerfunktionen auf Seiteneffekte prüfen; Trigger nicht nur anhand Triggernamen einstufen.
+4. FK-Abhängigkeiten topologisch sortieren und nullable/deferrable FKs dokumentieren.
+5. Hash-/Fingerprint-Kanonisierung festlegen und Preview-Endpunkt so erweitern, dass derselbe Fingerprint beim Apply zuverlässig neu berechnet werden kann.
+6. Attempt-/Audit-Tabellenstruktur entwerfen.
+7. SECURITY DEFINER / `auth.uid()` / EXECUTE-Grants und `search_path` anhand DEV-Konventionen gegenprüfen.
+8. Synthetische Tests: Fremdteam, Club-Kontext, Superadmin ohne Kontext, Paket-Manipulation, Feldmanipulation, stale preview, duplicate attempt, Replay, FK-/Unique-/Check-Fehler, Triggerfehler, Rollback nach mehreren erfolgreichen Voroperationen.
+9. Isolierter DEV-Test mit synthetischen Datensätzen und Nachweis, dass nach einem provozierten Fehler keinerlei Teiländerung bestehen bleibt.
+
+## 13. Freigabepunkte
+
+- Diese Datei ist nur ein Designentwurf.
+- Der nächste Schritt ist Review und Vervollständigung der offenen Tabellen-/Trigger-Matrix sowie der Fingerprint- und Attempt-Details.
+- Eine SQL-Datei/Migration wird erst nach gesonderter ausdrücklicher Freigabe erstellt.
+- Migration ausführen, Edge Function deployen, reale DEV-Restores und PROD-Rollout benötigen jeweils eigene Freigabe.
+- Bis dahin: kein SQL/DDL/DML, keine Storage-Writes, kein Restore, kein PROD-Deploy.
