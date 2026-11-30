@@ -204,3 +204,22 @@ Die bereits vorhandenen Preview-Limits (u.a. maximal 5.000 Zielzeilen pro Tabell
 - Eine SQL-Datei/Migration wird erst nach gesonderter ausdrücklicher Freigabe erstellt.
 - Migration ausführen, Edge Function deployen, reale DEV-Restores und PROD-Rollout benötigen jeweils eigene Freigabe.
 - Bis dahin: kein SQL/DDL/DML, keine Storage-Writes, kein Restore, kein PROD-Deploy.
+
+ 
+## 14. DEV-Triggerprüfung – Ergebnis RS05.6 (30.11.2026)
+
+Read-only gegen die tatsächlichen DEV-Triggerdefinitionen geprüft. Diese Ergebnisse präzisieren die Kandidatenmatrix, sind aber noch keine Schreibfreigabe.
+
+| Tabelle | Tatsächliche Trigger | Restore-Konsequenz |
+|---|---|---|
+| `positions` | Kein benutzerdefinierter Trigger | Kein Triggerhindernis erkennbar; Constraints/RLS/FK/Spalten noch vollständig zu prüfen |
+| `players` | `updated_at`; Schutz von `team_id` und `active`; DELETE-Cleanup für Empfehlungen | Never-delete vermeidet DELETE-Cleanup; Team-ID und Aktivstatus müssen unverändert bleiben |
+| `seasons` | `updated_at` bei UPDATE | Historische `updated_at` wird bei Update überschrieben; keine fachliche Nebenwirkung erkennbar |
+| `training_series` | Kein benutzerdefinierter Trigger | Kein Triggerhindernis erkennbar; Constraints/RLS/FK/Spalten noch vollständig zu prüfen |
+| `trainings` | `updated_at` bei UPDATE | Keine fachliche Nebenwirkung erkennbar |
+| `matchdays` | `updated_at`; Statuswechsel reconciled offene Early-Suspension-Resets | `status` bleibt strikt geschützt und außerhalb der UPDATE-Allowlist; keine Statusänderung beim Restore |
+| `training_players` | INSERT/UPDATE prüft aktiven Spieler | V1 zunächst blockiert |
+| `matchday_players` | Sperrprüfung, Early-Reset-Storno, Reminder-Erfüllung/Audit, Active-Player-Prüfung | V1 blockiert |
+| `team_season_closure_audit` | UPDATE/DELETE/TRUNCATE wird abgewiesen | V1 blockiert; append-only |
+
+Die sechs Kernkandidaten zeigen nach Triggerprüfung keine offensichtlichen INSERT-Nebenwirkungen. Dies ist ausdrücklich keine finale Freigabe. Vor einer ersten RPC-Implementierung müssen für jede Kandidatentabelle Constraints, Pflichtfelder, Defaults, RLS-/Policy-Wirkung, FK-Ancestry und genaue INSERT-/UPDATE-Projektionen zusammen geprüft werden. Der RPC-Entwurf darf keine Felder aus dem Backup ungeprüft durchreichen.
