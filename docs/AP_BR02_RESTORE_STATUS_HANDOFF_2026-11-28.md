@@ -522,3 +522,18 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Offener Punkt Teilkategorien: FK-/Scope-Closure erlaubt fehlende Parent-Kategorien nur, wenn jede konkrete FK-Referenz im bestehenden Zielteam auflösbar ist. Keine implizite NULL-Setzung und kein automatisches Umdeuten. Exportkategorie ≠ Apply-Allowlist.
 - Keine SQL-/DDL-/DML-Ausführung, keine Daten-/Storage-Writes, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: den bestehenden Pure-Operation-Contract und seine Tests gegen die nun korrigierte Mapping-Matrix prüfen; Abweichungen dokumentieren/korrigieren, weiterhin ohne Executor/SQL.
+
+ 
+## RS05.10 – Pure Operation-Contract an Mapping angeglichen (30.11.2026)
+- Codeprüfung ergab Drift zwischen dem verbindlichen Mapping 25.11. und den beiden pure helper Allowlists.
+- `src/backup/restore-operation-contract.js`:
+  - `positions` bleibt insert-only (bereits so modelliert).
+  - `seasons` aus `MUTABLE_FIELDS` entfernt: Saison-UPDATE bleibt gesperrt, bis Aktivitäts-/Auditregel geklärt ist.
+  - `trainings.status` in Newer-wins-Mutable-Felder aufgenommen, wie Mapping 8.2 es vorsieht.
+- `src/backup/restore-execution-contract.js`:
+  - parallele UPDATE-Allowlist identisch korrigiert: seasons entfernt, trainings.status ergänzt.
+  - matchdays.status bleibt geschützt; players.active bleibt geschützt.
+- Neue synthetische Regressionstests in `restore-execution-contract_test.ts`: positions update denied, seasons update denied, trainings.status allowed, matchdays.status denied.
+- Commits: planner `de78e0d4802b325e61fa5e4717f21b5c3b94db6d`; executor contract `ad3a10b2157c276ff517d173956e314b14826869`; tests `377dd249fc606625aa33852e90304630717d285d`.
+- CI Run `46520465206` und Deploy DEV Run `46520465236` für Executor-Contract-Commit `ad3a10b` wurden gestartet; finalen Status noch prüfen. Der letzte Test-Commit `377dd24` löst ggf. weitere Runs aus.
+- Keine Edge Function neu deployed; kein SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
