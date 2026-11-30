@@ -537,3 +537,12 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Commits: planner `de78e0d4802b325e61fa5e4717f21b5c3b94db6d`; executor contract `ad3a10b2157c276ff517d173956e314b14826869`; tests `377dd249fc606625aa33852e90304630717d285d`.
 - CI Run `46520465206` und Deploy DEV Run `46520465236` für Executor-Contract-Commit `ad3a10b` wurden gestartet; finalen Status noch prüfen. Der letzte Test-Commit `377dd24` löst ggf. weitere Runs aus.
 - Keine Edge Function neu deployed; kein SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+
+ 
+### RS05.10 – CI-Korrektur abgeschlossen (30.11.2026)
+- Erste Testausführung auf Commit `377dd24` zeigte 18 PASS / 3 FAIL. Die drei Fehler waren Test-Fixture-Probleme (Testtabellen nicht in der lokalen `allowedTables`-Liste; erwarteter Guard-Code für insert-only `positions` falsch), keine fehlgeschlagenen Implementierungsregeln.
+- Test-Fixtures korrigiert auf Commit `b191b8fe5cb580f6f1d7c7081db3bf7491b012db`.
+- GitHub Actions `AP-BR02 Preview Handler Check` Run `46520586066`: completed / success.
+- DEV-Webdeploy Run `46520586107`: completed / success.
+- Finaler Stand enthält nur Helper-/Test- und Dokumentationsänderungen; keine Restore-Apply-Funktion, kein Edge-Function-Deploy.
+- Kein SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
