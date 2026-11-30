@@ -44,9 +44,8 @@ const UNIQUE_FIELDS = Object.freeze({
 const MUTABLE_FIELDS = Object.freeze({
   teams:["name","recommended_squad_size","birth_cohorts","abbreviation"],
   players:["name","first_name","last_name","birth_year","preferred_foot","level","notes"],
-  seasons:["name","start_date","end_date","is_active"],
   training_series:["start_date","end_date","start_time","duration_minutes","weekdays","location","name"],
-  trainings:["training_date","name","start_time","duration_minutes","location","note","series_id","overrides","season_id"],
+  trainings:["training_date","name","start_time","duration_minutes","location","status","note","series_id","overrides","season_id"],
   matchdays:["match_date","name","opponent","location","notes","kickoff_time","duration_minutes","game_type","season_id"],
   matchday_attendance:["present"]
 });
