@@ -259,3 +259,63 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 ### RS05.3 – nächste konkrete Arbeit
 - Vor Erstellung einer SQL-Migration wird eine tabellenweise Matrix erstellt: Insert erlaubt ja/nein, Update-Felder, PK/Unique-Key, FK-Eltern, Pflichtfelder/Defaults, Check-Constraints, Trigger-/Nebenwirkungen, Scope-Feld, User-ID-Bezug und Entscheidung (freigegeben oder vorerst blockiert).
 - Erst nach dieser Matrix wird eine transaktionale RPC-Signatur samt minimalen Grants, Attempt-/Audit-Idempotenz und Rollback-Tests als SQL-Entwurf vorbereitet. Ausführung bleibt gesondert freigabepflichtig.
+
+## RS05.3 – Restore-Matrix, Schema-/Trigger-Audit (29.11.2026, DEV read-only)
+
+### Quellen und Prüfgrenze
+- Geprüft wurden `information_schema.columns`, Tabellen-Constraints/FKs sowie nicht-interne Trigger samt Triggerfunktionsdefinitionen im DEV-Projekt `pzazqvvoruqnqhcorbwx`.
+- Die Spalten-/Constraint-Abfrage lieferte bei der großen Ergebnismenge eine gekürzte Tool-Ausgabe. Daher ist diese Matrix eine belastbare Risikoeinstufung, aber noch keine vollständige Feld-für-Feld-Freigabe. Für jede Tabelle muss die vollständige PK-/Unique-/FK-/NOT NULL-/Default-Matrix in kleineren Abfragen nachgezogen werden.
+- Keine DDL-/DML-Änderung und keine Daten-/Storage-Schreiboperation.
+
+### Triggerbefunde mit unmittelbarer Restore-Relevanz
+| Tabelle | Trigger / Verhalten | Restore-Einstufung |
+|---|---|---|
+| `matchday_players` | BEFORE: aktive Spieler prüfen; Sperre für Spieltag blockiert Nominierung. AFTER: ausstehender vorzeitiger Sperrausgleich wird storniert; Nominierungserinnerung wird erfüllt und Audit geschrieben. | Vorerst BLOCKIERT. INSERT löst fachliche Aktionen aus und benötigt explizite Restore-Semantik/Actor-Kontext. |
+| `matchdays` | AFTER UPDATE des Status: offene vorzeitige Sperrausgleiche werden bei `cancelled` storniert bzw. bei `done` angewendet. | Status-UPDATE VORERST BLOCKIERT. Normale Inserts lösen diesen Trigger nicht aus; Updates dürfen Status nicht ändern. |
+| `players` | BEFORE UPDATE: Teamwechsel verboten; Aktivstatusänderung nur durch Teamadmin bzw. Superadmin im gewählten Kontext. | `team_id` und `active` geschützt. Andere Updates nur nach Feld-Allowlist und genauer Trigger-/Constraint-Prüfung. |
+| `training_players` | BEFORE INSERT/UPDATE: neue Zuordnung nur zu aktivem Spieler. | INSERT nur, wenn aktiver Zielspieler im gleichen Teamkontext verifiziert ist; zunächst bedingt freigeben. |
+| `team_season_closure_audit` | UPDATE/DELETE/TRUNCATE werden abgewiesen (append-only). | INSERT-only; UPDATE/DELETE/TRUNCATE dauerhaft ausgeschlossen. Audit-Actor/Quelle gesondert prüfen. |
+| `matchday_attendance` | BEFORE UPDATE setzt `updated_at`. | UPDATE nur für `present`; `updated_at` wird DB-seitig gesetzt und nicht aus Backup übernommen. |
+| `teams`, `players`, `seasons`, `trainings`, `matchdays` | BEFORE UPDATE setzt `updated_at`. | `updated_at` nicht aus Backup übernehmen; DB-Trigger soll den Wert erzeugen. |
+
+### Vorläufige Matrix für die 25 Tabellen
+| Tabelle | FK-/Abhängigkeitsbefund | Vorläufige Restore-Regel |
+|---|---|---|
+| `teams` | Team-Kontext-Wurzel; genaue Club-/Owner-Felder separat vollständig verifizieren. | BLOCKIERT als Insert/Update im Team-Scoped Restore; Zielteam ist bereits vorhanden und darf nicht neu angelegt/umgehängt werden. |
+| `positions` | Noch vollständige Scope-/Unique-Key-Prüfung erforderlich. | BLOCKIERT bis geklärt ist, ob globale Stammdaten oder teamgebundene Datensätze. |
+| `players` | Gehört zu Team; Update-Trigger schützt `team_id` und `active`. | INSERT nur mit Ziel-Team-ID serverseitig erzwungen; UPDATE nur freigegebene Profilfelder, niemals `team_id`/`active`. |
+| `player_positions` | Abhängig von `players` und `positions`. | INSERT-only, erst nach beiden Eltern; zunächst bedingt freigeben nach Unique-/Scope-Prüfung. |
+| `seasons` | Gehört zu Team; `updated_at`-Trigger. | INSERT für fehlende Saison möglich; UPDATE nur fachliche Stammdatenfelder, `team_id`/IDs/`updated_at` geschützt. |
+| `training_series` | Team-/Saisonbezug muss vollständig verifiziert werden. | Vorläufig BLOCKIERT bis FK- und Unique-Matrix vollständig ist. |
+| `trainings` | FK zu `teams`, optional `seasons` und `training_series`; `updated_at`-Trigger. | INSERT nach Team/Saison/Serie; UPDATE nur Inhaltsfelder, IDs/Team/`updated_at` geschützt. |
+| `attendance` | Zusammengesetzter PK `(training_id, player_id)`; FK zu Trainings und Spielern. | INSERT-only, nach Training und Spieler; kein Überschreiben vorhandener Anwesenheit. |
+| `training_players` | Zusammengesetzter PK; FK zu Training/Spieler; Trigger prüft aktiven Spieler. | INSERT-only, bedingt nach Training/Spieler und Aktivitätsprüfung. |
+| `training_trainers` | Zusammengesetzter PK; FK zu Training und `auth.users`. | VORERST BLOCKIERT: User-ID darf nicht ungeprüft aus Backup übernommen werden; Identitätszuordnung fehlt. |
+| `training_responses` | Abhängigkeiten und Actor-/User-Felder vollständig nachziehen. | VORERST BLOCKIERT bis User-ID-/FK-Zuordnung geklärt. |
+| `matchdays` | Team-/Saisonbezug; `updated_at`; Status-Trigger bei UPDATE. | INSERT nach Team/Saison; UPDATE ohne Statusänderung, Statusfeld geschützt. |
+| `matchday_players` | FK zu Spieltag/Spieler; mehrere fachliche Trigger mit Nebenwirkungen. | VORERST BLOCKIERT, bis kontrollierte Restore-Strategie für Sperren/Reminder/Audit festgelegt ist. |
+| `matchday_attendance` | Zusammengesetzter PK; FK zu Spieltag/Spieler; `updated_at`-Trigger. | INSERT-only; UPDATE nur `present`; `updated_at` DB-seitig. |
+| `matchday_trainers` | User-ID-Bezug zu `auth.users` zu prüfen. | VORERST BLOCKIERT bis User-ID-Mapping geklärt. |
+| `matchday_recommendation_runs` | Empfehlungsläufe sind abgeleitete Daten; Player-Detailtabelle abhängig. | VORERST BLOCKIERT (keine Übernahme abgeleiteter Laufzustände ohne eigene Semantik). |
+| `matchday_recommendation_players` | Abhängig von Empfehlungslauf und Spieler. | VORERST BLOCKIERT; erst nach Entscheidung zur Übernahme abgeleiteter Empfehlungen. |
+| `team_season_closure_audit` | Append-only Trigger. | INSERT-only, nur wenn Audit-Actor und referenzierte Saison sicher auflösbar; sonst blockieren. |
+| `training_behavior_events` | Abhängigkeit zu Team/Spieler/User und Disziplinlogik vollständig nachziehen. | VORERST BLOCKIERT bis Actor-/Event-Integrität geprüft ist. |
+| `training_suspensions` | FK zu Spieler und `training_behavior_events`; Status-/Metadaten-Checks. | VORERST BLOCKIERT; nicht als gewöhnliche Stammdaten behandeln. |
+| `training_suspension_exceptions` | FK zu Sperre; Widerrufsmetadaten-Checks. | VORERST BLOCKIERT; erst nach Sperren und mit fachlicher Zustandsprüfung. |
+| `matchday_early_suspension_resets` | Referenzen zu Spieler/Spieltag/Saison und Actor; Status-Checks. | VORERST BLOCKIERT; Trigger-/Actor-/Status-Semantik erfordert eigenen Restore-Pfad. |
+| `matchday_nomination_reminders` | Referenzen zu Team/Spieler/Spieltag und Actor; Fulfillment-Audit durch Nominierungstrigger. | VORERST BLOCKIERT; Reminder-Status darf nicht versehentlich durch nachgelagerte Nominierungen verändert werden. |
+| `team_suspension_game_type_settings` | Scope-/Unique-Key/Defaults vollständig nachziehen. | VORERST BLOCKIERT bis Constraint- und Scope-Prüfung vollständig. |
+| `team_suspension_game_types` | Scope-/Unique-Key/Defaults vollständig nachziehen. | VORERST BLOCKIERT bis Constraint- und Scope-Prüfung vollständig. |
+
+### Korrektur am bisherigen Execution Contract
+- Die bisherige feste Tabellenreihenfolge und die UPDATE-Allowlist sind nur synthetische Vorarbeiten und ausdrücklich NICHT als DB-freigegeben zu betrachten.
+- Insbesondere `matchday_players` darf nicht einfach als INSERT-only freigegeben werden: die Trigger führen echte Disziplin-/Reminder-Zustandsänderungen aus. Bis zu einer kontrollierten Strategie bleibt die Tabelle für Restore blockiert.
+- `matchday_attendance` hat in der DB einen `updated_at`-Trigger; der bisherige Contract muss sicherstellen, dass `updated_at` nicht aus dem Backup übernommen wird.
+- Die finale Insert-Reihenfolge muss aus vollständigen FK-Kanten topologisch ermittelt werden; keine Reihenfolge wird allein aus Tabellenbezeichnungen abgeleitet.
+
+### Nächste Prüfschritte
+1. Vollständige PK-/Unique-/FK-/NOT NULL-/Default-Matrix in kleinen, pro Tabelle begrenzten SELECT-Abfragen exportieren.
+2. RLS-Policies, FK auf `auth.users`, Trigger und CHECK-Constraints für alle 25 Tabellen vollständig ergänzen.
+3. Backup-Exportformat gegen tatsächliche Spalten abgleichen (insbesondere neue/fehlende Felder und IDs).
+4. Erst danach Execution Contract und Tabellen-Allowlist anpassen; danach neue synthetische Tests.
+5. SQL/RPC-Entwurf bleibt gesonderter Schritt mit separater Freigabe; keine Ausführung ohne explizite Zustimmung.
