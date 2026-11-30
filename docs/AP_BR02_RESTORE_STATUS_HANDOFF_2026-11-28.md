@@ -481,3 +481,19 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
   - `teams`: nur `updated_at`-Trigger bei UPDATE; bleibt dennoch Kontext-only.
 - Vorläufige Einschätzung (keine Schreibfreigabe): Die Kernkandidaten `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays` haben keine erkennbaren INSERT-Trigger mit Nebenwirkungen. UPDATE-Trigger sind bei den freigegebenen Feldern weitgehend kontrollierbar; `players.team_id/active` und `matchdays.status` bleiben ausgeschlossen. Das reicht allein noch nicht für die endgültige Freigabe: Constraints, RLS-/Policy-Semantik, FK-Teamclosure, NOT NULL/Defaults und die tatsächlichen RPC-INSERT-Spalten müssen im nächsten Schritt pro Tabelle zusammengeführt werden.
 - Keine DDL/DML, keine Daten-/Storage-Writes, keine Migration, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
+
+ 
+## RS05.7 – Kernmatrix V1 erstellt (30.11.2026)
+- Neue Datei: `docs/AP_BR02_RESTORE_CORE_TABLE_MATRIX_V1.md` (Commit `0f7c6858ed13d6af9553c0d48182184452b9ec68`).
+- Matrix basiert auf DEV-Metadaten (Spalten, NULL/Defaults, PK/Unique/FK/Checks, Trigger, RLS-Policies) und den festen Select-Projektionen des aktiven `create-backup-package`-Exports.
+- Sechs Kandidaten detailliert dokumentiert: `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`.
+- Neue wichtige Blockierbedingungen:
+  - `players.active=false`: darf nicht durch DB-Default `true` still als aktiver Spieler wiederhergestellt werden; vorerst blockieren, bis Fachregel entschieden ist.
+  - `trainings.status` und `matchdays.status`: Status wird nicht aus Backup übernommen. Fehlende Datensätze mit historischem Status ungleich `planned` blockieren; Statusänderungen könnten fachliche Historie bzw. Sperrlogik verändern.
+  - `seasons.is_active`: fachlicher Aktivstatus, bei Konflikten explizite Entscheidung und Newer-wins erforderlich.
+  - `positions` und `seasons`: zusätzliche Unique-Constraints auf `(team_id,name)` müssen unabhängig von UUID-Kollisionen berücksichtigt werden.
+  - `trainings`: `season_id` und `series_id` müssen auf Eltern desselben Zielteams zeigen; fehlende Eltern blockieren statt Team-ID/Referenz umzuschreiben.
+  - `players.photo_data/photo_path`: weiterhin außerhalb DB-Restore; Assets separat.
+- RLS-Policies zeigen unterschiedliche Rollenschranken; insbesondere ist `training_series`/ `trainings` Policy-Check auf `is_team_member` keine ausreichende Autorisierung für eine privilegierte Restore-RPC. RPC muss Actor, Teamkontext und explizite Restore-Berechtigung unabhängig prüfen.
+- Die Matrix ist eine technische Prüfbasis und keine Schreibfreigabe. Keine SQL-/DDL-/DML-Ausführung, keine Daten-/Storage-Writes, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: die offenen fachlichen Blockierregeln (inaktive Spieler, historische Trainings-/Spieltag-Status, Saisonaktivität) in den bestehenden Produktentscheidungen/Backup-Regeln abgleichen und anschließend die serverseitige FK-/Scope-Closure für ausgewählte Kategorien präzisieren. SQL-Entwurf bleibt separat freigabepflichtig.
