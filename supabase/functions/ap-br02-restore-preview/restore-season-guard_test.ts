@@ -4,9 +4,10 @@ const season = (id: string, is_active = false, name = id) => ({
   id, team_id: "team-a", name, is_active
 });
 const audit = (season_id: string) => ({ season_id });
+const check = (input: Record<string, unknown>) => evaluateSeasonRestore({ targetTeamId: "team-a", ...input });
 
 Deno.test("RS05.12 inactive season can be inserted without closure audit", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-old")],
     targetSeasons: []
   });
@@ -14,7 +15,7 @@ Deno.test("RS05.12 inactive season can be inserted without closure audit", () =>
 });
 
 Deno.test("RS05.12 active season can be inserted when target has no active season", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-active", true)],
     targetSeasons: []
   });
@@ -22,7 +23,7 @@ Deno.test("RS05.12 active season can be inserted when target has no active seaso
 });
 
 Deno.test("RS05.12 active backup season is blocked when target already has another active season", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-backup", true)],
     targetSeasons: [season("s-target", true)]
   });
@@ -30,14 +31,14 @@ Deno.test("RS05.12 active backup season is blocked when target already has anoth
 });
 
 Deno.test("RS05.12 multiple active seasons in backup are blocked", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s1", true), season("s2", true)]
   });
   if (result.status !== "blocked" || result.reason !== "BACKUP_MULTIPLE_ACTIVE_SEASONS") throw new Error(JSON.stringify(result));
 });
 
 Deno.test("RS05.12 multiple active seasons in target are blocked", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s1")],
     targetSeasons: [season("t1", true), season("t2", true)]
   });
@@ -45,7 +46,7 @@ Deno.test("RS05.12 multiple active seasons in target are blocked", () => {
 });
 
 Deno.test("RS05.12 season with backup closure audit is not restorable", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-closed")],
     backupClosureAudit: [audit("s-closed")]
   });
@@ -53,7 +54,7 @@ Deno.test("RS05.12 season with backup closure audit is not restorable", () => {
 });
 
 Deno.test("RS05.12 active season with backup closure audit is inconsistent and blocked", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-closed", true)],
     backupClosureAudit: [audit("s-closed")]
   });
@@ -61,7 +62,7 @@ Deno.test("RS05.12 active season with backup closure audit is inconsistent and b
 });
 
 Deno.test("RS05.12 existing season is kept and never updated", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-existing", false, "Changed name")],
     targetSeasons: [season("s-existing", false, "Original name")]
   });
@@ -69,7 +70,7 @@ Deno.test("RS05.12 existing season is kept and never updated", () => {
 });
 
 Deno.test("RS05.12 same-team season name collision is surfaced, not renamed", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s-new", false, "2026/2027")],
     targetSeasons: [season("s-existing", false, "2026/2027")]
   });
@@ -77,7 +78,7 @@ Deno.test("RS05.12 same-team season name collision is surfaced, not renamed", ()
 });
 
 Deno.test("RS05.12 partial backup without season_history creates no seasons", () => {
-  const result = evaluateSeasonRestore({
+  const result = check({
     backupSeasons: [season("s1", true)],
     targetSeasons: [],
     seasonHistorySelected: false
@@ -86,6 +87,14 @@ Deno.test("RS05.12 partial backup without season_history creates no seasons", ()
 });
 
 Deno.test("RS05.12 invalid input fails closed", () => {
-  const result = evaluateSeasonRestore({ backupSeasons: [{ id: "s1", team_id: "team-a", name: "x", is_active: "true" as any }] });
+  const result = check({ backupSeasons: [{ id: "s1", team_id: "team-a", name: "x", is_active: "true" as any }] });
   if (result.status !== "blocked" || result.reason !== "SEASON_ROW_INVALID") throw new Error(JSON.stringify(result));
+});
+
+
+Deno.test("RS05.12 foreign-team season rows are rejected", () => {
+  const result = check({
+    backupSeasons: [{ ...season("foreign"), team_id: "team-b" }]
+  });
+  if (result.status !== "blocked" || result.reason !== "SEASON_TEAM_SCOPE_MISMATCH") throw new Error(JSON.stringify(result));
 });
