@@ -5,7 +5,7 @@ import {
 } from "../../../src/backup/restore-execution-contract.js";
 
 const base = {
-  allowedTables: ["teams", "players", "matchdays", "matchday_players"],
+  allowedTables: ["teams", "positions", "players", "matchdays", "matchday_players"],
   scopeTeamId: "team-a",
   targetTeamId: "team-a",
   previewFingerprint: "preview-fingerprint-0001",
@@ -138,7 +138,7 @@ Deno.test("RS05.2 INSERT-only tables cannot receive UPDATE decisions", () => {
     ...base,
     decisions: [{ table: "matchday_players", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "md-1|p-1", fields: ["team_number"] }]
   });
-  if (result.status !== "blocked" || result.reason !== "UPDATE_FOR_INSERT_ONLY_TABLE") throw new Error(JSON.stringify(result));
+  if (result.status !== "blocked" || result.reason !== "TABLE_REQUIRES_SEPARATE_TRIGGER_REVIEW") throw new Error(JSON.stringify(result));
 });
 
 Deno.test("RS05.2 UPDATE requires the exact Newer-wins reason", () => {
