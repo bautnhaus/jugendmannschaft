@@ -75,10 +75,11 @@ DEV-Schema:
 
 Restore-Vorschlag:
 - INSERT-Projektion: id, team_id, name, start_date, end_date, is_active; Zeitstempel DB-default.
-- UPDATE-Newer: name, start_date, end_date, is_active; team_id/id/created_at/updated_at geschützt.
-- Unique-Kollision (team_id,name) muss unabhängig von ID erkannt werden.
-- Fachlicher Hinweis: is_active ist ein fachlicher Aktivstatus und kann die aktuell aktive Saison verändern. Deshalb nur nach expliziter Konfliktauflösung und Newer-wins, nicht als unkritisches Feld behandeln.
-- Vorläufig: INSERT-Kandidat, UPDATE mit expliziter Konfliktanzeige.
+- UPDATE: vollständig gesperrt. Insbesondere `is_active` darf weder automatisch noch per generischem Newer-wins geändert werden.
+- INSERT: nur nach der unten definierten Saison-Konsistenzprüfung. Unique-Kollision `(team_id,name)` muss unabhängig von ID erkannt werden.
+- Eine Saison mit Abschluss-Audit muss `is_active=false` haben. Eine Saison mit `is_active=true` darf nicht eingefügt werden, wenn im Zielteam bereits eine aktive Saison existiert.
+- Mehr als eine aktive Saison im Paket oder Zielbestand, widersprüchlicher Aktivstatus/Audit oder eine Abschluss-Audit-Zeile im Paket führt für die Saisonübernahme zu BLOCKED. Das Audit selbst bleibt in V1 nicht importierbar.
+- Vorläufig: INSERT-Kandidat nur nach bestandener Saison-Konsistenzprüfung; UPDATE ausgeschlossen.
 
 ### 2.4 training_series
 
@@ -161,7 +162,7 @@ player_positions ist nicht Teil dieser sechs Kandidaten und bleibt gesperrt. Kei
 |---|---|---|---|
 | positions | Kandidat | name, sort_order, color | Unique-Kollision (team_id,name) blockiert bis Konfliktentscheidung |
 | players | Bedingt | Profilfelder ohne active | Backup active=false blockiert; Fotos ausgeschlossen |
-| seasons | Kandidat | name,start_date,end_date,is_active | Unique-Kollision; is_active Konfliktentscheidung erforderlich |
+| seasons | Bedingt nach Saison-Konsistenzprüfung | Nein | Keine Aktivstatus-Updates; höchstens eine aktive Saison; Audit muss zu is_active=false passen; Audit-Import selbst bleibt gesperrt |
 | training_series | Kandidat | Serienfelder | Datums-/Dauer-/Wochentag-Checks |
 | trainings | Bedingt | Inhaltsfelder ohne status | FK-Eltern prüfen; Status ungleich planned blockiert bei fehlendem Zielrecord |
 | matchdays | Bedingt | Inhaltsfelder ohne status | FK-Eltern prüfen; Status ungleich planned blockiert bei fehlendem Zielrecord |
@@ -195,3 +196,36 @@ Die erneute Prüfung von `docs/AP_BR02_RESTORE_MAPPING_READONLY_2026-11-25.md`, 
 **seasons.is_active:** Das Mapping vom 25.11. fordert vor Insert Prüfung auf mehrere aktive Saisonwerte und Saisonabschluss-Auditdaten. Es legt aber keine automatische Konfliktregel oder generische Newer-wins-Freigabe fest. Deshalb bleibt Saison-UPDATE vorerst gesperrt; Insert nur nach Prüfung der Aktivitäts-/Auditlage.
 
 Diese Korrektur ersetzt die zuvor in Abschnitt 2/5 formulierten Annahmen zu diesen Feldern. Die FK-/Scope-Closure bleibt unverändert. Keine SQL-/DDL-/DML-Ausführung und keine Schreibfreigabe.
+
+
+## 9. Saison-Konsistenzregel RS05.11 (30.11.2026)
+
+### 9.1 Belegte fachliche Grundlage
+Die vorhandene Migration `20261114220000_e05_prod_paket_07_controlled_season_closure.sql` definiert `close_team_season` wie folgt:
+1. Nur eine aktuell aktive Saison kann abgeschlossen werden.
+2. Offene Sperren dieser Saison werden auf `expired` gesetzt und in der Sperren-Audit-Historie protokolliert.
+3. Die Saison wird auf `is_active=false` gesetzt.
+4. Danach wird genau ein Datensatz in `team_season_closure_audit` angelegt.
+5. Die Audit-Tabelle ist append-only; `season_id` ist UNIQUE und FK mit ON DELETE RESTRICT.
+
+Daraus folgt: `is_active` und Abschluss-Audit bilden einen zusammengehörigen fachlichen Zustand. Ein Restore darf sie nicht unabhängig voneinander verändern.
+
+### 9.2 Verbindliche V1-Preflight-Regeln für seasons
+- **Keine UPDATE-Operationen** auf `seasons` in V1 – auch nicht für `name`, Datumsfelder oder `is_active`. Ein vorhandener Saison-Datensatz bleibt unverändert; abweichende Backup-Werte werden als Konflikt/KEEP CURRENT angezeigt.
+- **INSERT einer inaktiven Saison:** nur zulässig, wenn im Backup kein Abschluss-Audit-Datensatz für diese Saison enthalten ist oder die Audit-Zeile nicht Teil des ausgewählten Pakets ist. Falls das Paket die zugehörige Abschluss-Audit-Zeile enthält, muss die Saisonübernahme für V1 blockieren, weil das Audit selbst nicht importiert wird und sonst die Abschluss-Historie unvollständig wäre.
+- **INSERT einer aktiven Saison:** nur zulässig, wenn im Backup höchstens eine aktive Saison für das Zielteam enthalten ist, im aktuellen Zielbestand keine aktive Saison existiert und keine Abschluss-Audit-Zeile für diese Saison im Zielbestand existiert.
+- **Audit-/Status-Widerspruch:** `is_active=true` bei vorhandenem Abschluss-Audit ist BLOCKED. `is_active=false` ohne Audit bleibt zulässig, weil das Schema/Altbestand diesen Zustand nicht ausschließt; keine Audit-Zeile wird erfunden.
+- **Mehrfachaktivität:** Wenn Backup oder Zielbestand mehr als eine aktive Saison enthält, wird die Saisonübernahme vollständig blockiert. Keine automatische Deaktivierung einer bestehenden Saison und keine automatische Auswahl einer "richtigen" aktiven Saison.
+- **Unique-Kollision `(team_id,name)`:** Konflikt melden; keine automatische Umbenennung. Eine gleiche ID mit abweichenden Werten bleibt ebenfalls unverändert.
+- **Teilbackup ohne Kategorie `season_history`:** Es werden keine Saisons eingefügt. Trainings/Spieltage dürfen eine nicht mitgelieferte Saisonreferenz nur dann behalten, wenn die ID bereits im Zielteam existiert (FK-/Scope-Closure).
+- **Nie** offene Sperren, Saisonabschluss-Audits oder Actor-Referenzen aus einer Saisonzeile ableiten. Die Disziplin-/Auditdaten bleiben separat gesperrt.
+
+### 9.3 Konsequenz für die Vorschau
+Die Vorschau soll pro Saison mindestens anzeigen:
+- Backup-Status (aktiv/inaktiv)
+- Zielbestand: Anzahl aktiver Saisons
+- vorhandenes Abschluss-Audit (ja/nein; keine sensiblen Actor-Daten)
+- Entscheidung: INSERT zulässig / unverändert behalten / Konflikt / BLOCKED
+- verständlichen Grund, insbesondere "aktive Saison existiert bereits", "Abschluss-Audit nicht Bestandteil des Restore-V1" oder "Saisonstatus widerspricht Abschluss-Audit".
+
+Diese Regeln sind eine konservative Restore-V1-Sicherheitsregel, keine Änderung der normalen Saisonverwaltung. Sie müssen als eigener Preflight-Guard serverseitig umgesetzt und synthetisch getestet werden. Bis dahin bleibt `seasons` ein bedingter INSERT-Kandidat, keine Apply-Freigabe.
