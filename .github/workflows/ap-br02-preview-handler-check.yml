@@ -8,6 +8,7 @@ on:
       - "src/backup/restore-preview-contract.js"
       - "src/backup/restore-planner.js"
       - "src/backup/restore-execution-contract.js"
+      - "src/backup/restore-season-guard.js"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   pull_request:
     branches: [develop]
@@ -35,5 +36,7 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-planner_test.ts
       - name: Test synthetic restore execution contract (no writes)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-execution-contract_test.ts
+      - name: Test synthetic season restore consistency guard (no writes)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-season-guard_test.ts
       - name: Run synthetic authorization gate tests (no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-auth_test.ts
