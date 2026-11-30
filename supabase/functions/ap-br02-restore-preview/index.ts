@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
     const backup = snapshotData;
     const plan = buildMergePreview(backup, current, selectedTables);
     const seasonHistorySelected = (body.manifest.categories as string[]).includes("season_history");
-    const seasonGuard = evaluateSeasonRestore({
+    const seasonGuard: any = (evaluateSeasonRestore as any)({
       backupSeasons: seasonHistorySelected ? (snapshotData.seasons || []) : [],
       targetSeasons: seasonHistorySelected ? (current.seasons || []) : [],
       backupClosureAudit: seasonHistorySelected ? (snapshotData.team_season_closure_audit || []) : [],
@@ -161,7 +161,7 @@ Deno.serve(async (req: Request) => {
       seasonHistorySelected,
       targetTeamId: scope.scope_id,
     });
-    const seasonTable = plan.tables.find((table: any) => table.table === "seasons");
+    const seasonTable: any = plan.tables.find((table: any) => table.table === "seasons");
     if (seasonTable && seasonHistorySelected && seasonGuard.status === "ready") {
       const decisions = new Map((seasonGuard.decisions || []).map((item: any) => [item.seasonId, item]));
       seasonTable.add = 0;
