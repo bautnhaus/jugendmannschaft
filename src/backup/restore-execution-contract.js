@@ -19,8 +19,8 @@ export const EXECUTION_STATUS = Object.freeze({
   BLOCKED: "blocked"
 });
 
-// Parent records precede dependent records. This is a deterministic order,
-// not permission to bypass foreign-key or business-rule validation.
+// Ordering is retained only for deterministic presentation. It is NOT a DB write
+// order or permission to bypass FK/trigger/business-rule validation.
 export const RESTORE_TABLE_ORDER = Object.freeze([
   "teams",
   "positions",
@@ -50,6 +50,22 @@ export const RESTORE_TABLE_ORDER = Object.freeze([
 ]);
 
 const TABLE_ORDER = new Map(RESTORE_TABLE_ORDER.map((name, index) => [name, index]));
+
+// V1 fail-closed write policy. Teams are context-only. Tables with actor,
+// audit, discipline, recommendation, or known trigger side effects remain blocked
+// until their complete DB trigger/FK behavior has a separately reviewed contract.
+const CONTEXT_ONLY_TABLES = new Set(["teams"]);
+const EXECUTION_BLOCKED_TABLES = new Set([
+  "matchday_players", "training_behavior_events", "training_suspensions",
+  "training_suspension_exceptions", "matchday_early_suspension_resets",
+  "matchday_nomination_reminders", "team_suspension_game_type_settings",
+  "team_suspension_game_types", "team_season_closure_audit",
+  "matchday_recommendation_runs", "matchday_recommendation_players",
+  "training_trainers", "matchday_trainers"
+]);
+const INSERT_ALLOWED_TABLES = new Set([
+  "positions", "players", "seasons", "training_series", "trainings", "matchdays"
+]);
 const ALLOWED_ACTIONS = new Set(Object.values(EXECUTION_ACTION));
 
 const INSERT_ONLY_TABLES = new Set([
@@ -63,7 +79,6 @@ const INSERT_ONLY_TABLES = new Set([
 // Must remain aligned with restore-operation-contract.js MUTABLE_FIELDS.
 // This second server-side allowlist is intentional defense in depth.
 const UPDATE_FIELD_ALLOWLIST = Object.freeze({
-  teams: ["name", "recommended_squad_size", "birth_cohorts", "abbreviation"],
   players: ["name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes"],
   seasons: ["name", "start_date", "end_date", "is_active"],
   training_series: ["start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name"],
@@ -133,6 +148,7 @@ export function buildRestoreExecutionPlan({
 
     if (operation === "conflict" && resolution === "KEEP_CURRENT_SKIP_BACKUP") {
       if (!INSERT_ONLY_TABLES.has(table) || reason !== "INSERT_ONLY_IDENTITY_COLLISION") return fail("CONFLICT_RESOLUTION_NOT_ALLOWED", { table, rowKey, reason });
+      if (EXECUTION_BLOCKED_TABLES.has(table)) return fail("TABLE_REQUIRES_SEPARATE_TRIGGER_REVIEW", { table, rowKey });
       operations.push({ table, action: EXECUTION_ACTION.SKIP, reason: "KEEP_CURRENT_SKIP_BACKUP", rowKey });
       continue;
     }
