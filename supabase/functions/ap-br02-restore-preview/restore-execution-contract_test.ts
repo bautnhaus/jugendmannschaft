@@ -202,3 +202,36 @@ Deno.test("RS05.3 actor-, audit- and trigger-sensitive tables fail closed", () =
     }
   }
 });
+
+
+Deno.test("RS05.9 positions remain insert-only because no reliable updated_at marker exists", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "positions", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "pos-1", fields: ["name"] }]
+  });
+  if (result.status !== "blocked" || result.reason !== "UPDATE_FIELDS_NOT_ALLOWLISTED") throw new Error(JSON.stringify(result));
+});
+
+Deno.test("RS05.9 seasons cannot be updated until active-season and closure-audit rules are resolved", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "seasons", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "season-1", fields: ["is_active"] }]
+  });
+  if (result.status !== "blocked" || result.reason !== "UPDATE_FIELDS_NOT_ALLOWLISTED") throw new Error(JSON.stringify(result));
+});
+
+Deno.test("RS05.9 training status is an allowed Newer-wins field", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "trainings", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "training-1", fields: ["status"] }]
+  });
+  if (result.status !== "ready" || result.updateCount !== 1) throw new Error(JSON.stringify(result));
+});
+
+Deno.test("RS05.9 matchday status remains protected because its trigger reconciles suspension resets", () => {
+  const result = buildRestoreExecutionPlan({
+    ...base,
+    decisions: [{ table: "matchdays", operation: "update_newer", reason: "BACKUP_STRICTLY_NEWER", rowKey: "matchday-1", fields: ["status"] }]
+  });
+  if (result.status !== "blocked" || result.reason !== "UPDATE_FIELDS_NOT_ALLOWLISTED") throw new Error(JSON.stringify(result));
+});
