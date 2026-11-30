@@ -436,3 +436,13 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - DEV-Webdeploy für Contract-Commit `e88b251` war erfolgreich (Run 46513251965). Es wurden keine UI-Funktionen geändert.
 - CI-Run `46513251822` für `e88b251` war bei letzter Prüfung noch `in_progress`; finalen Status nach dem letzten Test-Commit `1ad3768` neu prüfen. Keine Erfolgsmeldung vor Abschluss.
 - Keine Edge Function neu deployed; keine SQL-/DDL-/DML-Operation, keine Storage-Writes, kein Restore und kein PROD-Deploy.
+
+ 
+### RS05.4 – finale Korrekturprüfung erfolgreich (30.11.2026)
+- Weitere zwei veraltete Testannahmen korrigiert: Sortierungstest muss `positions` in seiner eigenen `allowedTables`-Liste führen; der INSERT-only-UPDATE-Test für `matchday_players` erwartet jetzt die vorgelagerte Triggerreview-Sperre.
+- Finaler getesteter Commit: `af46e2c7219b70bcf1e9f89bf460f22238c9e986`.
+- GitHub Actions `AP-BR02 Preview Handler Check` Run `46513380851`: success. Alle Jobs erfolgreich: Typecheck, Preview Contract, Konfliktdetails-Planner, synthetischer Execution Contract und Authorization-Gates.
+- DEV-Webdeploy Run `46513380967`: success.
+- DEV enthält damit den reinen Contract-Code ohne Restore-Apply-Funktion. Kein Supabase Edge Function Deploy.
+- Kein SQL/DDL/DML, keine Daten-/Storage-Writes, keine Restore-Ausführung, kein PROD-Deploy.
+- Die Tests belegen nur den synthetischen Contract. Sie belegen ausdrücklich NICHT, dass ein echter DB-Restore bereits implementiert oder freigegeben ist.
