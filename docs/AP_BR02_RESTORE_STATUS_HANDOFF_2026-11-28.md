@@ -396,3 +396,31 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Der nächste Schritt ist die Korrektur des rein synthetischen Restore-Vertrags: Same-scope `teams` als Referenz-only; Tabellen mit nicht sicherer Trigger-/Actor-/RLS-Semantik blockieren; `files_images` separat; Plattform-/Mehrteam-Pakete ablehnen; Tabellenreihenfolge nicht als DB-Freigabe verwenden.
 - Danach synthetische Regressionstests und erst anschließend ein RPC-/Transaktionsentwurf. SQL/DDL-Ausführung und echte Writes bleiben separat freigabepflichtig.
 - Keine Änderung an App-/Edge-Code, kein Deploy, keine SQL-/Schemaänderung, keine DB-/Storage-Writes, kein Restore, kein PROD-Deploy.
+ 
+## RS05.4 – Restore-Execution-Contract gehärtet (30.11.2026)
+
+### Änderungen auf develop
+- `src/backup/restore-execution-contract.js`:
+  - `teams` ist jetzt ausdrücklich Kontext-only. INSERT/UPDATE auf `teams` wird mit `CONTEXT_TABLE_WRITE_FORBIDDEN` abgewiesen.
+  - UPDATE-Allowlist enthält keine `teams` mehr.
+  - INSERT ist auf die explizite Kernmenge `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays` begrenzt.
+  - Trigger-/Actor-/Audit-sensitive Tabellen sind für Schreibaktionen fail-closed gesperrt: `matchday_players`, `training_behavior_events`, `training_suspensions`, `training_suspension_exceptions`, `matchday_early_suspension_resets`, `matchday_nomination_reminders`, `team_suspension_game_type_settings`, `team_suspension_game_types`, `team_season_closure_audit`, `matchday_recommendation_runs`, `matchday_recommendation_players`, `training_trainers`, `matchday_trainers`.
+  - Die bisherige Reihenfolge wird nur noch als deterministische Ausgabe-Sortierung beschrieben; sie ist ausdrücklich keine freigegebene SQL-/FK-Ausführungsreihenfolge.
+- `supabase/functions/ap-br02-restore-preview/restore-execution-contract_test.ts`:
+  - bestehende Tests an die konservative V1-Policy angepasst;
+  - neue Tests für Team-Kontext-only und Sperre sensibler Tabellen ergänzt.
+- Keine Änderung am Restore-Preview-Edge-Function-Code und kein Edge-Function-Deploy.
+- Keine SQL-/DDL-Ausführung, keine DB-/Storage-Writes, kein Restore und kein PROD-Deploy.
+
+### Commits und CI
+- Contract-Änderung: `ceb2d77f98fbd2eb3432087a37cbf2c3be03cdf2`.
+- Teständerung: `abf44851848fa62805a0eb7d40f8ad73018eb17e`.
+- GitHub Actions `AP-BR02 Preview Handler Check` für den finalen Commit `abf4485` wurde gestartet und war bei letzter Prüfung noch `in_progress`; daher noch kein erfolgreicher Testabschluss behaupten.
+- DEV-Web-Deploy für `abf4485` lief ebenfalls an. Der Commit enthält keine UI-Änderung; es wurde keine Restore-Funktion aktiviert. Deploy-Status bei nächstem Schritt verifizieren.
+
+### Noch offen
+- CI-Endstatus für `abf4485` abwarten und ggf. Fehler beheben.
+- Tabellen-Trigger/FK-Verhalten weiterhin anhand tatsächlicher DEV-Definitionen prüfen, bevor eine Tabelle aus der Sperrliste herausgenommen wird.
+- `files_images` bleibt vollständig außerhalb des DB-Execution-Plans.
+- Mehrteam-/Plattform-Restore bleibt außerhalb V1.
+- Der Execution-Contract bleibt ein synthetischer Planvalidator, kein Executor. Es existiert weiterhin kein Restore-Apply-Endpunkt.
