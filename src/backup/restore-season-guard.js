@@ -8,7 +8,8 @@ export function evaluateSeasonRestore({
   targetSeasons = [],
   backupClosureAudit = [],
   targetClosureAudit = [],
-  seasonHistorySelected = true
+  seasonHistorySelected = true,
+  targetTeamId
 } = {}) {
   const blocked = (reason, details = {}) => ({ status: "blocked", reason, details });
   if (![backupSeasons, targetSeasons, backupClosureAudit, targetClosureAudit].every(Array.isArray)) {
@@ -32,6 +33,10 @@ export function evaluateSeasonRestore({
     typeof row.name === "string" && row.name.trim().length > 0
   );
   if (!validRows(backupSeasons) || !validRows(targetSeasons)) return blocked("SEASON_ROW_INVALID");
+  if (typeof targetTeamId !== "string" || !targetTeamId) return blocked("TARGET_TEAM_MISSING");
+  if ([...backupSeasons, ...targetSeasons].some(row => row.team_id !== targetTeamId)) {
+    return blocked("SEASON_TEAM_SCOPE_MISMATCH");
+  }
   const validAudits = rows => rows.every(row =>
     row && typeof row === "object" && !Array.isArray(row) &&
     typeof row.season_id === "string" && row.season_id.length > 0
