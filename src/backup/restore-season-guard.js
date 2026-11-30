@@ -53,11 +53,17 @@ export function evaluateSeasonRestore({
 
   const backupAuditIds = new Set(backupClosureAudit.map(row => row.season_id));
   const targetAuditIds = new Set(targetClosureAudit.map(row => row.season_id));
+  if (targetSeasons.some(row => row.is_active && targetAuditIds.has(row.id))) {
+    return blocked("TARGET_ACTIVE_SEASON_HAS_CLOSURE_AUDIT");
+  }
   const decisions = [];
 
   for (const season of backupSeasons) {
     if (backupAuditIds.has(season.id) && season.is_active) {
       return blocked("BACKUP_ACTIVE_SEASON_HAS_CLOSURE_AUDIT", { seasonId: season.id });
+    }
+    if (targetAuditIds.has(season.id) && season.is_active) {
+      return blocked("BACKUP_ACTIVE_SEASON_HAS_TARGET_CLOSURE_AUDIT", { seasonId: season.id });
     }
     if (backupAuditIds.has(season.id)) {
       return blocked("SEASON_CLOSURE_AUDIT_NOT_RESTORABLE", { seasonId: season.id });
@@ -82,9 +88,6 @@ export function evaluateSeasonRestore({
         backupSeasonId: season.id,
         targetActiveSeasonId: targetActive[0].id
       });
-    }
-    if (season.is_active && targetAuditIds.has(season.id)) {
-      return blocked("BACKUP_ACTIVE_SEASON_HAS_TARGET_CLOSURE_AUDIT", { seasonId: season.id });
     }
     decisions.push({ seasonId: season.id, operation: "insert", reason: "SEASON_CONSISTENCY_PASSED" });
   }
