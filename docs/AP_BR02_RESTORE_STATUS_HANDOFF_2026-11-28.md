@@ -446,3 +446,18 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - DEV enthält damit den reinen Contract-Code ohne Restore-Apply-Funktion. Kein Supabase Edge Function Deploy.
 - Kein SQL/DDL/DML, keine Daten-/Storage-Writes, keine Restore-Ausführung, kein PROD-Deploy.
 - Die Tests belegen nur den synthetischen Contract. Sie belegen ausdrücklich NICHT, dass ein echter DB-Restore bereits implementiert oder freigegeben ist.
+
+ 
+## RS05.5 – RPC-Designentwurf V1 erstellt (30.11.2026)
+- Neue Datei: `docs/AP_BR02_RESTORE_RPC_DESIGN_V1.md`.
+- Dokumentiert ist ein konzeptioneller Restore-Pfad über authentifizierte Edge Function und genau einen transaktionalen Postgres-RPC-Aufruf.
+- Vorgesehene RPC: `ap_br02_restore_team_v1` (Name noch nicht verbindlich; keine SQL-Funktion erstellt).
+- Sicherheitsentscheidung im Entwurf: RPC-Aufruf mit Nutzer-JWT, damit `auth.uid()` den tatsächlichen Actor liefert; kein frei übergebener `actor_user_id` und kein Service-Role-Bypass als regulärer App-Pfad.
+- RPC soll Berechtigungen, Team-/Clubkontext, Paket-/Tabellen-/Feld-Allowlist, FK-Teamclosure, Konflikte und Preview-Staleness unabhängig erneut prüfen.
+- Der Client liefert keine Operationen oder Feld-Allowlist als Autorität; INSERT/UPDATE/KEEP/CONFLICT/BLOCKED wird serverseitig neu abgeleitet.
+- Eine einzige Transaktion, vollständiger Rollback, Never-delete, kein Storage-Write, kein Trigger-Deaktivieren, keine Teil-Commits.
+- Attempt-/Audit-Tabelle ist als notwendige Idempotenz-/Replay-Sperre beschrieben, aber noch nicht angelegt.
+- V1-Scope: genau ein bestehendes Team. Plattform-/Mehrteam-Restore, Auth-/Profil-/Mitgliedschaftsdaten und Dateien/Bilder ausgeschlossen.
+- Tabellen mit Trigger-, Audit-, Disziplin- oder User-ID-Semantik bleiben gesperrt. Selbst die Kernkandidaten (positions, players, seasons, training_series, trainings, matchdays) sind noch nicht endgültig freigegeben; vollständige Spalten-/Trigger-/Constraint-Matrix ist Voraussetzung.
+- Keine SQL-Datei/Migration erstellt oder ausgeführt, keine Edge Function geändert/deployed, keine DB-/Storage-Writes, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: offene Punkte im Design anhand vollständiger Tabellen-/Trigger-Matrix und Fingerprint-/Attempt-Semantik schließen. Danach Review durch Nutzer; SQL-Erstellung bleibt separat freigabepflichtig.
