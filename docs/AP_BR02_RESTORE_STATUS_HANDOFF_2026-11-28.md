@@ -574,3 +574,17 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Wichtig: Guard ist derzeit isolierter Testbaustein; noch nicht in `buildMergePreview`, Preview Edge Function oder Apply-Plan integriert. Kein realer Preview-/Restore-Verhaltenswechsel.
 - Keine SQL/DDL/DML, keine Daten-/Storage-Writes, keine Edge-Function-Änderung/Deploy, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: Guard-Schnittstelle mit Preview-Planner abstimmen und prüfen, welche scoped target rows/Audit-Metadaten der Preview-Handler bereits lädt. Erst danach read-only Einbindung in Preview und erneute Tests; kein Apply-/Write-Pfad.
+
+
+## RS05.13 – Season-Guard in read-only Preview integriert (30.11.2026)
+- Code-Audit vor Integration: Preview liest `seasons` und `team_season_closure_audit` bei Kategorie `season_history` bereits über die feste SELECT-Allowlist und die team-gefilterte Parent-Closure. Kein zusätzlicher privilegierter Read erforderlich.
+- Saison-Update-Drift beseitigt: `seasons` aus `UPDATE_FIELDS` des Preview-Planners entfernt; Edge-Bundle synchronisiert. Auch Trainingsstatus in Preview-Allowlist gemäß Mapping ergänzt. `matchdays.status` bleibt ausgeschlossen.
+- Season-Guard erweitert: blockiert jetzt auch inkonsistente aktive Ziel-Saison mit vorhandenem Abschluss-Audit sowie aktive Backup-Saison, wenn für dieselbe ID im Zielbestand ein Abschluss-Audit existiert.
+- Edge Function integriert `evaluateSeasonRestore` nach erfolgreichem Auth-/Scope-Gate und vollständigem SELECT-Read, vor Antworterstellung. Bei Kategorie `season_history` fließen Backup-Saisons, Ziel-Saisons und Audit-Zeilen in den Guard. Bei Teilbackup ohne diese Kategorie wird keine Saisonübernahme erzeugt.
+- Bei bestandenem Guard wird die Tabelle `seasons` in der Preview auf INSERT/KEEP/Konflikt gemäß Guard-Entscheidung korrigiert; Saison-UPDATE bleibt 0. Konflikt bei gleicher Team-/Saisonbezeichnung wird als KEEP_CURRENT_SKIP_BACKUP ausgewiesen. Bei Guard-Blockade wird Preview-Envelope als `blocked` mit `SEASON_RESTORE_GUARD_BLOCKED` und Detailobjekt `season_guard` zurückgegeben.
+- Regressionstests erweitert um Ziel-Saison mit Audit und aktive Backup-Saison mit passendem Ziel-Audit.
+- CI `AP-BR02 Preview Handler Check` Run `46523255277` auf Commit `3fce6f0433f791260b4a22f073a49e4fc5a121c5`: completed success; Handler Typecheck, Planner-Tests, Execution-Contract-Tests, Season-Guard-Tests und Auth-Tests alle PASS.
+- DEV-Webdeploy Run `46523255469`: success. Das betrifft Web-App; die Supabase Edge Function wurde **noch nicht** deployed.
+- Vorherige CI-Fehler auf Commits `e5cfd05`, `2db655e` waren TypeScript-Typfehler der neuen Handler-Integration bzw. liefen vor dem letzten Typ-Fix; finaler Commit `3fce6f0` ist grün.
+- Kein Supabase Edge Function Deploy, keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: erneute Codeprüfung der Edge-Function-Bundle-Dateien und danach separate DEV-Edge-Function-Deployment-Entscheidung. Nach Deploy: echte read-only Preview mit Testbackup und Saisonhistorie / Teilbackup testen. Kein Apply.
