@@ -563,3 +563,14 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Matrix-Commit: `c7aa65afbb18d1e8d46d7812aa8cc45991c80441`.
 - Keine SQL/DDL/DML, keine Daten-/Storage-Writes, keine RPC/Edge-Function-Änderung, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: diese Regel als reinen synthetischen Season-Guard abbilden und testen; danach Einbindung in serverseitige Preview/Apply-Planung erst nach separater Codeprüfung.
+
+
+## RS05.12 – Synthetischer Season-Guard erstellt und getestet (30.11.2026)
+- Neu: `src/backup/restore-season-guard.js` – reine Funktion, kein DB-/Netzwerkzugriff, keine Writes. Eingaben müssen aus einem vertrauenswürdigen Planner stammen; Team-ID wird explizit geprüft.
+- Neu: `supabase/functions/ap-br02-restore-preview/restore-season-guard_test.ts`.
+- Testfälle: inaktive Saison INSERT ohne Audit; aktive Saison INSERT ohne aktive Zielsaison; aktive Zielsaison blockiert; Mehrfachaktivität Backup/Ziel blockiert; Backup-Abschluss-Audit blockiert; aktiver Status plus Audit blockiert; bestehende Saison KEEP-only; Namenskollision als Konflikt; keine Saison-INSERTs ohne season_history; ungültige Zeile; fremde Team-ID.
+- GitHub Actions `AP-BR02 Preview Handler Check` Run `46522595103` completed success (Commit `9aa567bc95047d9392ff1651888819f39199b6cd`). Alle vorhandenen Checks einschließlich Season-Guard erfolgreich.
+- DEV-Webdeploy Run `46522595127` success; betrifft nur die normale Web-App-Deploy-Pipeline. Kein Supabase-Edge-Function-Deploy und keine Einbindung des Guards in den produktiven Preview-Handler.
+- Wichtig: Guard ist derzeit isolierter Testbaustein; noch nicht in `buildMergePreview`, Preview Edge Function oder Apply-Plan integriert. Kein realer Preview-/Restore-Verhaltenswechsel.
+- Keine SQL/DDL/DML, keine Daten-/Storage-Writes, keine Edge-Function-Änderung/Deploy, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: Guard-Schnittstelle mit Preview-Planner abstimmen und prüfen, welche scoped target rows/Audit-Metadaten der Preview-Handler bereits lädt. Erst danach read-only Einbindung in Preview und erneute Tests; kein Apply-/Write-Pfad.
