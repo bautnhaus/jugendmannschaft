@@ -497,3 +497,15 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - RLS-Policies zeigen unterschiedliche Rollenschranken; insbesondere ist `training_series`/ `trainings` Policy-Check auf `is_team_member` keine ausreichende Autorisierung für eine privilegierte Restore-RPC. RPC muss Actor, Teamkontext und explizite Restore-Berechtigung unabhängig prüfen.
 - Die Matrix ist eine technische Prüfbasis und keine Schreibfreigabe. Keine SQL-/DDL-/DML-Ausführung, keine Daten-/Storage-Writes, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: die offenen fachlichen Blockierregeln (inaktive Spieler, historische Trainings-/Spieltag-Status, Saisonaktivität) in den bestehenden Produktentscheidungen/Backup-Regeln abgleichen und anschließend die serverseitige FK-/Scope-Closure für ausgewählte Kategorien präzisieren. SQL-Entwurf bleibt separat freigabepflichtig.
+
+ 
+## RS05.8 – FK- und Scope-Closure V1 dokumentiert (30.11.2026)
+- Neue Datei `docs/AP_BR02_RESTORE_FK_SCOPE_CLOSURE_V1.md` (Commit `41161d353aae1e972e79d130b2156e349042c36e`).
+- Grundlage: read-only Abfrage der tatsächlichen DEV-FK-Constraints der sechs Kernkandidaten plus aktiver Export-Kategorien in `create-backup-package/index.ts`.
+- Verifiziert: trainings hat FKs auf teams, seasons und training_series; matchdays auf teams und seasons. Die DB-FKs erzwingen NICHT, dass season_id/series_id zum selben team_id gehören. Diese Teamzugehörigkeit muss die RPC explizit prüfen.
+- Definiert: jede team_id muss exakt p_team_id sein; keine Team-ID-Remaps; Elternreferenz muss entweder im selben Paket enthalten und im Zielteam sein oder bereits im Zielbestand desselben Teams existieren. Fehlende/gesperrte/fremde Eltern blockieren das gesamte Restore.
+- Partielle Kategorien: training ohne season_history ist nur möglich, wenn jede referenzierte Saison schon im Zielteam existiert; training ohne training_series ist nur möglich, wenn referenzierte Serie schon existiert. matchday ohne season_history analog. Keine implizite NULL-Setzung.
+- Explizit klargestellt: Exportkategorie ≠ Restore-Allowlist; noch nicht freigegebene Tabellen innerhalb einer Kategorie werden nicht automatisch importiert.
+- Fachliche Punkte bleiben offen und werden nicht aus Technik abgeleitet: inaktive Spieler, historische done/cancelled Status, Saisonaktivität, UI-Umgang mit Teilkategorien.
+- Keine SQL-/DDL-/DML-Ausführung, keine Daten-/Storage-Writes, keine Migration, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: bestehende Produkt-/Backup-Dokumentation zu den vier offenen fachlichen Punkten gezielt durchsuchen und Entscheidungen mit vorhandenen Beschlüssen abgleichen. Keine neuen Regeln erfinden, wenn bereits definiert.
