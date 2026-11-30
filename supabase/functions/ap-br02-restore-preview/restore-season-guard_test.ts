@@ -4,7 +4,7 @@ const season = (id: string, is_active = false, name = id) => ({
   id, team_id: "team-a", name, is_active
 });
 const audit = (season_id: string) => ({ season_id });
-const check = (input: Record<string, unknown>) => evaluateSeasonRestore({ targetTeamId: "team-a", ...input });
+const check = (input: Record<string, unknown>): any => evaluateSeasonRestore({ targetTeamId: "team-a", ...input });
 
 Deno.test("RS05.12 inactive season can be inserted without closure audit", () => {
   const result = check({
