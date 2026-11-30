@@ -509,3 +509,16 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Fachliche Punkte bleiben offen und werden nicht aus Technik abgeleitet: inaktive Spieler, historische done/cancelled Status, Saisonaktivität, UI-Umgang mit Teilkategorien.
 - Keine SQL-/DDL-/DML-Ausführung, keine Daten-/Storage-Writes, keine Migration, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: bestehende Produkt-/Backup-Dokumentation zu den vier offenen fachlichen Punkten gezielt durchsuchen und Entscheidungen mit vorhandenen Beschlüssen abgleichen. Keine neuen Regeln erfinden, wenn bereits definiert.
+
+ 
+## RS05.9 – Fachregeln mit vorhandenem Restore-Mapping abgeglichen (30.11.2026)
+- Erneut vollständig geprüft: `docs/AP_BR02_RESTORE_MAPPING_READONLY_2026-11-25.md`, insbesondere Abschnitt 8.2 und die globalen Insert-/Update-Regeln. Die dortige fachliche Mapping-Entscheidung ist maßgeblich; die jüngere Kernmatrix hatte an vier Stellen zu konservative Annahmen ergänzt und wurde korrigiert.
+- `positions`: kein `updated_at`, daher ausdrücklich kein Newer-wins-UPDATE. Vorhandene Position behalten; Unique-Kollision melden. INSERT bleibt Kandidat.
+- `players.active`: bestehende Spieler nicht deaktivieren/reaktivieren; `active` bleibt aus UPDATE ausgeschlossen. Bei INSERT muss der Snapshotwert übernommen werden, damit `active=false` nicht still durch DB-Default `true` ersetzt wird. Ein pauschaler Block inaktiver fehlender Spieler war nicht durch das Mapping gedeckt und wurde entfernt.
+- `trainings.status`: Abschnitt 8.2 führt Status als Update-Kandidat nach Newer-wins; erlaubte Werte validieren. DEV-Triggerprüfung zeigte nur `updated_at`-Trigger, keine Matchday-Sperren-Reconciliation.
+- `matchdays.status`: Status-UPDATE bleibt wegen `e05_reconcile_early_resets_on_matchday_status` gesperrt. INSERT muss den validierten Snapshotstatus erhalten; nicht still auf `planned` normalisieren. Insert-Nebenwirkungen vor RPC-Implementierung nochmals prüfen.
+- `seasons.is_active`: Mapping verlangt vor Insert Prüfung auf mehrere aktive Saisonwerte und Saisonabschluss-Auditdaten; es enthält keine pauschale Newer-wins-Freigabe. Saison-UPDATE bleibt bis zu einer klaren Regel gesperrt; Insert nur nach Aktivitäts-/Auditprüfung.
+- Korrigiert in `docs/AP_BR02_RESTORE_CORE_TABLE_MATRIX_V1.md`, Commit `e93cb7355314f76dac97a74387a57d5448efde87`.
+- Offener Punkt Teilkategorien: FK-/Scope-Closure erlaubt fehlende Parent-Kategorien nur, wenn jede konkrete FK-Referenz im bestehenden Zielteam auflösbar ist. Keine implizite NULL-Setzung und kein automatisches Umdeuten. Exportkategorie ≠ Apply-Allowlist.
+- Keine SQL-/DDL-/DML-Ausführung, keine Daten-/Storage-Writes, keine Edge-Function-Änderung oder Deploy, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: den bestehenden Pure-Operation-Contract und seine Tests gegen die nun korrigierte Mapping-Matrix prüfen; Abweichungen dokumentieren/korrigieren, weiterhin ohne Executor/SQL.
