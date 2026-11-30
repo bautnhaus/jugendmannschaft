@@ -424,3 +424,15 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - `files_images` bleibt vollständig außerhalb des DB-Execution-Plans.
 - Mehrteam-/Plattform-Restore bleibt außerhalb V1.
 - Der Execution-Contract bleibt ein synthetischer Planvalidator, kein Executor. Es existiert weiterhin kein Restore-Apply-Endpunkt.
+
+ 
+### RS05.4 – CI-Fehleranalyse und Korrektur (30.11.2026)
+- Die erste RS05.3-CI-Ausführung zeigte echte Lücken: die Guard-Bedingungen waren nicht an der tatsächlichen Decision-Verarbeitung eingefügt worden; dadurch waren Team-INSERT und sensitive Tabellen weiterhin durch den alten generischen INSERT-Pfad möglich.
+- Korrektur in `src/backup/restore-execution-contract.js` auf Commit `e88b25103147e7795fd4bc43c1804460734aea68`:
+  - Kontext-only- und gesperrte Tabellen werden jetzt unmittelbar nach der Decision-Form-/Allowlist-Prüfung abgewiesen, bevor ein Operationstyp verarbeitet wird.
+  - generischer INSERT-Pfad ist durch die explizite `INSERT_ALLOWED_TABLES`-Liste ersetzt.
+  - deterministische Sortierung ist ausdrücklich nur Präsentationsreihenfolge.
+- Testkorrektur auf Commit `1ad3768dc61821eccdf075a2225f5b8eacc5a5a1`: sichere Kern-Tabellen im Sortierungstest; `matchday_players` Konflikt muss wegen Triggerreview blockieren; Actor-/Audit-sensitive Tabellen müssen mit `TABLE_REQUIRES_SEPARATE_TRIGGER_REVIEW` blockieren.
+- DEV-Webdeploy für Contract-Commit `e88b251` war erfolgreich (Run 46513251965). Es wurden keine UI-Funktionen geändert.
+- CI-Run `46513251822` für `e88b251` war bei letzter Prüfung noch `in_progress`; finalen Status nach dem letzten Test-Commit `1ad3768` neu prüfen. Keine Erfolgsmeldung vor Abschluss.
+- Keine Edge Function neu deployed; keine SQL-/DDL-/DML-Operation, keine Storage-Writes, kein Restore und kein PROD-Deploy.
