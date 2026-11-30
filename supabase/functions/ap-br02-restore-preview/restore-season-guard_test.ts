@@ -98,3 +98,21 @@ Deno.test("RS05.12 foreign-team season rows are rejected", () => {
   });
   if (result.status !== "blocked" || result.reason !== "SEASON_TEAM_SCOPE_MISMATCH") throw new Error(JSON.stringify(result));
 });
+
+
+Deno.test("RS05.13 target active season with closure audit is blocked", () => {
+  const result = check({
+    backupSeasons: [season("s-backup")],
+    targetSeasons: [season("s-target", true)],
+    targetClosureAudit: [audit("s-target")]
+  });
+  if (result.status !== "blocked" || result.reason !== "TARGET_ACTIVE_SEASON_HAS_CLOSURE_AUDIT") throw new Error(JSON.stringify(result));
+});
+
+Deno.test("RS05.13 active backup season with target closure audit is blocked", () => {
+  const result = check({
+    backupSeasons: [season("s-backup", true)],
+    targetClosureAudit: [audit("s-backup")]
+  });
+  if (result.status !== "blocked" || result.reason !== "BACKUP_ACTIVE_SEASON_HAS_TARGET_CLOSURE_AUDIT") throw new Error(JSON.stringify(result));
+});
