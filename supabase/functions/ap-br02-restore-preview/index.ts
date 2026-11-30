@@ -1,6 +1,7 @@
 // AP-BR02 target-state preview endpoint. SELECT-only; no Storage and no writes.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { authorizePreviewTeam } from "./restore-preview-auth.ts";
+import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
@@ -151,12 +152,61 @@ Deno.serve(async (req: Request) => {
 
     const backup = snapshotData;
     const plan = buildMergePreview(backup, current, selectedTables);
+    const seasonHistorySelected = (body.manifest.categories as string[]).includes("season_history");
+    const seasonGuard = evaluateSeasonRestore({
+      backupSeasons: seasonHistorySelected ? (snapshotData.seasons || []) : [],
+      targetSeasons: seasonHistorySelected ? (current.seasons || []) : [],
+      backupClosureAudit: seasonHistorySelected ? (snapshotData.team_season_closure_audit || []) : [],
+      targetClosureAudit: seasonHistorySelected ? (current.team_season_closure_audit || []) : [],
+      seasonHistorySelected,
+      targetTeamId: scope.scope_id,
+    });
+    const seasonTable = plan.tables.find((table: any) => table.table === "seasons");
+    if (seasonTable && seasonHistorySelected && seasonGuard.status === "ready") {
+      const decisions = new Map((seasonGuard.decisions || []).map((item: any) => [item.seasonId, item]));
+      seasonTable.add = 0;
+      seasonTable.update = 0;
+      seasonTable.keep = 0;
+      seasonTable.conflict = 0;
+      seasonTable.newerBackup = 0;
+      seasonTable.conflictDetails = [];
+      for (const season of snapshotData.seasons || []) {
+        const decision: any = decisions.get(season.id);
+        if (!decision) continue;
+        if (decision.operation === "insert") seasonTable.add++;
+        else if (decision.operation === "keep") seasonTable.keep++;
+        else if (decision.operation === "conflict") {
+          seasonTable.conflict++;
+          seasonTable.keep++;
+          seasonTable.conflictDetails.push({
+            reason: decision.reason,
+            identity: { id: season.id },
+            current_identity: decision.currentSeasonId ? { id: decision.currentSeasonId } : null,
+            backup_values: { name: season.name, is_active: season.is_active },
+            resolution: "KEEP_CURRENT_SKIP_BACKUP",
+          });
+        }
+      }
+    }
     const envelope = makePreviewEnvelope({ scope, rowsByTable: {} });
+    const tableTotals = plan.tables.reduce((sum: any, table: any) => ({
+      additions: sum.additions + table.add,
+      updates: sum.updates + table.update,
+      kept: sum.kept + table.keep,
+      conflicts: sum.conflicts + table.conflict,
+      never_delete: sum.never_delete + table.neverDelete,
+    }), { additions: 0, updates: 0, kept: 0, conflicts: 0, never_delete: 0 });
     return reply(req, {
       ...envelope,
+      ...(seasonGuard.status === "blocked" ? {
+        status: "blocked",
+        complete: false,
+        message_code: "SEASON_RESTORE_GUARD_BLOCKED",
+      } : {}),
       categories: body.manifest.categories,
-      summary: { additions: plan.additions, updates: plan.updates, kept: plan.kept, conflicts: plan.conflicts, never_delete: plan.tables.reduce((sum: number, t: any) => sum + t.neverDelete, 0), deletes: 0 },
+      summary: { ...tableTotals, deletes: 0 },
       tables: plan.tables,
+      season_guard: seasonGuard,
       actor_gate: actorGate,
       assets_gate: body.manifest.completeness?.files_images_included ? "deferred_not_restored_or_verified_by_preview" : "not_selected",
       notice: "Nur Vorschau – 0 Änderungen. Kein Restore wurde ausgeführt.",
