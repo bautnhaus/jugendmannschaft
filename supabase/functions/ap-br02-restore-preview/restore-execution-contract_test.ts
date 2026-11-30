@@ -16,8 +16,8 @@ Deno.test("RS05.1 deterministic table ordering is retained for safe core rows", 
   const result = buildRestoreExecutionPlan({
     ...base,
     decisions: [
-      { table: "matchday_players", operation: "insert", rowKey: "md-1|p-1" },
       { table: "players", operation: "insert", rowKey: "p-1" },
+      { table: "positions", operation: "insert", rowKey: "pos-1" },
       { table: "teams", operation: "keep", rowKey: "team-a" }
     ]
   });
@@ -38,10 +38,9 @@ Deno.test("RS05.3 trigger-sensitive matchday player conflict remains blocked pen
       rowKey: "md-1|p-1"
     }]
   });
-  if (result.status !== "ready" || result.skipCount !== 1 || result.insertCount !== 0 || result.updateCount !== 0) {
+  if (result.status !== "blocked" || result.reason !== "TABLE_REQUIRES_SEPARATE_TRIGGER_REVIEW") {
     throw new Error(JSON.stringify(result));
   }
-  if (result.operations[0].reason !== "KEEP_CURRENT_SKIP_BACKUP") throw new Error("Wrong conflict resolution");
 });
 
 Deno.test("RS05.1 unresolved conflict blocks the entire execution plan", () => {
@@ -198,7 +197,7 @@ Deno.test("RS05.3 actor-, audit- and trigger-sensitive tables fail closed", () =
       allowedTables: [table],
       decisions: [{ table, operation: "insert", rowKey: "synthetic-row" }]
     });
-    if (result.status !== "blocked" || result.reason !== "TABLE_INSERT_NOT_SUPPORTED") {
+    if (result.status !== "blocked" || result.reason !== "TABLE_REQUIRES_SEPARATE_TRIGGER_REVIEW") {
       throw new Error("Sensitive table was not blocked: " + table + " " + JSON.stringify(result));
     }
   }
