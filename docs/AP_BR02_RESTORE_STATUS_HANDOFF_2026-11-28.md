@@ -345,3 +345,54 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Die einfache Feld-Allowlist im JS-Execution-Contract ist weiterhin nur ein synthetischer Guard. Sie ersetzt weder RLS-/RPC-Prüfung noch Tabellen-spezifische INSERT-Spaltenlisten.
 - Vor dem RPC-Entwurf ist als nächstes der tatsächliche Backup-Exportcode samt Manifest und Spaltenprojektion zu prüfen. Erst dann kann festgestellt werden, welche IDs/Actor-Felder im Paket enthalten sind und ob ein sicherer Import ohne User-ID-Mapping möglich ist.
 - Es wurde nur Metadaten-SQL (SELECT auf `pg_constraint`, `pg_policy`, `pg_class` und `information_schema`) ausgeführt. Keine DDL/DML, keine Daten-/Storage-Writes, keine Migration, kein Restore, kein PROD-Deploy.
+## RS05.3 – Abgleich mit dem tatsächlich verwendeten Backup-Export (30.11.2026)
+
+### Geprüfte Quellen
+- `index.html` auf develop: UI-Aufruf der Edge Function.
+- `supabase/functions/create-backup-package/index.ts`: tatsächlich von der UI aufgerufener ZIP-/Manifest-Export.
+- `supabase/functions/create-backup/index.ts`: ältere Snapshot-Variante; wird von der aktuellen UI an dieser Stelle NICHT aufgerufen.
+- `src/backup/restore-planner.js`, `restore-preview-contract.js`, `restore-scope-contract.js`, `restore-operation-contract.js` sowie `restore-execution-contract.js`.
+- Alles ausschließlich per GitHub-Dateilesen auf `develop`; keine Codeänderung, kein Deploy, keine Datenbankabfrage in diesem Schritt.
+
+### 1. Tatsächlich aktiver Exportpfad
+- Die Backup-UI ruft `POST /functions/v1/create-backup-package` auf, nicht `create-backup`.
+- Die Function baut ein ZIP-Archiv mit `manifest.json` und den ausgewählten Datenkategorien. Manifest: `format=KADAssist-Backup-Package`, `format_version=1`, `snapshot.format=KADAssist-Teamdaten-JSON`, `snapshot.version=16`.
+- Der Restore-Preflight akzeptiert genau Package-Version 1 und Snapshot-Version 16. Diese Versionen sind damit aktuell konsistent.
+- Unterstützte Kategorien: `team_core`, `training`, `matchday`, `season_history`, `discipline_history`, `files_images`. `files_images` enthält keine Datenbanktabelle (`CATEGORY_TABLES.files_images=[]`), sondern Dateiobjekte im ZIP.
+- Team-, Vereins- und Plattformscope werden im Exportcode unterstützt. Vereins-Backups können optional auf explizit ausgewählte Team-IDs eingeschränkt werden. Der aktuelle Restore-Preview-Vertrag ist dagegen weiterhin Teamziel-orientiert und verlangt genau eine ausgewählte Team-ID. Plattform- und Mehrteam-Restore sind damit nicht durch den aktuellen V1-Preview-/Executor-Vertrag abgedeckt.
+
+### 2. Exportierte Tabellen und Felder – tatsächlicher Exportvertrag
+- Der aktive Export enthält die 25 Tabellen aus `CATEGORY_TABLES` und verwendet die festen Select-Listen in `TEAM_TABLES`.
+- `teams` wird mit Team-ID, Club-ID und Teamstammdaten exportiert. Für Same-scope Restore ist der Teamdatensatz nur Kontext-/Referenzbestand; er darf nicht als neue Mannschaft eingefügt und seine `club_id`/Identität nicht verändert werden.
+- `players` exportiert u.a. `team_id`, Namen, Geburtsjahr, bevorzugten Fuß, Level, `photo_data`, `photo_path`, Notizen, `active`, `created_at`, `updated_at`. `active`/`team_id` bleiben geschützt; `photo_data`/`photo_path` sind ohne Asset-Restore-Gate nicht schreibbar.
+- `positions` exportiert `id,team_id,name,sort_order,color,created_at`; der DB-Unique-Key `(team_id,name)` ist zusätzlich zum Primärschlüssel zu beachten.
+- `trainings` exportiert inzwischen `season_id`, `created_at`, `updated_at`; `matchdays` exportiert `season_id`, `created_at`, `updated_at`. Damit sind die früher dokumentierten Select-Lücken im aktiven ZIP-Export geschlossen.
+- `training_responses` enthält zusätzlich `created_at`; `matchday_attendance` enthält `updated_at`; `matchday_players` enthält `available,team_number,goalkeeper,played`.
+- User-/Actor-IDs werden u.a. in `training_trainers.user_id`, `matchday_trainers.user_id`, `matchday_recommendation_runs.created_by`, `awarded_by`, `created_by`, `voided_by`, `granted_by`, `revoked_by`, `cancelled_by`, `closed_by` und `updated_by` exportiert. Diese IDs dürfen nicht blind in einen anderen Auth-Bestand übertragen werden. V1 bleibt Same-scope-only und ohne Auth-User-/Profil-/Mitgliedschaftsanlage; jede Actor-FK muss im Ziel existieren und die jeweilige Operation muss die Actor-Referenz explizit behandeln.
+
+### 3. Export-Reihenfolge und FK-Abdeckung
+- Child-Abfragen ohne `team_id` werden anhand bereits geladener Parent-IDs begrenzt; `player_positions` wird anhand der geladenen Player-IDs begrenzt.
+- Für optionale Kategorien lädt die Exportfunktion zusätzliche interne ID-Mengen zur Validierung (z.B. Spieler-/Positions-/Saison-IDs), ohne diese Daten zwingend in den Snapshot aufzunehmen.
+- Der Export prüft interne Referenzen, darunter Player-Positionen, Trainings-/Spieltag-Children, Empfehlungsspieler sowie Saison-/Serienbezüge. Das ist ein Exportintegritäts-Gate, aber kein Ersatz für die spätere erneute FK-Prüfung beim Restore gegen den aktuellen Zielbestand.
+- Parent-Abhängigkeiten und optionale Referenzen können über Kategoriengrenzen hinweg bestehen. Ein Paket mit `training` ohne `team_core` oder `season_history` kann daher Referenzen auf Datensätze enthalten, die nicht als Snapshot-Tabelle mitgeliefert werden. Der Restore muss solche Referenzen im Same-scope Zielbestand auflösen; fehlen sie dort, muss er blockieren statt IDs umzuschreiben.
+
+### 4. Dateien und Bilder
+- `files_images` lädt referenzierte Spielerfotos aus `player-photos`, Legacy-Inline-Bilder aus `players.photo_data`, Profilbilder aus `profile-avatars` sowie Vereinswappen aus `club-assets` in das ZIP.
+- Asset-Manifest-Einträge enthalten `bucket`, `object_path`, `archive_path`, `bytes` und `source`; die ZIP-Dateien liegen unter kontrollierten `assets/...` Pfaden. Die Function begrenzt Anzahl und Bytes, prüft Bucket-/Pfad-Scope und lädt nur referenzierte Objekte.
+- Das Manifest kennzeichnet `completeness.files_images_included`, `asset_count` und `asset_bytes`. Der Restore-Preflight prüft deklarierte Pfade und tatsächliche ZIP-Bytes.
+- Für RS05 bleibt Asset-Restore separat gesperrt: kein Storage-Write in V1-DB-Executor; DB-Felder `photo_path`/`photo_data` nicht aktualisieren, solange Zielpfadableitung, Hash-/Inhaltskonflikt, bestehende Datei und Referenzkonsistenz nicht als eigener Apply-Plan umgesetzt und freigegeben sind.
+
+### 5. Konkrete Korrekturen / offene Risiken aus dem Abgleich
+- Der alte `create-backup`-Snapshot-Endpunkt ist nicht die aktuelle UI-Quelle. Künftige Exportänderungen müssen am `create-backup-package`-Pfad geprüft werden; alte Exportinventare dürfen nicht als alleiniger Ist-Stand verwendet werden.
+- Die `files_images` Kategorie ist im Package-/Preflight-Vertrag vorhanden, aber enthält keine DB-Tabellen. Asset-Inhalte sind separate ZIP-Einträge; sie dürfen nicht als gewöhnliche Zeilen in die 25 Tabellen-Matrix aufgenommen werden.
+- Der aktive Export erlaubt `platform` Scope; der Restore-V1-Preview-/Scope-Vertrag erlaubt aktuell nur Team- oder Clubmanifest mit genau einer Zielteam-ID. Deshalb: Plattform-Pakete und Club-Pakete mit mehreren Team-IDs müssen für Restore V1 explizit abgelehnt werden, bis ein eigener Mehrteam-/Plattform-Restorevertrag entworfen ist.
+- `restore-execution-contract.js` enthält noch `teams` in der INSERT/UPDATE-Logik und eine statische Tabellenreihenfolge. Für Same-scope Restore muss `teams` als vorhandener Kontextdatensatz behandelt werden; keine Team-INSERTs. Reihenfolge muss vor Executor-Implementierung aus tatsächlichen FK-Kanten neu abgeleitet werden.
+- Die aktuelle INSERT-only-Liste enthält `matchday_players`, obwohl diese Tabelle Trigger mit Sperren-/Reminder-Nebenwirkungen auslöst. Sie bleibt bis zu einer eigens geprüften Triggerstrategie BLOCKIERT; die synthetische Contract-Klassifizierung ist noch zu korrigieren.
+- Die aktuelle Exportfunktion inkludiert `training_behavior_events`, Disziplin-/Sperren-/Reminder- und Auditdaten in `discipline_history`; der Restore darf diese Tabellen nicht allein deshalb freigeben, dass sie exportiert werden. Actor- und Status-/Trigger-Semantik bleibt ein separates Gate.
+- Die aktuelle UI erstellt das ZIP serverseitig und verschlüsselt es lokal; Restore-Preflight lokal entschlüsselt/prüft das Paket. Es gibt keinen Restore-Apply-Endpunkt und keinen transaktionalen RPC im aktiven Pfad.
+
+### Ergebnis und nächster Schritt
+- Der Exportvertrag ist nun gegen den tatsächlich aufgerufenen Code abgeglichen. Der Snapshot ist Version 16 und der Preflight unterstützt Version 16.
+- Der nächste Schritt ist die Korrektur des rein synthetischen Restore-Vertrags: Same-scope `teams` als Referenz-only; Tabellen mit nicht sicherer Trigger-/Actor-/RLS-Semantik blockieren; `files_images` separat; Plattform-/Mehrteam-Pakete ablehnen; Tabellenreihenfolge nicht als DB-Freigabe verwenden.
+- Danach synthetische Regressionstests und erst anschließend ein RPC-/Transaktionsentwurf. SQL/DDL-Ausführung und echte Writes bleiben separat freigabepflichtig.
+- Keine Änderung an App-/Edge-Code, kein Deploy, keine SQL-/Schemaänderung, keine DB-/Storage-Writes, kein Restore, kein PROD-Deploy.
