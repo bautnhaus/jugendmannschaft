@@ -141,6 +141,12 @@ export function buildRestoreExecutionPlan({
     if (!allowed.has(table) || !TABLE_ORDER.has(table)) {
       return fail("TABLE_NOT_ALLOWED", { table });
     }
+    if (CONTEXT_ONLY_TABLES.has(table) && operation !== "keep") {
+      return fail("CONTEXT_TABLE_WRITE_FORBIDDEN", { table, operation });
+    }
+    if (EXECUTION_BLOCKED_TABLES.has(table) && operation !== "keep") {
+      return fail("TABLE_REQUIRES_SEPARATE_TRIGGER_REVIEW", { table, operation });
+    }
     if (typeof rowKey !== "string" || !rowKey) return fail("ROW_IDENTITY_MISSING", { table });
     const identity = table + "\u001f" + rowKey;
     if (seen.has(identity)) return fail("DUPLICATE_DECISION", { table, rowKey });
@@ -157,7 +163,7 @@ export function buildRestoreExecutionPlan({
       continue;
     }
     if (operation === "insert") {
-      if (INSERT_ONLY_TABLES.has(table) === false && !UPDATE_FIELD_ALLOWLIST[table] && !["teams", "positions", "players", "seasons", "training_series", "trainings", "matchdays"].includes(table)) return fail("TABLE_INSERT_NOT_SUPPORTED", { table });
+      if (!INSERT_ALLOWED_TABLES.has(table)) return fail("TABLE_INSERT_NOT_SUPPORTED", { table });
       operations.push({ table, action: EXECUTION_ACTION.INSERT, reason: reason || "MISSING_ALLOWED_ROW", rowKey });
       continue;
     }
@@ -179,7 +185,7 @@ export function buildRestoreExecutionPlan({
     return fail("OPERATION_UNKNOWN", { table, rowKey, operation });
   }
 
-  // Stable parent-before-child ordering, preserving original order within a table.
+  // Stable deterministic presentation order only; the future SQL executor must derive\n  // and validate actual FK dependency order independently.
   operations.sort((a, b) => TABLE_ORDER.get(a.table) - TABLE_ORDER.get(b.table));
 
   // Absolute safety invariant: this plan can never contain a delete operation.
