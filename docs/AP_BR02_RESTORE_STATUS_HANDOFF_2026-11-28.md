@@ -319,3 +319,29 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 3. Backup-Exportformat gegen tatsächliche Spalten abgleichen (insbesondere neue/fehlende Felder und IDs).
 4. Erst danach Execution Contract und Tabellen-Allowlist anpassen; danach neue synthetische Tests.
 5. SQL/RPC-Entwurf bleibt gesonderter Schritt mit separater Freigabe; keine Ausführung ohne explizite Zustimmung.
+## RS05.3 – Ergänzende RLS-/Constraint-Prüfung (30.11.2026, DEV read-only)
+
+### RLS-Bestand
+- RLS ist auf allen 25 geprüften Restore-Tabellen aktiviert; `FORCE ROW LEVEL SECURITY` ist bei keiner der 25 Tabellen aktiviert.
+- `teams` hat aktuell nur SELECT-/UPDATE-Policies, keine INSERT-Policy. Für ein Team-Scoped Restore ist das konsistent damit, dass das Zielteam bereits existiert und nicht neu angelegt werden darf.
+- `attendance`, `matchday_attendance`, `matchday_players`, `training_players`, `training_responses`, `player_positions`, `matchday_trainers`, `matchday_recommendation_runs`, `matchday_recommendation_players`, `positions`, `seasons`, `trainings` und `training_series` haben Policies für INSERT/UPDATE/DELETE/SELECT. Das ist kein Restore-Freibrief: die spätere privilegierte RPC darf RLS nicht als alleinige Sicherheitsgrenze behandeln und muss Team-/Elternbeziehungen selbst erzwingen.
+- `training_behavior_events`, `training_suspensions`, `training_suspension_exceptions`, `matchday_early_suspension_resets`, `matchday_nomination_reminders`, `team_season_closure_audit`, `team_suspension_game_type_settings` und `team_suspension_game_types` besitzen derzeit in der abgefragten Policy-Menge nur SELECT. Für diese Tabellen existiert damit kein normaler direkter Insert-Pfad über die geprüften authenticated-Policies; vorerst BLOCKIERT. Ein späterer privilegierter Restore-Pfad müsste eine eigene, ausdrücklich geprüfte Policy-/RPC-Sicherheitsentscheidung erhalten.
+- `RLS enabled` ohne `FORCE RLS` bedeutet: privilegierte DB-Owner-/SECURITY DEFINER-Pfade können RLS unter Umständen umgehen. Daher müssen RPC-Grants, SECURITY DEFINER, `search_path`, Actor- und Scope-Validierung ausdrücklich kontrolliert werden.
+
+### Schlüssel- und Abhängigkeitsbefunde
+- `positions` ist teamgebunden (`team_id`) und hat UNIQUE `(team_id, name)`. Die frühere Einstufung 'Scope ungeklärt' wird präzisiert: Team-Scope ist vorhanden; Restore bleibt dennoch bis zur Feld-/Policy-Prüfung gesperrt.
+- `seasons` hat UNIQUE `(team_id, name)`; vorhandene Saisonidentität darf nicht durch abweichende UUIDs dupliziert werden. Konfliktbehandlung muss fachlich über Team + Name geprüft werden, nicht nur UUID.
+- `training_series` hängt direkt an `teams`; Constraints enthalten `end_date >= start_date`, `duration_minutes > 0` und eine nichtleere `weekdays`-Liste ausschließlich mit Werten 1–7.
+- `trainings` hängt an `teams`, optional `seasons` und `training_series`; Constraints: positive Dauer (falls gesetzt), `overrides` muss JSON-Objekt sein, Status nur `planned|done|cancelled`.
+- `attendance` und `training_responses` besitzen PK `(training_id, player_id)` und FKs auf Training und Spieler. Der Restore muss zusätzlich erzwingen, dass beide Eltern zum selben Team gehören.
+- `matchday_attendance` und `matchday_players` besitzen PK `(matchday_id, player_id)` und FKs auf Spieltag und Spieler; gleicher Teamkontext muss serverseitig geprüft werden.
+- `matchday_recommendation_runs` hat UNIQUE `(matchday_id)`; `matchday_recommendation_players` hat PK `(recommendation_id, player_id)` und UNIQUE `(recommendation_id, rank)`. Empfehlungsläufe sind damit nicht beliebig mehrfach importierbar.
+- `team_suspension_game_type_settings` hat PK `(team_id)`; `team_suspension_game_types` hängt über PK `(team_id, game_type)` an dieser Settings-Tabelle. Reihenfolge: Settings vor Game Types.
+- `team_season_closure_audit` hat UNIQUE `(season_id)`, FKs mit ON DELETE RESTRICT und einen Append-only-Trigger. Ein zweiter Audit-Datensatz für dieselbe Saison ist technisch ausgeschlossen.
+- User-gebundene FKs auf `auth.users` wurden bestätigt, u.a. `training_trainers.user_id`, `matchday_trainers.user_id`, sowie Actor-Felder in Audit-/Disziplin-Tabellen. Backup-UUIDs dürfen nicht blind übernommen werden.
+
+### Konsequenz für die Restore-Allowlist
+- Tabellen ohne INSERT-Policy oder mit Actor-/Status-/Audit-Semantik bleiben vorerst gesperrt, auch wenn die spätere RPC als privilegierter Pfad konzipiert wird.
+- Die einfache Feld-Allowlist im JS-Execution-Contract ist weiterhin nur ein synthetischer Guard. Sie ersetzt weder RLS-/RPC-Prüfung noch Tabellen-spezifische INSERT-Spaltenlisten.
+- Vor dem RPC-Entwurf ist als nächstes der tatsächliche Backup-Exportcode samt Manifest und Spaltenprojektion zu prüfen. Erst dann kann festgestellt werden, welche IDs/Actor-Felder im Paket enthalten sind und ob ein sicherer Import ohne User-ID-Mapping möglich ist.
+- Es wurde nur Metadaten-SQL (SELECT auf `pg_constraint`, `pg_policy`, `pg_class` und `information_schema`) ausgeführt. Keine DDL/DML, keine Daten-/Storage-Writes, keine Migration, kein Restore, kein PROD-Deploy.
