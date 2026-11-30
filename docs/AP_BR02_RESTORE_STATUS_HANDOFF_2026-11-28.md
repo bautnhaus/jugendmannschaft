@@ -546,3 +546,20 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - DEV-Webdeploy Run `46520586107`: completed / success.
 - Finaler Stand enthält nur Helper-/Test- und Dokumentationsänderungen; keine Restore-Apply-Funktion, kein Edge-Function-Deploy.
 - Kein SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+
+
+## RS05.11 – Saison-Konsistenzregel definiert (30.11.2026)
+- Gelesen: echte Saisonabschluss-Migration `supabase/migrations/20261114220000_e05_prod_paket_07_controlled_season_closure.sql`, Restore-Kernmatrix, RPC-Design und FK-/Scope-Closure.
+- Belegte Abschlussfolge: nur aktive Saison abschließbar; offene Sperren werden expired und auditiert; danach `seasons.is_active=false`; append-only `team_season_closure_audit` wird geschrieben (UNIQUE season_id, FK RESTRICT).
+- V1-Regel nun dokumentiert in `docs/AP_BR02_RESTORE_CORE_TABLE_MATRIX_V1.md` Abschnitt 9 und im Tabellenabschnitt 2.3:
+  - Seasons: keinerlei UPDATE.
+  - Aktive Saison nur INSERT, wenn im Backup höchstens eine aktive Saison und im Zielteam noch keine aktive Saison besteht und kein Abschluss-Audit für diese Saison existiert.
+  - Mehrfachaktivität im Backup/Ziel oder is_active=true mit Audit => BLOCKED.
+  - Auditzeile im Paket => Saisonübernahme BLOCKED, da Audit-Import selbst in V1 gesperrt ist; keine unvollständige Historie erzeugen.
+  - Inaktive Saison ohne Audit bleibt zulässig; keine Auditzeile erfinden.
+  - Unique-Kollisionen melden, nicht umbenennen.
+  - Ohne season_history keine Saison-INSERTs; Kind-FKs müssen gemäß FK-Closure im Zielbestand auflösbar sein.
+- Wichtig: Das sind konservative Restore-V1-Preflight-Regeln; normale Saisonverwaltung bleibt unverändert. Sie sind noch nicht im ausführbaren Server-Preflight implementiert oder getestet.
+- Matrix-Commit: `c7aa65afbb18d1e8d46d7812aa8cc45991c80441`.
+- Keine SQL/DDL/DML, keine Daten-/Storage-Writes, keine RPC/Edge-Function-Änderung, kein Restore, kein PROD-Deploy.
+- Nächster Schritt: diese Regel als reinen synthetischen Season-Guard abbilden und testen; danach Einbindung in serverseitige Preview/Apply-Planung erst nach separater Codeprüfung.
