@@ -1,0 +1,69 @@
+import { assertEquals } from "jsr:@std/assert";
+import { buildRestoreRowPlan } from "../../../src/backup/restore-row-plan.js";
+
+const team = "team-1";
+const stamp = (value: string) => value;
+const base = (id: string, extra: Record<string, unknown> = {}) => ({ id, team_id: team, ...extra });
+
+Deno.test("missing allowed core row yields projected INSERT bound to target team", () => {
+  const backup = { training_series: [base("series-1", { start_date: "2026-01-01", end_date: "2026-06-01", start_time: "17:00", duration_minutes: 90, weekdays: [2], location: "Platz", name: "Sommer" })] };
+  const plan = buildRestoreRowPlan({ backupData: backup, targetData: { training_series: [] }, tableNames: ["training_series"], targetTeamId: team });
+  assertEquals(plan.counts.insert, 1);
+  assertEquals(plan.rows[0].insertData.team_id, team);
+  assertEquals(plan.rows[0].insertData.id, "series-1");
+  assertEquals(plan.deleteCount, 0);
+  assertEquals(plan.executionEnabled, false);
+});
+
+Deno.test("newer training update contains only explicitly allowed mutable fields", () => {
+  const backup = { trainings: [base("training-1", { training_date: "2026-02-01", status: "done", updated_at: stamp("2026-02-02T10:00:00Z") })] };
+  const target = { trainings: [base("training-1", { training_date: "2026-01-01", status: "planned", updated_at: stamp("2026-02-01T10:00:00Z") })] };
+  const plan = buildRestoreRowPlan({ backupData: backup, targetData: target, tableNames: ["trainings"], targetTeamId: team });
+  assertEquals(plan.counts.update, 1);
+  assertEquals(plan.rows[0].updateData, { training_date: "2026-02-01", status: "done" });
+  assertEquals(plan.rows[0].updateFields, ["training_date", "status"]);
+});
+
+Deno.test("insert-only matchday player collision is conflict and skip, never update", () => {
+  const row = { matchday_id: "md-1", player_id: "player-1", team_number: null };
+  const plan = buildRestoreRowPlan({
+    backupData: { matchday_players: [row] },
+    targetData: { matchday_players: [{ ...row, team_number: 2 }] },
+    tableNames: ["matchday_players"], targetTeamId: team
+  });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE");
+  assertEquals(plan.counts.update, 0);
+});
+
+Deno.test("season insert requires explicit season-guard decision", () => {
+  const row = base("season-1", { name: "2026", is_active: false });
+  const blocked = buildRestoreRowPlan({ backupData: { seasons: [row] }, targetData: { seasons: [] }, tableNames: ["seasons"], targetTeamId: team });
+  assertEquals(blocked.rows[0].reason, "SEASON_GUARD_DECISION_REQUIRED");
+  const ready = buildRestoreRowPlan({
+    backupData: { seasons: [row] }, targetData: { seasons: [] }, tableNames: ["seasons"], targetTeamId: team,
+    seasonDecisions: [{ seasonId: "season-1", operation: "insert", reason: "INACTIVE_SEASON_ALLOWED" }]
+  });
+  assertEquals(ready.counts.insert, 1);
+  assertEquals(ready.rows[0].insertData.is_active, false);
+});
+
+Deno.test("team scope mismatch fails closed and never creates cross-team projection", () => {
+  const plan = buildRestoreRowPlan({
+    backupData: { players: [base("player-1", { name: "A", active: true })] },
+    targetData: { players: [] }, tableNames: ["players"], targetTeamId: "other-team"
+  });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "BACKUP_TEAM_SCOPE_MISMATCH");
+  assertEquals("insertData" in plan.rows[0], false);
+});
+
+Deno.test("non-core tables never become writable operations", () => {
+  const plan = buildRestoreRowPlan({
+    backupData: { attendance: [{ training_id: "t", player_id: "p" }] },
+    targetData: { attendance: [] }, tableNames: ["attendance"], targetTeamId: team
+  });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.counts.insert, 0);
+  assertEquals(plan.deleteCount, 0);
+});
