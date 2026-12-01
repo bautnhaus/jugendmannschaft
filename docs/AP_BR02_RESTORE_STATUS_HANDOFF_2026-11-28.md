@@ -627,3 +627,18 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Änderungen zuletzt: Preview-Integration `b4779062c7fc4db0015e777d9a8a2232d4d2dc5f`; lokale Bundle-Kopien `27ffdae3bdf90a60efba807d7b7b432168d332cd`, `f6d74128bee3bd46054f1350ba6d474f32a903a6`; Testimport `c08067612d2677b08c8cdc4598b9896ecba76454`; Status-Insertprojektion `720f7241dfe300f102e2761f5ffdf111657c6ca6`; Bundle-Sync `a94a23227fc840f5df0f64d3d8286db37174032f`; zusätzlicher Matchday-Status-Test `ab4455d1762b52e010abf1276c6cc542ec1dcda1`.
 - Status: Code auf `develop`; CI-Resultat und Typecheck müssen noch geprüft werden. Kein DEV-Edge-Function-Deploy, kein SQL, keine Daten-/Storage-Writes, kein Restore und kein PROD-Deploy.
 - Nächster Schritt: CI-Workflow prüfen, eventuelle Fehler korrigieren, anschließend den Preview-Response-Vertrag samt UI-Darstellung von `restore_plan` prüfen. Erst nach bestandener technischer und fachlicher Prüfung ist ein DEV-Edge-Function-Deploy sinnvoll.
+
+## RS05.18 – Row-Plan-Statusvalidierung und vollständige Preview-Entscheidungen (01.12.2026)
+
+- Code-Audit hat die vorherige RS05.17-Kernmatrix-Abstimmung nochmals gegen Abschnitt 8 der aktuellen Restore-Kernmatrix und RS05.9 geprüft. Maßgeblich bleibt das Mapping vom 25.11.: `players.active` muss bei INSERT als Boolean-Snapshotwert erhalten bleiben (auch `false`); `trainings.status` ist Newer-wins-updatefähig; `matchdays.status` wird beim INSERT als Snapshotwert erhalten, bleibt aber aus UPDATE ausgeschlossen. Diese Regeln waren im Row-Plan bereits korrekt abgebildet.
+- Tatsächlich fehlte im Row-Plan eine explizite Enum-Validierung der Status-Snapshotwerte. Ergänzt: `trainings.status` muss vorhanden sein und exakt `planned|done|cancelled` entsprechen; `matchdays.status` muss vorhanden sein und entweder NULL oder exakt `planned|done|cancelled` entsprechen. Ungültige/fehlende Werte führen fail-closed zu `TRAINING_STATUS_INVALID` bzw. `MATCHDAY_STATUS_INVALID`; es wird kein DB-Default still eingesetzt.
+- Kanonische Quelle `src/backup/restore-row-plan.js` und Edge-Bundle-Kopie `supabase/functions/ap-br02-restore-preview/restore-row-plan.js` synchronisiert.
+- Regressionstests ergänzt: ungültiger Trainingsstatus blockiert INSERT-Projektion; ungültiger Spieltagsstatus blockiert INSERT-Projektion; nullable Spieltagsstatus bleibt explizit NULL. Bestehender Matchday-INSERT-Test nutzt den gültigen DB-Wert `done` statt `completed`.
+- Preview-UI zeigt jetzt alle Row-Plan-Entscheidungen einschließlich einzelner KEEP-/Beibehalten-Zeilen, nicht nur Review-/Blocked-Zeilen. Die Anzeige bleibt auf 100 Datensätze begrenzt und weist auf weitere Einträge hin.
+- CI `AP-BR02 Preview Handler Check` Run `46679015750` (Run #101, Commit `04a18c3`) erfolgreich: Typecheck und alle Testgruppen PASS.
+- DEV-Webdeploy Run `46679040715` (Run #2029, Commit `267b59d`) erfolgreich. Dies ist ausschließlich der Web-App-Deploy.
+- **Noch nicht deployed:** Die geänderte lokale Edge-Function-Bundle-Datei ist noch nicht in Supabase DEV veröffentlicht. Dafür ist ein separater DEV-Edge-Function-Deploy erforderlich; erst danach kann die Statusvalidierung im echten Preview-Handler praktisch geprüft werden.
+- Keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy. `executionEnabled=false`, `deleteCount=0` bleiben unverändert.
+
+### Nächster Schritt
+Separat freizugebender Deploy von `ap-br02-restore-preview` nach Supabase DEV (danach Versions-/Bundle-Prüfung), anschließend erneuter read-only Preview-Praxistest mit demselben Testbackup. Insbesondere Statuswerte und Einzelentscheidungen einschließlich KEEP-Zeilen kontrollieren. Kein Apply.
