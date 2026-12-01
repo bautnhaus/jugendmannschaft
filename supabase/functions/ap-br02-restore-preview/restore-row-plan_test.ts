@@ -76,3 +76,10 @@ Deno.test("missing players.active snapshot value is blocked instead of using a d
   assertEquals(plan.rows[0].reason, "PLAYER_ACTIVE_SNAPSHOT_REQUIRED");
   assertEquals(plan.counts.insert, 0);
 });
+
+Deno.test("matchday insert preserves status while status remains non-updatable", () => {
+  const row = base("matchday-1", { match_date: "2026-03-01", status: "completed", game_type: "friendly" });
+  const plan = buildRestoreRowPlan({ backupData: { matchdays: [row] }, targetData: { matchdays: [] }, tableNames: ["matchdays"], targetTeamId: team });
+  assertEquals(plan.rows[0].insertData.status, "completed");
+  assertEquals(plan.counts.insert, 1);
+});
