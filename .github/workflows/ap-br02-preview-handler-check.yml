@@ -10,6 +10,8 @@ on:
       - "src/backup/restore-execution-contract.js"
       - "src/backup/restore-row-plan.js"
       - "src/backup/restore-season-guard.js"
+      - "src/backup/restore-row-plan.js"
+      - "src/backup/restore-season-guard.js"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   pull_request:
     branches: [develop]
