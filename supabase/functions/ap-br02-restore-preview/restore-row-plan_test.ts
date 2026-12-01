@@ -67,3 +67,12 @@ Deno.test("non-core tables never become writable operations", () => {
   assertEquals(plan.counts.insert, 0);
   assertEquals(plan.deleteCount, 0);
 });
+
+Deno.test("missing players.active snapshot value is blocked instead of using a database default", () => {
+  const plan = buildRestoreRowPlan({
+    backupData: { players: [base("player-1", { name: "A" })] },
+    targetData: { players: [] }, tableNames: ["players"], targetTeamId: team
+  });
+  assertEquals(plan.rows[0].reason, "PLAYER_ACTIVE_SNAPSHOT_REQUIRED");
+  assertEquals(plan.counts.insert, 0);
+});
