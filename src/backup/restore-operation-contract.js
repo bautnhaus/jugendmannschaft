@@ -53,7 +53,7 @@ const MUTABLE_FIELDS = Object.freeze({
 const PROTECTED_FIELDS = new Set([
   "id","team_id","club_id","created_at","created_by","updated_by","actor_id",
   "user_id","awarded_by","voided_by","granted_by","revoked_by","closed_by",
-  "status","active","played","team_number","goalkeeper"
+  "active","played","team_number","goalkeeper"
 ]);
 
 function stableKey(table,row) {
