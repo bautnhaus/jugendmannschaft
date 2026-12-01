@@ -111,6 +111,11 @@ export function buildRestoreRowPlan({
         continue;
       }
 
+      if (table === "players" && typeof backupRow.active !== "boolean") {
+        rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "PLAYER_ACTIVE_SNAPSHOT_REQUIRED"));
+        continue;
+      }
+
       if (table === "seasons") {
         const decision = Array.isArray(seasonDecisions)
           ? seasonDecisions.find(item => item.seasonId === backupRow.id)
