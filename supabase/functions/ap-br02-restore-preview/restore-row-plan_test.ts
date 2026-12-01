@@ -78,8 +78,31 @@ Deno.test("missing players.active snapshot value is blocked instead of using a d
 });
 
 Deno.test("matchday insert preserves status while status remains non-updatable", () => {
-  const row = base("matchday-1", { match_date: "2026-03-01", status: "completed", game_type: "friendly" });
+  const row = base("matchday-1", { match_date: "2026-03-01", status: "done", game_type: "friendly" });
   const plan = buildRestoreRowPlan({ backupData: { matchdays: [row] }, targetData: { matchdays: [] }, tableNames: ["matchdays"], targetTeamId: team });
-  assertEquals((plan.rows[0] as any).insertData.status, "completed");
+  assertEquals((plan.rows[0] as any).insertData.status, "done");
   assertEquals(plan.counts.insert, 1);
+});
+
+Deno.test("invalid training status is blocked before INSERT projection", () => {
+  const row = base("training-invalid", { training_date: "2026-03-01", status: "completed" });
+  const plan = buildRestoreRowPlan({ backupData: { trainings: [row] }, targetData: { trainings: [] }, tableNames: ["trainings"], targetTeamId: team });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "TRAINING_STATUS_INVALID");
+  assertEquals("insertData" in plan.rows[0], false);
+});
+
+Deno.test("invalid matchday status is blocked instead of being normalized or inserted", () => {
+  const row = base("matchday-invalid", { match_date: "2026-03-01", status: "completed" });
+  const plan = buildRestoreRowPlan({ backupData: { matchdays: [row] }, targetData: { matchdays: [] }, tableNames: ["matchdays"], targetTeamId: team });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "MATCHDAY_STATUS_INVALID");
+  assertEquals("insertData" in plan.rows[0], false);
+});
+
+Deno.test("nullable matchday status is preserved explicitly on INSERT", () => {
+  const row = base("matchday-null-status", { match_date: "2026-03-01", status: null });
+  const plan = buildRestoreRowPlan({ backupData: { matchdays: [row] }, targetData: { matchdays: [] }, tableNames: ["matchdays"], targetTeamId: team });
+  assertEquals(plan.counts.insert, 1);
+  assertEquals((plan.rows[0] as any).insertData.status, null);
 });
