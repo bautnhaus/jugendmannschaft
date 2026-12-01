@@ -597,3 +597,14 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Direkt nach Deployment per `get_edge_function` verifiziert: Version 6 ACTIVE; Bundle enthält `index.ts`, `restore-preview-auth.ts`, `restore-season-guard.js`, `restore-planner.js`, `restore-preview-contract.js`. Handler importiert `evaluateSeasonRestore`; Saison-Guard und die UPDATE-Allowlist-Korrekturen sind enthalten.
 - Runtime-Praxistest mit echtem Backup steht noch aus: Vorschau mit `season_history` und ohne `season_history` ausführen, Ergebnisstatus, Saisonentscheidungen und `write_count=0` kontrollieren.
 - Deployment ersetzt nur die DEV-Edge-Function. Kein PROD-Deploy, kein SQL/DDL/DML, keine DB-/Storage-Writes, kein Restore.
+
+## RS05.15 – Echter DEV-Preview-Praxistest bestätigt (01.12.2026)
+- Nutzer hat nach Deployment der Edge Function V6 dieselbe Testbackup-Datei erneut in DEV als Vereinsadmin im passenden Vereins-/Teamkontext geprüft.
+- Ergebnis laut Screenshots: „Vorschau vollständig – keine Änderungen ausgeführt“.
+- Gesamtwerte: 0 Ergänzungen, 0 Aktualisierungen, 655 Beibehalten, 2 Konflikte zur Prüfung, 677 Never-delete.
+- `matchday_players`: Backup 32 / Ziel 42 / 0 Ergänzungen / 0 Updates / 32 Beibehalten / 2 Konflikte. Beide Konflikte zeigen dieselbe `matchday_id` mit unterschiedlichen `player_id`; `team_number` ist im Backup `null` und im Ziel `2`. Die UI zeigt Restore-V1-Entscheidung: aktuellen Datensatz behalten und Backup-Datensatz überspringen. Das entspricht der Insert-only-/Never-overwrite-Regel für diese Tabelle.
+- `seasons`: Backup 1 / Ziel 1 / 0 Ergänzungen / 0 Updates / 1 Beibehalten / 0 Konflikte. `team_season_closure_audit`: 0 / 0. Kein Saison-Update und keine Saison-Neuanlage im getesteten Paket.
+- Alle weiteren sichtbaren Tabellen ohne Konflikte; Preview meldet keine Änderungen. Der Handler-Envelope setzt `write_count=0`; Nutzeransicht bestätigt „keine Änderungen ausgeführt“. Es wurde kein Restore-/Apply-Button betätigt.
+- Damit ist der reale DEV-Read-only-Lauf mit Saisonhistorie als bestanden dokumentiert. Der separate Vergleichslauf ohne Kategorie `season_history` ist noch offen.
+- Kein SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
+- Nächster Implementierungsschritt Richtung Restore: einen reinen, serverseitig abgeleiteten zeilenweisen Apply-Plan aus den vertrauenswürdig gelesenen Preview-Daten definieren und synthetisch testen. Noch kein Apply-Endpunkt und keine Schreiboperation. Dabei zuerst die sechs Kernkandidaten gegen die verbindliche Kernmatrix abgrenzen; gesperrte Tabellen/Actor-FKs/Assets bleiben explizit SKIP/BLOCKED. Bestehende Preview-Aggregate allein reichen nicht als Apply-Input; der Plan muss Identität, Aktion, erlaubte Feldprojektion und Blockgrund je Zeile enthalten und darf keine clientseitig gelieferten Schreibdaten akzeptieren.
