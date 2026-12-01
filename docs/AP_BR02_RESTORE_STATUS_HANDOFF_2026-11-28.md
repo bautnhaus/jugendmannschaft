@@ -656,3 +656,17 @@ Separat freizugebender Deploy von `ap-br02-restore-preview` nach Supabase DEV (d
 
 ### Next step
 User runs the existing test backup through DEV restore preview and shares the resulting screen/output. Verify preview completeness, per-row decisions, status validation and `write_count=0`. Do not apply/restore and do not touch PROD.
+
+
+## RS05.19 – Supabase DEV Edge Function Deployment (01.12.2026)
+
+- Zielprojekt eindeutig aufgelöst: `Jugendmannschaft DEV`, Ref/Projekt-ID `pzazqvvoruqnqhcorbwx`. PROD-Projekt `qdugtpzgefpswnnqbusd` wurde nicht adressiert.
+- Deployment der Funktion `ap-br02-restore-preview` nach ausdrücklicher Nutzerfreigabe ausgeführt.
+- Beim Wiederaufnehmen des Vorgangs war die Funktion bereits auf Version 7; der erneute, explizite Deploy des aktuellen `develop`-Bundles erzeugte Version 8. Das Bundle-SHA blieb `ec069c4e46b4b36388a9fae7bc08c2d2c0ec79f124c94c6dc27eaa88929cf1d8`.
+- Verifiziert über Supabase `list_edge_functions` und `get_edge_function`: Status ACTIVE, Version 8, `verify_jwt=true`, Entry point `index.ts`; ausgelieferte Dateien enthalten die Row-Plan-Integration und Statusvalidierung.
+- Deploy-Upload enthielt die sieben Runtime-Dateien aus `develop`: `index.ts`, `restore-preview-auth.ts`, `restore-season-guard.js`, `restore-planner.js`, `restore-row-plan.js`, `restore-preview-contract.js`, `restore-operation-contract.js`.
+- Keine SQL-/Schemaänderungen, keine Datenbank-Schreiboperationen, kein Backup-Apply/Restore, kein Storage-Schreibzugriff und kein PROD-Deploy.
+- Die Funktion bleibt eine read-only Preview; `write_count=0`, `deleteCount=0` und `executionEnabled=false` bleiben fachliche Sicherheitsanforderungen.
+
+### Nächster Schritt
+DEV-Praxistest in der Web-App mit dem bereits verwendeten Testbackup. Nutzer soll `Nur Vorschau erstellen` ausführen und Ergebnis/Fehlerbild bereitstellen. Prüfen: vollständige Vorschau, Row-Plan inkl. KEEP-Zeilen, Statusvalidierung, Season-Guard, Scope-Kontext, `write_count=0`. Kein Apply.
