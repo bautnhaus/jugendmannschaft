@@ -25,7 +25,7 @@ const INSERT_FIELDS = Object.freeze({
   seasons: ["id", "name", "start_date", "end_date", "is_active"],
   training_series: ["id", "start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name"],
   trainings: ["id", "training_date", "name", "start_time", "duration_minutes", "location", "status", "note", "series_id", "overrides", "season_id"],
-  matchdays: ["id", "match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "season_id"]
+  matchdays: ["id", "match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "status", "season_id"]
 });
 
 const UPDATE_FIELDS = Object.freeze({
@@ -41,7 +41,6 @@ const ID_FIELDS = Object.freeze({
 });
 
 function own(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
-function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 function rowIdentity(table, row) {
   return Object.fromEntries(ID_FIELDS[table].map(field => [field, row?.[field] ?? null]));
 }
@@ -49,7 +48,6 @@ function project(row, fields, targetTeamId) {
   const result = { team_id: targetTeamId };
   for (const field of fields) {
     if (own(row, field)) result[field] = row[field];
-    else if (field === "active") result.active = true; // no implicit DB default; schema default is explicit
   }
   return result;
 }
