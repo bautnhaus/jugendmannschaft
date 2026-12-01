@@ -4256,6 +4256,47 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
                 table.appendChild(detail);
               }
             }
+            const restorePlan=preview.restore_plan;
+            if(restorePlan&&restorePlan.counts){
+              const planSection=document.createElement('section');planSection.className='backupVerifyDetails';
+              const planHeading=document.createElement('h3');planHeading.textContent='Restore-Vorschlag je Datensatz';
+              const c=restorePlan.counts;
+              const planSummary=document.createElement('p');
+              planSummary.textContent='Vorschlag (noch nicht ausgeführt): '+c.insert+' Ergänzen · '+c.update+' Aktualisieren · '+c.keep+' Beibehalten · '+c.conflict+' Konflikte · '+c.blocked+' Blockiert · '+c.review+' manuell zu prüfen. Löschen: 0.';
+              planSection.append(planHeading,planSummary);
+              const reviewRows=(restorePlan.rows||[]).filter(item=>item.status==='manual_review'||item.status==='blocked'||item.operation==='conflict');
+              const labels={insert:'Ergänzen',update_newer:'Aktualisieren',keep:'Beibehalten',conflict:'Konflikt',blocked:'Blockiert'};
+              const reasons={
+                MISSING_ALLOWED_ROW:'Datensatz fehlt im Zielbestand',
+                BACKUP_STRICTLY_NEWER:'Backup-Datensatz ist nachweislich neuer',
+                SEASON_CONSISTENCY_PASSED:'Spielzeit kann ergänzt werden',
+                KEEP_CURRENT_SKIP_BACKUP:'Aktuellen Datensatz behalten; Backup überspringen',
+                SEASON_GUARD_DECISION_REQUIRED:'Spielzeit benötigt eine gesonderte Prüfung',
+                TABLE_NOT_IN_CORE_V1_WRITE_SCOPE:'Datenbereich ist noch nicht für Restore V1 freigegeben',
+                PLAYER_ACTIVE_SNAPSHOT_REQUIRED:'Aktiv-Status fehlt im Backup',
+                BACKUP_TEAM_SCOPE_MISMATCH:'Datensatz gehört nicht zur ausgewählten Mannschaft',
+                TARGET_ROWS_SCOPE_INVALID:'Zielbestand enthält einen unerwarteten Mannschaftsbezug',
+                BACKUP_IDENTITY_INVALID:'Datensatzidentität fehlt oder ist doppelt',
+                TIMESTAMP_UNVERIFIABLE:'Zeitstempel nicht sicher vergleichbar',
+                INSERT_ONLY_IDENTITY_COLLISION:'Vorhandener Datensatz weicht ab; kein Überschreiben zulässig',
+                UNIQUE_CONSTRAINT_COLLISION:'Eindeutiger Schlüssel ist bereits belegt',
+                UPDATE_UNIQUE_CONSTRAINT_COLLISION:'Aktualisierung würde einen eindeutigen Schlüssel verletzen'
+              };
+              const limit=100;
+              for(const item of reviewRows.slice(0,limit)){
+                const entry=document.createElement('p');
+                const identity=Object.entries(item.identity||{}).map(([key,value])=>key+': '+String(value)).join(' · ');
+                const fields=[...(item.updateFields||[]),...(item.insertData?Object.keys(item.insertData).filter(key=>key!=='team_id'):[])];
+                entry.textContent=(labels[item.operation]||item.operation||'Prüfung')+' · '+item.table+(identity?' · '+identity:'')+' · '+(reasons[item.reason]||item.reason||'Keine Detailbegründung')+(fields.length?' · Felder: '+fields.join(', '):'');
+                planSection.appendChild(entry);
+              }
+              if(reviewRows.length>limit){
+                const more=document.createElement('p');more.textContent='Weitere '+(reviewRows.length-limit)+' Prüfpositionen werden aus Platzgründen nicht einzeln angezeigt.';planSection.appendChild(more);
+              }
+              table.appendChild(planSection);
+            }else{
+              const unavailable=document.createElement('p');unavailable.textContent='Der zeilenweise Restore-Vorschlag ist in dieser Preview-Antwort noch nicht enthalten.';table.appendChild(unavailable);
+            }
             previewResult.appendChild(table);
           }catch(error){
             previewResult.textContent='Zielabgleich fehlgeschlagen; keine Änderungen ausgeführt. '+(error?.message||String(error));
