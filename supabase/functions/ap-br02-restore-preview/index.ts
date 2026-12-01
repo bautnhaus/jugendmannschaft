@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { authorizePreviewTeam } from "./restore-preview-auth.ts";
 import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
+import { buildRestoreRowPlan } from "./restore-row-plan.js";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
@@ -188,6 +189,13 @@ Deno.serve(async (req: Request) => {
         }
       }
     }
+    const rowPlan = buildRestoreRowPlan({
+      backupData: snapshotData,
+      targetData: current,
+      tableNames: selectedTables,
+      targetTeamId: scope.scope_id,
+      seasonDecisions: seasonGuard.status === "ready" ? seasonGuard.decisions : null,
+    });
     const envelope = makePreviewEnvelope({ scope, rowsByTable: {} });
     const tableTotals = plan.tables.reduce((sum: any, table: any) => ({
       additions: sum.additions + table.add,
@@ -206,6 +214,7 @@ Deno.serve(async (req: Request) => {
       categories: body.manifest.categories,
       summary: { ...tableTotals, deletes: 0 },
       tables: plan.tables,
+      restore_plan: rowPlan,
       season_guard: seasonGuard,
       actor_gate: actorGate,
       assets_gate: body.manifest.completeness?.files_images_included ? "deferred_not_restored_or_verified_by_preview" : "not_selected",
