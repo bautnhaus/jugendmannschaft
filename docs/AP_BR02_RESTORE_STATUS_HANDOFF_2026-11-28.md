@@ -642,3 +642,17 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 
 ### Nächster Schritt
 Separat freizugebender Deploy von `ap-br02-restore-preview` nach Supabase DEV (danach Versions-/Bundle-Prüfung), anschließend erneuter read-only Preview-Praxistest mit demselben Testbackup. Insbesondere Statuswerte und Einzelentscheidungen einschließlich KEEP-Zeilen kontrollieren. Kein Apply.
+
+
+## RS05.19 – Supabase DEV Edge Function Version 7 deployed (01.12.2026)
+
+- Separate explicit approval received from user for DEV-only deployment of `ap-br02-restore-preview`.
+- Target independently resolved by project listing: **Jugendmannschaft DEV**, project ref `pzazqvvoruqnqhcorbwx`. PROD project ref `qdugtpzgefpswnnqbusd` was not targeted.
+- Deployed exact source from GitHub `develop`, commit `267b59d90ddec664c93521732e6b159034dbfe55`, including `index.ts` and all six direct local dependencies (`restore-preview-auth.ts`, `restore-season-guard.js`, `restore-planner.js`, `restore-row-plan.js`, `restore-operation-contract.js`, `restore-preview-contract.js`).
+- Supabase confirms function `ap-br02-restore-preview`: status ACTIVE, **version 7**, `verify_jwt=true`, no import map. Deployed bundle SHA256: `ec069c4e46b4b36388a9fae7bc08c2d2c0ec79f124c94c6dc27eaa88929cf1d8`.
+- Post-deploy `list_edge_functions` and `get_edge_function` independently confirmed version 7 and retrieved deployed source.
+- No SQL, schema changes, DML, storage changes, restore execution or PROD deployment. Function remains a SELECT-only preview; its response contract continues to state `write_count=0`.
+- **Remaining verification:** execute the existing restore preview from DEV UI with the previously used test backup and inspect the returned `restore_plan`, including KEEP rows and status guards. This live UI/API test was not performed by the deployment itself; no claim of end-to-end preview success is made.
+
+### Next step
+User runs the existing test backup through DEV restore preview and shares the resulting screen/output. Verify preview completeness, per-row decisions, status validation and `write_count=0`. Do not apply/restore and do not touch PROD.
