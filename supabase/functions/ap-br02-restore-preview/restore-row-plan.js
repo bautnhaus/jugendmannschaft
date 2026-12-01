@@ -60,6 +60,7 @@ function result(table, row, operation, status, reason, extra = {}) {
  * seasonDecisions must come from the server-side season guard; without it,
  * season rows fail closed. Every non-core table is excluded from writes.
  */
+/** @param {{backupData?: Record<string, any[]>, targetData?: Record<string, any[]>, tableNames?: string[], targetTeamId?: string, seasonDecisions?: any[] | null}} options */
 export function buildRestoreRowPlan({
   backupData,
   targetData,
