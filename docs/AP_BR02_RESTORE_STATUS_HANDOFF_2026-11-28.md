@@ -588,3 +588,12 @@ Für jeden Fall muss die Antwort `write_count=0` enthalten; bei Ablehnung darf k
 - Vorherige CI-Fehler auf Commits `e5cfd05`, `2db655e` waren TypeScript-Typfehler der neuen Handler-Integration bzw. liefen vor dem letzten Typ-Fix; finaler Commit `3fce6f0` ist grün.
 - Kein Supabase Edge Function Deploy, keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Restore, kein PROD-Deploy.
 - Nächster Schritt: erneute Codeprüfung der Edge-Function-Bundle-Dateien und danach separate DEV-Edge-Function-Deployment-Entscheidung. Nach Deploy: echte read-only Preview mit Testbackup und Saisonhistorie / Teilbackup testen. Kein Apply.
+
+
+## RS05.14 – DEV Preview Edge Function Version 6 deployed (01.12.2026)
+- Vor Deployment Bundle-Review auf `develop`: `index.ts`, `restore-preview-auth.ts`, `restore-planner.js`, `restore-preview-contract.js`, `restore-season-guard.js`.
+- Prüfsumme/Quellen: aktueller Stand `develop`; Edge Function verwendet ausschließlich lokale relative Imports für die fünf Dateien.
+- Supabase DEV-Projekt `pzazqvvoruqnqhcorbwx`: `ap-br02-restore-preview` erfolgreich auf **Version 6**, Status ACTIVE deployed; `verify_jwt=true`; Bundle SHA256 `83f9dc58d99d2c049f4ecfcf77d8a36e83c0a647a2fdc08aaa97a493068badac`.
+- Direkt nach Deployment per `get_edge_function` verifiziert: Version 6 ACTIVE; Bundle enthält `index.ts`, `restore-preview-auth.ts`, `restore-season-guard.js`, `restore-planner.js`, `restore-preview-contract.js`. Handler importiert `evaluateSeasonRestore`; Saison-Guard und die UPDATE-Allowlist-Korrekturen sind enthalten.
+- Runtime-Praxistest mit echtem Backup steht noch aus: Vorschau mit `season_history` und ohne `season_history` ausführen, Ergebnisstatus, Saisonentscheidungen und `write_count=0` kontrollieren.
+- Deployment ersetzt nur die DEV-Edge-Function. Kein PROD-Deploy, kein SQL/DDL/DML, keine DB-/Storage-Writes, kein Restore.
