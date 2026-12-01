@@ -9,8 +9,8 @@ Deno.test("missing allowed core row yields projected INSERT bound to target team
   const backup = { training_series: [base("series-1", { start_date: "2026-01-01", end_date: "2026-06-01", start_time: "17:00", duration_minutes: 90, weekdays: [2], location: "Platz", name: "Sommer" })] };
   const plan = buildRestoreRowPlan({ backupData: backup, targetData: { training_series: [] }, tableNames: ["training_series"], targetTeamId: team });
   assertEquals(plan.counts.insert, 1);
-  assertEquals(plan.rows[0].insertData.team_id, team);
-  assertEquals(plan.rows[0].insertData.id, "series-1");
+  assertEquals((plan.rows[0] as any).insertData.team_id, team);
+  assertEquals((plan.rows[0] as any).insertData.id, "series-1");
   assertEquals(plan.deleteCount, 0);
   assertEquals(plan.executionEnabled, false);
 });
@@ -20,8 +20,8 @@ Deno.test("newer training update contains only explicitly allowed mutable fields
   const target = { trainings: [base("training-1", { training_date: "2026-01-01", status: "planned", updated_at: stamp("2026-02-01T10:00:00Z") })] };
   const plan = buildRestoreRowPlan({ backupData: backup, targetData: target, tableNames: ["trainings"], targetTeamId: team });
   assertEquals(plan.counts.update, 1);
-  assertEquals(plan.rows[0].updateData, { training_date: "2026-02-01", status: "done" });
-  assertEquals(plan.rows[0].updateFields, ["training_date", "status"]);
+  assertEquals((plan.rows[0] as any).updateData, { training_date: "2026-02-01", status: "done" });
+  assertEquals((plan.rows[0] as any).updateFields, ["training_date", "status"]);
 });
 
 Deno.test("insert-only matchday player collision is conflict and skip, never update", () => {
@@ -45,7 +45,7 @@ Deno.test("season insert requires explicit season-guard decision", () => {
     seasonDecisions: [{ seasonId: "season-1", operation: "insert", reason: "INACTIVE_SEASON_ALLOWED" }]
   });
   assertEquals(ready.counts.insert, 1);
-  assertEquals(ready.rows[0].insertData.is_active, false);
+  assertEquals((ready.rows[0] as any).insertData.is_active, false);
 });
 
 Deno.test("team scope mismatch fails closed and never creates cross-team projection", () => {
@@ -80,6 +80,6 @@ Deno.test("missing players.active snapshot value is blocked instead of using a d
 Deno.test("matchday insert preserves status while status remains non-updatable", () => {
   const row = base("matchday-1", { match_date: "2026-03-01", status: "completed", game_type: "friendly" });
   const plan = buildRestoreRowPlan({ backupData: { matchdays: [row] }, targetData: { matchdays: [] }, tableNames: ["matchdays"], targetTeamId: team });
-  assertEquals(plan.rows[0].insertData.status, "completed");
+  assertEquals((plan.rows[0] as any).insertData.status, "completed");
   assertEquals(plan.counts.insert, 1);
 });
