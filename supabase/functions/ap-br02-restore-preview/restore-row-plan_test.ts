@@ -1,5 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
-import { buildRestoreRowPlan } from "../../../src/backup/restore-row-plan.js";
+import { buildRestoreRowPlan } from "./restore-row-plan.js";
 
 const team = "team-1";
 const stamp = (value: string) => value;
