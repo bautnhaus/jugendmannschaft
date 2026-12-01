@@ -16,6 +16,8 @@ export const ROW_PLAN_STATUS = Object.freeze({
 const CORE_TABLES = new Set([
   "positions", "players", "seasons", "training_series", "trainings", "matchdays"
 ]);
+const TRAINING_STATUSES = new Set(["planned", "done", "cancelled"]);
+const MATCHDAY_STATUSES = new Set(["planned", "done", "cancelled"]);
 
 // Explicit insert projection derived from the reviewed V1 table matrix.
 // Scope and identity are checked separately and team_id is always rebound to targetTeamId.
@@ -112,6 +114,17 @@ export function buildRestoreRowPlan({
 
       if (table === "players" && typeof backupRow.active !== "boolean") {
         rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "PLAYER_ACTIVE_SNAPSHOT_REQUIRED"));
+        continue;
+      }
+      // Preserve snapshot status values, but never let malformed values reach a
+      // projected INSERT/UPDATE. Matchday status is nullable in the DEV schema.
+      if (table === "trainings" && (!own(backupRow, "status") || !TRAINING_STATUSES.has(backupRow.status))) {
+        rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "TRAINING_STATUS_INVALID"));
+        continue;
+      }
+      if (table === "matchdays" && (!own(backupRow, "status") ||
+          (backupRow.status !== null && !MATCHDAY_STATUSES.has(backupRow.status)))) {
+        rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "MATCHDAY_STATUS_INVALID"));
         continue;
       }
 
