@@ -686,3 +686,14 @@ DEV-Praxistest in der Web-App mit dem bereits verwendeten Testbackup. Nutzer sol
 
 ### Nächster Schritt
 Gezielten Negativtest der Statusvalidierung vorbereiten und ausführen, ohne DEV-/PROD-Daten zu verändern: synthetische Testfälle müssen ungültigen/fehlenden `trainings.status` und ungültigen `matchdays.status` fail-closed blockieren; gültige Werte und nullable `matchdays.status=null` müssen unverändert korrekt behandelt werden. Danach Testresultat dokumentieren. Eine produktive konsolidierte Restore-UI ist zwingende Voraussetzung vor einer späteren Restore-Freigabe; keine Einzelzeilen-Massenprüfung.
+
+
+## RS05.21 – Fehlende Status-Snapshotwerte als Negativtests ergänzt (02.12.2026)
+
+- In `restore-row-plan_test.ts` zwei zusätzliche synthetische Tests ergänzt: fehlendes `trainings.status` muss mit `TRAINING_STATUS_INVALID` blockiert werden; fehlendes `matchdays.status` muss mit `MATCHDAY_STATUS_INVALID` blockiert werden. In beiden Fällen darf keine INSERT-Projektion entstehen.
+- Commit: `f8f889e02ace2e6e40140e6bbe35d0a1465b47d1` auf `develop`.
+- Der Workflow `AP-BR02 Preview Handler Check` ist für Pushes auf `develop` bei Änderungen in diesem Funktionsbereich konfiguriert. Ein zuordenbarer Workflow-Run konnte über die verfügbare Commit-Run-Abfrage noch nicht verifiziert werden; Testergebnis daher **offen**, nicht als bestanden dokumentieren.
+- Keine Edge-Function-Änderung oder Deploy, keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Apply/Restore, kein PROD-Deploy.
+
+### Nächster Schritt
+CI-Ausführung für Commit `f8f889e` prüfen. Nur bei grünem Typecheck und grünen Testgruppen ist die synthetische Statusvalidierung abgeschlossen. Anschließend als nächstes geplantes Arbeitspaket den gezielten Season-Guard-/Teilbackup-Negativtest vorbereiten; weiterhin kein Apply.
