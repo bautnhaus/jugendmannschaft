@@ -697,3 +697,16 @@ Gezielten Negativtest der Statusvalidierung vorbereiten und ausführen, ohne DEV
 
 ### Nächster Schritt
 CI-Ausführung für Commit `f8f889e` prüfen. Nur bei grünem Typecheck und grünen Testgruppen ist die synthetische Statusvalidierung abgeschlossen. Anschließend als nächstes geplantes Arbeitspaket den gezielten Season-Guard-/Teilbackup-Negativtest vorbereiten; weiterhin kein Apply.
+
+
+## RS05.22 – Status- und Season-Guard-Negativtests erfolgreich (02.12.2026)
+
+- Commit `f8f889e02ace2e6e40140e6bbe35d0a1465b47d1`: CI `AP-BR02 Preview Handler Check` Run #102 (`46813949639`) erfolgreich. Typecheck sowie alle Testgruppen PASS; darin enthalten sind die Negativtests für fehlende Trainings- und Spieltagsstatuswerte.
+- Ein zusätzlicher Teilbackup-Test wurde in `restore-row-plan_test.ts` ergänzt: `seasonHistorySelected=false` erzeugt keine Season-Guard-Entscheidungen; der Row-Plan blockiert eine im Backup vorhandene Saison mangels expliziter Guard-Entscheidung mit `SEASON_GUARD_DECISION_REQUIRED`. Keine INSERT-Projektion, `deleteCount=0`, `executionEnabled=false`.
+- Erster CI-Lauf für diesen neuen Test schlug ausschließlich beim Typecheck der Testdatei fehl (TypeScript-Union-Typ des Guard-Ergebnisses und Testparameter). Der Test wurde durch explizite Typisierung des synthetischen Guard-Ergebnisses korrigiert; keine Produktionslogik geändert.
+- Korrigierter Commit `4eb07259c8825bc77a6ba19646c8249dc8f470f9`: CI `AP-BR02 Preview Handler Check` Run #104 (`46814738218`) erfolgreich. Typecheck und sämtliche Schritte PASS, einschließlich Row-Plan, Season-Guard und Autorisierungstests.
+- Der Test ist rein synthetisch und ruft weder Supabase noch Netzwerk-/Datenbankoperationen auf. Es wurde kein DEV-Edge-Function-Deploy ausgelöst.
+- Keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Apply/Restore, kein PROD-Deploy.
+
+### Nächster Schritt
+Read-only Integrationsprüfung eines echten **Teilbackup-Pakets ohne Kategorie `season_history`** in der DEV-Vorschau. Erwartung: keine Saison wird zur Wiederherstellung vorgeschlagen; falls Saisonzeilen dennoch im Snapshot vorhanden sind, müssen sie ohne Guard-Entscheidung blockiert bleiben. Zusätzlich prüfen, dass `write_count=0`, `deleteCount=0` und `executionEnabled=false) bleiben. Nur Vorschau, kein Apply. Falls kein passendes Testpaket vorhanden ist, zuerst klären, wie ein Testpaket ohne Datenbankänderungen sicher bereitgestellt werden kann.
