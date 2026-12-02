@@ -128,7 +128,7 @@ Deno.test("missing matchday status is blocked before INSERT projection", () => {
 
 Deno.test("partial backup without season_history cannot produce a season INSERT in row plan", () => {
   const backupSeason = base("season-from-partial-backup", { name: "2026/2027", is_active: true });
-  const guard = evaluateSeasonRestore({
+  const guard: any = (evaluateSeasonRestore as any)({
     backupSeasons: [],
     targetSeasons: [],
     backupClosureAudit: [],
