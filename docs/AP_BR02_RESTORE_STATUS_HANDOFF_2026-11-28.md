@@ -670,3 +670,19 @@ User runs the existing test backup through DEV restore preview and shares the re
 
 ### Nächster Schritt
 DEV-Praxistest in der Web-App mit dem bereits verwendeten Testbackup. Nutzer soll `Nur Vorschau erstellen` ausführen und Ergebnis/Fehlerbild bereitstellen. Prüfen: vollständige Vorschau, Row-Plan inkl. KEEP-Zeilen, Statusvalidierung, Season-Guard, Scope-Kontext, `write_count=0`. Kein Apply.
+
+
+## RS05.20 – DEV-Preview-Praxistest Row-Plan abgeschlossen (02.12.2026)
+
+- Nutzer hat nach Deployment der Edge Function V8 dasselbe Testbackup in der DEV-Web-App erneut mit „Nur Vorschau erstellen“ geprüft. Ergebnis: „Vorschau vollständig – keine Änderungen ausgeführt“.
+- Tabellenübersicht: 0 Ergänzungen, 0 Aktualisierungen, 655 Beibehalten, 2 Konflikte zur Prüfung, 677 Never-delete.
+- Die zwei Konflikte liegen in `matchday_players`: gleiche `matchday_id`, unterschiedliche `player_id`; Backup-`team_number=null`, Ziel-`team_number=2`. Angezeigte Restore-V1-Entscheidung: aktuellen Datensatz behalten und Backup-Datensatz überspringen.
+- Zeilenweiser Restore-Plan: 0 Ergänzungen, 0 Aktualisierungen, 73 Beibehalten, 0 Konflikte, 582 blockiert, 0 manuell zu prüfen, 0 Löschungen. Die 73 KEEP-Zeilen entfallen auf die sechs Kernkandidaten; 582 Zeilen außerhalb der freigegebenen Restore-V1-Kernmatrix werden blockiert. `matchday_players` bleibt vollständig außerhalb des V1-Schreibumfangs.
+- Die UI zeigt höchstens 100 Einzelentscheidungen; weitere 555 werden zusammengefasst. Das ist ausschließlich eine technische Prüfansicht und **nicht** das akzeptierte UX-Ziel für den späteren Restore.
+- Verbindliche UX-Anforderung des Nutzers: produktive Restore-Ansicht muss konsolidiert und verständlich sein. Standardmäßig gruppierte Summen je Datenbereich und Entscheidung; Konflikte/Ausnahmen gezielt hervorheben; technische Einzelzeilen/UUIDs und interne Reason-Codes nur auf expliziten Drill-down. Sicherheitsinformationen, Zielkontext, Never-delete und tatsächliche Schreibaktionen bleiben transparent. Rollenabhängige Detailtiefe; Superadmins dürfen nicht zur manuellen Einzelprüfung großer Datenmengen gezwungen werden.
+- Read-only-Sicherheit: UI meldet keine ausgeführten Änderungen; Preview-Vertrag setzt `write_count=0`; Row-Plan bleibt `executionEnabled=false`, `deleteCount=0`. Kein Apply/Restore wurde ausgelöst.
+- Die zwei tabellarischen Konflikte und die 0 Row-Plan-Konflikte sind kein Widerspruch: `matchday_players` ist außerhalb der sechs Kernkandidaten und wird im Row-Plan blockiert statt als ausführbarer Konflikt geführt.
+- Keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Apply/Restore, kein PROD-Deploy.
+
+### Nächster Schritt
+Gezielten Negativtest der Statusvalidierung vorbereiten und ausführen, ohne DEV-/PROD-Daten zu verändern: synthetische Testfälle müssen ungültigen/fehlenden `trainings.status` und ungültigen `matchdays.status` fail-closed blockieren; gültige Werte und nullable `matchdays.status=null` müssen unverändert korrekt behandelt werden. Danach Testresultat dokumentieren. Eine produktive konsolidierte Restore-UI ist zwingende Voraussetzung vor einer späteren Restore-Freigabe; keine Einzelzeilen-Massenprüfung.
