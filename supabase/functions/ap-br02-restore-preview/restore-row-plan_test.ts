@@ -106,3 +106,20 @@ Deno.test("nullable matchday status is preserved explicitly on INSERT", () => {
   assertEquals(plan.counts.insert, 1);
   assertEquals((plan.rows[0] as any).insertData.status, null);
 });
+
+
+Deno.test("missing training status is blocked before INSERT projection", () => {
+  const row = base("training-missing-status", { training_date: "2026-03-02" });
+  const plan = buildRestoreRowPlan({ backupData: { trainings: [row] }, targetData: { trainings: [] }, tableNames: ["trainings"], targetTeamId: team });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "TRAINING_STATUS_INVALID");
+  assertEquals("insertData" in plan.rows[0], false);
+});
+
+Deno.test("missing matchday status is blocked before INSERT projection", () => {
+  const row = base("matchday-missing-status", { match_date: "2026-03-02" });
+  const plan = buildRestoreRowPlan({ backupData: { matchdays: [row] }, targetData: { matchdays: [] }, tableNames: ["matchdays"], targetTeamId: team });
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "MATCHDAY_STATUS_INVALID");
+  assertEquals("insertData" in plan.rows[0], false);
+});
