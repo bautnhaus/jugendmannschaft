@@ -1,5 +1,6 @@
 import { assertEquals } from "jsr:@std/assert";
 import { buildRestoreRowPlan } from "./restore-row-plan.js";
+import { evaluateSeasonRestore } from "./restore-season-guard.js";
 
 const team = "team-1";
 const stamp = (value: string) => value;
@@ -122,4 +123,33 @@ Deno.test("missing matchday status is blocked before INSERT projection", () => {
   assertEquals(plan.counts.blocked, 1);
   assertEquals(plan.rows[0].reason, "MATCHDAY_STATUS_INVALID");
   assertEquals("insertData" in plan.rows[0], false);
+});
+
+
+Deno.test("partial backup without season_history cannot produce a season INSERT in row plan", () => {
+  const backupSeason = base("season-from-partial-backup", { name: "2026/2027", is_active: true });
+  const guard = evaluateSeasonRestore({
+    backupSeasons: [],
+    targetSeasons: [],
+    backupClosureAudit: [],
+    targetClosureAudit: [],
+    seasonHistorySelected: false,
+    targetTeamId: team
+  });
+  assertEquals(guard.status, "ready");
+  assertEquals(guard.reason, "SEASON_HISTORY_NOT_SELECTED");
+  assertEquals(guard.decisions, []);
+  const plan = buildRestoreRowPlan({
+    backupData: { seasons: [backupSeason] },
+    targetData: { seasons: [] },
+    tableNames: ["seasons"],
+    targetTeamId: team,
+    seasonDecisions: guard.decisions
+  });
+  assertEquals(plan.counts.insert, 0);
+  assertEquals(plan.counts.blocked, 1);
+  assertEquals(plan.rows[0].reason, "SEASON_GUARD_DECISION_REQUIRED");
+  assertEquals("insertData" in plan.rows[0], false);
+  assertEquals(plan.deleteCount, 0);
+  assertEquals(plan.executionEnabled, false);
 });
