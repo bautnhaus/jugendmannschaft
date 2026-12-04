@@ -789,3 +789,42 @@ Read-only Integrationsprüfung eines echten **Teilbackup-Pakets ohne Kategorie `
 - Receipt-/Attempt-Speicher: **DEV implementiert**.
 - Receipt-Erstellungs-RPC, Apply-RPC, serverseitige Apply-Berechtigungsprüfung, Fingerprint-Kanonisierung, Preview-Anbindung und echte Replay-/Rollback-Integrationstests: offen.
 - PROD unverändert; jede PROD-Übernahme bleibt separat freigabepflichtig.
+
+
+## RS05.32 – Receipt-Erstellungs-RPC V1 vorbereitet (04.12.2026)
+
+**Status: SQL und statische Tests auf develop versioniert; NICHT in Supabase ausgeführt; keine Edge Function deployed.**
+
+### Dateien
+- Migration: `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`
+- Rollback: `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql`
+- Statischer Migrationstest: `supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts`
+- CI erweitert: `.github/workflows/ap-br02-preview-handler-check.yml`
+
+### Inhalt / Sicherheit
+- Private SECURITY DEFINER-Implementierung `ap_br02_private.issue_restore_preview_receipt_v1` plus schmaler öffentlicher PostgREST-Wrapper `public.ap_br02_issue_restore_preview_receipt_v1`.
+- Actor ausschließlich über `auth.uid()`; feste `search_path`.
+- Teamadmin über bestehendes `is_team_admin(team_id)`; Vereinsadmin nur mit bestätigter Clubberechtigung, `can_manage_club_context` und explizitem `user_club_context`.
+- Nur `authenticated` erhält EXECUTE auf dem Wrapper; `PUBLIC`, `anon` und `service_role` sind entzogen. Private Implementierung hat keinen API-Rollen-EXECUTE-Grant.
+- 15-Minuten-TTL aus demselben `transaction_timestamp()`; identische Ausgabeanfragen werden transaktionsgesperrt und erhalten denselben noch gültigen Receipt.
+- Paket-/Snapshot-Version fest auf 1/16; Hashformate und Eingabegrößen werden validiert.
+- **Fail-closed:** Die aktuelle Preview liefert noch keine stabilen Konflikt-IDs. Daher werden bis zur Implementierung serverseitiger Konflikt-IDs nur leere Skip-Konfliktlisten akzeptiert.
+- Keine Fachdaten-Writes; diese RPC erstellt ausschließlich Receipt-Kontrolldaten.
+
+### Wichtige Grenze
+Die RPC beweist allein noch nicht, dass die übermittelten Fingerprints aus einer echten serverseitigen Vorschau stammen. Vor der produktiven Nutzung müssen Preview-Edge-Integration und Apply zwingend Paket, Preview, Zielzustand und Konflikt-IDs serverseitig kanonisch neu berechnen und gegen den Receipt prüfen. Die bestehende Preview wurde in diesem Schritt nicht verändert.
+
+### Test- und Ausführungsstatus
+- Statischer Deno-Vertragstest ergänzt und in CI-Workflow aufgenommen.
+- Testlauf/CI-Ergebnis: ausstehend.
+- SQL-Migration statisch auf zentrale Sicherheitsmerkmale geprüft; keine Ausführung.
+- Supabase DEV-Migration: **nicht ausgeführt**.
+- Postflight: offen.
+- Edge Function: nicht geändert/deployed.
+- PROD: unverändert.
+
+### Nächste Schritte
+1. CI-Ergebnis des statischen Migrationstests prüfen und SQL-Syntax kontrolliert validieren.
+2. Nach separater Freigabe Migration in DEV ausführen, anschließend RPC-Grants, Auth-Kontext, TTL, Replay und Negativfälle praktisch testen.
+3. Preview-Handler um serverseitige Fingerprint-Bildung und Receipt-Ausgabe erweitern; stabile Conflict-IDs ergänzen.
+4. Erst danach Apply-RPC/Executor anbinden. Kein echter Restore ist durch RS05.32 möglich.
