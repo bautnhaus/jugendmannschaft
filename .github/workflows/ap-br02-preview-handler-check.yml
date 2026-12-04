@@ -5,6 +5,8 @@ on:
     branches: [develop]
     paths:
       - "supabase/functions/ap-br02-restore-preview/**"
+      - "supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql"
+      - "supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql"
       - "src/backup/restore-preview-contract.js"
       - "src/backup/restore-planner.js"
       - "src/backup/restore-execution-contract.js"
@@ -45,3 +47,5 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-season-guard_test.ts
       - name: Run synthetic authorization gate tests (no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-auth_test.ts
+      - name: Check receipt RPC migration contract (static SQL source only)
+        run: deno test supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts
