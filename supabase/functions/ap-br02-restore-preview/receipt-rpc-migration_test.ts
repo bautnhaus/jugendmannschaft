@@ -36,8 +36,8 @@ Deno.test("receipt inputs are bounded and version-pinned", () => {
 });
 
 Deno.test("only the narrow public wrapper is executable by authenticated", () => {
-  assertMatch(migration, /REVOKE ALL ON FUNCTION ap_br02_private\.issue_restore_preview_receipt_v1[\s\S]*?FROM PUBLIC, anon, service_role/);
-  assertMatch(migration, /CREATE OR REPLACE FUNCTION public\.ap_br02_issue_restore_preview_receipt_v1/);
+  assertMatch(migration, /REVOKE ALL ON FUNCTION ap_br02_private\.issue_restore_preview_receipt_v1[\s\S]*?FROM PUBLIC, anon, authenticated, service_role/);
+  assertMatch(migration, /CREATE FUNCTION public\.ap_br02_issue_restore_preview_receipt_v1/);
   assertMatch(migration, /GRANT EXECUTE ON FUNCTION public\.ap_br02_issue_restore_preview_receipt_v1[\s\S]*?TO authenticated/);
   assertNotMatch(migration, /GRANT USAGE ON SCHEMA ap_br02_private TO authenticated/);
 });
@@ -51,5 +51,5 @@ Deno.test("receipt RPC uses the canonical team-club anchor for lookup and insert
 
 Deno.test("receipt RPC does not execute business restore writes", () => {
   assertNotMatch(migration, /\b(?:INSERT|UPDATE|DELETE)\s+INTO\s+public\./i);
-  assertEquals((migration.match(/CREATE OR REPLACE FUNCTION/g) || []).length, 2);
+  assertEquals((migration.match(/CREATE FUNCTION/g) || []).length, 2);
 });
