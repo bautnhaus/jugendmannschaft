@@ -839,3 +839,17 @@ Die RPC beweist allein noch nicht, dass die übermittelten Fingerprints aus eine
 - **DEV Web-Deploy Run #2080:** erfolgreich; deployt nur den Web-Stand auf DEV. Keine Supabase-Edge-Function wurde deployed.
 - Commit der letzten Test-/Versionskorrektur: `e918e558d7774871c69e8b1e8b0d2f2104e5ce94`.
 - Die SQL-Migration wurde weiterhin **nicht ausgeführt**. CI bestätigt nur statische Quelltextmerkmale, keine PostgreSQL-Syntax-/Laufzeit-/Grant-Prüfung.
+
+
+## RS05.33 – Receipt-Club-Bindung geprüft und CI korrigiert (04.12.2026)
+
+- Read-only Prüfung der Constraints auf `ap_br02_private.restore_receipts` / `restore_attempts`: Der vorhandene Unique-Key und der exakte Attempt-FK enthalten Preview-ID, Actor, Team, Paket-/Preview-/Ziel-Fingerprint und Contract-Version, aber **nicht** `selected_club_id`.
+- Die Receipt-RPC wurde deshalb in ihrer versionierten SQL-Quelle korrigiert: `selected_club_id` wird für jeden Team-Receipt aus `teams.club_id` serverseitig kanonisiert. Derselbe Wert wird für Receipt-Lookup, Insert und Antwort verwendet. Der eingehende Clubkontext bleibt Teil der Vereinsadmin-Berechtigungsprüfung; falscher Club wird abgewiesen. Bestehende Tabellen-Constraints bleiben unverändert.
+- Statischer Regressionstest für kanonischen Club-Anker ergänzt. Ein erster Lauf scheiterte nur an einem überescaped Regex im Test; Regex korrigiert.
+- **CI Run #113:** `AP-BR02 Preview Handler Check` erfolgreich, einschließlich Receipt-Migrationstest.
+- **DEV Web-Deploy Run #2084:** erfolgreich; nur Web-App deployt. Keine Supabase-Edge-Function.
+- Die SQL-Migration `20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql` bleibt **nicht ausgeführt**. Keine RPC, keine Receipt-Daten, keine DB-Writes; PROD unverändert.
+- Sämtliche SQL-Quellen und Rollbacks bleiben separat versioniert. Die geplante RPC-Migration ist im `DB_MIGRATION_LOG.md` als „Geplant / Nicht ausgeführt“ eingetragen; DEV und PROD erhalten später getrennte Ausführungsnachweise.
+
+### Nächster Schritt
+Kontrollierte SQL-Syntax-/Definitionsprüfung und danach – nur nach separater ausdrücklicher Freigabe – Ausführung der Receipt-RPC-Migration in DEV mit Postflight der Funktionsdefinitionen, ACLs und Negativ-/Positivfällen. Kein Restore/Apply.
