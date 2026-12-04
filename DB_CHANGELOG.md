@@ -1094,3 +1094,14 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - **Nur auf develop vorbereitet; nicht in DEV/PROD ausgeführt.** Kein RPC-Live-Test und kein Edge-Function-Deploy.
 - Fingerprints müssen vor produktiver Nutzung in Preview und Apply serverseitig kanonisch berechnet und erneut geprüft werden.
 - Detaillierter Status: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, Abschnitt RS05.32.
+
+
+## AP-BR02 RS05.32 – Receipt-Ausgabe-RPC V1: Korrektur der Club-Bindung (04.12.2026)
+
+- Read-only Constraint-Prüfung in DEV: der bestehende eindeutige Receipt-Schlüssel bindet Preview-ID, Actor, Team, Paket-/Preview-/Ziel-Fingerprint und Contract-Version; `selected_club_id` ist nicht Teil dieses Schlüssels.
+- Die versionierte Receipt-RPC speichert deshalb einen kanonischen Club-Anker: `selected_club_id = teams.club_id` für jeden Team-Receipt, sowohl bei Teamadmins als auch bei Vereinsadmins. Lookup, Insert und Rückgabewert verwenden denselben aufgelösten Wert.
+- Der vom Aufrufer gelieferte Clubkontext bleibt Bestandteil der Berechtigungsprüfung für Vereinsadmins; ein abweichender Kontext wird abgewiesen. Keine Tabellen-Constraint- oder Schemaänderung.
+- Statischer Migrationstest ergänzt. CI Run #113 erfolgreich; DEV-Web-Deploy Run #2084 erfolgreich (nur Web-App, keine Edge Function).
+- **SQL nicht ausgeführt.** Keine DEV-/PROD-DB-Änderung, keine RPC-Live-Prüfung, keine Receipt-Daten.
+- Quelle: `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`; Rollback: `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql`.
+- Ausführungsjournal: `DB_MIGRATION_LOG.md`, Eintrag `DB-MIG-2026-APBR02-RS0532`.
