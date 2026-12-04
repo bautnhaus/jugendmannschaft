@@ -543,3 +543,63 @@ RS05.27 bleibt nur insoweit gültig, wie es die Team-/Vereinskontextregeln für 
 **Nächster Schritt:** die technische Lieferplanung muss Team-Restore V1 und Plattform-Backup/-Restore als getrennte, aufeinander aufbauende Lieferumfänge ausweisen. Vor einem Plattform-Restore sind Scope-Katalog, Tabellen-/Asset-Abdeckung, FK-Closure, Transaktions-/Recovery-Strategie und privilegierte Identitätsgrenzen gesondert zu spezifizieren.
 
 Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.28.
+
+
+## 19. Ergänzung Vereinsadmin im ausgewählten Mannschaftskontext – RS05.29 (04.12.2026)
+
+Diese Ergänzung präzisiert die Backup-/Restore-Berechtigung aus RS05.28. Sie ändert nicht die allgemeinen AP02-Teamverwaltungsrechte oder die zentrale Funktion `is_team_admin(team_id)`.
+
+### 19.1 Verbindliche Berechtigung
+
+Ein normaler Vereinsadmin darf nicht nur ein Vereins-Backup/-Restore ausführen. Er darf zusätzlich eine einzelne Mannschaft seines eigenen Vereins ausdrücklich auswählen und in diesem Mannschaftskontext ein Mannschafts-Backup bzw. einen Mannschafts-Restore durchführen.
+
+Voraussetzungen für den Vereinsadmin:
+1. Der Benutzer besitzt eine gültige Vereinsadmin-Berechtigung für den Verein.
+2. Der Vereinskontext dieses Vereins ist ausdrücklich ausgewählt bzw. serverseitig bestätigt.
+3. Die Zielmannschaft gehört nach serverseitiger Prüfung genau zu diesem Verein.
+4. Die Zielmannschaft ist als aktueller Ausführungsscope ausdrücklich ausgewählt.
+5. Preview/Receipt und Apply sind exakt an diesen Team-Scope gebunden.
+
+Die Vereinsadmin-Berechtigung gilt hier als eigenständige Backup-/Restore-Berechtigung. Sie darf nicht dadurch umgesetzt werden, dass der Vereinsadmin global zum Mannschaftsadmin gemacht oder `is_team_admin(team_id)` allgemein erweitert wird. Andere Teamverwaltungs-RPCs behalten ihre bestehenden AP02-Regeln.
+
+### 19.2 Aktualisierte Rollen-/Scope-Matrix für Backup und Restore
+
+| Actor | Ausgewählter Scope | Backup-/Restore-Berechtigung |
+|---|---|---|
+| Superadmin | Plattform | Plattform-Backup/-Restore |
+| Superadmin | Eigener, ausgewählter Verein | Vereins-Backup/-Restore |
+| Superadmin | Ausgewählte Mannschaft | Mannschafts-Backup/-Restore |
+| Normaler Vereinsadmin | Eigener, ausgewählter Verein | Vereins-Backup/-Restore |
+| Normaler Vereinsadmin | Ausgewählte Mannschaft innerhalb dieses eigenen Vereins und bestätigten Vereinskontexts | Mannschafts-Backup/-Restore |
+| Normaler Vereinsadmin | Mannschaft eines fremden Vereins oder ohne gültigen Vereinskontext | Verweigern |
+| Mannschaftsadmin | Eigene, ausgewählte Mannschaft | Mannschafts-Backup/-Restore |
+| Mannschaftsadmin | Andere Mannschaft, Verein oder Plattform | Verweigern |
+| Trainer | beliebig | Verweigern |
+
+### 19.3 Serverseitige Durchsetzung
+
+- Die Backup-/Restore-Autorisierung erhält einen eigenen Scope-Resolver. Er prüft Actor, globale Rolle, Vereinsmitgliedschaft/-rolle, ausgewählten Kontext, Zielteam und `teams.club_id` serverseitig.
+- Für einen Vereinsadmin im Team-Scope muss sowohl der bestätigte Vereinskontext als auch die Zugehörigkeit des Zielteams zu genau diesem Verein nachgewiesen werden.
+- Ein Client kann weder `club_id` noch `team_id` als Berechtigungsnachweis vorgeben. Die IDs sind lediglich Anfragen; der Server löst und prüft die tatsächliche Beziehung.
+- Ein Preview-Receipt für den Vereins-Scope ist nicht als Team-Receipt verwendbar. Für das ausgewählte Team wird ein eigener Receipt mit `scope=team`, Team-ID und bestätigtem Vereinskontext erzeugt.
+- Der Vereinsadmin erhält dadurch keine allgemeinen Mannschaftsadmin-Rechte und keinen Zugriff auf fremde Teamverwaltungsfunktionen.
+- Für den Plattform-Scope bleibt ausschließlich der globale Superadmin berechtigt.
+
+### 19.4 Abnahmetests
+
+Positive Tests:
+- Vereinsadmin im eigenen ausgewählten Verein erstellt Vereins-Backup/-Restore.
+- Derselbe Vereinsadmin wählt eine Mannschaft dieses Vereins aus und kann Team-Backup/-Restore ausführen.
+- Superadmin kann denselben Team-Scope sowie Plattform- und Vereinsscope gemäß RS05.28 verwenden.
+- Mannschaftsadmin kann sein eigenes Team sichern/wiederherstellen.
+
+Negative Tests:
+- Vereinsadmin mit ausgewähltem Verein, aber Team aus einem anderen Verein.
+- Vereinsadmin ohne bestätigten Vereinskontext.
+- Vereinsadmin mit manipuliertem `team_id`/`club_id`-Paar.
+- Mannschaftsadmin mit fremdem Team.
+- Trainer sowie normaler Vereinsadmin/Mannschaftsadmin mit Plattform-Scope.
+
+**Abgrenzung:** Dies ist eine fachliche Backup-/Restore-Berechtigung. Sie ändert keine allgemeinen AP02-Teamverwaltungsrechte und ist noch nicht implementiert oder praktisch getestet. Die spätere Apply-RPC muss diese Prüfung selbst durchführen; eine Edge-Function- oder UI-Prüfung allein reicht nicht.
+
+Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.29.
