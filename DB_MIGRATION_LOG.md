@@ -1798,3 +1798,17 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Damit sind die vom Nutzer bestätigten Bild-Funktionstests nach dem PROD-Deploy erfolgreich: Profilbild, Spielerfotos und Vereinslogo.
 - Zusammen mit den erfolgreichen IMG-SEC-01a/01b/02/03-Migrationen und dem Postflight (alle drei Buckets privat) ist IMG-SEC PROD fachlich und funktional abgeschlossen.
 - Keine weiteren SQL-, Storage- oder Frontend-Änderungen im Rahmen dieser Abschlussprüfung vorgenommen.
+
+
+## AP-BR02 – Receipt-/Attempt-Grundlage DEV – 04.12.2026
+
+- Ziel: Supabase DEV `pzazqvvoruqnqhcorbwx`.
+- Migration-Name: `ap_br02_restore_receipt_attempt_foundation_dev`.
+- Supabase-Ledger-Version: **`20261204145315`** (Migration erfolgreich registriert).
+- Ergebnis: Schema `ap_br02_private`, Tabellen `restore_receipts` und `restore_attempts` erfolgreich angelegt.
+- Postflight: beide Tabellen vorhanden, 0 Zeilen; RLS=true, FORCE RLS=true; 0 Policies; Schema-USAGE und Tabellenzugriff für anon/authenticated/service_role jeweils false.
+- Die Tabellen enthalten die Receipt-Bindung (Actor, Team, optionaler Vereinskontext, Paket-/Preview-/Ziel-Fingerprint, bestätigte Skip-Konflikte, Versionen, TTL/Status) und die erfolgreiche Attempt-Bindung (Attempt-ID, Receipt/Preview, Actor/Team/Fingerprints, Ergebnis und Zähler).
+- Keine Receipt-/Attempt-Daten erzeugt. Keine fachlichen Daten verändert. Keine RPC oder Edge Function erstellt/deployed.
+- Rollback-Skript liegt bereit; nicht ausgeführt.
+- PROD unverändert. Separate Freigabe für spätere PROD-Migration erforderlich.
+- Detaillierter Nachweis: `docs/AP_BR02_RECEIPT_ATTEMPT_FOUNDATION_DEV_2026-12-04.md`.
