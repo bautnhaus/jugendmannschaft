@@ -24,6 +24,7 @@ AS $function$
 DECLARE
   v_actor uuid := auth.uid();
   v_team_club uuid;
+  v_receipt_club_id uuid;
   v_is_team_admin boolean;
   v_preview_id uuid;
   v_expires_at timestamptz;
@@ -61,6 +62,12 @@ BEGIN
     RAISE EXCEPTION 'RESTORE_RECEIPT_TEAM_NOT_FOUND' USING ERRCODE='22023';
   END IF;
 
+  -- Normalize the stored club anchor for every team receipt. The foundation
+  -- migration's composite UNIQUE/FK key intentionally excludes selected_club_id;
+  -- using the resolved team club for both team-admin and club-admin callers keeps
+  -- one canonical value and prevents a NULL-vs-club duplicate-key collision.
+  v_receipt_club_id := v_team_club;
+
   v_is_team_admin := public.is_team_admin(p_team_id);
   IF v_is_team_admin THEN
     IF p_selected_club_id IS NOT NULL AND p_selected_club_id IS DISTINCT FROM v_team_club THEN
@@ -90,7 +97,7 @@ BEGIN
   FROM ap_br02_private.restore_receipts r
   WHERE r.actor_user_id = v_actor
     AND r.team_id = p_team_id
-    AND r.selected_club_id IS NOT DISTINCT FROM p_selected_club_id
+    AND r.selected_club_id IS NOT DISTINCT FROM v_receipt_club_id
     AND r.package_fingerprint = p_package_fingerprint
     AND r.preview_fingerprint = p_preview_fingerprint
     AND r.target_fingerprint = p_target_fingerprint
@@ -112,7 +119,7 @@ BEGIN
       confirmed_skip_conflict_ids, contract_version,
       package_version, snapshot_version, status, created_at, expires_at
     ) VALUES (
-      v_actor, 'team', p_team_id, p_selected_club_id,
+      v_actor, 'team', p_team_id, v_receipt_club_id,
       p_package_fingerprint, p_preview_fingerprint, p_target_fingerprint,
       p_confirmed_skip_conflict_ids, p_contract_version,
       p_package_version, p_snapshot_version, 'issued', v_now, v_expires_at
@@ -128,7 +135,7 @@ BEGIN
     'expires_in_seconds', greatest(0, floor(extract(epoch FROM (v_expires_at - v_now)))::integer),
     'scope_type', 'team',
     'team_id', p_team_id,
-    'selected_club_id', p_selected_club_id,
+    'selected_club_id', v_receipt_club_id,
     'reused', v_reused
   );
 END;
@@ -141,7 +148,7 @@ REVOKE ALL ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
 COMMENT ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
   uuid, uuid, text, text, text, jsonb, text, integer, integer
 ) IS
-'Issues/reuses a 15-minute AP-BR02 Team Restore preview receipt. Actor is auth.uid(); verifies team admin or existing club-admin team scope. Does not execute restore writes. Apply must independently recalculate package, preview and target fingerprints and recheck authorization.';
+'Issues/reuses a 15-minute AP-BR02 Team Restore preview receipt. Actor is auth.uid(); verifies team admin or existing club-admin team scope. Does not execute restore writes. selected_club_id stores the resolved team-club anchor for all callers. Apply must independently recalculate package, preview and target fingerprints and recheck authorization.';
 
 
 -- Narrow public wrapper required by Supabase PostgREST schema exposure.
