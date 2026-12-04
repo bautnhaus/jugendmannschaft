@@ -759,3 +759,33 @@ Read-only Integrationsprüfung eines echten **Teilbackup-Pakets ohne Kategorie `
 - Der in RS05.23 geplante konsolidierte Tabellen-Coverage-Schritt ist dokumentiert und gegen den aktuellen Export- und Planercode abgeglichen.
 - Die vollständige fachliche Write-Freigabe aller 25 Tabellen ist ausdrücklich **nicht** Ziel von V1. 18 Tabellen und Assets bleiben vorerst blockiert.
 - Nächster Schritt: den bestehenden RPC-/Executor-Entwurf anhand der sechs Kernkandidaten und der neuen Matrix abschließen. Dabei nur noch offene konkrete Feld-/FK-/Guard-Regeln schließen und bereits dokumentierte Regeln nicht erneut aufrollen. Keine SQL-/RPC-Schreibimplementierung ohne separate Freigabe.
+
+
+## RS05.31 – AP-BR02 Receipt-/Attempt-Grundlage in DEV ausgeführt (04.12.2026)
+
+**Nutzerfreigabe:** ausdrückliche Freigabe zur Ausführung der vorbereiteten Receipt-/Attempt-Migration in Supabase DEV erteilt.
+
+### Ausführung
+- Zielprojekt: Supabase DEV `pzazqvvoruqnqhcorbwx`; PROD `qdugtpzgefpswnnqbusd` nicht angesprochen.
+- Migration: `ap_br02_restore_receipt_attempt_foundation_dev`.
+- Supabase-Ledger-Version: **`20261204145315`**; Supabase bestätigte die Ausführung erfolgreich.
+- Schema `ap_br02_private` mit `restore_receipts` und `restore_attempts` angelegt.
+
+### Postflight / Sicherheit
+- Beide Tabellen vorhanden und leer (0 Zeilen).
+- RLS und FORCE RLS aktiv; keine RLS-Policies.
+- Kein Schema-USAGE und kein Tabellenzugriff (SELECT/INSERT/UPDATE/DELETE) für `anon`, `authenticated` oder `service_role`.
+- PK/FK-Struktur, Constraints und Kommentare über Tabellenmetadaten geprüft.
+- Keine Receipt-/Attempt-Datensätze angelegt; keine fachlichen Daten oder Storage-Objekte verändert.
+- Keine RPC angelegt und kein Edge-Function-Deploy ausgeführt.
+
+### Release-Dokumentation
+- Migration: `supabase/migrations/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql`
+- Rollback: `supabase/rollback/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev_rollback.sql` (vorbereitet, nicht ausgeführt)
+- Dossier: `docs/AP_BR02_RECEIPT_ATTEMPT_FOUNDATION_DEV_2026-12-04.md`
+- `DB_CHANGELOG.md` und `DB_MIGRATION_LOG.md` mit Ledger-Version und Postflight ergänzt.
+
+### Status / nächste Arbeit
+- Receipt-/Attempt-Speicher: **DEV implementiert**.
+- Receipt-Erstellungs-RPC, Apply-RPC, serverseitige Apply-Berechtigungsprüfung, Fingerprint-Kanonisierung, Preview-Anbindung und echte Replay-/Rollback-Integrationstests: offen.
+- PROD unverändert; jede PROD-Übernahme bleibt separat freigabepflichtig.
