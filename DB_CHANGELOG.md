@@ -1068,3 +1068,16 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 
 
 - **19.11.2026 – IMG-SEC Security/PROD-Vorbereitung:** DEV-RLS-Simulationen bestanden; direkter HTTP-Negativtest noch offen. PROD ausschließlich read-only geprüft. Vier PROD-Migrationen und drei Rollbacks vorbereitet; isolierter Frontend-Release-Branch erstellt. Keine PROD-Änderung.
+
+
+## 04.12.2026 – AP-BR02 Receipt-/Attempt-Grundlage in DEV ausgeführt
+
+- Supabase DEV-Projekt: `pzazqvvoruqnqhcorbwx` (Jugendmannschaft DEV).
+- Migration `20261204063000_ap_br02_restore_receipt_attempt_foundation_dev` erfolgreich ausgeführt und im Supabase-Ledger unter Version **`20261204145315`** registriert.
+- Angelegt: privates Schema `ap_br02_private` mit `restore_receipts` und `restore_attempts`.
+- Beide Tabellen: RLS und FORCE RLS aktiv; keine Policies; kein Schema-USAGE und keine Tabellenrechte für `anon`, `authenticated` oder `service_role`.
+- Postflight: beide Tabellen vorhanden und leer; Constraints, PK/FK-Struktur und Kommentare sichtbar. Keine Receipt-/Attempt-Datensätze angelegt.
+- Keine Fachdaten, Spieler-/Trainings-/Spieltagsdaten oder Storage-Objekte verändert. Keine RPC und kein Edge-Function-Deploy angelegt.
+- PROD-Projekt `qdugtpzgefpswnnqbusd` unverändert.
+- Release-Quelle: `supabase/migrations/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql`; Rollback: `supabase/rollback/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev_rollback.sql`.
+- Vollständiger Ausführungs-/Postflight-Nachweis: `docs/AP_BR02_RECEIPT_ATTEMPT_FOUNDATION_DEV_2026-12-04.md`.
