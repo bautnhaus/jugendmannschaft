@@ -124,3 +124,19 @@ Die Datenbankobjekte wurden ausschließlich in DEV angelegt. Keine Fachdaten ode
 - PROD unverändert; Rollback nicht ausgeführt.
 
 **TTL-Detail:** Die ausgeführte DB-Migration verwendet `created_at DEFAULT now()` und `expires_at DEFAULT clock_timestamp() + 15 minutes`. Der CHECK begrenzt `expires_at` auf höchstens `created_at + 15 minutes`. Die spätere Receipt-RPC setzt deshalb `created_at` und `expires_at` explizit aus demselben Transaktionszeitpunkt und prüft dies mit einem Grenzfalltest.
+
+
+## 10. Receipt-Erstellungs-RPC V1 vorbereitet (04.12.2026)
+
+- SQL-Migration: `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`.
+- Rollback: `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql`.
+- Statischer Deno-Test: `supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts`.
+- CI-Workflow um den statischen Migrationstest ergänzt.
+- Implementiert sind eine private SECURITY DEFINER-Funktion und ein schmaler öffentlicher PostgREST-Wrapper.
+- Actor wird ausschließlich über `auth.uid()` abgeleitet. Teamadmin-/Vereinsadmin-Scope wird mit vorhandenen DB-Funktionen und explizitem Clubkontext geprüft.
+- EXECUTE ausschließlich für `authenticated` auf dem Wrapper; kein API-EXECUTE für `PUBLIC`, `anon` oder `service_role`; private Implementierung ohne API-EXECUTE-Grant.
+- Receipt-TTL wird mit einem Transaktionszeitpunkt auf 15 Minuten gesetzt; identische aktive Receipt-Anfragen werden serialisiert/reused.
+- Konfliktlisten müssen derzeit leer sein, weil stabile serverseitige Conflict-IDs in der Preview noch fehlen (fail-closed).
+- **Nicht ausgeführt:** keine DEV-/PROD-Migration, kein RPC-Live-Test, kein Edge-Function-Deploy, keine Receipt-Daten.
+- Fingerprints müssen vor Nutzung in Preview und Apply serverseitig kanonisch berechnet und erneut geprüft werden.
+- CI-Ergebnis und kontrollierte SQL-Syntaxvalidierung stehen aus.
