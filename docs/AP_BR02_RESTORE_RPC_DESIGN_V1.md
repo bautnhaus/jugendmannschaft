@@ -277,3 +277,132 @@ Keines dieser Module führt SQL, Authentifizierung, Datenbankzugriffe oder Write
 Der Tabellenumfang und die Feldpolitik der sechs Kernkandidaten sind anhand der vorhandenen Dokumentation und Contracts konkretisiert. Offen bleiben die serverseitige Preview-Bindung, persistente Attempt-/Idempotenzabsicherung, Konfliktbestätigung, finaler Security Review, Paket-/Payload-Grenzen und ein testbarer Rollback-Nachweis.
 
 **Nächster Schritt:** diese offenen RPC-Vertragsdetails in einem einzigen technischen Ablauf zusammenführen und als prüfbare Implementierungsspezifikation abschließen. Erst danach wird eine separate Freigabe für SQL/RPC-Implementierung eingeholt. Bis dahin kein SQL/DDL/DML, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und kein PROD-Rollout.
+
+
+## 16. Konsolidierter Apply-Ablauf und technische Vertragsentscheidung – RS05.26 (04.12.2026)
+
+Diese Sektion führt die offenen Punkte aus Abschnitt 15 zu einem einzigen zukünftigen Ablauf zusammen. Sie ist eine Implementierungsspezifikation, keine Implementierung oder Freigabe für SQL/DB-Writes.
+
+### 16.1 Verbindliche Architektur für V1
+
+- Ein authentifizierter Preview-/Apply-Workflow und ein eng begrenzter transaktionaler PostgreSQL-Schreibpfad.
+- Der Browser liefert Paket, explizite Ziel-Team-ID, Preview-Beleg und Attempt-ID. Er liefert **keine** Actor-ID, Rolle, Tabellen-/Spalten-Allowlist, SQL-Operationen oder verbindlichen Row-Payloads.
+- Actor ist ausschließlich `auth.uid()` aus dem Nutzer-JWT.
+- Die Apply-RPC wird mit dem Nutzer-JWT aufgerufen. Kein Service-Role-Apply und kein frei übergebener Actor.
+- Die RPC ist SECURITY DEFINER mit festem minimalem `search_path`, schemaqualifizierten Objekten und minimalen EXECUTE-Grants. Sie prüft Berechtigung und Kontext selbst.
+- Alle fachlichen Datenänderungen laufen in genau einer PostgreSQL-Transaktion. Keine REST-Schreibschleifen, Teil-Commits, Hintergrundjobs oder stilles Chunking.
+
+### 16.2 Preview-Beleg: persistenter, serverseitiger Receipt
+
+**Entscheidung für den V1-Entwurf: persistenter Preview-Receipt statt Client-Fingerprint oder reinem signiertem Client-Token.**
+
+Der Receipt wird serverseitig nach erfolgreicher read-only Planung erzeugt und enthält mindestens:
+- zufällige `preview_id` (UUID, Primärschlüssel)
+- `actor_user_id` aus authentifiziertem JWT
+- `team_id` und ggf. bestätigten Vereinskontext
+- Hash des kanonisch normalisierten vollständigen Pakets inkl. Manifest, Kategorien, ausgewählter Tabellen und Zeilen
+- Hash des serverseitig gelesenen relevanten Zielbestands
+- Restore-/Mapping-Contract-Version
+- Erstellungs- und Ablaufzeit
+- Status `ready / consumed / expired / invalidated`
+
+Regeln:
+1. Kanonisierung und Hashbildung erfolgen serverseitig mit festgelegter UTF-8-/JSON-Kanonisierung, stabiler Schlüsselreihenfolge und eindeutiger Behandlung von NULL, Zahlen, Arrays und Unicode. Die konkrete kanonische Implementierung wird als gemeinsame Edge-/DB-Test-Fixture festgelegt; keine naive `JSON.stringify`-Annahme als plattformübergreifender Vertrag.
+2. Receipt wird nur nach vollständig erfolgreicher Preview erstellt. Eine blockierte/unvollständige Vorschau erhält keinen anwendbaren Receipt.
+3. Beim Apply werden Actor, Team, Ablauf, Contract-Version und Paket-Hash erneut geprüft. Die RPC liest die für die sechs Kernkandidaten relevanten Zielzeilen erneut und vergleicht den Zielbestand-Hash. Abweichung führt zu `PREVIEW_STALE`, vor jedem fachlichen Write.
+4. Receipt ist an genau einen Actor und genau ein Team gebunden. Ein anderer Nutzer oder Kontext kann ihn nicht verwenden.
+5. Der Receipt ist kurzlebig; konkrete TTL wird als Konstante versioniert (Startwert 15 Minuten, konfigurierbar nur über neue Contract-Version). Ablauf führt zu neuer Preview, nicht zu stiller Verlängerung.
+6. Ein Receipt wird erst im erfolgreichen Apply-Commit als consumed markiert. Fehlgeschlagene Apply-Transaktion rollt die Markierung zurück; erneute Ausführung muss den gesamten Plan erneut validieren.
+7. Receipt enthält keine Backup-Personendaten oder vollständige Row-Payloads, sondern nur Hashes, IDs, Versionen und Status.
+
+Der aktuelle Preview-Endpunkt ist SELECT-only und erstellt noch keinen Receipt. Für diese Architektur wäre eine separat abgesicherte Receipt-Erstellung (bevorzugt eine kleine SECURITY DEFINER-RPC mit Nutzer-JWT und `auth.uid()`) erforderlich. Das ist eine neue DB-Schreibfunktion und benötigt vor Umsetzung die gesonderte SQL-Freigabe. Der Preview-Endpunkt darf nicht stillschweigend in einen schreibenden Endpunkt umgebaut werden.
+
+### 16.3 Attempt- und Idempotenzmodell
+
+Die Attempt-ID wird vom Client als zufällige UUID pro bestätigtem Apply-Versuch erzeugt; sie ist nur ein Korrelationswert, keine Berechtigung.
+
+Persistenter Attempt-Datensatz (in derselben technischen Restore-Kontrolltabelle oder einer separaten Tabelle):
+- `attempt_id` UNIQUE
+- `preview_id`
+- `actor_user_id`
+- `team_id`
+- Paket-/Preview-Fingerprint
+- Contract-Version
+- Ergebnisstatus und Ergebniszähler
+- Erstellungs-/Abschlusszeit
+
+Transaktionsregeln:
+1. Apply sperrt Receipt/Attempt mit `SELECT ... FOR UPDATE` und prüft Actor, Team, Fingerprints, TTL und Status.
+2. Ist derselbe Attempt bereits erfolgreich abgeschlossen, wird der gespeicherte Ergebnisbericht ohne erneute Datenänderung zurückgegeben.
+3. Gleiche Attempt-ID mit anderem Receipt, Actor, Team oder Fingerprint wird abgewiesen.
+4. Vor den ersten Fach-Writes wird der komplette Plan erneut serverseitig abgeleitet und validiert.
+5. Attempt-Erfolg, Receipt-Verbrauch und alle Fach-Writes werden im selben Commit gespeichert. Damit kann kein erfolgreicher Fach-Restore ohne Idempotenznachweis committen.
+6. Jeder Fehler wirft die gesamte Transaktion zurück. Es gibt keinen Teilcommit.
+7. Ein Fehlversuch-Audit kann nicht in derselben zurückgerollten Transaktion dauerhaft gespeichert werden. V1 muss daher zunächst nur stabile Fehlercodes an den Client liefern; ein separates, minimiertes Failure-Logging ist eine spätere, getrennte Sicherheits-/Datenschutzentscheidung und darf nicht durch autonome Neben-Commits entstehen.
+
+### 16.4 Konfliktbestätigung: sichere V1-Regel
+
+- Integritäts-, Berechtigungs-, FK-, Scope-, Paket-, Status-, Unique- und Trigger-Blocker beenden den gesamten Apply. Sie sind nicht übersteuerbar.
+- Unabhängige, fachlich zulässige Identitätskonflikte mit der bereits definierten sicheren Auflösung `KEEP_CURRENT_SKIP_BACKUP` dürfen übersprungen werden, wenn die Preview sie einzeln ausweist und der Nutzer die Zusammenfassung ausdrücklich bestätigt.
+- Die Bestätigung bindet die exakte Menge der zu überspringenden Konflikt-IDs an den Receipt. Beim Apply wird sie serverseitig gegen den neu berechneten Plan geprüft.
+- Der Client sendet keine Operationen, sondern höchstens die bestätigte Menge stabiler Konflikt-Referenzen. Der Server prüft, dass jede Referenz weiterhin derselbe zulässige Skip-Konflikt ist.
+- Änderungen an der Konfliktmenge oder am Zielbestand machen den Receipt stale. Kein „Backup erzwingt Überschreiben“.
+
+### 16.5 Vollständiger serverseitiger Ablauf
+
+**Preview**
+1. JWT authentifizieren und Actor ermitteln.
+2. Zielteam und Berechtigung/Kontext serverseitig prüfen.
+3. Paketformat, Snapshot-Version, Kategorien, Tabellenvollständigkeit, unbekannte Tabellen/Felder, UUIDs, Typen und Zeilen-/Byte-Limits fail-closed prüfen.
+4. Same-scope-Team-ID und jede FK-Closure prüfen; kein Remapping.
+5. Zielbestand ausschließlich über feste SELECT-Allowlist und teamgebundene Queries lesen.
+6. Sechs-Tabellen-Row-Plan und Season-Guard berechnen; alle nicht freigegebenen Tabellen als BLOCKED ausweisen.
+7. Paket- und Zielbestand-Hashes serverseitig bilden.
+8. Nur bei vollständiger, nicht blockierter Preview einen serverseitigen Preview-Receipt erstellen.
+9. Vorschau, Receipt-ID, Ablauf und Konfliktübersicht an den Client zurückgeben. Noch keine fachlichen Daten schreiben.
+
+**Apply**
+1. Nutzer bestätigt die konkrete Preview und zulässigen Skip-Konflikte; Client sendet Paket, Team, `preview_id`, Attempt-ID und Bestätigung.
+2. Edge Function authentifiziert JWT und führt nur Vorvalidierung aus.
+3. Edge Function ruft die Apply-RPC mit demselben Nutzer-JWT auf.
+4. RPC prüft `auth.uid()`, Rolle, ausgewählten Team-/Vereinskontext und Receipt-Bindung erneut.
+5. RPC sperrt Receipt/Attempt, prüft TTL, Replay/Idempotenz und Contract-Version.
+6. RPC prüft Paket-Hash, liest Zielbestand erneut und prüft Ziel-Hash.
+7. RPC berechnet den vollständigen Row-Plan, Season-Guard, Unique-/FK-/Actor-/Status-/Trigger-Gates unabhängig neu. Keine Client-Operationen werden ausgeführt.
+8. Bei einem nicht übersteuerbaren Blocker oder nicht bestätigten Konflikt: Abbruch vor dem ersten Fach-Write.
+9. Alle zulässigen Inserts/Updates werden mit festen, schemaqualifizierten Statements in FK-sicherer Reihenfolge ausgeführt.
+10. Attempt-Ergebnis und Receipt-Verbrauch werden mit den Fach-Writes atomar committed.
+11. Der Client erhält nur Status, Fehlercode und datensparsame Zähler/Referenzen; keine vollständigen Backup-Zeilen.
+
+### 16.6 Paket- und Payload-Grenzen V1
+
+Der aktuelle Preview-Endpunkt setzt bereits 32 MiB Request-Body und 5.000 Ziel-/Backup-Zeilen je Tabelle als Preview-Grenze. Das ist kein automatisch sicherer Apply-Grenzwert.
+
+Für V1 wird der Apply zunächst auf dieselben oder engere Grenzen beschränkt; die endgültigen Konstanten müssen vor Implementierung in Edge Function und RPC identisch versioniert werden:
+- maximaler HTTP-Body: 32 MiB (einschließlich JSON-Overhead)
+- maximal 5.000 Backup-Zeilen je Tabelle
+- zusätzlich ein Gesamtlimit über alle sechs Kernkandidaten, das vor Implementierung anhand des DB-/Edge-Laufzeitbudgets festgelegt und in Tests belegt wird
+- nur Snapshot-Version 16 und bekannte Package-Version 1, bis eine neue Contract-Version ausdrücklich getestet ist
+- unbekannte Tabellen, Kategorien, Spalten oder fehlende ausgewählte Tabellen: BLOCKED, niemals still ignorieren
+- bei Überschreitung: vollständige Ablehnung vor dem ersten Fach-Write
+
+Das Gesamtzeilenlimit und das maximale Transaktionszeitbudget sind noch konkret zu messen und dürfen nicht geraten werden.
+
+### 16.7 Security- und Rollback-Abnahmekriterien
+
+Vor erster DEV-Schreibfreigabe:
+- tatsächlicher Function-Owner, SECURITY DEFINER, fester `search_path`, schemaqualifizierte Referenzen und EXECUTE-Grants geprüft
+- `PUBLIC` und `anon` ausgeschlossen; nur erforderliche Rolle darf aufrufen
+- `auth.uid()` im Apply-RPC mit Nutzer-JWT nachweislich korrekt
+- Teamadmin, Vereinsadmin im eigenen ausgewählten Verein, Superadmin im explizit ausgewählten Kontext als positive/negative Tests
+- Trainer, fremdes Team, fremder Verein, fehlender/abgelaufener Receipt, manipuliertes Paket, geänderter Zielbestand, Replay und falsche Attempt-Bindung werden abgewiesen
+- synthetischer Test provoziert einen Fehler nach mindestens einem erfolgreichen INSERT/UPDATE innerhalb derselben RPC; danach sind sämtliche Fachdaten unverändert und kein erfolgreicher Attempt/verbrauchter Receipt vorhanden
+- Wiederholung eines erfolgreich abgeschlossenen Attempt liefert nur das gespeicherte Ergebnis und erzeugt keine Duplikate oder Trigger-Nebenwirkungen
+
+### 16.8 Umsetzungsgrenze und nächster Schritt
+
+Dieser Ablauf schließt die Designfragen für Preview-Bindung, Attempt-/Idempotenz, Konfliktbestätigung, Paketgrenzen und Transaktionsablauf auf Spezifikationsebene. Die Security-Prüfung der konkreten RPC-Implementierung und der gemessene Gesamtumfang bleiben technische DEV-Abnahmekriterien.
+
+**Nächster Schritt:** eine einzelne Review-Runde auf diese Ablaufsektion und die vorhandenen Rollen-/Kontextregeln; danach ein klar abgegrenztes Implementierungspaket (Receipt-RPC + Apply-RPC + Edge-Function-Aufruf + Tests) zur separaten Freigabe vor jeder SQL-/RPC-Schreibarbeit.
+
+Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.26.
