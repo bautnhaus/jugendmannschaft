@@ -828,3 +828,14 @@ Die RPC beweist allein noch nicht, dass die übermittelten Fingerprints aus eine
 2. Nach separater Freigabe Migration in DEV ausführen, anschließend RPC-Grants, Auth-Kontext, TTL, Replay und Negativfälle praktisch testen.
 3. Preview-Handler um serverseitige Fingerprint-Bildung und Receipt-Ausgabe erweitern; stabile Conflict-IDs ergänzen.
 4. Erst danach Apply-RPC/Executor anbinden. Kein echter Restore ist durch RS05.32 möglich.
+
+
+### RS05.32 – CI-Nachtrag (04.12.2026, 17:xx)
+
+- Erster CI-Lauf #106 zeigte zwei Testfehler im neu hinzugefügten statischen Migrationstest: zunächst fehlte das explizite Lese-Recht auf die SQL-Quelldatei; danach passten zwei Assertions noch zur alten Konfliktlisten-Validierung.
+- Korrekturen: CI-Schritt erhielt eng begrenztes `--allow-read` nur für die konkrete Migration; Testassertions wurden auf die aktuelle Fail-closed-Regel (Konfliktliste muss leer sein) angepasst.
+- Zusätzlich wurde die Versionsprüfung gehärtet: `IS DISTINCT FROM` weist nun auch NULL für Paket-/Snapshot-Versionen ab.
+- **CI Run #110:** `AP-BR02 Preview Handler Check` erfolgreich; alle bisherigen Deno-Checks plus Receipt-Migrationstest PASS.
+- **DEV Web-Deploy Run #2080:** erfolgreich; deployt nur den Web-Stand auf DEV. Keine Supabase-Edge-Function wurde deployed.
+- Commit der letzten Test-/Versionskorrektur: `e918e558d7774871c69e8b1e8b0d2f2104e5ce94`.
+- Die SQL-Migration wurde weiterhin **nicht ausgeführt**. CI bestätigt nur statische Quelltextmerkmale, keine PostgreSQL-Syntax-/Laufzeit-/Grant-Prüfung.
