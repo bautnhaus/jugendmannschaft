@@ -1812,3 +1812,18 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Rollback-Skript liegt bereit; nicht ausgeführt.
 - PROD unverändert. Separate Freigabe für spätere PROD-Migration erforderlich.
 - Detaillierter Nachweis: `docs/AP_BR02_RECEIPT_ATTEMPT_FOUNDATION_DEV_2026-12-04.md`.
+
+
+## AP-BR02 – Receipt-Erstellungs-RPC V1 vorbereitet – 04.12.2026
+
+- Migration: `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`.
+- Rollback: `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql`.
+- DEV-Ziel vorgesehen: `pzazqvvoruqnqhcorbwx`; **nicht ausgeführt**, keine Supabase-Ledger-Version.
+- Implementierung: private SECURITY DEFINER-Funktion und öffentlicher PostgREST-Wrapper; Actor aus `auth.uid()`; Berechtigungsprüfung Teamadmin bzw. Vereinsadmin mit bestätigtem Clubkontext.
+- Wrapper EXECUTE nur für `authenticated`; private Implementierung ohne API-EXECUTE-Grant.
+- TTL 15 Minuten aus einem Transaktionszeitpunkt; identische aktive Receipts werden wiederverwendet.
+- Fail-closed: Skip-Konfliktliste muss leer sein, bis stabile serverseitige Conflict-IDs vorhanden sind.
+- Statischer Deno-Test und CI-Schritt ergänzt; CI-Ergebnis noch offen.
+- Keine SQL-Ausführung, keine Receipt-Daten, keine Edge-Function-Änderung oder Deploy; PROD unverändert.
+- Fingerprints sind noch nicht serverseitig durch den Preview-Handler erzeugt; Apply muss sie unabhängig neu berechnen.
+- Statusnachweis: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, RS05.32.
