@@ -742,3 +742,20 @@ Read-only Integrationsprüfung eines echten **Teilbackup-Pakets ohne Kategorie `
 - Den nächsten konkreten Schritt und dessen Abschlusskriterium jeweils aktualisieren.
 - Keine SQL-/Schemaänderung ohne separate ausdrückliche Freigabe; keine PROD-Änderung ohne separate ausdrückliche Freigabe; kein Restore/Apply ohne separate ausdrückliche Freigabe.
 - Keine Änderungen an diesem Handover als Ersatz für technische Verifikation darstellen. Nur nachweisbare Ergebnisse eintragen.
+
+
+## RS05.24 – Vollständige Restore-Coverage-Matrix erstellt (04.12.2026)
+
+- Neue Dokumentation auf `develop`: `docs/AP_BR02_RESTORE_COVERAGE_MATRIX_V1.md`.
+- Commit der Matrix: `2f69766575d84e39d82b225e7de846ca1da65d2c`.
+- Die Matrix gleicht den aktiven Exportvertrag mit der Kernmatrix, dem Read-only-Mapping, dem FK-Scope-Vertrag, `restore-row-plan.js` und `restore-execution-contract.js` ab.
+- Exportumfang: 25 DB-Tabellen in fünf Datenkategorien; `files_images` ist separat und enthält keine DB-Tabelle, sondern Assets.
+- V1-Schreibplan bleibt auf sechs Kernkandidaten beschränkt: `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`. `teams` ist Kontext-only. Die übrigen 18 DB-Tabellen bleiben im Row-Plan BLOCKED; Assets bleiben separat blockiert.
+- Die Matrix übernimmt die bereits dokumentierten FK-/Scope-, Trigger-, Actor-, Saison- und Never-delete-Regeln. Es wurden keine Fachdaten oder neuen DB-Metadaten abgefragt; keine bereits erledigten Tests wurden wiederholt.
+- **Konkrete Code-Abweichung festgehalten:** `restore-execution-contract.js` enthält `matchday_attendance.present` in seiner UPDATE-Feld-Allowlist, während `restore-row-plan.js` die gesamte Tabelle außerhalb des sechs-Tabellen-Scopes blockiert. Der zusätzliche Contract-Eintrag ist daher aktuell nicht erreichbar und keine Freigabe. Vor dem Executor muss diese Abweichung explizit entfernt oder fachlich geprüft und kontrolliert aufgelöst werden.
+- Matrix und Handover sind Dokumentation, keine technische Ausführungsfreigabe. Keine SQL/DDL/DML, keine Daten-/Storage-Writes, kein Deploy, kein Apply/Restore, PROD unverändert.
+
+### Ergebnis / Abschlusskriterium
+- Der in RS05.23 geplante konsolidierte Tabellen-Coverage-Schritt ist dokumentiert und gegen den aktuellen Export- und Planercode abgeglichen.
+- Die vollständige fachliche Write-Freigabe aller 25 Tabellen ist ausdrücklich **nicht** Ziel von V1. 18 Tabellen und Assets bleiben vorerst blockiert.
+- Nächster Schritt: den bestehenden RPC-/Executor-Entwurf anhand der sechs Kernkandidaten und der neuen Matrix abschließen. Dabei nur noch offene konkrete Feld-/FK-/Guard-Regeln schließen und bereits dokumentierte Regeln nicht erneut aufrollen. Keine SQL-/RPC-Schreibimplementierung ohne separate Freigabe.
