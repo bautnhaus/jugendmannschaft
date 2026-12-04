@@ -710,3 +710,35 @@ CI-Ausführung für Commit `f8f889e` prüfen. Nur bei grünem Typecheck und grü
 
 ### Nächster Schritt
 Read-only Integrationsprüfung eines echten **Teilbackup-Pakets ohne Kategorie `season_history`** in der DEV-Vorschau. Erwartung: keine Saison wird zur Wiederherstellung vorgeschlagen; falls Saisonzeilen dennoch im Snapshot vorhanden sind, müssen sie ohne Guard-Entscheidung blockiert bleiben. Zusätzlich prüfen, dass `write_count=0`, `deleteCount=0` und `executionEnabled=false) bleiben. Nur Vorschau, kein Apply. Falls kein passendes Testpaket vorhanden ist, zuerst klären, wie ein Testpaket ohne Datenbankänderungen sicher bereitgestellt werden kann.
+
+
+## RS05.23 – Teilbackup-Preview ohne Saisonhistorie erfolgreich (02.12.2026)
+
+- Read-only Praxistest in DEV mit einem Teilbackup für genau eine Mannschaft. Enthaltene Kategorien: `team_core`, `training`, `matchday`, `discipline_history`; ausdrücklich ausgeschlossen: `season_history` und `files_images`.
+- Paketprüfung: 23 Datentabellen, 0 Assets / 0 Bytes; Snapshot vorhanden. Enthalten waren u.a. 4 positions, 25 players, 32 player_positions, 1 teams; 8 training_series, 21 trainings, 95 attendance, 85 training_players, 3 training_trainers, 59 training_responses; 14 matchdays, 42 nominations, 59 matchday responses, 3 matchday trainers, 10 recommendation runs und 160 recommendation players; 22 behavior events, 8 suspensions, 8 exceptions, 10 early resets und 7 nomination reminders.
+- Keine `seasons` und keine `team_season_closure_audit` im Paket. Damit wurde die Teilbackup-Auswahl ohne Saisonhistorie im realen DEV-Paket bestätigt.
+- Preview: „Vorschau vollständig – keine Änderungen ausgeführt“. Zusammenfassung: 0 Ergänzungen, 0 Aktualisierungen, 676 Beibehalten, 0 Konflikte, 676 Never-delete.
+- Detaillierter Row-Plan: 0 INSERT, 0 UPDATE, 72 KEEP, 0 CONFLICT, 604 BLOCKED, 0 MANUAL_REVIEW, 0 DELETE. Die 72 KEEP-Zeilen liegen in den sechs Kernkandidaten; die übrigen 604 Zeilen werden wegen `TABLE_NOT_IN_CORE_V1_WRITE_SCOPE` blockiert. Insbesondere `teams`, `player_positions`, Anwesenheits-/Teilnahmetabellen und Disziplin-/Empfehlungsdaten sind nicht Teil des aktuellen V1-Schreibumfangs.
+- Die unterschiedliche Zahl in der Tabellenübersicht (676 KEEP) und im Row-Plan (72 KEEP + 604 BLOCKED) ist erklärbar: Die Tabellenübersicht zeigt den unveränderten Datenvergleich; der Row-Plan erzwingt zusätzlich die engere V1-Schreib-Allowlist. Die UI muss diese beiden Perspektiven später eindeutig unterscheiden.
+- Der Test bestätigt keine Schreibfunktion. `executionEnabled=false`, `deleteCount=0`; kein Restore/Apply ausgeführt. Kein SQL/DDL/DML, keine Daten-/Storage-Writes und kein PROD-Deploy.
+
+### RS05.23 Ergebnis / Abschluss
+- Der in RS05.22 vorgesehene read-only Teilbackup-Integrationstest ohne `season_history` ist durchgeführt und bestanden.
+- Der synthetische Season-Guard-Test aus RS05.22 und der reale Teilbackup-Test ergänzen sich: Keine Saison wird aus der nicht ausgewählten Kategorie wiederhergestellt; Season-Guard bleibt fail-closed.
+- Die Preview-Funktion bleibt read-only. Der echte Restore-Executor ist weiterhin nicht implementiert.
+
+### Nächster Schritt – AP-BR02 Fertigstellungspfad
+1. Bestehende Dokumentation und Testergebnisse als Grundlage behalten; keine Neuarchitektur/V2 beginnen.
+2. Eine konsolidierte Restore-Abdeckungsmatrix für alle 25 Tabellen erstellen: je Tabelle fachlicher Umfang, Kategorie, INSERT/UPDATE/KEEP/BLOCKED, FK-Abhängigkeiten, Trigger-/Actor-Risiken und Teststatus.
+3. Bereits geprüfte Tabellen-/Trigger-/RLS-/FK-Ergebnisse übernehmen; nur echte Lücken nachprüfen.
+4. Danach den vorhandenen RPC-Entwurf und Execution Contract anhand der finalen Abdeckungsmatrix schließen.
+5. Erst nach fachlicher Abnahme und separater Freigabe SQL/RPC implementieren; danach DEV-Restore- und Rollbacktests, UI-Abnahme und separate PROD-Freigabe.
+
+### Verbindlicher Arbeits- und Handover-Prozess
+- Vor jedem neuen AP-BR02-Arbeitsschritt zuerst dieses Handover und die referenzierten Artefakte prüfen.
+- Jeden offenen Punkt gegen aktuellen Code, CI-Nachweise, DEV-Deployment und Nutzer-Praxistests verifizieren. Bereits erledigte Schritte nicht erneut durchführen.
+- Status strikt unterscheiden: dokumentiert/entworfen, implementiert, CI-getestet, in DEV deployed, praktisch in DEV bestätigt, PROD freigegeben.
+- Neue Ergebnisse mit Datum, Branch/Commit, Workflow-/Testreferenz, Ergebnis und Sicherheitsgrenze zeitnah hier dokumentieren.
+- Den nächsten konkreten Schritt und dessen Abschlusskriterium jeweils aktualisieren.
+- Keine SQL-/Schemaänderung ohne separate ausdrückliche Freigabe; keine PROD-Änderung ohne separate ausdrückliche Freigabe; kein Restore/Apply ohne separate ausdrückliche Freigabe.
+- Keine Änderungen an diesem Handover als Ersatz für technische Verifikation darstellen. Nur nachweisbare Ergebnisse eintragen.
