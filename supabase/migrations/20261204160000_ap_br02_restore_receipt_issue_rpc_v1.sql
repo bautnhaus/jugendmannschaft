@@ -25,9 +25,9 @@ DECLARE
   v_actor uuid := auth.uid();
   v_team_club uuid;
   v_is_team_admin boolean;
-  v_is_club_admin boolean := false;
   v_preview_id uuid;
   v_expires_at timestamptz;
+  v_reused boolean := false;
   v_now timestamptz := transaction_timestamp();
   v_conflicts jsonb;
   v_conflict_count integer;
@@ -54,15 +54,15 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO v_conflict_count
-  FROM jsonb_array_elements(p_confirmed_skip_conflict_ids) e
-  WHERE jsonb_typeof(e) <> 'string'
-     OR length(btrim(e #>> '{}')) = 0
-     OR length(e #>> '{}') > 128;
+  FROM jsonb_array_elements(p_confirmed_skip_conflict_ids) AS x(value)
+  WHERE jsonb_typeof(x.value) <> 'string'
+     OR length(btrim(x.value #>> '{}')) = 0
+     OR length(x.value #>> '{}') > 128;
   IF v_conflict_count > 0 THEN
     RAISE EXCEPTION 'RESTORE_RECEIPT_CONFLICT_ID_INVALID' USING ERRCODE='22023';
   END IF;
   SELECT count(DISTINCT value) INTO v_conflict_count
-  FROM jsonb_array_elements_text(p_confirmed_skip_conflict_ids) value;
+  FROM jsonb_array_elements_text(p_confirmed_skip_conflict_ids) AS x(value);
   IF v_conflict_count <> jsonb_array_length(p_confirmed_skip_conflict_ids) THEN
     RAISE EXCEPTION 'RESTORE_RECEIPT_CONFLICT_IDS_DUPLICATE' USING ERRCODE='22023';
   END IF;
@@ -84,7 +84,13 @@ BEGIN
        OR NOT public.can_manage_club_context(v_team_club) THEN
       RAISE EXCEPTION 'RESTORE_RECEIPT_SCOPE_DENIED' USING ERRCODE='42501';
     END IF;
-    v_is_club_admin := true;
+  END IF;
+
+  IF p_selected_club_id IS NOT NULL THEN
+    IF p_selected_club_id IS DISTINCT FROM v_team_club
+       OR NOT public.can_manage_club_context(p_selected_club_id) THEN
+      RAISE EXCEPTION 'RESTORE_RECEIPT_SELECTED_CLUB_CONTEXT_INVALID' USING ERRCODE='42501';
+    END IF;
   END IF;
 
   -- Serialize identical issuance requests. Return an existing still-valid receipt
@@ -127,6 +133,8 @@ BEGIN
       p_package_version, p_snapshot_version, 'issued', v_now, v_expires_at
     )
     RETURNING preview_id INTO v_preview_id;
+  ELSE
+    v_reused := true;
   END IF;
 
   RETURN jsonb_build_object(
@@ -136,10 +144,7 @@ BEGIN
     'scope_type', 'team',
     'team_id', p_team_id,
     'selected_club_id', p_selected_club_id,
-    'reused', EXISTS (
-      SELECT 1 FROM ap_br02_private.restore_receipts r
-      WHERE r.preview_id = v_preview_id AND r.created_at < v_now
-    )
+    'reused', v_reused
   );
 END;
 $function$;
