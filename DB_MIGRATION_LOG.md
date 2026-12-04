@@ -1840,6 +1840,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Freigabe/Ausführender:** Keine Ausführungsfreigabe erteilt oder benötigt; Vorbereitung und statische Prüfung בלבד.
 - **Status:** **Geplant / Nicht ausgeführt**.
 - **Versionierte SQL-Quelle:** `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`
+- **GitHub-Commit der SQL-Korrektur:** `ab641698a78ee50bca2a9ab19021c7cbbaa52d06` (kanonischer Club-Anker); zusätzliche Versionshärtung: `710c6fa05a8afee8629443acba38074c600f6f53`.
 - **Rollback:** `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql` (nicht ausgeführt).
 - **Ergebnis:** Keine Datenbankänderung; keine Receipt-Datensätze; keine Fachdaten-Writes.
 - **Verifikation:** Statischer Deno-Vertragstest in CI Run #113 erfolgreich; prüft Quelltextmerkmale, keine PostgreSQL-Syntax oder Laufzeit. Read-only Prüfung der bestehenden Constraints zeigte den zusammengesetzten Unique-Key ohne `selected_club_id`.
