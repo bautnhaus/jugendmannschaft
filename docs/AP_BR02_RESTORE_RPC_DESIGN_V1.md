@@ -468,3 +468,78 @@ Mit RS05.27 sind die Rollen-/Kontextregeln mit dem Receipt-/Apply-Ablauf abgegli
 - manuelle DEV-Abnahme.
 
 **Nächster Arbeitsschritt:** ein klar abgegrenztes Implementierungspaket (SQL-Migration für Receipt-/Attempt-Struktur und RPCs, Edge Function, Tests und UI-Anbindung) als Vorschlag vorlegen. Noch keine SQL-Datei erstellen oder ausführen. Dafür ist weiterhin eine separate ausdrückliche Nutzerfreigabe erforderlich.
+
+
+## 18. Korrektur Superadmin-Reichweite und Plattform-Scope – RS05.28 (04.12.2026)
+
+**Korrektur zu RS05.27:** Die dortige Aussage „Superadmin neutral = Restore verweigern“ ist fachlich falsch, soweit sie globale Superadmin-Fähigkeiten generell ausschließt. Sie wird hiermit ausdrücklich ersetzt.
+
+### 18.1 Verbindliches Berechtigungsziel
+
+Ein globaler Superadmin besitzt die übergeordneten Plattformrechte. Die Kontextauswahl darf diese globalen Rechte nicht beseitigen. Es gelten drei ausdrücklich auswählbare Arbeitsumfänge:
+
+| Actor | Ausgewählter Scope | Backup-/Restore-Berechtigung |
+|---|---|---|
+| Superadmin | Plattform (global/neutraler Kontext) | Vollständiges Plattform-Backup und Plattform-Restore im ausdrücklich ausgewählten Plattformumfang |
+| Superadmin | Ein Verein | Mindestens die Backup-/Restore-Möglichkeiten eines Vereinsadmins für genau diesen Verein |
+| Superadmin | Eine Mannschaft | Mindestens die Backup-/Restore-Möglichkeiten eines Mannschaftsadmins für genau diese Mannschaft |
+| Normaler Vereinsadmin | Eigener, ausgewählter Verein | Vereins-Backup/-Restore innerhalb des eigenen Vereins |
+| Mannschaftsadmin | Eigene Mannschaft | Mannschafts-Backup/-Restore innerhalb der eigenen Mannschaft |
+| Trainer | beliebig | Kein Backup-/Restore-Adminrecht |
+
+Der neutrale Superadmin-Kontext bedeutet nicht „ohne Berechtigung“. Er ist der Ausgangspunkt für die explizite Wahl des globalen Plattform-Scopes. Ohne ausdrückliche Auswahl eines Scopes darf keine Datenoperation starten.
+
+### 18.2 Trennung von globaler Rolle und ausgewähltem Ausführungsscope
+
+- `is_super_admin()` weist die globale Superadmin-Identität nach.
+- Die Scope-Auswahl bestimmt, welche Datenmenge der konkrete Vorgang bearbeiten soll: `platform`, `club` oder `team`.
+- Für Team- und Vereinsvorgänge gelten die bereits dokumentierten Kontextprüfungen und Grenzen.
+- Für einen Plattformvorgang muss die Apply-Autorisierung explizit den globalen Superadmin-Status und den Scope `platform` prüfen. Ein Team- oder Vereinskontext darf dafür nicht erforderlich sein.
+- Ein normaler Vereinsadmin oder Mannschaftsadmin kann den Scope `platform` niemals auswählen oder durch Paketmanifest/Clientparameter vortäuschen.
+- Actor bleibt `auth.uid()`; Scope und Rolle werden serverseitig geprüft. Ein Client-Flag oder Manifest-Rollenfeld ist kein Berechtigungsnachweis.
+- Jede Preview und jeder Receipt bindet den exakten Scope. Ein Team-Receipt ist nicht als Vereins- oder Plattform-Receipt verwendbar; ein Plattform-Receipt ist nicht auf einen engeren Scope umdeutbar.
+
+### 18.3 Plattform-Backup/-Restore ist ein eigener Umfang – nicht stillschweigend Teil von Restore V1
+
+Der bestehende Restore-V1-Executor bleibt gemäß seinem ausdrücklich begrenzten Vertrag ein Same-scope-Restore für genau eine bestehende Mannschaft. Die hier vorgenommene Korrektur erweitert V1 nicht stillschweigend auf mehrere Vereine oder die gesamte Plattform.
+
+Stattdessen gilt:
+- **Rollen-/Produktziel:** Superadmin muss Plattform-Backup und Plattform-Restore grundsätzlich durchführen können.
+- **Technischer Lieferumfang:** Der aktuelle Team-Restore-V1 kann nur den Team-Scope ausführen. Plattform- und Mehrteam-Restore benötigen einen eigenen, ausdrücklich spezifizierten und getesteten Plattform-Executor.
+- **Backup:** Der vorhandene Exportvertrag muss den Plattform-Scope als eigene Auswahl unterstützen bzw. seine bereits dokumentierte Scope-Auswahl entsprechend vervollständigen. Der frühere Export-Review dokumentiert dieses Ziel bereits; der aktuelle Export war dort noch Team-bezogen.
+- **Restore:** Plattform-Restore muss alle zulässigen Vereins-/Teamdaten in einer kontrollierten, scopeübergreifenden Planung behandeln. Eine bloße Wiederholung des Team-RPC pro Team wäre kein gleichwertiger atomarer Plattform-Restore und darf nicht als solcher bezeichnet werden.
+
+### 18.4 Schutzbereiche innerhalb eines Plattform-Backups
+
+„Vollständiges Plattform-Backup“ bedeutet die vollständige Sicherung der fachlich vorgesehenen Plattformdaten und zugehörigen Assets gemäß einem versionierten Katalog. Es bedeutet nicht, dass Backup-Dateien globale Identitäten oder Berechtigungen ungeprüft wiederherstellen dürfen.
+
+Bereits dokumentierte Schutzgrenzen bleiben erhalten:
+- Auth-Identitäten, Profile, Mitgliedschaften, Rollen und aktive Kontextauswahl sind keine gewöhnlichen Restore-Nutzdaten und dürfen nicht durch einen Paketimport vergeben werden.
+- Technische Audit-Tabellen bleiben gemäß bestehender Audit-Trennung ausgeschlossen, sofern kein separates Konzept sie ausdrücklich einbezieht.
+- Vereins-/Team-Stammdaten und fachliche Daten müssen in der Plattform-Variante mit vollständiger FK-Closure und stabilen IDs behandelt werden.
+- Storage-Assets benötigen einen eigenen vollständigen Asset-Katalog, Hashprüfung und sichere Dateioperationen.
+- Jede eingeschlossene und jede bewusst ausgeschlossene Datenklasse muss im Plattformmanifest nachvollziehbar sein. „Vollständig“ darf nicht behauptet werden, wenn Kategorien oder Assets fehlen.
+
+Eine gesonderte, kontrollierte Wiederherstellung von Identitäten/Rollen wäre ein eigener privilegierter Vorgang mit eigener Sicherheits- und Abnahmespezifikation; sie darf nicht aus dem normalen Fachdaten-Restore entstehen.
+
+### 18.5 Korrigierte technische Abnahmematrix
+
+| Testidentität | Scope | Erwartung |
+|---|---|---|
+| Superadmin | Plattform ausdrücklich ausgewählt | Plattform-Backup/-Restore autorisiert; Plattform-Executor muss vorhanden und freigegeben sein |
+| Superadmin | neutral, noch kein Scope gewählt | keine Datenoperation bis zur expliziten Scope-Auswahl |
+| Superadmin | ausgewählter Verein | Vereins-Backup/-Restore im ausgewählten Verein |
+| Superadmin | ausgewähltes Team | Team-Backup/-Restore im ausgewählten Team |
+| Normaler Vereinsadmin | eigener ausgewählter Verein | Vereinsumfang zulässig |
+| Normaler Vereinsadmin | Plattform | verweigert |
+| Mannschaftsadmin | eigenes Team | Teamumfang zulässig |
+| Mannschaftsadmin | Verein oder Plattform | verweigert |
+| Trainer | beliebig | verweigert |
+
+### 18.6 Wirkung auf RS05.27
+
+RS05.27 bleibt nur insoweit gültig, wie es die Team-/Vereinskontextregeln für normale Verwaltungsaktionen und die zusätzlichen Superadmin-Schutzregeln innerhalb eines ausgewählten Teamkontexts beschreibt. Die dortige pauschale Verweigerung des neutralen Superadmins für Restore wird aufgehoben und durch RS05.28 ersetzt.
+
+**Nächster Schritt:** die technische Lieferplanung muss Team-Restore V1 und Plattform-Backup/-Restore als getrennte, aufeinander aufbauende Lieferumfänge ausweisen. Vor einem Plattform-Restore sind Scope-Katalog, Tabellen-/Asset-Abdeckung, FK-Closure, Transaktions-/Recovery-Strategie und privilegierte Identitätsgrenzen gesondert zu spezifizieren.
+
+Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.28.
