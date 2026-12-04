@@ -406,3 +406,65 @@ Dieser Ablauf schließt die Designfragen für Preview-Bindung, Attempt-/Idempote
 **Nächster Schritt:** eine einzelne Review-Runde auf diese Ablaufsektion und die vorhandenen Rollen-/Kontextregeln; danach ein klar abgegrenztes Implementierungspaket (Receipt-RPC + Apply-RPC + Edge-Function-Aufruf + Tests) zur separaten Freigabe vor jeder SQL-/RPC-Schreibarbeit.
 
 Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.26.
+
+
+## 17. Abschlussreview Rollen- und Kontextregeln – RS05.27 (04.12.2026)
+
+Geprüfte Quellen:
+- `docs/AP02_SUPERADMIN_CONTEXT_CORRECTION_2026-11-20.md`
+- `docs/DEV_SUPERADMIN_CLUB_PICKER_RLS_2026-11-15.md`
+- `supabase/functions/ap-br02-restore-preview/restore-preview-auth.ts`
+- Abschnitte 4, 16.1 und 16.7 dieses RPC-Entwurfs
+
+### 17.1 Review-Ergebnis
+
+Die vorgesehene Apply-Autorisierung kann mit den dokumentierten AP02-Kontextregeln konsistent umgesetzt werden. Es ist keine neue Rollenart und kein zusätzlicher Berechtigungs-Bypass erforderlich.
+
+Der Apply-Pfad muss die Autorisierung unabhängig von der Preview erneut prüfen. Die bestehende Preview-Edge-Function ist nur ein Referenzmuster und keine Autorisierung für Apply.
+
+### 17.2 Verbindliche Rollen-/Kontextmatrix für Apply V1
+
+| Actor | Kontext | Apply-Ziel | Entscheidung |
+|---|---|---|---|
+| Nicht angemeldet / anon | beliebig | beliebig | Verweigern |
+| Trainer | eigenes Team | eigenes Team | Verweigern |
+| Mannschaftsadmin | passendes eigenes Team | dieses Team | Zulassen |
+| Mannschaftsadmin | fremdes Team | fremdes Team | Verweigern |
+| Normaler Vereinsadmin | ausdrücklich ausgewählter eigener Verein; Zielteam gehört zu diesem Verein | Team dieses Vereins | Zulassen |
+| Normaler Vereinsadmin | fremder/nicht ausgewählter Verein | Team außerhalb des eigenen bestätigten Kontexts | Verweigern |
+| Superadmin | neutral, ohne ausgewählten Teamkontext | beliebiges Team | Verweigern |
+| Superadmin | nur Vereinskontext ausgewählt, kein passender Teamkontext | Team innerhalb des Vereins | Verweigern |
+| Superadmin | passender Teamkontext ausdrücklich ausgewählt | genau dieses Team | Zulassen |
+| Superadmin mit zusätzlicher gespeicherter Trainer-/Teamrolle | kein passender Teamkontext | Team dieser gespeicherten Rolle | Verweigern |
+
+Wichtig: Ein ausgewählter Vereinskontext allein ersetzt beim Superadmin keinen Mannschaftskontext. Die zusätzliche gespeicherte Teamrolle des Superadmins eröffnet keinen kontextunabhängigen Teamzugriff. Für normale Vereinsadmins bleibt der dokumentierte Vereinsadmin-Fallback bestehen.
+
+### 17.3 Umsetzungsvorgaben
+
+- Actor ausschließlich über `auth.uid()`; kein Actor-Parameter und keine Rolle aus dem Backup.
+- Apply-RPC mit Nutzer-JWT aufrufen; kein Service-Role-Schreibpfad.
+- Teamadmin-Prüfung über die kontextgebundene Ein-Argument-Funktion `is_team_admin(p_team_id)`.
+- Vereinsadmin-Fallback nur für normale Vereinsadmins: `can_manage_club_context(team.club_id)` plus serverseitiger Nachweis, dass das Zielteam zu genau diesem Verein gehört.
+- Superadmin muss vor jedem Team-Write zusätzlich den explizit ausgewählten Teamkontext für exakt `p_team_id` erfüllen. `can_manage_club_context` oder eine gespeicherte Teamrolle darf dies nicht ersetzen.
+- Team-/Club-Kontext und Rollen werden innerhalb der Apply-RPC erneut geprüft, nicht nur in der Edge Function.
+- EXECUTE nur für `authenticated`; `PUBLIC` und `anon` ausdrücklich ausschließen. Bestehende DEV-Grants/Owner/search_path vor SQL read-only erfassen und nicht aus dem Preview-Endpunkt ableiten.
+- Negative Tests müssen insbesondere Superadmin mit Vereinskontext aber ohne Teamkontext, Superadmin mit fremdem Teamkontext, Trainer und fremden Vereinsadmin abdecken.
+
+### 17.4 Offene technische Nachweise – keine Designblockade mehr
+
+Die fachliche Rollen-/Kontextsemantik ist damit spezifiziert. Noch nicht nachgewiesen sind die tatsächlichen Owner-/ACL-/search_path-Einstellungen einer neuen Apply-RPC, da diese Funktion nicht existiert. Ebenso fehlen Laufzeittests des Apply-Pfads; sie gehören zur späteren DEV-Implementierung und Abnahme.
+
+Die bestehende Preview-Auth implementiert bereits ein Muster aus `is_team_admin`, RLS-gebundener Team-/Club-Auflösung und `can_manage_club_context`. Dieses Muster darf übernommen, aber nicht unbesehen kopiert werden: Apply benötigt die zusätzliche explizite Superadmin-Teamkontext-Sperre aus AP02.
+
+### 17.5 Spezifikationsreview abgeschlossen
+
+Mit RS05.27 sind die Rollen-/Kontextregeln mit dem Receipt-/Apply-Ablauf abgeglichen. Die Designphase für den Restore-V1-Kern ist damit auf Dokumentationsebene abgeschlossen. Offen bleiben Implementierung und technische DEV-Abnahme:
+- Receipt-Persistenz und -Erstellung,
+- Apply-RPC mit serverseitiger Neuberechnung,
+- Edge-Function-Aufruf mit Nutzer-JWT,
+- gemeinsame Paket-/Ziel-Hash-Kanonisierung und Grenzen,
+- Attempt-/Idempotenzabsicherung,
+- automatisierte Rollen-/Negativ-/Replay-/Rollback-Tests,
+- manuelle DEV-Abnahme.
+
+**Nächster Arbeitsschritt:** ein klar abgegrenztes Implementierungspaket (SQL-Migration für Receipt-/Attempt-Struktur und RPCs, Edge Function, Tests und UI-Anbindung) als Vorschlag vorlegen. Noch keine SQL-Datei erstellen oder ausführen. Dafür ist weiterhin eine separate ausdrückliche Nutzerfreigabe erforderlich.
