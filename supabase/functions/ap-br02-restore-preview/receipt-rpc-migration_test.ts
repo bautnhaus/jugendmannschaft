@@ -30,7 +30,7 @@ Deno.test("receipt TTL uses one transaction timestamp and the exact 15-minute wi
 
 Deno.test("receipt inputs are bounded and version-pinned", () => {
   assertMatch(migration, /\^\[0-9a-f\]\{64\}\$/);
-  assertMatch(migration, /p_package_version <> 1 OR p_snapshot_version <> 16/);
+  assertMatch(migration, /p_package_version IS DISTINCT FROM 1 OR p_snapshot_version IS DISTINCT FROM 16/);
   assertMatch(migration, /jsonb_array_length\(p_confirmed_skip_conflict_ids\) <> 0/);
   assertMatch(migration, /RESTORE_RECEIPT_CONFLICT_CONFIRMATION_NOT_YET_SUPPORTED/);
 });
