@@ -1,5 +1,5 @@
 -- AP-BR02 RS05.32: authenticated, server-side preview receipt issuance.
--- DEV first. This migration adds one narrow RPC; it does not execute Restore/Apply.
+-- DEV first. Adds one private implementation and one narrow public PostgREST wrapper; no Restore/Apply.
 -- The caller JWT is mandatory so auth.uid() is the only Actor source.
 -- The Edge Function must calculate canonical fingerprints from the validated package,
 -- preview response and target closure. Apply must independently recalculate and compare.
@@ -149,10 +149,6 @@ $function$;
 REVOKE ALL ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
   uuid, uuid, text, text, text, jsonb, text, integer, integer
 ) FROM PUBLIC, anon, service_role;
-GRANT USAGE ON SCHEMA ap_br02_private TO authenticated;
-GRANT EXECUTE ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
-  uuid, uuid, text, text, text, jsonb, text, integer, integer
-) TO authenticated;
 
 COMMENT ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
   uuid, uuid, text, text, text, jsonb, text, integer, integer
