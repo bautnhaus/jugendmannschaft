@@ -155,4 +155,42 @@ COMMENT ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
 ) IS
 'Issues/reuses a 15-minute AP-BR02 Team Restore preview receipt. Actor is auth.uid(); verifies team admin or existing club-admin team scope. Does not execute restore writes. Apply must independently recalculate package, preview and target fingerprints and recheck authorization.';
 
+
+-- Narrow public wrapper required by Supabase PostgREST schema exposure.
+-- The implementation remains in the private schema and is called as its owner.
+CREATE OR REPLACE FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
+  p_team_id uuid,
+  p_selected_club_id uuid,
+  p_package_fingerprint text,
+  p_preview_fingerprint text,
+  p_target_fingerprint text,
+  p_confirmed_skip_conflict_ids jsonb,
+  p_contract_version text,
+  p_package_version integer,
+  p_snapshot_version integer
+)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, ap_br02_private, auth
+AS $wrapper$
+  SELECT ap_br02_private.issue_restore_preview_receipt_v1(
+    p_team_id, p_selected_club_id, p_package_fingerprint,
+    p_preview_fingerprint, p_target_fingerprint,
+    p_confirmed_skip_conflict_ids, p_contract_version,
+    p_package_version, p_snapshot_version
+  );
+$wrapper$;
+
+REVOKE ALL ON FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
+  uuid, uuid, text, text, text, jsonb, text, integer, integer
+) FROM PUBLIC, anon, service_role;
+GRANT EXECUTE ON FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
+  uuid, uuid, text, text, text, jsonb, text, integer, integer
+) TO authenticated;
+COMMENT ON FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
+  uuid, uuid, text, text, text, jsonb, text, integer, integer
+) IS
+'PostgREST wrapper for AP-BR02 receipt issuance. Requires caller JWT; actor is auth.uid(). No restore writes.';
+
 COMMIT;
