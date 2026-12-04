@@ -223,3 +223,57 @@ Read-only gegen die tatsächlichen DEV-Triggerdefinitionen geprüft. Diese Ergeb
 | `team_season_closure_audit` | UPDATE/DELETE/TRUNCATE wird abgewiesen | V1 blockiert; append-only |
 
 Die sechs Kernkandidaten zeigen nach Triggerprüfung keine offensichtlichen INSERT-Nebenwirkungen. Dies ist ausdrücklich keine finale Freigabe. Vor einer ersten RPC-Implementierung müssen für jede Kandidatentabelle Constraints, Pflichtfelder, Defaults, RLS-/Policy-Wirkung, FK-Ancestry und genaue INSERT-/UPDATE-Projektionen zusammen geprüft werden. Der RPC-Entwurf darf keine Felder aus dem Backup ungeprüft durchreichen.
+
+
+## 15. Abgleich mit Coverage-Matrix und aktuellem Code – RS05.25 (04.12.2026)
+
+Diese Ergänzung konkretisiert den Entwurf anhand der vollständigen Coverage-Matrix vom 04.12.2026 und der tatsächlich implementierten pure Contracts. Sie ändert keine Runtime-Logik und erteilt keine Schreibfreigabe.
+
+### 15.1 Verbindlicher V1-Tabellenumfang
+
+| Tabelle | INSERT | UPDATE | verbindliche V1-Grenze |
+|---|---|---|---|
+| `positions` | Ja, feste Projektion | Nein | Unique `(team_id,name)` prüfen; vorhandene Position bei abweichender Identität behalten/als Konflikt melden |
+| `players` | Ja, feste Projektion inkl. Snapshot-`active` | Newer-wins: Name-/Profil-/Notizfelder | `active`, `team_id`, IDs, Zeitstempel und Fotos nie updaten; Snapshot-`active` beim INSERT zwingend erhalten |
+| `seasons` | Nur nach Season-Guard | Nein | Kein UPDATE; aktive Saison/Audit-Konsistenz, Mehrfachaktivität und Unique `(team_id,name)` prüfen |
+| `training_series` | Ja, feste Projektion | Newer-wins: Serienfelder | Datums-, Dauer- und Wochentagsregeln validieren |
+| `trainings` | Ja, feste Projektion inkl. `status` | Newer-wins inkl. validiertem `status` | Status nur `planned`, `done`, `cancelled`; `series_id` und `season_id` müssen im selben Zielteam auflösbar sein |
+| `matchdays` | Ja, feste Projektion inkl. Snapshot-`status` | Newer-wins ohne `status` | Status nullable, sonst nur `planned`, `done`, `cancelled`; Status-UPDATE wegen Early-Reset-Trigger verboten |
+
+Alle anderen 19 Tabellen einschließlich `teams` bleiben außerhalb des Apply-Schreibumfangs: `teams` ist Kontext-only, die übrigen 18 DB-Tabellen BLOCKED. `files_images` ist ein separater Asset-Bereich und nicht Teil dieser RPC.
+
+### 15.2 Korrekturen am allgemeinen Entwurfstext
+
+- Der allgemeine Satz in Abschnitt 6.2, der Statusfelder pauschal als geschützt bezeichnet, gilt für `matchdays.status`, nicht für `trainings.status`. Trainingsstatus ist nach dem geprüften Mapping ein Newer-wins-Feld und muss strikt enum-validiert werden.
+- `players.active` wird beim INSERT nicht durch einen DB-Default ersetzt: der Snapshotwert muss übernommen werden. Beim UPDATE bleibt `active` geschützt.
+- `matchdays.status` wird beim INSERT aus dem Snapshot übernommen; beim UPDATE bleibt es geschützt.
+- `positions` ist insert-only. Ein bestehender Datensatz wird nicht aufgrund eines Zeitstempels aktualisiert.
+- `seasons` ist insert-only und vollständig vom serverseitigen Season-Guard abhängig.
+- Die ältere Kernmatrix enthielt zunächst abweichende Annahmen zu diesen Feldern; die späteren Korrekturen RS05.9 und RS05.11 sowie der aktuelle Row-Plan sind maßgeblich.
+
+### 15.3 Bereits vorhandene, wiederverwendbare Implementierungen
+
+- `restore-operation-contract.js`: synthetische Entscheidung INSERT / UPDATE_NEWER / KEEP / CONFLICT / BLOCKED; prüft Identität, Insert-only, Unique-Konflikte, geschützte Felder und strikt neuere Zeitstempel.
+- `restore-row-plan.js`: konkrete Projektionen und Zeilenentscheidungen für die sechs Kernkandidaten; `seasons` fail-closed ohne explizite Guard-Entscheidung.
+- `restore-execution-contract.js`: synthetische Prüfung eines serverabgeleiteten Operationsplans, feste Insert-/Update-Allowlist, Scope-/Fingerprint-Gleichheit als Eingabeprüfung und Never-delete-Invariante.
+- `restore-season-guard.js`: saisonbezogene Vorprüfung.
+- FK-/Scope-Closure und DEV-Schema-/Triggerprüfungen sind dokumentiert.
+
+Keines dieser Module führt SQL, Authentifizierung, Datenbankzugriffe oder Writes aus. Die in ihnen modellierte Fingerprint-Gleichheit ist kein Nachweis einer implementierten, kanonischen Paket-/Ziel-Fingerprint-Erzeugung oder serverseitigen Persistenz.
+
+### 15.4 Konkrete offene Punkte vor SQL/RPC
+
+1. **Preview-Bindung technisch festlegen:** Der Preview-Endpunkt liefert derzeit einen read-only Plan; ein belastbarer serverseitiger Preview-Beleg, der Paketinhalt, Team, Contract-Version und Zielbestand bindet und beim Apply erneut geprüft wird, ist noch nicht implementiert. Die RPC-Spezifikation muss eine eindeutige Persistenz-/Verifikationsvariante festlegen. Ein Client-Fingerprint allein ist nicht vertrauenswürdig.
+2. **Attempt-/Idempotenzspeicher:** Der RPC-Entwurf verlangt eine dedizierte Attempt-/Audit-Tabelle. Sie ist nur konzeptionell beschrieben; Tabellen-/Constraint-Entwurf und SQL-Freigabe fehlen. Der erfolgreiche Vorgang muss innerhalb derselben Transaktion idempotent abgesichert sein. Ein Fehlversuch-Audit außerhalb der zurückgerollten Fachdaten-Transaktion ist gesondert zu behandeln.
+3. **Konfliktbestätigung:** Der Planner kennt `KEEP_CURRENT_SKIP_BACKUP`; die spätere Apply-Schnittstelle muss eindeutig festlegen, wie der Nutzer das Überspringen einzelner fachlich zulässiger Konflikte ausdrücklich bestätigt. Sicherheits-/Integritäts-Blocker bleiben nicht übersteuerbar. Der Client darf keine SQL-Operationen vorgeben.
+4. **Security Review:** Vor SQL sind Function-Owner, `SECURITY DEFINER`, fester `search_path`, EXECUTE-Grants, `auth.uid()` mit Nutzer-JWT und alle Rollen-/Club-/Team-Gates anhand des tatsächlichen DEV-Schemas zu prüfen. Die bestehende Preview-Autorisierung ersetzt keine Prüfung des Apply-Pfads.
+5. **Vollständige Paket-/Payload-Prüfung:** Exakte Pflichtfelder, unbekannte Felder, Kategorien, Tabellenvollständigkeit, Zeilen-/Byte-Limits und Snapshot-Version müssen serverseitig fail-closed validiert werden.
+6. **Transaktionale FK-Closure:** Parent-Referenzen müssen innerhalb des Zielteams und innerhalb derselben Transaktion erneut aufgelöst werden. Ein wegen Konflikt/Blockierung nicht angelegter Parent darf nicht als gültige neue Parent-Referenz für ein Child gelten.
+7. **Fehler-/Rollback-Test:** Es fehlt ein echter RPC-Test, der nach mindestens einer erfolgreichen Voroperation absichtlich scheitert und nachweist, dass sämtliche Änderungen zurückgerollt wurden. Synthetische Contracts ersetzen diesen Test nicht.
+8. **Contract-Abweichung:** `matchday_attendance.present` steht noch in der UPDATE-Allowlist des Execution-Contracts, ist aber im Row-Plan außerhalb des V1-Scopes. Vor SQL muss dieser tote Eintrag entfernt oder als explizite Scope-Änderung geprüft werden; aktueller Status bleibt BLOCKED.
+
+### 15.5 Abschlusskriterium dieser Spezifikationsstufe
+
+Der Tabellenumfang und die Feldpolitik der sechs Kernkandidaten sind anhand der vorhandenen Dokumentation und Contracts konkretisiert. Offen bleiben die serverseitige Preview-Bindung, persistente Attempt-/Idempotenzabsicherung, Konfliktbestätigung, finaler Security Review, Paket-/Payload-Grenzen und ein testbarer Rollback-Nachweis.
+
+**Nächster Schritt:** diese offenen RPC-Vertragsdetails in einem einzigen technischen Ablauf zusammenführen und als prüfbare Implementierungsspezifikation abschließen. Erst danach wird eine separate Freigabe für SQL/RPC-Implementierung eingeholt. Bis dahin kein SQL/DDL/DML, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und kein PROD-Rollout.
