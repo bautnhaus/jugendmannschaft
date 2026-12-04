@@ -2,7 +2,7 @@
 
 Stand: 04.12.2026  
 Branch: `develop`  
-Status: **SQL vorbereitet und versioniert; NICHT auf Supabase DEV oder PROD ausgeführt**  
+Status: **In Supabase DEV erfolgreich ausgeführt; PROD unverändert**  
 DEV-Projekt: `pzazqvvoruqnqhcorbwx` (Jugendmannschaft DEV)  
 PROD-Projekt: `qdugtpzgefpswnnqbusd` (nicht verändert)
 
@@ -82,7 +82,7 @@ Die Prüfung der bestehenden Funktionen ersetzt nicht die spätere Apply-RPC-Sec
 | DEV-Apply-/Replay-/Rollbacktests | Offen |
 | PROD-Migration | Nicht vorbereitet / nicht freigegeben |
 
-Die separate Nutzerfreigabe vom 04.12.2026 deckt die Erstellung dieser SQL-Datei ab, nicht deren Ausführung. Für die tatsächliche DEV-Migration ist eine eigene ausdrückliche Freigabe erforderlich. PROD bleibt vollständig unangetastet.
+Die ausdrückliche Nutzerfreigabe zur DEV-Ausführung wurde erteilt. Supabase bestätigte die erfolgreiche Ausführung; Ledger-Version: `20261204145315`. PROD bleibt vollständig unangetastet.
 
 ## 6. Rollback
 
@@ -107,4 +107,20 @@ Die vollständigen versionierten SQL-Dateien sind die maßgebliche Release-Quell
 - `supabase/migrations/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql`
 - `supabase/rollback/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev_rollback.sql`
 
-Es wurden durch diese Arbeit keine Datenbankobjekte angelegt, keine Fachdaten oder Storage-Objekte verändert, kein Edge-Function-Deploy ausgeführt und kein PROD-System verändert.
+Die Datenbankobjekte wurden ausschließlich in DEV angelegt. Keine Fachdaten oder Storage-Objekte verändert, kein Edge-Function-Deploy ausgeführt und kein PROD-System verändert.
+
+
+## 9. Tatsächliche DEV-Ausführung und Postflight (04.12.2026)
+
+- Nutzerfreigabe zur Ausführung erteilt.
+- Supabase-Migration erfolgreich ausgeführt und registriert.
+- Supabase-Ledger-Version: `20261204145315`; Name: `ap_br02_restore_receipt_attempt_foundation_dev`.
+- Schema `ap_br02_private` und Tabellen `restore_receipts`, `restore_attempts` vorhanden.
+- Beide Tabellen: 0 Zeilen.
+- RLS=true und FORCE RLS=true auf beiden Tabellen; keine Policies.
+- `anon`, `authenticated` und `service_role`: kein Schema-USAGE und kein SELECT/INSERT/UPDATE/DELETE auf den Tabellen.
+- PK/FK-Beziehungen, Constraints und Kommentare im Postflight bestätigt.
+- Keine Receipt-/Attempt-Datensätze erzeugt, keine Fachdaten-/Storage-Änderungen, keine RPCs und kein Edge-Function-Deploy.
+- PROD unverändert; Rollback nicht ausgeführt.
+
+**TTL-Detail:** Die ausgeführte DB-Migration verwendet `created_at DEFAULT now()` und `expires_at DEFAULT clock_timestamp() + 15 minutes`. Der CHECK begrenzt `expires_at` auf höchstens `created_at + 15 minutes`. Die spätere Receipt-RPC setzt deshalb `created_at` und `expires_at` explizit aus demselben Transaktionszeitpunkt und prüft dies mit einem Grenzfalltest.
