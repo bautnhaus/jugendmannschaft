@@ -1827,3 +1827,24 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Keine SQL-Ausführung, keine Receipt-Daten, keine Edge-Function-Änderung oder Deploy; PROD unverändert.
 - Fingerprints sind noch nicht serverseitig durch den Preview-Handler erzeugt; Apply muss sie unabhängig neu berechnen.
 - Statusnachweis: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, RS05.32.
+
+
+### DB-MIG-2026-APBR02-RS0532 – Receipt-Ausgabe-RPC V1 (Vorbereitung, nicht ausgeführt)
+
+- **Ausführungsdatensatz:** DEV – Vorbereitung / keine SQL-Ausführung
+- **Datum:** 04.12.2026
+- **Umgebung:** Supabase DEV `pzazqvvoruqnqhcorbwx`
+- **Ausführungsweg:** keiner; SQL liegt ausschließlich versioniert auf `develop`
+- **Zweck:** Kurzlebigen, authentifizierten Preview-Receipt für den späteren Restore-Apply ausgeben bzw. einen identischen gültigen Receipt wiederverwenden.
+- **Betroffene Objekte:** `ap_br02_private.issue_restore_preview_receipt_v1`; öffentlicher Wrapper `public.ap_br02_issue_restore_preview_receipt_v1`; keine Tabellen-/Fachdatenänderung durch die RPC.
+- **Freigabe/Ausführender:** Keine Ausführungsfreigabe erteilt oder benötigt; Vorbereitung und statische Prüfung בלבד.
+- **Status:** **Geplant / Nicht ausgeführt**.
+- **Versionierte SQL-Quelle:** `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`
+- **Rollback:** `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql` (nicht ausgeführt).
+- **Ergebnis:** Keine Datenbankänderung; keine Receipt-Datensätze; keine Fachdaten-Writes.
+- **Verifikation:** Statischer Deno-Vertragstest in CI Run #113 erfolgreich; prüft Quelltextmerkmale, keine PostgreSQL-Syntax oder Laufzeit. Read-only Prüfung der bestehenden Constraints zeigte den zusammengesetzten Unique-Key ohne `selected_club_id`.
+- **Korrektur:** Die RPC normalisiert den gespeicherten `selected_club_id` auf die serverseitig aufgelöste `teams.club_id` für alle Team-Receipts. Lookup, Insert und Antwort verwenden denselben kanonischen Wert. Eingehender Clubkontext wird weiterhin für die Clubadmin-Autorisierung geprüft.
+- **CI:** `AP-BR02 Preview Handler Check` Run #113 erfolgreich; DEV-Web-Deploy Run #2084 erfolgreich (nur Web-App, keine Supabase-Edge-Function).
+- **Rollback/Wiederherstellung:** Nicht erforderlich, da nicht ausgeführt. Spätere Ausführung/Rücknahme benötigt eigene Freigabe.
+- **PROD-Gegenstück:** Nicht ausgeführt / nicht freigegeben.
+- **Nächster Schritt:** SQL-Syntax und RPC-Ausführung in DEV kontrolliert validieren; vor jeder schreibenden Ausführung gesonderte Freigabe einholen.
