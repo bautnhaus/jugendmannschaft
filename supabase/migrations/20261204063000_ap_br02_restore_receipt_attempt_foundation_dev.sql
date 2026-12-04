@@ -51,7 +51,7 @@ CREATE TABLE ap_br02_private.restore_receipts (
   snapshot_version integer NOT NULL CHECK (snapshot_version = 16),
   status text NOT NULL DEFAULT 'issued'
     CHECK (status IN ('issued', 'consumed', 'expired', 'revoked')),
-  created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  created_at timestamptz NOT NULL DEFAULT now(),
   expires_at timestamptz NOT NULL
     DEFAULT (clock_timestamp() + interval '15 minutes'),
   consumed_at timestamptz,
