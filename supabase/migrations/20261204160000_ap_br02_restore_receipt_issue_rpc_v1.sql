@@ -5,7 +5,7 @@
 -- preview response and target closure. Apply must independently recalculate and compare.
 BEGIN;
 
-CREATE OR REPLACE FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
+CREATE FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
   p_team_id uuid,
   p_selected_club_id uuid,
   p_package_fingerprint text,
@@ -143,7 +143,7 @@ $function$;
 
 REVOKE ALL ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
   uuid, uuid, text, text, text, jsonb, text, integer, integer
-) FROM PUBLIC, anon, service_role;
+) FROM PUBLIC, anon, authenticated, service_role;
 
 COMMENT ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
   uuid, uuid, text, text, text, jsonb, text, integer, integer
@@ -153,7 +153,7 @@ COMMENT ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
 
 -- Narrow public wrapper required by Supabase PostgREST schema exposure.
 -- The implementation remains in the private schema and is called as its owner.
-CREATE OR REPLACE FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
+CREATE FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
   p_team_id uuid,
   p_selected_club_id uuid,
   p_package_fingerprint text,
