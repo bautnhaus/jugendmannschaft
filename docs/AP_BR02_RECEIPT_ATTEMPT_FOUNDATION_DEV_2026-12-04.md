@@ -140,3 +140,17 @@ Die Datenbankobjekte wurden ausschließlich in DEV angelegt. Keine Fachdaten ode
 - **Nicht ausgeführt:** keine DEV-/PROD-Migration, kein RPC-Live-Test, kein Edge-Function-Deploy, keine Receipt-Daten.
 - Fingerprints müssen vor Nutzung in Preview und Apply serverseitig kanonisch berechnet und erneut geprüft werden.
 - CI-Ergebnis und kontrollierte SQL-Syntaxvalidierung stehen aus.
+
+
+## 11. Korrektur der Club-Bindung in Receipt-RPC (04.12.2026)
+
+Die read-only Constraint-Prüfung der bereits in DEV vorhandenen Receipt-Tabellen ergab, dass der bestehende Unique-Key und der passende zusammengesetzte FK `selected_club_id` nicht enthalten. Die RPC wurde deshalb auf einen kanonischen Wert umgestellt:
+
+- `v_receipt_club_id := v_team_club` nach serverseitiger Auflösung von `teams.club_id`.
+- Lookup, Insert und Rückgabewert verwenden ausschließlich diesen kanonischen Club-Anker.
+- Der eingehende `p_selected_club_id` wird weiterhin für die Autorisierung des Vereinsadmins geprüft; ein falscher Clubkontext wird abgewiesen.
+- Keine Änderung an bestehenden Tabellen, Constraints oder Daten nötig.
+
+**Teststatus:** Der statische Test prüft die Normalisierung. CI Run #113 ist erfolgreich; DEV-Web-Deploy Run #2084 erfolgreich. Diese Nachweise belegen keine SQL-Syntax oder RPC-Laufzeit.
+
+**Ausführung:** Die Receipt-RPC-Migration ist weiterhin **nicht ausgeführt**. Es wurden keine Funktionen angelegt, keine Daten geschrieben und keine Edge Function deployed. PROD unverändert.
