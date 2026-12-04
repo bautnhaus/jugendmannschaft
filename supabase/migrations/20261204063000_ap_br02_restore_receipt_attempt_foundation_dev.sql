@@ -31,7 +31,7 @@ CREATE SCHEMA ap_br02_private AUTHORIZATION postgres;
 REVOKE ALL ON SCHEMA ap_br02_private FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE TABLE ap_br02_private.restore_receipts (
-  receipt_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  preview_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   scope_type text NOT NULL DEFAULT 'team' CHECK (scope_type = 'team'),
   team_id uuid NOT NULL REFERENCES public.teams(id) ON DELETE RESTRICT,
@@ -49,14 +49,14 @@ CREATE TABLE ap_br02_private.restore_receipts (
   status text NOT NULL DEFAULT 'issued'
     CHECK (status IN ('issued', 'consumed', 'expired', 'revoked')),
   created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
-  expires_at timestamptz NOT NULL,
+  expires_at timestamptz NOT NULL DEFAULT (clock_timestamp() + interval '15 minutes'),
   consumed_at timestamptz,
   CONSTRAINT restore_receipts_expiry_after_creation
-    CHECK (expires_at > created_at),
+    CHECK (expires_at > created_at AND expires_at <= created_at + interval '15 minutes'),
   CONSTRAINT restore_receipts_consumption_consistent
     CHECK ((status = 'consumed') = (consumed_at IS NOT NULL)),
   CONSTRAINT restore_receipts_attempt_binding_unique UNIQUE
-    (receipt_id, actor_user_id, team_id, package_fingerprint,
+    (preview_id, actor_user_id, team_id, package_fingerprint,
      preview_fingerprint, target_fingerprint, contract_version)
 );
 
@@ -68,7 +68,7 @@ CREATE INDEX restore_receipts_issued_expiry_idx
 
 CREATE TABLE ap_br02_private.restore_attempts (
   attempt_id uuid PRIMARY KEY,
-  receipt_id uuid NOT NULL,
+  preview_id uuid NOT NULL,
   actor_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   team_id uuid NOT NULL REFERENCES public.teams(id) ON DELETE RESTRICT,
   package_fingerprint text NOT NULL
@@ -87,11 +87,12 @@ CREATE TABLE ap_br02_private.restore_attempts (
   keep_count integer NOT NULL DEFAULT 0 CHECK (keep_count >= 0),
   skip_count integer NOT NULL DEFAULT 0 CHECK (skip_count >= 0),
   committed_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CONSTRAINT restore_attempts_one_success_per_preview UNIQUE (preview_id),
   CONSTRAINT restore_attempts_exact_receipt_binding_fk FOREIGN KEY
-    (receipt_id, actor_user_id, team_id, package_fingerprint,
+    (preview_id, actor_user_id, team_id, package_fingerprint,
      preview_fingerprint, target_fingerprint, contract_version)
     REFERENCES ap_br02_private.restore_receipts
-    (receipt_id, actor_user_id, team_id, package_fingerprint,
+    (preview_id, actor_user_id, team_id, package_fingerprint,
      preview_fingerprint, target_fingerprint, contract_version)
     ON DELETE RESTRICT
 );
