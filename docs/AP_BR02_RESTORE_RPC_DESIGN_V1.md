@@ -603,3 +603,51 @@ Negative Tests:
 **Abgrenzung:** Dies ist eine fachliche Backup-/Restore-Berechtigung. Sie ändert keine allgemeinen AP02-Teamverwaltungsrechte und ist noch nicht implementiert oder praktisch getestet. Die spätere Apply-RPC muss diese Prüfung selbst durchführen; eine Edge-Function- oder UI-Prüfung allein reicht nicht.
 
 Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.29.
+
+
+## 20. Statuskorrektur: Vereinsadmin-Team-Backup bereits umgesetzt und praktisch bestätigt – RS05.30 (04.12.2026)
+
+Die Ergänzung RS05.29 darf **nicht** als neue fachliche Anforderung oder noch offene Berechtigungsentscheidung verstanden werden. Der Vereinsadmin-Team-Scope war bereits vor dieser Ergänzung definiert, implementiert und in DEV praktisch getestet. RS05.29 präzisiert nur, dass diese bestehende Berechtigung beim künftigen Apply erhalten bleiben muss.
+
+### 20.1 Bereits vorhandene Nachweise
+
+- `docs/AP_BR02_STATUS_HANDOFF_2026-11-21.md` dokumentiert die frühere Scope-Vertragsentscheidung:
+  - Vereinsadmin-Clubscope basiert auf bestätigter Vereinsmitgliedschaft und serverermittelten Teams des Vereins.
+  - Commit `42f127b` ergänzte ausdrücklich den Test, dass ein Vereinsadmin mehrere ausgewählte Teams innerhalb des eigenen Vereins sichern/wiederherstellen darf.
+  - Die RS03-Scope-Contract-Fixtures wurden vom Nutzer mit 11/11 PASS bestätigt.
+- `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, Abschnitt RS04 vom 29.11.2026:
+  - echter DEV-Praxistest als Vereinsadmin mit einem Mannschaftsbackup im ausgewählten eigenen Vereins-/Mannschaftskontext;
+  - Preview `read_only_ready`, `write_count=0`;
+  - 655 KEEP, 2 Konflikte, 677 Never-delete, 0 Deletes.
+- Derselbe Handover, Abschnitt RS05.15 vom 01.12.2026:
+  - erneuter echter DEV-Previewlauf als Vereinsadmin im passenden Vereins-/Teamkontext nach Deployment V6;
+  - „Vorschau vollständig – keine Änderungen ausgeführt“;
+  - 655 KEEP, 2 Konflikte, 677 Never-delete, `write_count=0`.
+- `supabase/functions/create-backup-package/index.ts` enthält bereits die serverseitigen Scope-Zweige:
+  - `club`: `can_manage_club_context(scope_id)`, serverseitig ermittelte Teams über `teams.club_id`, optional ausdrücklich ausgewählte `team_ids`, die erneut gegen genau diesen Verein geprüft werden;
+  - `team`: bestehende Teamadmin-Prüfung;
+  - `platform`: globaler Superadmin-Nachweis.
+  Der Export erzeugt die Datenabfragen anschließend ausschließlich über die serverseitig ermittelten Team-IDs.
+- Die bestehende Restore-Preview-Integration (RS04) enthält den Vereinsadmin-Fallback über `can_manage_club_context` plus serverseitigen Nachweis der Team-/Vereinszugehörigkeit, bevor privilegierte Ziel-Reads erfolgen.
+
+### 20.2 Verbindliche Auswirkung auf den neuen Apply-Pfad
+
+- Das bestehende Vereinsadmin-Verhalten ist **Bestandsschutz / bereits bestätigtes Produktverhalten**, keine neue Funktion.
+- Die zukünftige Apply-RPC muss dieselbe fachliche Scope-Berechtigung abbilden: Vereinsadmin im bestätigten eigenen Vereinskontext darf ein oder mehrere ausdrücklich ausgewählte Teams dieses Vereins sichern/wiederherstellen.
+- Die Prüfung muss in der Apply-RPC erneut serverseitig erfolgen. Ein UI-/Edge-Function-Check allein reicht nicht.
+- Diese Restore-spezifische Berechtigung darf nicht durch eine globale Erweiterung von `is_team_admin(team_id)` umgesetzt werden und verleiht keine allgemeinen Teamverwaltungsrechte.
+- Bereits bestätigte Backup- und Preview-Fälle müssen als Regressionstests erhalten bleiben. Die vorhandenen DEV-Preview-Nachweise sind keine Apply-/Restore-Write-Nachweise.
+
+### 20.3 Korrigierte Statusbewertung
+
+| Funktion | Status |
+|---|---|
+| Vereinsadmin kann eigenes Vereinsbackup erstellen | Bereits implementiert im Exportpfad |
+| Vereinsadmin kann im eigenen Vereinskontext ausgewählte Mannschaft(en) sichern | Bereits implementiert und durch Scope-Contract/Exportlogik abgedeckt |
+| Vereinsadmin kann Mannschaftsbackup im eigenen Kontext prüfen | In DEV praktisch bestätigt (RS04, RS05.15) |
+| Vereinsadmin kann echten Restore/Apply ausführen | Noch nicht implementiert; keine Apply-RPC vorhanden |
+| Apply-RPC erhält dieselbe Vereinsadmin-Team-Scope-Berechtigung | Verbindliche Implementierungsanforderung und Regressionstest |
+
+Damit wird die frühere Formulierung in RS05.29 „zusätzliche Berechtigung“ präzisiert: **Sie ist keine neue Berechtigung, sondern die bereits vorhandene und bestätigte Berechtigung, die der neue Apply-Pfad übernehmen muss.**
+
+Keine SQL-/DDL-/DML-Ausführung, keine DB-/Storage-Writes, kein Deploy, kein Apply/Restore und keine PROD-Änderung in RS05.30.
