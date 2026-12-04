@@ -44,7 +44,7 @@ Deno.test("only the narrow public wrapper is executable by authenticated", () =>
 
 Deno.test("receipt RPC uses the canonical team-club anchor for lookup and insert", () => {
   assertMatch(migration, /v_receipt_club_id := v_team_club/);
-  assertMatch(migration, /r\\.selected_club_id IS NOT DISTINCT FROM v_receipt_club_id/);
+  assertMatch(migration, /r\.selected_club_id IS NOT DISTINCT FROM v_receipt_club_id/);
   assertMatch(migration, /v_actor, 'team', p_team_id, v_receipt_club_id/);
   assertMatch(migration, /'selected_club_id', v_receipt_club_id/);
 });
