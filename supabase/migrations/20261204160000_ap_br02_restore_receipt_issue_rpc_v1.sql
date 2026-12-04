@@ -29,7 +29,6 @@ DECLARE
   v_expires_at timestamptz;
   v_reused boolean := false;
   v_now timestamptz := transaction_timestamp();
-  v_conflicts jsonb;
   v_conflict_count integer;
 BEGIN
   IF v_actor IS NULL THEN
@@ -86,12 +85,6 @@ BEGIN
     END IF;
   END IF;
 
-  IF p_selected_club_id IS NOT NULL THEN
-    IF p_selected_club_id IS DISTINCT FROM v_team_club
-       OR NOT public.can_manage_club_context(p_selected_club_id) THEN
-      RAISE EXCEPTION 'RESTORE_RECEIPT_SELECTED_CLUB_CONTEXT_INVALID' USING ERRCODE='42501';
-    END IF;
-  END IF;
 
   -- Serialize identical issuance requests. Return an existing still-valid receipt
   -- rather than creating multiple simultaneously usable receipts for the same preview.
