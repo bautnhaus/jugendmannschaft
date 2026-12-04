@@ -1081,3 +1081,16 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - PROD-Projekt `qdugtpzgefpswnnqbusd` unverändert.
 - Release-Quelle: `supabase/migrations/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql`; Rollback: `supabase/rollback/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev_rollback.sql`.
 - Vollständiger Ausführungs-/Postflight-Nachweis: `docs/AP_BR02_RECEIPT_ATTEMPT_FOUNDATION_DEV_2026-12-04.md`.
+
+
+## 04.12.2026 – AP-BR02 Receipt-Erstellungs-RPC V1 vorbereitet (RS05.32)
+
+- Versionierte SQL-Migration: `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`.
+- Versioniertes Rollback: `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql`.
+- Private SECURITY DEFINER-Implementierung plus schmaler authentifizierter PostgREST-Wrapper; Actor aus `auth.uid()`; Team-/Clubkontext wird serverseitig geprüft.
+- 15-Minuten-Receipt-TTL aus einem Transaktionszeitpunkt; identische aktive Receipts werden wiederverwendet.
+- Fail-closed: keine Skip-Konflikt-IDs zulässig, bis die Preview stabile IDs bereitstellt.
+- Statischer Deno-Vertragstest ergänzt und CI-Workflow erweitert; Lauf noch nicht bestätigt.
+- **Nur auf develop vorbereitet; nicht in DEV/PROD ausgeführt.** Kein RPC-Live-Test und kein Edge-Function-Deploy.
+- Fingerprints müssen vor produktiver Nutzung in Preview und Apply serverseitig kanonisch berechnet und erneut geprüft werden.
+- Detaillierter Status: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, Abschnitt RS05.32.
