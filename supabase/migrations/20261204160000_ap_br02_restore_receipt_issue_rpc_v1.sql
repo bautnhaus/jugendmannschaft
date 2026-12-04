@@ -80,7 +80,11 @@ BEGIN
     END IF;
   ELSE
     IF v_team_club IS NULL OR p_selected_club_id IS DISTINCT FROM v_team_club
-       OR NOT public.can_manage_club_context(v_team_club) THEN
+       OR NOT public.can_manage_club_context(v_team_club)
+       OR NOT EXISTS (
+         SELECT 1 FROM public.user_club_context ctx
+         WHERE ctx.user_id = v_actor AND ctx.club_id = v_team_club
+       ) THEN
       RAISE EXCEPTION 'RESTORE_RECEIPT_SCOPE_DENIED' USING ERRCODE='42501';
     END IF;
   END IF;
