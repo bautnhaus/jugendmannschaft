@@ -34,3 +34,33 @@ export async function fingerprintTargetRows(rowsByTable: Record<string, unknown[
 export async function fingerprintPreview(preview: unknown): Promise<string> {
   return await sha256({ fingerprint_version: 1, preview });
 }
+
+/**
+ * A receipt binds a complete plan. INSERT/UPDATE rows are marked "review"
+ * because they require later explicit user confirmation, not because they
+ * are blocked. Conflicts, blocked rows, unresolved actors and assets fail closed.
+ */
+export function canIssuePreviewReceipt({
+  previewStatus,
+  complete,
+  rowPlan,
+  tableConflicts,
+  actorGate,
+  assetsGate,
+}: {
+  previewStatus: string;
+  complete: boolean;
+  rowPlan: { status?: string; counts?: { conflict?: number; blocked?: number } } | null;
+  tableConflicts: number;
+  actorGate: string;
+  assetsGate: string;
+}): boolean {
+  return previewStatus === "read_only_ready" &&
+    complete === true &&
+    (rowPlan?.status === "ready" || rowPlan?.status === "manual_review") &&
+    Number(rowPlan?.counts?.conflict || 0) === 0 &&
+    Number(rowPlan?.counts?.blocked || 0) === 0 &&
+    tableConflicts === 0 &&
+    actorGate === "not_applicable" &&
+    assetsGate === "not_selected";
+}
