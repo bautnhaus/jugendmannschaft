@@ -355,3 +355,57 @@ Da die verbindliche Anforderung eine langfristig vollständige historische Daten
 - [ ] Pagination, Konsistenz und Prüfsummen praktisch testen.
 
 **Zwischenfazit:** Der aktuelle Code sieht alle 25 bisher inventarisierten fachlichen Teamdaten-Tabellen vor. Die offenen Probleme sind nicht ein fehlender kompletter Trainings- oder Spieltagsbereich, sondern die nicht exportierten technischen Audit-Historien, einzelne fehlende Felder, optionale Teilkategorien und noch nicht praktisch nachgewiesene Vollständigkeit des gesamten Snapshots. Die aktuelle DEV-Datenbank wurde in diesem Arbeitsschritt nicht live abgefragt.
+
+
+## 12. Aktueller DEV-Schemaabgleich – Live-Metadaten (05.12.2026)
+
+Quelle: Supabase DEV-Projekt `pzazqvvoruqnqhcorbwx`; `list_tables(verbose=true/false)` und read-only `information_schema.columns` für die 25 fachlichen Exporttabellen sowie die vier bekannten Audit-Tabellen. Es wurden keine fachlichen Datenzeilen gelesen oder verändert.
+
+### 12.1 Aktueller Tabellenbestand
+
+- Alle 25 fachlichen Teamdaten-Tabellen aus dem Exportvertrag sind im aktuellen DEV-Schema vorhanden.
+- Alle vier bekannten Audit-Tabellen sind ebenfalls im aktuellen DEV-Schema vorhanden:
+  - `training_behavior_event_audit`
+  - `training_suspension_audit`
+  - `matchday_early_suspension_reset_audit`
+  - `matchday_nomination_reminder_audit`
+- Daneben bestehen Club-, Profil-, Mitgliedschafts-, Rollen- und Kontexttabellen. Diese bleiben außerhalb eines gewöhnlichen Team-Backups und dürfen nicht als Restore-Berechtigungsquelle verwendet werden.
+- `team_role_change_log` ist ein Rollen-/Mitgliedschaftsprotokoll und gehört nicht in einen Teamdaten-Restore.
+- Die vier fachlichen Audit-Tabellen sind nicht bloß theoretische Tabellen: der aktuelle DEV-Katalog weist vorhandene Datensätze aus. Ihre fehlende Exportabdeckung ist daher eine reale Historienlücke, nicht nur eine vorsorgliche Schemafrage.
+
+### 12.2 Feldabgleich: zwei bestätigte Select-Lücken
+
+Der Vergleich aller aktuellen Spalten der 25 fachlichen Tabellen mit den `TEAM_TABLES`-Selects in `create-backup-package/index.ts` bestätigt zwei fehlende Felder:
+
+| Tabelle | Aktuelles DEV-Feld | Export-Select | Befund |
+|---|---|---|---|
+| `training_trainers` | `created_at` | `training_id,user_id,present` | fehlt im Export |
+| `matchday_trainers` | `created_at` | `matchday_id,user_id,present` | fehlt im Export |
+
+Die zuvor vermuteten Feldlücken bei `trainings`, `matchdays`, `matchday_attendance`, `training_responses` und `positions` sind im aktuellen Exportcode inzwischen geschlossen: die entsprechenden Selects enthalten `season_id`, `created_at`, `updated_at` bzw. `updated_at`/`created_at` wie im aktuellen DEV-Schema vorhanden.
+
+Für die restlichen fachlichen Tabellen stimmt die aktuelle Select-Liste mit den in DEV vorhandenen Spalten überein.
+
+### 12.3 Audit-Felder und Actor-Semantik
+
+Die vier Audit-Tabellen besitzen jeweils fachliche Referenzen und Actor-/Snapshot-Felder:
+- `training_behavior_event_audit`: `event_id`, Aktion, alte/neue Werte, Grund, `changed_by`, `changed_by_snapshot`, `changed_at`.
+- `training_suspension_audit`: `suspension_id`, optional `exception_id`, Aktion, alte/neue Werte, Grund, Actor und Zeitstempel.
+- `matchday_early_suspension_reset_audit`: `reset_id`, Aktion, alte/neue Werte, Grund, Actor und Zeitstempel.
+- `matchday_nomination_reminder_audit`: `reminder_id`, Aktion, alte/neue Werte, Grund, Actor und Zeitstempel.
+
+Die Actor-UUIDs verweisen auf Auth-Benutzer. Die Snapshot-Namen sind für historische Lesbarkeit wichtig. Ein zukünftiger Export/Restore muss diese Historie daher so behandeln, dass Snapshot-Namen erhalten bleiben, aber keine Auth-Identitäten oder Profile erzeugt werden. Ob Audit-Actor-UUIDs beim Restore erhalten, neutralisiert oder nur als historische Referenz behandelt werden, ist noch separat zu spezifizieren.
+
+### 12.4 Korrigierter Zwischenstand
+
+- [x] Aktuellen DEV-Tabellenkatalog live read-only abgefragt.
+- [x] Aktuelle Spalten der 25 fachlichen Exporttabellen live read-only abgefragt.
+- [x] Vier bekannte Audit-Tabellen im aktuellen DEV-Schema bestätigt.
+- [x] Zwei fehlende Exportfelder identifiziert: `training_trainers.created_at`, `matchday_trainers.created_at`.
+- [x] Frühere Vermutungen zu fehlenden Zeit-/Saisonfeldern der Trainings-/Spieltagsdaten anhand des aktuellen Exportcodes korrigiert.
+- [ ] Die zwei Select-Felder nach separater Freigabe ergänzen und mit Exporttests absichern.
+- [ ] Vollständigkeits-/Kategorienachweis und transaktionskonsistenten Snapshot konzipieren.
+- [ ] Audit-Tabellen als eigene vollständige historische Backup-Kategorie spezifizieren; keine pauschale Restore-Freigabe.
+- [ ] Pagination mit mehr als 500/1.000 Datensätzen praktisch testen.
+
+**Ergebnis:** Das aktuelle DEV-Schema und der 25-Tabellen-Exportvertrag sind weitgehend deckungsgleich. Zwei konkrete Feldlücken und vier nicht exportierte Audit-Tabellen bleiben. Keine Änderungen an DEV/PROD oder am Exportcode wurden vorgenommen.
