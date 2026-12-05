@@ -231,7 +231,9 @@ Deno.serve(async (req: Request) => {
         rowPlan.status === "ready" &&
         rowPlan.counts.conflict === 0 &&
         rowPlan.counts.blocked === 0 &&
-        tableTotals.conflicts === 0) {
+        tableTotals.conflicts === 0 &&
+        actorGate === "not_applicable" &&
+        previewResult.assets_gate === "not_selected") {
       const [packageFingerprint, previewFingerprint, targetFingerprint] = await Promise.all([
         fingerprintPackage(body.manifest),
         fingerprintPreview({
