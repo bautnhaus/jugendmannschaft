@@ -974,3 +974,29 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 - Die Receipt-RPC ist keine Restore-Funktion. Sie führt keine fachlichen INSERT-/UPDATE-/DELETE-Operationen aus.
 - Die bekannte Trennung zwischen vollständiger Preview und V1-Write-Allowlist bleibt bestehen. Blockierte Nicht-Core-Tabellen werden durch diese Änderung nicht ausführbar.
 - Kein Apply/Restore, keine Storage-Writes, keine PROD-Aktion.
+
+
+## RS05.40 – Diagnosepfad für fehlgeschlagene Zielvorschau (05.12.2026)
+
+**Status: Diagnoseänderung auf develop; Edge Function DEV v12 aktiv; Deploy DEV für Frontend-Commit läuft/zuletzt gestartet. Kein PROD-Deploy, kein Restore/Apply.**
+
+### Anlass
+- Der Browser zeigte bei einem HTTP-Fehler der Edge Function nur die generische Meldung „Edge Function returned a non-2xx status code“.
+- Dadurch war nicht erkennbar, ob Paketprüfung, Berechtigung, Ziel-SELECT, Scope-Prüfung, Planerstellung oder Receipt-Ausstellung fehlschlug.
+
+### Umsetzung
+- `supabase/functions/ap-br02-restore-preview/index.ts` protokolliert jetzt beim unerwarteten Fehler eine interne Stufe (`error_stage`) und gibt zusammen mit `PREVIEW_FAILED` einen nicht-sensiblen Stufenhinweis zurück.
+- Die Stufen sind: Request-/Paketprüfung, Autorisierung, Ziel-SELECT, Scope-Prüfung, Planerstellung und Receipt.
+- `index.html` liest bei einem fehlgeschlagenen Functions-Aufruf – soweit vom Client verfügbar – den JSON-Fehlerkörper und zeigt Fehlercode, Stufe und HTTP-Status an. Falls kein JSON-Fehlerkörper vorliegt, bleibt eine verständliche Fallback-Meldung.
+- Es werden keine SQL-/Schemaänderungen vorgenommen. Die Diagnose gibt weder Dateninhalte noch IDs oder Credentials aus.
+
+### Verifikation
+- Edge Function `ap-br02-restore-preview` direkt in DEV auf Version 12 deployed; Status ACTIVE, `verify_jwt=true`.
+- AP-BR02 Preview Handler Check für Edge-Commit `bc575d8cf6cad3c46c0a1ad0182ea5c63f1b2e48`: erfolgreich (Run `47564393408`).
+- Deploy DEV für Frontend-Commit `18a83a46a17383ea7fa1091241852f31d86db068`: gestartet; Abschlussstatus separat prüfen.
+- Der echte authentifizierte Vorschau-Aufruf wurde noch nicht wiederholt. Daher ist die ursprüngliche Ursache weiterhin offen.
+
+### Nächster Schritt
+- Nach erfolgreichem Deploy DEV denselben Backup-Vorschau-Aufruf mit Mannschaftsadmin wiederholen.
+- Den nun angezeigten Fehlercode / die Stufe zurückmelden. Danach gezielte Fehlerbehebung; keine erneute Wiederholung vor Ermittlung der Diagnose.
+- Kein Apply/Restore. PROD bleibt unverändert.
