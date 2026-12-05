@@ -1288,3 +1288,50 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `training_behavior_events` bleibt blockiert und ist als Hochrisiko-/Verbundtabelle klassifiziert. Die dokumentierte RPC-Geschäftslogik kann beim Anlegen/Korrigieren von Ereignissen Sperren erzeugen, aufheben, wiederherstellen und neu zuordnen. Ein späterer Restore benötigt daher einen separaten Importvertrag für den gesamten Disziplin-Verbund. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.49 – Read-only-Prüfung der Sperrdatensätze `training_suspensions` (05.12.2026)
+
+**Status: DEV-Schema live gelesen und dokumentierte Sperren-RPCs/Migrationen geprüft. Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.training_suspensions`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 9.
+- Primärschlüssel: `id`; RLS aktiviert.
+- Statuswerte: `open`, `served`, `expired`, `voided`.
+- Sperrentypen: `yellow`, `red`.
+- Relevante Felder:
+  - Herkunft: `source_event_id` (NOT NULL, FK `training_behavior_events.id`, ON DELETE RESTRICT)
+  - Team/Saison: `team_id`, `season_id` (in Paket-03-DDL ohne FK)
+  - Spieler: nullable `player_id` (FK `players.id`, ON DELETE SET NULL) und Pflicht-Snapshot `player_name_snapshot`
+  - Ziel-Spieltag: `intended_matchday_id`, Datum-/Gegner-Snapshots
+  - Ableistung: `served_matchday_id`, Datum-/Gegner-Snapshots, `served_at`
+  - Statushistorie: `expired_at`, `voided_by`, `voided_at`, `void_reason`
+  - Anlage: `created_by`, `created_at`
+  - manuelle Zielbindung: `manual_target_locked` (Default false)
+- Benutzerreferenzen `created_by` und `voided_by` verweisen auf `auth.users` mit `ON DELETE SET NULL`.
+- Constraints erzwingen konsistente Metadaten: `served` benötigt Spieltag und Zeitstempel; `expired` benötigt `expired_at`; `voided` benötigt Zeitpunkt und Begründung. Nicht passende Statuswerte dürfen die jeweiligen Metadaten nicht tragen.
+- Unique Index: höchstens eine Sperre pro `source_event_id`.
+- Indexe unterstützen offene Sperren je Spieler/Saison und Ziel-Spieltag.
+- Verknüpfte Tabelle `training_suspension_exceptions`: 8 DEV-Zeilen; sie referenziert die Sperre und besitzt eigene Spieltags-/Spieler-Snapshots (separate Prüfung folgt).
+
+### Fachliche Geschäftslogik aus dokumentierten Migrationen
+- Rote Sperren entstehen aus roten Ereignissen; gelbe Sperren aus dem chronologisch fünften aktiven gelben Ereignis im maßgeblichen Zeitraum.
+- Die Zuweisungsroutine `e05_assign_player_suspensions` berücksichtigt Team, Saison, Spieler, auslösendes Trainingsdatum, geplante zukünftige Spieltage, Spieltagsstatus und aktive Ausnahmen.
+- Manuell festgelegte Ziele (`manual_target_locked=true`) werden zunächst reserviert und nicht automatisch überschrieben, solange sie gültig bleiben. Ungültige manuelle Ziele werden entsperrt und automatisch neu zugewiesen; Änderungen werden im Suspension-Audit protokolliert.
+- Eine manuelle Korrektur über `correct_suspension` ist nur für offene Sperren zulässig und verlangt einen zukünftigen geplanten Spieltag desselben Teams und derselben Saison, nach dem auslösenden Training. Ein aktiver Ausnahme-Eintrag für genau diesen Spieltag schließt die Zuordnung aus. Der manuelle Zielstatus wird gesetzt und auditiert.
+- `serve_matchday_suspensions` verarbeitet Sperren erst, wenn der Spieltag den Status `done` hat. Frühere offene Sperren desselben Spielers können verhindern, dass eine spätere Sperre abgeleistet wird. Nach der Ableistung werden verbleibende offene Sperren neu zugeordnet.
+- Korrekturen/Storno/Wiederherstellung des auslösenden Ereignisses können die verknüpfte Sperre ändern und die Zuweisung neu berechnen. Die Sperre ist daher kein unabhängiger Stammdatensatz.
+- Das Audit `training_suspension_audit` ist laut DDL append-only (UPDATE/DELETE/TRUNCATE blockiert). Auditzeilen müssen bei einer späteren Restore-Konzeption separat und unverändert betrachtet werden.
+
+### Restore-Konsequenzen
+- Die Sperrtabelle darf nicht isoliert importiert werden: mindestens das Quellereignis, Team-/Saisonkontext und ggf. Spieler müssen konsistent vorhanden sein; Ziel- und Ableistungsspieltag sowie Ausnahmen beeinflussen die aktuelle Sperrwirkung.
+- Niemals `award_training_behavior_event`, `e05_assign_player_suspensions`, `correct_suspension` oder `serve_matchday_suspensions` als generische Restore-Schreibpfade aufrufen. Sie lösen fachliche Neuberechnung, Statuswechsel oder Audit-Einträge aus.
+- Historische Status- und Snapshot-Felder müssen erhalten bleiben; ein Restore darf nicht aus dem aktuellen Spieltagsstatus ableiten, dass eine alte Sperre nun abgeleistet werden soll.
+- `source_event_id` ist eindeutig: pro Ereignis kann nicht mehr als eine Sperre existieren. Diese Regel muss bei jeder späteren Importstrategie berücksichtigt werden.
+- `manual_target_locked` ist fachlich relevant und darf nicht verloren gehen.
+- Benutzer-IDs aus `auth.users` dürfen nicht ungeprüft übernommen werden; keine Auth-Benutzer anlegen.
+- Keine automatische Neuberechnung, keine Änderung bestehender Sperren, keine Löschungen.
+
+### Ergebnis
+`training_suspensions` bleibt blockiert und ist als Hochrisiko-Verbundtabelle klassifiziert. Sie trägt den aktuellen Sperrenstatus und die historische Ziel-/Ableistungsinformation; die tatsächliche Wirkung hängt von Quellereignis, Spieltagschronologie, manueller Zuordnung und Ausnahmen ab. Für einen späteren Restore ist ein eigener, atomarer Importvertrag für den gesamten Disziplin-Verbund erforderlich. Live-Triggerinventur ist weiterhin offen; die fachliche Bewertung stützt sich auf das live gelesene Tabellenschema und die im Repository dokumentierten RPC-/Migrationsdefinitionen. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
