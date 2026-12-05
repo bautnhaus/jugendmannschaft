@@ -1042,3 +1042,67 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 - Synthetisches Preflight-Testfixture in `docs/dev-tests/ap-br02-restore-preflight.html` ebenfalls von Snapshot-Version 16 auf 17 angepasst (Commit `c29155fdbdb28c39d0f915ab733de673deeaa83d`).
 - Keine Änderung an Restore-Schreibumfang, Ausführungsfreigaben, Datenbank oder PROD.
 - Nächste Verifikation: DEV-Deploy des Frontends, Preflight-Test mit frisch erzeugtem v17-Backup; danach erst erneuter Read-only-Vorschauaufruf.
+
+
+## RS05.43 – Erfolgreicher praktischer DEV-Test von Snapshot v17 (05.12.2026)
+
+**Status: Paketprüfung und vollständige Read-only-Zielvorschau praktisch erfolgreich. Kein Apply/Restore, keine fachlichen Datenänderungen, keine Storage-Writes, kein PROD.**
+
+### Testdurchlauf
+- Mannschaftsbackup für Club TuS Hoberge / Team DEV Mannschaft.
+- Backup erstellt am 05.12.2026 um 22:00:14.
+- Paketprüfung im Browser erfolgreich: Schema, ausgewählte Tabellen, IDs, interne Referenzen, ZIP-Einträge, Asset-Manifest und tatsächliche Asset-Byte-Größen geprüft.
+- Paket: 25 Datentabellen, 5 Assets, 465,7 KB Assetdaten.
+- UI bestätigte: „Backup entschlüsselt und AP-BR02-Paketprüfung bestanden – es wurde nichts wiederhergestellt.“
+- Zielvorschau: „Vorschau vollständig – keine Änderungen ausgeführt.“
+- Vorschau-Ergebnis: 0 Ergänzen, 0 Aktualisieren, 73 Beibehalten, 0 Konflikte, 604 Blockiert, 0 manuell zu prüfen, 0 Löschungen.
+- Die 73 Beibehalten entfallen auf die sechs V1-Kerntabellen: positions 4, players 25, training_series 8, trainings 21, matchdays 14, seasons 1.
+- Die 604 blockierten Zeilen liegen in Tabellen außerhalb des aktuellen V1-Writer-Umfangs. Sie sind nicht als fehlerhafte Backup-Daten zu interpretieren.
+- Assets wurden validiert, aber Asset-Restore ist nicht aktiviert.
+- Die vier Audit-History-Tabellen wurden in diesem konkreten Testnachweis nicht gesondert sichtbar bestätigt; ihre tatsächliche Paketaufnahme bleibt separat zu verifizieren.
+
+### Konsequenz
+- Snapshot-v17-Preflight und vollständige Read-only-Vorschau sind praktisch bestätigt.
+- Der Test ist ausdrücklich kein Restore-Test und erteilt keine Freigabe zur Ausführung.
+- Kein PROD-Deploy und keine Datenbankänderung.
+
+## RS05.44 – Read-only-Prüfung der Spieltagsanwesenheit `matchday_attendance` (05.12.2026)
+
+**Status: DEV-Schema und Anwendungspfad geprüft; Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.matchday_attendance`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 59.
+- Primärschlüssel: `(matchday_id, player_id)`.
+- Felder:
+  - `matchday_id` (UUID, FK auf `matchdays.id`)
+  - `player_id` (UUID, FK auf `players.id`)
+  - `present` (Boolean)
+  - `updated_at` (timestamptz, Default `now()`)
+- RLS ist aktiviert.
+- Keine zusätzlichen CHECK-Constraints oder Unique Keys wurden in der Tabellenübersicht ausgewiesen.
+
+### Anwendungssemantik
+- Die App lädt die Zeilen je Spieltag und baut daraus die Spieltags-Anwesenheitskarte `md.attendance[player_id]`.
+- Einzelne Rückmeldungen werden mit Upsert auf Konfliktziel `(matchday_id, player_id)` gespeichert.
+- „Alle als anwesend/abwesend“ schreibt die Anwesenheit für die aktuell nominierten Spieler (`md.selected`).
+- Anwesenheit ist damit ein eigenständiger Sachverhalt und darf nicht mit Verfügbarkeit/Nominierung in `matchday_players` oder tatsächlichem Einsatz (`matchday_players.played`) gleichgesetzt werden.
+- Die App setzt beim Ändern der Anwesenheit nur `present`; `updated_at` wird durch den DB-Default bei INSERT und möglicherweise durch vorhandene DB-Mechanismen bei UPDATE gepflegt. Trigger-Verhalten wurde in diesem Schritt nicht verifiziert.
+
+### Restore-Planer-Befund
+- `matchday_attendance` ist in `TABLE_KEYS` mit dem Schlüssel `(matchday_id, player_id)` und in `TABLE_REFS` mit den Eltern `matchdays` und `players` bekannt.
+- `PREVIEW_SELECTS` und `PREVIEW_PARENT_REFS` enthalten die Tabelle ebenfalls; die Read-only-Vorschau kann sie somit strukturell erfassen.
+- `UPDATE_FIELDS` enthält bereits `matchday_attendance: ["present"]`.
+- Trotzdem ist die Tabelle aktuell nicht Teil von `CORE_TABLES`; die Planner-Logik blockiert daher ihre Zeilen. Der Eintrag in `UPDATE_FIELDS` allein ist keine Writer-Freigabe.
+- Dieser bestehende Mismatch ist vor einer künftigen Erweiterung ausdrücklich zu bereinigen und durch Tests abzusichern. Keine Änderung wurde vorgenommen.
+
+### Bewertung / mögliche spätere Behandlung
+- Fachlich grundsätzlich gut geeignet für eine kontrollierte Ergänzung.
+- Nur innerhalb der geschlossenen Zielmenge aus vorhandenen Ziel-Spieltag- und Ziel-Spieler-IDs.
+- Bestehende Anwesenheitswerte sollten nicht ungeprüft überschrieben werden; die vorhandene `UPDATE_FIELDS`-Regel ist eine Newer-wins-Vorschau-Regel, keine automatische Freigabe.
+- Kein Löschen.
+- Vor einer Freigabe sind Trigger, RLS-/RPC-Kontext, Aktualisierung von `updated_at` und die Abgrenzung zu `matchday_players` zu prüfen.
+- Der konkrete Trigger-Nachweis steht noch aus; die bisherige Schemaübersicht reicht dafür nicht.
+
+### Ergebnis
+`matchday_attendance` bleibt blockiert. Der Planer-Mismatch (UPDATE-Feld vorhanden, Tabelle aber außerhalb `CORE_TABLES`) ist als konkreter technischer Klärungspunkt festgehalten. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
