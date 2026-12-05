@@ -1113,3 +1113,14 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Keine Daten- oder Constraint-Änderung.
 - CI Run #117 erfolgreich; DEV-Web-Deploy Run #2095 erfolgreich.
 - SQL-Migration nicht ausgeführt; DEV-Datenbank und PROD unverändert.
+
+
+## AP-BR02 – Receipt-Issue-RPC V1 in DEV ausgeführt (05.12.2026)
+
+- Migration 20261205045216_ap_br02_restore_receipt_issue_rpc_v1 erfolgreich in Supabase DEV ausgeführt und im Migrationsledger registriert.
+- Private Implementierung und öffentlicher authenticated-Wrapper angelegt.
+- Postflight bestätigt SECURITY DEFINER, Owner postgres, festen search_path; private Funktion nur postgres ausführbar, Wrapper durch postgres und authenticated ausführbar. Kein EXECUTE für PUBLIC, anon oder service_role.
+- RLS + FORCE RLS auf Receipt-/Attempt-Tabellen aktiv; beide Tabellen enthalten weiterhin 0 Datensätze.
+- Keine Fachdatenänderung; kein Receipt ausgestellt; kein Apply/Restore. PROD unverändert.
+- Authentifizierte End-to-End-Positiv-/Negativtests stehen noch aus.
+- Rollback-Quelle: supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql (nicht ausgeführt).
