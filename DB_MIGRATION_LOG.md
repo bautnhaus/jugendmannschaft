@@ -1889,3 +1889,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Rollback-Datei: supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql; nicht ausgeführt. Rücknahme nur nach separater Freigabe und Prüfung, dass kein aufrufender Edge Handler aktiv ist.
 - Einschränkung: Authentifizierte Positiv-/Negativ-Aufrufe der RPC wurden in diesem Schritt noch nicht durchgeführt. Der DB-Postflight belegt Existenz, Sicherheitsattribute und ACL, aber noch keinen End-to-End-Aufruf mit echten Benutzer-JWTs.
 - Nächster Schritt: authentifizierte Positiv-/Negativtests für Teamadmin und Vereinsadmin, danach Receipt-Reuse/TTL. Kein Apply/Restore.
+
+
+### DB-MIG-2026-APBR02-RS0532 – Receipt-RPC Funktionsprobe (05.12.2026)
+
+- Testmodus: kontrollierte PostgreSQL-Transaktionen mit SET LOCAL ROLE authenticated und gesetzten request.jwt.claim.sub / request.jwt.claims; kein echter signierter Benutzer-JWT und kein HTTP/PostgREST-End-to-End-Test.
+- Positivprobe Teamadmin: Receipt-Ausgabe erfolgreich, Ablaufzeit 15 Minuten, selected_club_id wurde aus teams.club_id aufgelöst.
+- Idempotenzprobe: zwei identische RPC-Aufrufe innerhalb derselben Transaktion lieferten dieselbe preview_id; zweiter Aufruf meldete reused=true.
+- Negativprobe fremde Mannschaft: RESTORE_RECEIPT_SCOPE_DENIED wie erwartet.
+- Negativprobe ohne Auth-Claim: RESTORE_RECEIPT_AUTH_REQUIRED wie erwartet.
+- Wiederholungs-/Positivproben wurden jeweils mit ROLLBACK beendet. Postflight danach: restore_receipts=0 und restore_attempts=0.
+- Vereinsadmin-Positivprobe nicht möglich: DEV-Abfrage ergab derzeit 0 club_admin-Kandidaten. Daher kein positiver Vereinsadmin-Nachweis.
+- Echte JWT-Integration über die Edge Function / PostgREST bleibt offen. Keine persistenten Receipt-Daten, keine Fachdatenänderung, kein Apply/Restore, PROD unverändert.
