@@ -6,7 +6,7 @@
 export const RESTORE_PREVIEW_VERSION = 1;
 export const RESTORE_PREVIEW_MAX_ROWS_PER_TABLE = 5000;
 
-// Fixed server-side SELECT allowlist derived from the current KADB v1 / snapshot v16 export contract.
+// Fixed server-side SELECT allowlist derived from the KADB v1 / snapshot v17 export contract.
 // Do not accept table names or select expressions from the client.
 export const PREVIEW_SELECTS = Object.freeze({
   positions: "id,team_id,name,sort_order,color,created_at",
@@ -18,12 +18,12 @@ export const PREVIEW_SELECTS = Object.freeze({
   trainings: "id,team_id,training_date,name,start_time,duration_minutes,location,status,note,series_id,overrides,season_id,created_at,updated_at",
   attendance: "training_id,player_id,present",
   training_players: "training_id,player_id,team_number,goalkeeper",
-  training_trainers: "training_id,user_id,present",
+  training_trainers: "training_id,user_id,present,created_at",
   training_responses: "training_id,player_id,status,created_at",
   matchdays: "id,team_id,match_date,name,opponent,location,notes,kickoff_time,duration_minutes,game_type,status,season_id,created_at,updated_at",
   matchday_players: "matchday_id,player_id,available,team_number,goalkeeper,played",
   matchday_attendance: "matchday_id,player_id,present,updated_at",
-  matchday_trainers: "matchday_id,user_id,present",
+  matchday_trainers: "matchday_id,user_id,present,created_at",
   matchday_recommendation_runs: "id,matchday_id,created_at,created_by",
   matchday_recommendation_players: "recommendation_id,player_id,rank",
   training_behavior_events: "id,team_id,season_id,training_id,training_date_snapshot,training_name_snapshot,player_id,player_name_snapshot,event_type,reason,status,awarded_by,awarded_at,voided_by,voided_at,void_reason,created_at,updated_at",
@@ -33,7 +33,11 @@ export const PREVIEW_SELECTS = Object.freeze({
   matchday_nomination_reminders: "id,team_id,team_name_snapshot,player_id,player_name_snapshot,source_matchday_id,source_matchday_date_snapshot,source_matchday_opponent_snapshot,source_nomination_snapshot,status,reason,created_by,created_by_snapshot,created_at,fulfilled_matchday_id,fulfilled_matchday_date_snapshot,fulfilled_at,cancelled_by,cancelled_by_snapshot,cancelled_at,cancel_reason",
   team_suspension_game_type_settings: "team_id,updated_at,updated_by",
   team_suspension_game_types: "team_id,game_type,created_at",
-  team_season_closure_audit: "id,team_id,season_id,closed_by,closed_at,reason,expired_suspensions_count,season_name_snapshot"
+  team_season_closure_audit: "id,team_id,season_id,closed_by,closed_at,reason,expired_suspensions_count,season_name_snapshot",
+  training_behavior_event_audit: "id,event_id,action,old_values,new_values,reason,changed_by,changed_at,changed_by_snapshot",
+  training_suspension_audit: "id,suspension_id,action,old_values,new_values,reason,changed_by,changed_at,exception_id,changed_by_snapshot",
+  matchday_early_suspension_reset_audit: "id,reset_id,action,old_values,new_values,reason,changed_by,changed_by_snapshot,changed_at",
+  matchday_nomination_reminder_audit: "id,reminder_id,action,old_values,new_values,reason,changed_by,changed_by_snapshot,changed_at"
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -141,6 +145,10 @@ export const PREVIEW_PARENT_REFS = Object.freeze( {
   team_suspension_game_type_settings: [{field:"team_id",parent:"teams"}],
   team_suspension_game_types: [{field:"team_id",parent:"teams"}],
   team_season_closure_audit: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons"}],
+  training_behavior_event_audit: [{field:"event_id",parent:"training_behavior_events"}],
+  training_suspension_audit: [{field:"suspension_id",parent:"training_suspensions"},{field:"exception_id",parent:"training_suspension_exceptions"}],
+  matchday_early_suspension_reset_audit: [{field:"reset_id",parent:"matchday_early_suspension_resets"}],
+  matchday_nomination_reminder_audit: [{field:"reminder_id",parent:"matchday_nomination_reminders"}],
 }) ;
 
 
