@@ -55,11 +55,20 @@ export function canIssuePreviewReceipt({
   actorGate: string;
   assetsGate: string;
 }): boolean {
+  const blockedCount = Number(rowPlan?.counts?.blocked || 0);
+  const blockedRows = (rowPlan?.rows || []).filter(row => row.status === "blocked");
+  const onlyKnownScopeExclusions = blockedCount === 0
+    ? true
+    : blockedRows.length === blockedCount &&
+      blockedRows.every(row => row.reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE");
+  const planStatusAcceptable = rowPlan?.status === "ready" ||
+    rowPlan?.status === "manual_review" ||
+    (rowPlan?.status === "blocked" && blockedCount > 0 && onlyKnownScopeExclusions);
   return previewStatus === "read_only_ready" &&
     complete === true &&
-    (rowPlan?.status === "ready" || rowPlan?.status === "manual_review") &&
+    planStatusAcceptable &&
     Number(rowPlan?.counts?.conflict || 0) === 0 &&
-    Number(rowPlan?.counts?.blocked || 0) === 0 &&
+    onlyKnownScopeExclusions &&
     tableConflicts === 0 &&
     actorGate === "not_applicable" &&
     assetsGate === "not_selected";
