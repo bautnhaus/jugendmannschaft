@@ -409,3 +409,81 @@ Die Actor-UUIDs verweisen auf Auth-Benutzer. Die Snapshot-Namen sind für histor
 - [ ] Pagination mit mehr als 500/1.000 Datensätzen praktisch testen.
 
 **Ergebnis:** Das aktuelle DEV-Schema und der 25-Tabellen-Exportvertrag sind weitgehend deckungsgleich. Zwei konkrete Feldlücken und vier nicht exportierte Audit-Tabellen bleiben. Keine Änderungen an DEV/PROD oder am Exportcode wurden vorgenommen.
+
+
+## 13. Audit-Historien – Live-Abhängigkeits- und Schutzprüfung (05.12.2026)
+
+Quelle: Supabase DEV `pzazqvvoruqnqhcorbwx`, ausschließlich SELECT auf `information_schema`, `pg_constraint`, `pg_trigger`, `pg_policy`, `information_schema.role_table_grants` sowie aggregierte Zuordnungs-/Integritätsabfragen. Keine Audit-Inhalte oder personenbezogenen Actor-Daten ausgegeben; keine Writes.
+
+### 13.1 Exakte Bestands- und Zuordnungsprüfung
+
+| Audit-Tabelle | Zeilen | Parent-Zuordnung | Verwaiste Parent-Referenzen |
+|---|---:|---|---:|
+| `training_behavior_event_audit` | 35 | `event_id → training_behavior_events.id` | 0 |
+| `training_suspension_audit` | 46 | `suspension_id` und/oder `exception_id` | 0 |
+| `matchday_early_suspension_reset_audit` | 16 | `reset_id → matchday_early_suspension_resets.id` | 0 |
+| `matchday_nomination_reminder_audit` | 21 | `reminder_id → matchday_nomination_reminders.id` | 0 |
+| **Gesamt** | **118** | | |
+
+Spezialfall `training_suspension_audit`: 12 von 46 Zeilen haben `suspension_id IS NULL`, aber eine gültige `exception_id`. Das sind legitime `exception_granted`-/`exception_revoked`-Historieneinträge, keine verwaisten Datensätze. 34 Zeilen referenzieren einen Sperrvorgang. Es gibt keine Zeile ohne beide Parent-Referenzen und keine ungültige Exception-Referenz.
+
+Teamzuordnung über Parent-Tabellen:
+- `training_behavior_event_audit`: 32 Zeilen Team `4a8830e3-8852-4bb6-be22-279296d0a727`, weitere 2 und 1 Zeilen in zwei anderen Teams.
+- `training_suspension_audit`: 33 Zeilen Team `4a8830e3-8852-4bb6-be22-279296d0a727`, 1 Zeile in einem weiteren Team; 12 Ausnahme-Auditzeilen sind ebenfalls über die jeweilige Ausnahme fachlich zuzuordnen.
+- `matchday_early_suspension_reset_audit`: 16 Zeilen im Team `4a8830e3-8852-4bb6-be22-279296d0a727`.
+- `matchday_nomination_reminder_audit`: 14, 4, 2 und 1 Zeilen über vier Teams verteilt.
+
+Die Abfragen belegen, dass die Audit-Historie nicht auf eine einzelne Mannschaft begrenzt ist. Ein Team-Backup muss strikt über die Parent-Objekte und deren Teamzugehörigkeit scopen; ein Vereinsbackup muss die ausgewählten Mannschaften abdecken, ohne andere Teams einzuschließen.
+
+### 13.2 Datenbank-Schutz und Leserechte
+
+Alle vier Audit-Tabellen haben RLS aktiviert. Die SELECT-Policies leiten den Teamzugriff über die jeweilige Parent-Tabelle und prüfen `is_team_member(...)` oder `has_selected_team_context(...)`.
+
+Die Audit-Tabellen sind append-only geschützt:
+- `training_behavior_event_audit` und `training_suspension_audit`: Trigger blockieren UPDATE, DELETE und TRUNCATE.
+- `matchday_early_suspension_reset_audit` und `matchday_nomination_reminder_audit`: Trigger blockieren UPDATE, DELETE und TRUNCATE auf Statement-Ebene.
+- Die zugehörigen fachlichen RPCs/Trigger schreiben Audit-Einträge im Rahmen der kontrollierten Geschäftsoperationen.
+
+Folgerung: Restore darf niemals bestehende Audit-Zeilen ändern oder löschen. Ein Import alter Historie müsste ausschließlich INSERT-only erfolgen und als gesonderter, eng begrenzter technischer Pfad umgesetzt werden. Er darf keine fachlichen RPCs zur erneuten Ausführung historischer Vorgänge aufrufen, weil dadurch neue Audit-Einträge und Zustandsübergänge ausgelöst werden könnten.
+
+### 13.3 Kritischer Exporter-Befund: generische Parent-Auflösung reicht nicht
+
+Der aktuelle `create-backup-package/index.ts`-Exporter ordnet Tabellen ohne `team_id` generisch einem Parent zu:
+- `training_*` und `attendance` → `trainings`
+- andere Tabellen → `matchdays`
+- Sonderfall `matchday_recommendation_players` → `matchday_recommendation_runs`
+
+Für die vier Audit-Tabellen wäre diese Ableitung falsch:
+- `training_behavior_event_audit` muss über `training_behavior_events` auf Team/Scope aufgelöst werden.
+- `training_suspension_audit` muss über `training_suspensions` und/oder `training_suspension_exceptions` auf Team/Scope aufgelöst werden.
+- `matchday_early_suspension_reset_audit` muss über `matchday_early_suspension_resets` aufgelöst werden.
+- `matchday_nomination_reminder_audit` muss über `matchday_nomination_reminders` aufgelöst werden.
+
+Zusätzlich fehlen die vier Audit-Tabellen aktuell in `TEAM_TABLES` und `CATEGORY_TABLES`. Ein bloßes Anhängen der Tabellennamen wäre deshalb nicht ausreichend und könnte zu leeren oder falsch gefilterten Exporten führen.
+
+### 13.4 Verbindliche Export-/Restore-Spezifikation
+
+1. Audit-Tabellen als explizite Unterkategorie `audit_history` oder als verpflichtenden Teil der jeweiligen `discipline_history`-Kategorie aufnehmen. Empfehlung: eigene Kategorie `audit_history`, damit Vollständigkeit klar prüfbar ist.
+2. Parent-Auflösung pro Audit-Tabelle explizit konfigurieren; keine generische Namensheuristik.
+3. Team-Scope serverseitig über Parent-Objekte auflösen und bei jedem Join die ausgewählten Team-IDs validieren.
+4. Bei `training_suspension_audit` beide Pfade abbilden: `suspension_id` und `exception_id`. Ausnahme-Auditzeilen dürfen nicht verworfen werden, nur weil `suspension_id` NULL ist.
+5. Export-Felder vollständig aus dem DEV-Schema übernehmen, einschließlich Actor-UUIDs, Snapshot-Namen, Aktionen, alter/neuer Werte, Gründe und Zeitstempel.
+6. Actor-UUIDs bleiben historische Referenzwerte. Kein Import in `auth.users`, `profiles`, `team_members`, `club_members` oder Rollen-Tabellen; keine Wiederherstellung von Berechtigungen.
+7. Import ausschließlich INSERT-only in leere/missing Audit-Zielzeilen nach Prüfung der Parent- und Teamzugehörigkeit. Vorhandene Audit-Zeilen niemals überschreiben.
+8. Audit-Import muss in derselben atomaren Restore-Transaktion wie die zugehörigen Parent-Datensätze erfolgen oder als klar definierte, abhängige Transaktionsphase mit vollständigem Rollback.
+9. Audit-Zeilen dürfen keine fachlichen Trigger-/RPC-Übergänge auslösen. Trigger-Schutz nicht global deaktivieren. Ein kontrollierter Importpfad muss explizit und minimal autorisiert sein; das konkrete technische Design ist noch offen.
+10. Preview muss fehlende Parent-Datensätze, fehlende Actor-Identitäten, doppelte Audit-IDs und nicht auflösbare Team-Scope-Beziehungen separat ausweisen. Actor-UUIDs allein sind kein Grund, historische Zeilen zu verwerfen.
+
+### 13.5 Nächste Schritte (ohne Ausführung)
+
+- [x] Parent-FKs und Delete-Regeln read-only ermittelt.
+- [x] Append-only-Trigger, RLS-Policies und Rollenrechte read-only geprüft.
+- [x] 118 Audit-Zeilen über Parent-Beziehungen gezählt und Team-Scope geprüft.
+- [x] 12 legitime Ausnahme-Auditzeilen als Sonderfall identifiziert.
+- [x] Falsche generische Parent-Auflösung des aktuellen Exporters für alle vier Audit-Tabellen identifiziert.
+- [ ] Export-Spezifikation und Tests für die vier Audit-Tabellen implementieren – erst nach gesonderter Freigabe.
+- [ ] Audit-Importkonzept mit unveränderlichen IDs und minimalem Insert-only-Pfad technisch entwerfen.
+- [ ] Parent-/Child-Reihenfolge, doppelte IDs, Actor-Snapshot-Erhalt, Scope-Isolation und Rollback testen.
+- [ ] Erst danach Audit-Tabellen in Restore-Planung aufnehmen; keine pauschale Freigabe aller Discipline-Tabellen.
+
+**Sicherheitsstatus:** Keine Datenbankänderungen, keine SQL-Writes, keine Änderungen am Exporter oder Restore-Code, kein Deploy, kein Apply/Restore. DEV und PROD unverändert.
