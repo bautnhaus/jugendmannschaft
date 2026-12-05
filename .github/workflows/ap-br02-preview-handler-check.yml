@@ -47,5 +47,7 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-season-guard_test.ts
       - name: Run synthetic authorization gate tests (no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-auth_test.ts
+      - name: Test receipt eligibility boundaries (pure logic, no Supabase writes)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-receipt-eligibility_test.ts
       - name: Check receipt RPC migration contract (static SQL source only)
         run: deno test --allow-read=supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts
