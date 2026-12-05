@@ -1849,3 +1849,17 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Rollback/Wiederherstellung:** Nicht erforderlich, da nicht ausgeführt. Spätere Ausführung/Rücknahme benötigt eigene Freigabe.
 - **PROD-Gegenstück:** Nicht ausgeführt / nicht freigegeben.
 - **Nächster Schritt:** SQL-Syntax und RPC-Ausführung in DEV kontrolliert validieren; vor jeder schreibenden Ausführung gesonderte Freigabe einholen.
+
+
+### DB-MIG-2026-APBR02-RS0532 – Abschließender Preflight-Nachtrag (05.12.2026)
+
+- Status: vorbereitet / nicht ausgeführt; keine Ledger-Version.
+- DEV-Preflight: PostgreSQL 17.6; teams.id UUID NOT NULL; teams.club_id UUID NULL mit validiertem FK auf clubs(id). Receipt-/Attempt-Spalten, Constraints und Indexe wurden read-only geprüft.
+- Berechtigungsgrundlage: is_team_admin(uuid) und can_manage_club_context(uuid) vorhanden; SECURITY DEFINER, Owner postgres, fester search_path. Teamadmin-Aufruf ist der einparametrige, auth.uid()-gebundene Overload.
+- Tabellenschutz: RLS + FORCE RLS, keine Policies und keine API-Tabellenrechte auf beiden privaten Control-Tabellen.
+- SQL-Härtung vor Ausführung: private Funktion nun CREATE FUNCTION (kein stilles Ersetzen vorhandener Funktion); EXECUTE-Revoke ausdrücklich von PUBLIC, anon, authenticated und service_role. Öffentlicher Wrapper CREATE FUNCTION, EXECUTE nur authenticated.
+- CI: Run #115 erfolgreich, einschließlich statischem Receipt-Migrationstest; DEV-Web-Deploy Run #2091 erfolgreich (nur Web-App).
+- Wichtig: Keine PostgreSQL-Ausführung der Receipt-Migration, kein RPC-Live-Test, keine Receipt-Datensätze, keine Fachdatenänderung. CI beweist keine SQL-Laufzeit-/Parser-Ausführbarkeit.
+- Quelle: supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql; Rollback supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql.
+- SQL-Härtungs-Commit: 5bd96211522ef2a9c6986dc1448f0fc3e9925085; Test-Commit c8bcf892c5b8eb5c50cfd08197e977cb5d849cc6.
+- Nächster Schritt: separate Freigabe zur DEV-Migration; danach Postflight mit pg_get_functiondef, proacl, proconfig, Tabellenrechte und authentifizierten Positiv-/Negativtests. Kein Apply/Restore.
