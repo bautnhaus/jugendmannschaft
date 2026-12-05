@@ -1030,3 +1030,15 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 2. Dieses neue Backup direkt prüfen und „Nur Vorschau erstellen“ ausführen.
 3. Bei Erfolg Vorschauzahlen und Receipt-Nachweis kontrollieren. Bei erneutem Fehler den neuen Fehlercode melden.
 - Kein Apply/Restore. PROD unverändert.
+
+
+## RS05.42 – Clientseitigen Restore-Preflight auf Snapshot-Version 17 ausrichten (05.12.2026)
+
+- Fehlerursache abschließend lokalisiert: Die Backup-Prüfung scheitert bereits im Browser, bevor `ap-br02-restore-preview` aufgerufen wird.
+- `index.html` lädt `./src/backup/restore-planner.js` dynamisch und ruft dort `inspectRestoreArchive(decryptedArchive)` auf.
+- Der Client-Validator `src/backup/restore-planner.js` stand noch auf `SNAPSHOT_VERSION = 16`, während der aktive DEV-Exporter `create-backup-package` Version 5 Snapshot-Version 17 erzeugt und die serverseitige Restore-Preview ebenfalls Version 17 erwartet.
+- Dadurch wurde jedes neu exportierte v17-Paket bereits lokal mit `SNAPSHOT_VERSION_UNSUPPORTED` abgewiesen; der Vorschau-Button konnte folglich nicht erreicht werden.
+- Clientseitige Konstante auf Version 17 angehoben (Commit `6dff65033893344426b7954a0e78d571f0a596ff`).
+- Synthetisches Preflight-Testfixture in `docs/dev-tests/ap-br02-restore-preflight.html` ebenfalls von Snapshot-Version 16 auf 17 angepasst (Commit `c29155fdbdb28c39d0f915ab733de673deeaa83d`).
+- Keine Änderung an Restore-Schreibumfang, Ausführungsfreigaben, Datenbank oder PROD.
+- Nächste Verifikation: DEV-Deploy des Frontends, Preflight-Test mit frisch erzeugtem v17-Backup; danach erst erneuter Read-only-Vorschauaufruf.
