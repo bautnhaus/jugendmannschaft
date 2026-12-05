@@ -42,6 +42,10 @@ Deno.test("only the narrow public wrapper is executable by authenticated", () =>
   assertNotMatch(migration, /GRANT USAGE ON SCHEMA ap_br02_private TO authenticated/);
 });
 
+Deno.test("receipt RPC updates the selected club column documentation", () => {
+  assertMatch(migration, /COMMENT ON COLUMN ap_br02_private\.restore_receipts\.selected_club_id IS[\s\S]*?Canonical club anchor resolved from teams\.club_id/);
+});
+
 Deno.test("receipt RPC uses the canonical team-club anchor for lookup and insert", () => {
   assertMatch(migration, /v_receipt_club_id := v_team_club/);
   assertMatch(migration, /r\.selected_club_id IS NOT DISTINCT FROM v_receipt_club_id/);
