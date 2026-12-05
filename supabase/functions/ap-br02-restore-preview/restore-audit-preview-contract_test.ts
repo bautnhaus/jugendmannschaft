@@ -40,13 +40,14 @@ Deno.test("exception-only suspension audit rows are scoped through their excepti
 Deno.test("audit rows with an out-of-scope parent are rejected", () => {
   const result = validateBackupTeamClosure({
     teamId: team,
-    selectedTables: ["training_suspension_audit"],
-    backupData: { training_suspension_audit: [{ id: audit, suspension_id: null, exception_id: exception }] },
-    targetRows: {
+    selectedTables: ["training_suspension_audit", "training_suspension_exceptions"],
+    backupData: {
+      training_suspension_audit: [{ id: audit, suspension_id: null, exception_id: exception }],
       training_suspension_exceptions: [{
         id: exception, team_id: "55555555-5555-4555-8555-555555555555", suspension_id: suspension,
       }],
     },
+    targetRows: { training_suspensions: [{ id: suspension, team_id: team }] },
   });
   assertEquals(result.ok, false);
 });
