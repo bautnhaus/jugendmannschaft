@@ -1,4 +1,4 @@
-import { buildMergePreview } from "./restore-planner.js";
+import { buildMergePreview, validatePackageManifest, SNAPSHOT_VERSION } from "./restore-planner.js";
 
 Deno.test("AP-BR02 conflict preview exposes row identity and field differences", () => {
   const id = "11111111-1111-4111-8111-111111111111";
@@ -28,4 +28,30 @@ Deno.test("AP-BR02 unique constraint conflict exposes both colliding values", ()
   if (conflict?.reason !== "UNIQUE_CONSTRAINT_COLLISION") throw new Error("Wrong unique conflict reason");
   if (conflict?.current_identity?.id !== currentId) throw new Error("Current colliding row identity missing");
   if (conflict?.backup_values?.name !== "Torwart" || conflict?.current_values?.name !== "Torwart") throw new Error("Colliding values missing");
+});
+
+Deno.test("AP-BR02 accepts the current exported audit_history snapshot contract", () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  const manifest = {
+    format: "KADAssist-Backup-Package",
+    format_version: 1,
+    scope: { type: "team", id, team_ids: [id], club_ids: [] },
+    categories: ["audit_history"],
+    snapshot: {
+      format: "KADAssist-Teamdaten-JSON",
+      version: SNAPSHOT_VERSION,
+      data: {
+        training_behavior_event_audit: [],
+        training_suspension_audit: [],
+        matchday_early_suspension_reset_audit: [],
+        matchday_nomination_reminder_audit: [],
+      },
+    },
+    assets: [],
+    completeness: { asset_count: 0, asset_bytes: 0 },
+  };
+  const validated = validatePackageManifest(manifest);
+  if (!validated.tableNames.includes("training_suspension_audit")) {
+    throw new Error("Audit table missing from validated package");
+  }
 });
