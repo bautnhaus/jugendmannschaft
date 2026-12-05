@@ -4325,7 +4325,32 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
             table.appendChild(safety);
             previewResult.appendChild(table);
           }catch(error){
-            previewResult.textContent='Zielabgleich fehlgeschlagen; keine Änderungen ausgeführt. '+(error?.message||String(error));
+            let diagnostic=null;
+            try{
+              const response=error?.context;
+              if(response&&typeof response.clone==='function'){
+                const payload=await response.clone().json();
+                if(payload&&typeof payload==='object') diagnostic=payload;
+              }
+            }catch(_ignored){}
+            const httpStatus=Number(error?.context?.status)||0;
+            const code=diagnostic?.error_code||diagnostic?.code||diagnostic?.message_code||'';
+            const stage=diagnostic?.error_stage||'';
+            const stageLabels={
+              request_validation:'Backup-/Paketprüfung',
+              authorization:'Berechtigungsprüfung',
+              target_read:'Lesen des Zielbestands',
+              scope_validation:'Mannschafts- und Referenzprüfung',
+              plan_build:'Erstellen des Abgleichplans',
+              receipt:'Erstellen des Prüfnachweises'
+            };
+            const details=[
+              code?('Fehlercode: '+code):'',
+              stage?(stageLabels[stage]||stage):'',
+              httpStatus?('HTTP '+httpStatus):''
+            ].filter(Boolean).join(' · ');
+            previewResult.textContent='Zielabgleich fehlgeschlagen; keine Änderungen ausgeführt.'+
+              (details?' '+details+'.':' '+(error?.message||String(error)));
           }finally{previewButton.disabled=false;}
         });
         previewWrap.append(previewHeading,previewNote,previewButton,previewResult);
