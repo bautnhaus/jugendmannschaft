@@ -6,17 +6,20 @@ on:
     paths:
       - "supabase/functions/ap-br02-restore-preview/**"
       - "supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql"
+      - "supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql"
       - "supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql"
       - "src/backup/restore-preview-contract.js"
       - "src/backup/restore-planner.js"
       - "src/backup/restore-execution-contract.js"
       - "src/backup/restore-row-plan.js"
       - "src/backup/restore-season-guard.js"
+      - "supabase/functions/ap-br02-restore-preview/receipt-rpc-snapshot-v17-migration_test.ts"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   pull_request:
     branches: [develop]
     paths:
       - "supabase/functions/ap-br02-restore-preview/**"
+      - "supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql"
       - "src/backup/restore-preview-contract.js"
       - "src/backup/restore-planner.js"
       - "src/backup/restore-execution-contract.js"
@@ -53,3 +56,5 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-receipt-eligibility_test.ts
       - name: Check receipt RPC migration contract (static SQL source only)
         run: deno test --allow-read=supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts
+      - name: Check snapshot v17 receipt migration contract (static SQL source only)
+        run: deno test --allow-read=supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql supabase/functions/ap-br02-restore-preview/receipt-rpc-snapshot-v17-migration_test.ts
