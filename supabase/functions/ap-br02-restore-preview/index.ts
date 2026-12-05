@@ -26,6 +26,12 @@ const fail = (code: string, status = 400) => ({ code, status });
 const REFS: Record<string, { field: string; parent: string; parentKey?: string }[]> = PREVIEW_PARENT_REFS;
 
 const ACTOR_FIELDS = ["created_by","awarded_by","voided_by","granted_by","revoked_by","closed_by","updated_by","user_id","cancelled_by","fulfilled_by","served_by"];
+const AUDIT_TABLES = new Set([
+  "training_behavior_event_audit",
+  "training_suspension_audit",
+  "matchday_early_suspension_reset_audit",
+  "matchday_nomination_reminder_audit",
+]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: headers(req) });
@@ -93,7 +99,7 @@ Deno.serve(async (req: Request) => {
       if (!required.has(table)) continue;
       const select = (PREVIEW_SELECTS as Record<string, string>)[table];
       if (!select) { readErrors.push({ code: "TABLE_ALLOWLIST_MISSING" }); break; }
-      const auditRefs = table.endsWith("_audit") ? (REFS[table] || []).filter(ref => ref.field !== "team_id") : [];
+      const auditRefs = AUDIT_TABLES.has(table) ? (REFS[table] || []).filter(ref => ref.field !== "team_id") : [];
       if (auditRefs.length) {
         // Audit rows can reference more than one optional parent (notably suspension OR exception).
         // Query each authorized parent set separately, then deduplicate by immutable audit ID.
