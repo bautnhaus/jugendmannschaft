@@ -4,7 +4,7 @@ import { authorizePreviewTeam } from "./restore-preview-auth.ts";
 import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
 import { buildRestoreRowPlan } from "./restore-row-plan.js";
-import { fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
+import { canIssuePreviewReceipt, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
@@ -221,19 +221,20 @@ Deno.serve(async (req: Request) => {
       assets_gate: body.manifest.completeness?.files_images_included ? "deferred_not_restored_or_verified_by_preview" : "not_selected",
     };
 
-    // Issue a short-lived receipt only for a complete, conflict-free, fully
-    // executable V1 plan. Review/blocked plans remain preview-only and cannot
-    // be used to authorize a later Apply.
+    // A receipt may bind either a ready plan or a manual-review plan whose
+    // INSERT/UPDATE proposals still require explicit confirmation at Apply.
+    // Any blocked row, conflict, unresolved actor or selected asset fails closed.
+    const receiptEligible = canIssuePreviewReceipt({
+      previewStatus: previewResult.status,
+      complete: previewResult.complete === true,
+      rowPlan,
+      tableConflicts: tableTotals.conflicts,
+      actorGate,
+      assetsGate: previewResult.assets_gate,
+    });
     let receipt: unknown = null;
     let receiptError: string | null = null;
-    if (previewResult.status === "read_only_ready" &&
-        previewResult.complete === true &&
-        rowPlan.status === "ready" &&
-        rowPlan.counts.conflict === 0 &&
-        rowPlan.counts.blocked === 0 &&
-        tableTotals.conflicts === 0 &&
-        actorGate === "not_applicable" &&
-        previewResult.assets_gate === "not_selected") {
+    if (receiptEligible) {
       const [packageFingerprint, previewFingerprint, targetFingerprint] = await Promise.all([
         fingerprintPackage(body.manifest),
         fingerprintPreview({
