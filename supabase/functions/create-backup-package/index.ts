@@ -18,7 +18,7 @@ function reply(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: headers(req) });
 }
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const CATEGORIES = new Set(["team_core", "training", "matchday", "season_history", "discipline_history", "files_images"]);
+const CATEGORIES = new Set(["team_core", "training", "matchday", "season_history", "discipline_history", "audit_history", "files_images"]);
 const TEAM_TABLES: Record<string, { table: string; select: string; key?: string }> = {
   positions: { table: "positions", select: "id,team_id,name,sort_order,color,created_at" },
   players: { table: "players", select: "id,team_id,name,first_name,last_name,birth_year,preferred_foot,level,photo_data,photo_path,notes,active,created_at,updated_at" },
@@ -29,12 +29,12 @@ const TEAM_TABLES: Record<string, { table: string; select: string; key?: string 
   trainings: { table: "trainings", select: "id,team_id,training_date,name,start_time,duration_minutes,location,status,note,series_id,overrides,season_id,created_at,updated_at" },
   attendance: { table: "attendance", select: "training_id,player_id,present", key: "training_id" },
   training_players: { table: "training_players", select: "training_id,player_id,team_number,goalkeeper", key: "training_id" },
-  training_trainers: { table: "training_trainers", select: "training_id,user_id,present", key: "training_id" },
+  training_trainers: { table: "training_trainers", select: "training_id,user_id,present,created_at", key: "training_id" },
   training_responses: { table: "training_responses", select: "training_id,player_id,status,created_at", key: "training_id" },
   matchdays: { table: "matchdays", select: "id,team_id,match_date,name,opponent,location,notes,kickoff_time,duration_minutes,game_type,status,season_id,created_at,updated_at" },
   matchday_players: { table: "matchday_players", select: "matchday_id,player_id,available,team_number,goalkeeper,played", key: "matchday_id" },
   matchday_attendance: { table: "matchday_attendance", select: "matchday_id,player_id,present,updated_at", key: "matchday_id" },
-  matchday_trainers: { table: "matchday_trainers", select: "matchday_id,user_id,present", key: "matchday_id" },
+  matchday_trainers: { table: "matchday_trainers", select: "matchday_id,user_id,present,created_at", key: "matchday_id" },
   matchday_recommendation_runs: { table: "matchday_recommendation_runs", select: "id,matchday_id,created_at,created_by", key: "matchday_id" },
   matchday_recommendation_players: { table: "matchday_recommendation_players", select: "recommendation_id,player_id,rank", key: "recommendation_id" },
   training_behavior_events: { table: "training_behavior_events", select: "id,team_id,season_id,training_id,training_date_snapshot,training_name_snapshot,player_id,player_name_snapshot,event_type,reason,status,awarded_by,awarded_at,voided_by,voided_at,void_reason,created_at,updated_at" },
@@ -45,6 +45,10 @@ const TEAM_TABLES: Record<string, { table: string; select: string; key?: string 
   team_suspension_game_type_settings: { table: "team_suspension_game_type_settings", select: "team_id,updated_at,updated_by" },
   team_suspension_game_types: { table: "team_suspension_game_types", select: "team_id,game_type,created_at" },
   team_season_closure_audit: { table: "team_season_closure_audit", select: "id,team_id,season_id,closed_by,closed_at,reason,expired_suspensions_count,season_name_snapshot" },
+  training_behavior_event_audit: { table: "training_behavior_event_audit", select: "id,event_id,action,old_values,new_values,reason,changed_by,changed_at,changed_by_snapshot", key: "event_id" },
+  training_suspension_audit: { table: "training_suspension_audit", select: "id,suspension_id,action,old_values,new_values,reason,changed_by,changed_at,exception_id,changed_by_snapshot" },
+  matchday_early_suspension_reset_audit: { table: "matchday_early_suspension_reset_audit", select: "id,reset_id,action,old_values,new_values,reason,changed_by,changed_by_snapshot,changed_at", key: "reset_id" },
+  matchday_nomination_reminder_audit: { table: "matchday_nomination_reminder_audit", select: "id,reminder_id,action,old_values,new_values,reason,changed_by,changed_by_snapshot,changed_at", key: "reminder_id" },
 };
 const CATEGORY_TABLES: Record<string, string[]> = {
   team_core: ["positions", "players", "player_positions", "teams"],
@@ -52,6 +56,7 @@ const CATEGORY_TABLES: Record<string, string[]> = {
   matchday: ["matchdays", "matchday_players", "matchday_attendance", "matchday_trainers", "matchday_recommendation_runs", "matchday_recommendation_players"],
   season_history: ["seasons", "team_season_closure_audit"],
   discipline_history: ["training_behavior_events", "training_suspensions", "training_suspension_exceptions", "matchday_early_suspension_resets", "matchday_nomination_reminders", "team_suspension_game_type_settings", "team_suspension_game_types"],
+  audit_history: ["training_behavior_event_audit", "training_suspension_audit", "matchday_early_suspension_reset_audit", "matchday_nomination_reminder_audit"],
 };
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: headers(req) });
@@ -134,9 +139,78 @@ Deno.serve(async (req: Request) => {
       }
     }
     const snapshot: Record<string, unknown[]> = {};
+    const loadScopedIds = async (table: string): Promise<string[]> => {
+      const ids: string[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await admin.from(table).select("id").in("team_id", authorizedTeamIds).range(offset, offset + 499);
+        if (error) throw new Error("AP-BR02 audit parent scope query failed: " + table);
+        const page = data || [];
+        ids.push(...page.map((row: any) => String(row.id)));
+        if (page.length < 500) break;
+        if (ids.length > 100000) throw new Error("AP-BR02 audit parent scope exceeds safety limit.");
+      }
+      return ids;
+    };
+    const readAuditRows = async (table: string, foreignKey: string, parentIds: string[]) => {
+      const rows = new Map<string, any>();
+      for (let start = 0; start < parentIds.length; start += 200) {
+        const batch = parentIds.slice(start, start + 200);
+        for (let offset = 0; ; offset += 500) {
+          const { data, error } = await admin.from(table).select(TEAM_TABLES[table].select).in(foreignKey, batch).order("changed_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + 499);
+          if (error) throw new Error("AP-BR02 audit export query failed: " + table);
+          const page = data || [];
+          for (const row of page) rows.set(String(row.id), row);
+          if (page.length < 500) break;
+        }
+      }
+      return [...rows.values()];
+    };
     for (const category of body.categories as string[]) {
       for (const name of (CATEGORY_TABLES[category] || [])) {
         const spec = TEAM_TABLES[name];
+        if (name === "training_behavior_event_audit") {
+          const parentIds = await loadScopedIds("training_behavior_events");
+          const rows = await readAuditRows(name, "event_id", parentIds);
+          const allowed = new Set(parentIds);
+          if (rows.some(row => !allowed.has(String(row.event_id)))) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          snapshot[name] = rows;
+          continue;
+        }
+        if (name === "training_suspension_audit") {
+          const suspensionIds = await loadScopedIds("training_suspensions");
+          const exceptionIds = await loadScopedIds("training_suspension_exceptions");
+          const [bySuspension, byException] = await Promise.all([
+            readAuditRows(name, "suspension_id", suspensionIds),
+            readAuditRows(name, "exception_id", exceptionIds),
+          ]);
+          const merged = new Map<string, any>();
+          [...bySuspension, ...byException].forEach(row => merged.set(String(row.id), row));
+          const rows = [...merged.values()].sort((a,b) => String(a.changed_at).localeCompare(String(b.changed_at)) || String(a.id).localeCompare(String(b.id)));
+          const allowedSuspensions = new Set(suspensionIds), allowedExceptions = new Set(exceptionIds);
+          if (rows.some(row =>
+            (row.suspension_id != null && !allowedSuspensions.has(String(row.suspension_id))) ||
+            (row.exception_id != null && !allowedExceptions.has(String(row.exception_id))) ||
+            (row.suspension_id == null && row.exception_id == null)
+          )) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          snapshot[name] = rows;
+          continue;
+        }
+        if (name === "matchday_early_suspension_reset_audit") {
+          const parentIds = await loadScopedIds("matchday_early_suspension_resets");
+          const rows = await readAuditRows(name, "reset_id", parentIds);
+          const allowed = new Set(parentIds);
+          if (rows.some(row => !allowed.has(String(row.reset_id)))) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          snapshot[name] = rows;
+          continue;
+        }
+        if (name === "matchday_nomination_reminder_audit") {
+          const parentIds = await loadScopedIds("matchday_nomination_reminders");
+          const rows = await readAuditRows(name, "reminder_id", parentIds);
+          const allowed = new Set(parentIds);
+          if (rows.some(row => !allowed.has(String(row.reminder_id)))) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          snapshot[name] = rows;
+          continue;
+        }
         let query = admin.from(spec.table).select(spec.select);
         if (name === "teams") query = query.in("id", authorizedTeamIds);
         else if (spec.select.includes("team_id")) query = query.in("team_id", authorizedTeamIds);
@@ -151,12 +225,10 @@ Deno.serve(async (req: Request) => {
           } else if (spec.key && parentIds.length) query = query.in(spec.key, parentIds);
           else if (spec.key && !parentIds.length) { snapshot[name] = []; continue; }
           else if (!spec.select.includes("team_id")) {
-            // A table lacking a team_id must be parent-filtered; no unbounded select is allowed.
             snapshot[name] = [];
             continue;
           }
         }
-        // Page every scoped query so the API default row cap cannot silently truncate data.
         const rows: any[] = [];
         const pageSize = 500;
         for (let offset = 0; ; offset += pageSize) {
@@ -342,7 +414,7 @@ Deno.serve(async (req: Request) => {
       created_at: new Date().toISOString(),
       scope: { type: body.scope_type, id: scopeId, club_id: clubId, club_ids: authorizedClubIds, team_ids: authorizedTeamIds, display_names: displayNames },
       categories: body.categories,
-      snapshot: { format: "KADAssist-Teamdaten-JSON", version: 16, data: snapshot },
+      snapshot: { format: "KADAssist-Teamdaten-JSON", version: 17, data: snapshot },
       assets: assetManifest,
       completeness: { snapshot: true, files_images_included: (body.categories as string[]).includes("files_images"), asset_count: assetManifest.length, asset_bytes: totalAssetBytes },
     };
