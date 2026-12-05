@@ -867,3 +867,17 @@ Kontrollierte SQL-Syntax-/Definitionsprüfung und danach – nur nach separater 
 - Einschränkung: CI prüft SQL-Quelltext statisch. Eine echte PostgreSQL-Parser-/Laufzeitprüfung der noch nicht angelegten Funktion wurde nicht durchgeführt. Diese kann erst mit kontrollierter Migration und anschließendem Postflight vollständig belegt werden.
 - Git-Commits: SQL-Härtung 5bd96211522ef2a9c6986dc1448f0fc3e9925085; Test c8bcf892c5b8eb5c50cfd08197e977cb5d849cc6.
 - Ergebnis: Code-/Strukturreview abgeschlossen; Migration zur DEV-Ausführung vorbereitet, jedoch nicht ausgeführt. Vor Ausführung separate Freigabe erforderlich.
+
+
+## RS05.36 – Receipt-Issue-RPC V1 in DEV ausgeführt (05.12.2026)
+
+- Nutzerfreigabe zur DEV-Ausführung lag vor.
+- Migration erfolgreich ausgeführt: Ledger-Version 20261205045216, Name ap_br02_restore_receipt_issue_rpc_v1.
+- Angelegt: private Implementierung ap_br02_private.issue_restore_preview_receipt_v1(...) und öffentlicher Wrapper public.ap_br02_issue_restore_preview_receipt_v1(...).
+- Postflight: beide Funktionen vorhanden, SECURITY DEFINER, Owner postgres, fester search_path pg_catalog, public, ap_br02_private, auth.
+- ACL verifiziert: private Funktion ausschließlich postgres; Wrapper postgres + authenticated. Kein EXECUTE für PUBLIC, anon oder service_role.
+- selected_club_id-Spaltenkommentar entspricht dem kanonischen Team-Club-Anker.
+- Receipt-/Attempt-Tabellen weiterhin RLS + FORCE RLS; beide leer (0 Receipt-, 0 Attempt-Datensätze).
+- Keine Fachdaten verändert, keine Receipt-Ausgabe durch Test, kein Apply/Restore. PROD unverändert.
+- Rollback-Datei ist versioniert, wurde nicht ausgeführt.
+- Noch offen: authentifizierte Positiv-/Negativtests (Teamadmin und Vereinsadmin), Receipt-Reuse und TTL; anschließend erst Anbindung an die vorhandene Vorschau. Kein Apply.
