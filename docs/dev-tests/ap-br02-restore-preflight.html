@@ -13,7 +13,7 @@ const out=document.getElementById('result'),results=[];
 function test(name,fn){try{fn();results.push('PASS  '+name);}catch(e){results.push('FAIL  '+name+' — '+e.message);}}
 const base=()=>({format:'KADAssist-Backup-Package',format_version:1,created_at:'2026-01-01T00:00:00Z',
 scope:{type:'team',id:'team-fixture',team_ids:['team-fixture'],club_ids:[],display_names:{teams:[{id:'team-fixture',name:'Fixture Team'}]}},
-categories:['team_core'],snapshot:{format:'KADAssist-Teamdaten-JSON',version:16,data:{players:[{id:'p1',name:'Fixture Player',created_at:'2026-01-01T00:00:00Z'}]}},
+categories:['team_core'],snapshot:{format:'KADAssist-Teamdaten-JSON',version:17,data:{players:[{id:'p1',name:'Fixture Player',created_at:'2026-01-01T00:00:00Z'}]}},
 assets:[],completeness:{snapshot:true,files_images_included:false,asset_count:0,asset_bytes:0}});
 test('akzeptiert gültiges versioniertes Fixture',()=>{validatePackageManifest(base());});
 test('weist unbekannte Kategorie zurück',()=>{const m=base();m.categories=['unknown'];let rejected=false;try{validatePackageManifest(m);}catch{rejected=true;}if(!rejected)throw Error('unknown category accepted');});
