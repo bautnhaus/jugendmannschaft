@@ -1105,3 +1105,11 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - **SQL nicht ausgeführt.** Keine DEV-/PROD-DB-Änderung, keine RPC-Live-Prüfung, keine Receipt-Daten.
 - Quelle: `supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql`; Rollback: `supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql`.
 - Ausführungsjournal: `DB_MIGRATION_LOG.md`, Eintrag `DB-MIG-2026-APBR02-RS0532`.
+
+
+## AP-BR02 – selected_club_id Spaltenkommentar angeglichen (05.12.2026)
+
+- Die Receipt-RPC-Migration aktualisiert den Kommentar der Spalte restore_receipts.selected_club_id: kanonischer Club-Anker aus teams.club_id für jeden Team-Receipt; vom Aufrufer ausgewählter Vereinskontext wird separat bei der Vereinsadmin-Berechtigung geprüft.
+- Keine Daten- oder Constraint-Änderung.
+- CI Run #117 erfolgreich; DEV-Web-Deploy Run #2095 erfolgreich.
+- SQL-Migration nicht ausgeführt; DEV-Datenbank und PROD unverändert.
