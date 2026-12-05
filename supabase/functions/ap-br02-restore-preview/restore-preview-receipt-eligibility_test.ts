@@ -24,7 +24,32 @@ Deno.test("receipt eligibility accepts manual review proposals when none are blo
 Deno.test("receipt eligibility rejects intentionally blocked non-core tables", () => {
   assertEquals(canIssuePreviewReceipt({
     ...base,
-    rowPlan: { status: "blocked", counts: { conflict: 0, blocked: 604 } },
+    rowPlan: { status: "blocked", counts: { conflict: 0, blocked: 604 }, rows: Array.from({ length: 604 }, () => ({ status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE" })) },
+  }), false);
+});
+
+Deno.test("receipt eligibility accepts a complete preview with explicitly known write-scope exclusions", () => {
+  assertEquals(canIssuePreviewReceipt({
+    ...base,
+    rowPlan: {
+      status: "blocked",
+      counts: { conflict: 0, blocked: 2 },
+      rows: [
+        { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "attendance" },
+        { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "player_positions" },
+      ],
+    },
+  }), true);
+});
+
+Deno.test("receipt eligibility rejects any unexpected blocked row", () => {
+  assertEquals(canIssuePreviewReceipt({
+    ...base,
+    rowPlan: {
+      status: "blocked",
+      counts: { conflict: 0, blocked: 1 },
+      rows: [{ status: "blocked", reason: "TARGET_ROWS_SCOPE_INVALID", table: "players" }],
+    },
   }), false);
 });
 
