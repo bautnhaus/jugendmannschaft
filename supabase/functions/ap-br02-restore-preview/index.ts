@@ -311,7 +311,7 @@ Deno.serve(async (req: Request) => {
           p_confirmed_skip_conflict_ids: [],
           p_contract_version: "restore-v1",
           p_package_version: 1,
-          p_snapshot_version: 16,
+          p_snapshot_version: 17,
         },
       );
       if (issueError || !issued?.preview_id) {
