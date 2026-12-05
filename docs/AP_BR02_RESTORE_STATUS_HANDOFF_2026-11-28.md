@@ -881,3 +881,20 @@ Kontrollierte SQL-Syntax-/Definitionsprüfung und danach – nur nach separater 
 - Keine Fachdaten verändert, keine Receipt-Ausgabe durch Test, kein Apply/Restore. PROD unverändert.
 - Rollback-Datei ist versioniert, wurde nicht ausgeführt.
 - Noch offen: authentifizierte Positiv-/Negativtests (Teamadmin und Vereinsadmin), Receipt-Reuse und TTL; anschließend erst Anbindung an die vorhandene Vorschau. Kein Apply.
+
+
+## RS05.37 – Receipt-Eignungsprüfung vereinheitlicht und CI-Regressionstest ergänzt (05.12.2026)
+
+- Ausgangspunkt: echter DEV-Previewtest eines Vereinsbackups mit genau einer Mannschaft. Paketprüfung und Vorschau vollständig; Row-Plan: 72 KEEP, 604 BLOCKED, 0 Konflikte, 0 Review, 0 Deletes. Die Detailgründe für `teams` und `player_positions` bestätigen ausdrücklich `TABLE_NOT_IN_CORE_V1_WRITE_SCOPE`.
+- Abgleich mit `AP_BR02_RESTORE_COVERAGE_MATRIX_V1.md`: Das ist erwartetes V1-Verhalten. `teams` ist Kontext-only; nur sechs Kernkandidaten gehören zum V1-Schreibumfang. Die weiteren Tabellen bleiben absichtlich blockiert. Keine Änderung der Write-Allowlist und keine Freigabe zusätzlicher Tabellen.
+- Codeabweichung behoben: `index.ts` hatte die Receipt-Eignung lokal und strenger geprüft als die vorhandene zentrale Funktion `canIssuePreviewReceipt`. Der Handler verwendet jetzt diese zentrale Funktion. Damit sind `ready` und `manual_review` bei 0 Konflikten und 0 blockierten Zeilen konsistent zulässig; blockierte Pläne (einschließlich erwarteter Nicht-Core-Tabellen), Konflikte, unaufgelöste Actor-Referenzen, ausgewählte Assets, unvollständige oder nicht bereite Previews bleiben ausgeschlossen.
+- Reine Regressionstests ergänzt: Ready zulässig; Manual Review ohne Blockierungen zulässig; 604 absichtlich blockierte Zeilen unzulässig; Konflikte, Actor-/Asset-Gates, unvollständige und nicht bereite Previews unzulässig.
+- CI-Workflow erweitert, damit der neue Test tatsächlich ausgeführt wird.
+- Commitfolge auf `develop`: `00b6ef7bdd9812f443beb62af0ec9a9ce1938a79` (Handler nutzt zentrale Receipt-Prüfung), `1e1b11a373d61020127aea4acd785985e4bf5956` (Regressionstest), `f840d9b166577da559f6a894e692e407af9b18c3` (CI-Testschritt).
+- **CI Run #125** `47486878922`: erfolgreich. Typecheck, bestehende Testgruppen, neue Receipt-Eignungstests und statischer Receipt-RPC-Migrationstest PASS.
+- Deploy DEV Run #2110 `47486878968`: Web-Deploy-Workflow, kein Supabase-Edge-Function-Deploy. Der Receipt-Handler in Supabase DEV bleibt daher auf der zuvor bereitgestellten Version 9; die neue Handler-Änderung ist nur auf `develop` versioniert und CI-getestet.
+- Keine SQL/DDL/DML, keine Daten-/Storage-Writes, keine Receipt-/Attempt-Datensätze, kein Apply/Restore, kein PROD-Deploy. DEV-Datenbank und PROD unverändert.
+- Konsequenz für den aktuellen Test: Der Row-Plan mit 604 absichtlich blockierten Zeilen bleibt **nicht receipt-fähig**. Das ist beabsichtigt und wird nicht durch Aufweichen der Blockierungsregel umgangen. Ein Receipt-Test benötigt ein vollständiges Preview-Paket, dessen Row-Plan innerhalb der bestehenden V1-Allowlist keine blockierten Zeilen erzeugt. Ein positiver echter HTTP-Receipt-Test steht weiterhin aus.
+
+### Nächster Schritt
+- Separates, für die bestehende V1-Allowlist geeignetes DEV-Testpaket identifizieren bzw. vorbereiten und den echten authentifizierten HTTP-Aufruf einschließlich Receipt-Ausgabe und Replay prüfen. Keine SQL-/PROD-/Apply-Änderungen.
