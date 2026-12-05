@@ -935,3 +935,42 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Nächster Schritt
 - Einen eng begrenzten Receipt-Vertrag entwerfen und mit Tests absichern: Receipt bei vollständiger Vorschau mit ausschließlich erwarteten V1-Ausschlüssen zulassen; bei unerwarteten Blockierungsgründen, Scope-/Validierungsfehlern, Konflikten, Actor-/Asset-Gates oder unvollständigen Reads weiterhin ablehnen. Parallel festlegen, wie Apply später die bekannten Ausschlüsse explizit überspringt, ohne sie auszuführen. Erst nach Review eine Codeänderung auf `develop`; keine SQL-/PROD-/Apply-Aktion.
+
+
+## RS05.39 – Receipt-/RPC-Ausrichtung auf Snapshot v17 (05.12.2026)
+
+**Status: Migration in Supabase DEV erfolgreich ausgeführt; Edge Function DEV v11 aktiv; CI-Prüfung für Snapshot-v17-Migration ergänzt. Kein PROD-Deploy, kein Restore/Apply.**
+
+### Anlass
+- Der Backup-Export und der Restore-Paketvalidator verwenden Snapshot-Version 17.
+- Die Receipt-RPC und die Constraint-Prüfung der Tabelle `ap_br02_private.restore_receipts` waren noch auf Snapshot-Version 16 festgelegt.
+- Damit hätte die Vorschau für ein gültiges v17-Paket keinen Receipt ausstellen können.
+
+### Umsetzung
+- Neue Migration: `supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql`.
+- Die private Receipt-Funktion und der öffentliche authentifizierte Wrapper bleiben in ihrer bestehenden Sicherheitsform erhalten; die Versionsprüfung akzeptiert jetzt Package v1 / Snapshot v17.
+- Die Constraint `restore_receipts_snapshot_version_check` wurde von `snapshot_version = 16` auf `snapshot_version = 17` angepasst.
+- Die Migration ändert keine fachlichen Tabellen, Spieler-, Trainings-, Spieltags- oder Storage-Daten.
+- Statischer Migrationstest: `supabase/functions/ap-br02-restore-preview/receipt-rpc-snapshot-v17-migration_test.ts`.
+- Der AP-BR02-CI-Workflow führt den neuen Test aus.
+- `supabase/functions/ap-br02-restore-preview/index.ts` übergibt beim Receipt-Aufruf nun `p_snapshot_version: 17`.
+
+### Verifikation
+- DEV-Projekt `pzazqvvoruqnqhcorbwx` war `ACTIVE_HEALTHY`.
+- Migration `ap_br02_restore_receipt_snapshot_v17_dev` erfolgreich ausgeführt; Supabase bestätigte `success=true`.
+- Postflight: Constraint-Definition bestätigt `CHECK (snapshot_version = 17)`.
+- Postflight: Receipt-Tabelle enthielt 0 Datensätze; keine bestehenden Receipts mussten migriert werden.
+- Edge Function `ap-br02-restore-preview`: Version 11, `ACTIVE`, `verify_jwt=true`.
+- Die deployte Funktion enthält die acht benötigten Quell-Dateien einschließlich des Receipt-v17-Aufrufs.
+- Der CI-Lauf für den Commit mit dem neuen Migrationstest wurde gestartet; Abschlussstatus wird separat nachgetragen.
+- GitHub-Commits:
+  - Migration: `ed13edc1f06088b19b86ec15901cea6655c1b217`
+  - Receipt-v17-Aufruf: `164ea5e08679cf4f94c4802ebb06b3418b665fcd`
+  - Migrationstest: `851e89fae43de4f162afa7f0b4af2d8a4b510ee5`
+  - CI-Erweiterung: `9150fb9192c6be70c07b628b0ef77c65601bdacd`
+
+### Grenzen / nächster Nachweis
+- Ein echter authentifizierter HTTP-Aufruf mit einem gültigen Snapshot-v17-Backup wurde in diesem Schritt noch nicht durchgeführt.
+- Die Receipt-RPC ist keine Restore-Funktion. Sie führt keine fachlichen INSERT-/UPDATE-/DELETE-Operationen aus.
+- Die bekannte Trennung zwischen vollständiger Preview und V1-Write-Allowlist bleibt bestehen. Blockierte Nicht-Core-Tabellen werden durch diese Änderung nicht ausführbar.
+- Kein Apply/Restore, keine Storage-Writes, keine PROD-Aktion.
