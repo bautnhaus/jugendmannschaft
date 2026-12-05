@@ -1151,3 +1151,48 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `matchday_trainers` bleibt blockiert. Wichtigster zusätzlicher Sicherheitsbedarf gegenüber Spieler-Anwesenheit: Die Zuordnung referenziert einen Auth-Benutzer und muss gegen die aktuelle Ziel-Teammitgliedschaft samt Rolle validiert werden. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.46 – Read-only-Prüfung der Kaderempfehlungsläufe `matchday_recommendation_runs` (05.12.2026)
+
+**Status: DEV-Schema, Ladepfad und Restore-Verträge geprüft; Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.matchday_recommendation_runs`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 13.
+- Primärschlüssel: `id`.
+- Zusätzlicher Unique-Key: `matchday_id` (pro Spieltag höchstens ein gespeicherter Empfehlungslauf).
+- Felder:
+  - `id` (UUID, Default `gen_random_uuid()`)
+  - `matchday_id` (UUID, FK auf `matchdays.id`, UNIQUE)
+  - `created_at` (timestamptz, Default `now()`)
+  - `created_by` (nullable UUID, Default `auth.uid()`, FK auf `auth.users.id`)
+- RLS ist aktiviert.
+
+### Anwendungssemantik
+- Die App lädt den Empfehlungslauf je Spieltag und danach die zugehörigen Empfehlungs-Spieler.
+- Die Rangfolge wird anhand `rank` sortiert und als `md.recommendation` rekonstruiert.
+- `created_at` wird als `md.recommendationAt` verwendet.
+- Die gespeicherte Empfehlung ist damit ein persistierter Vorschlags-/Historienstand, nicht identisch mit der tatsächlichen Nominierung in `matchday_players`.
+- Nominierung und Einsatz bleiben getrennte Datenbereiche. Eine historische Empfehlung darf beim Restore nicht automatisch Spieler nominieren oder Einsatzdaten verändern.
+
+### Restore-Planer-Befund
+- `matchday_recommendation_runs` ist in `TABLE_KEYS` mit `id` bekannt.
+- `TABLE_UNIQUE_KEYS` berücksichtigt zusätzlich `matchday_id`; dies ist wichtig, weil die Datenbank pro Spieltag nur einen Lauf zulässt.
+- `INSERT_ONLY_TABLES` führt die Tabelle als Insert-only.
+- `TABLE_REFS` und `PREVIEW_PARENT_REFS` referenzieren `matchday_id -> matchdays`.
+- Der DEV-Schema-FK `created_by -> auth.users` ist im Restore-Planer nicht als Zielreferenz abgebildet. Vor einer späteren Writer-Freigabe muss entschieden und geprüft werden, wie dieser optionale Benutzerbezug sicher behandelt wird; Backup-Benutzer-IDs dürfen nicht ungeprüft in das Ziel übernommen werden.
+- Die Tabelle ist nicht Teil von `CORE_TABLES` und bleibt daher aktuell blockiert.
+- Die Preview kennt die Tabelle und kann sie read-only erfassen.
+
+### Bewertung / mögliche spätere Behandlung
+- Als historische Empfehlung grundsätzlich sinnvoll zu erhalten, aber nicht mit der tatsächlichen Nominierung gleichzusetzen.
+- Nur ergänzen, wenn Ziel-Spieltag vorhanden ist und dort noch kein Empfehlungslauf existiert; die Unique-Regel `matchday_id` muss berücksichtigt werden.
+- Bei bestehendem Ziel-Lauf nicht überschreiben.
+- `created_by` nur übernehmen, wenn der Benutzer im Ziel existiert und die Übernahme fachlich/rechtlich sinnvoll ist; alternativ muss ein bewusst definierter neutraler/null-Wert im Restore-Vertrag festgelegt werden. Keine Auth-Benutzer anlegen.
+- Keine Löschungen.
+- Keine Neuberechnung der Empfehlung beim Restore; nur historische Rangfolge übernehmen.
+- Trigger-/RLS-Nebenwirkungen wurden in diesem Schritt nicht verifiziert.
+
+### Ergebnis
+`matchday_recommendation_runs` bleibt blockiert. Der zusätzliche Prüfpunkt ist der optionale `created_by`-FK auf `auth.users`; die Unique-Regel pro Spieltag muss im späteren Insert-only-Verhalten zwingend berücksichtigt werden. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
