@@ -57,6 +57,8 @@ const INSERT_ONLY_TABLES = new Set([
   "matchday_players", "matchday_trainers", "matchday_recommendation_runs", "matchday_recommendation_players",
   "training_behavior_events", "training_suspensions", "training_suspension_exceptions",
   "matchday_early_suspension_resets", "matchday_nomination_reminders",
+  "training_behavior_event_audit", "training_suspension_audit",
+  "matchday_early_suspension_reset_audit", "matchday_nomination_reminder_audit",
   "team_suspension_game_type_settings", "team_suspension_game_types", "team_season_closure_audit"
 ]);
 
