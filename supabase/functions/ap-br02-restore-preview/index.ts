@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
 
     // Read dependency closure in topological order. All direct rows are team-filtered;
     // child tables are constrained by IDs obtained from already scoped target parents.
-    const order = ["teams","positions","players","seasons","training_series","trainings","matchdays","matchday_recommendation_runs","player_positions","attendance","training_players","training_trainers","training_responses","matchday_players","matchday_attendance","matchday_trainers","matchday_recommendation_players","team_season_closure_audit","training_behavior_events","training_suspensions","training_suspension_exceptions","matchday_early_suspension_resets","matchday_nomination_reminders","team_suspension_game_type_settings","team_suspension_game_types"];
+    const order = ["teams","positions","players","seasons","training_series","trainings","matchdays","matchday_recommendation_runs","player_positions","attendance","training_players","training_trainers","training_responses","matchday_players","matchday_attendance","matchday_trainers","matchday_recommendation_players","team_season_closure_audit","training_behavior_events","training_suspensions","training_suspension_exceptions","matchday_early_suspension_resets","matchday_nomination_reminders","team_suspension_game_type_settings","team_suspension_game_types","training_behavior_event_audit","training_suspension_audit","matchday_early_suspension_reset_audit","matchday_nomination_reminder_audit"];
     const required = resolvePreviewReadClosure(selectedTables, REFS);
     const current: Record<string, any[]> = {};
     const readErrors: { code: string }[] = [];
@@ -93,6 +93,51 @@ Deno.serve(async (req: Request) => {
       if (!required.has(table)) continue;
       const select = (PREVIEW_SELECTS as Record<string, string>)[table];
       if (!select) { readErrors.push({ code: "TABLE_ALLOWLIST_MISSING" }); break; }
+      const auditRefs = table.endsWith("_audit") ? (REFS[table] || []).filter(ref => ref.field !== "team_id") : [];
+      if (auditRefs.length) {
+        // Audit rows can reference more than one optional parent (notably suspension OR exception).
+        // Query each authorized parent set separately, then deduplicate by immutable audit ID.
+        const merged = new Map<string, any>();
+        for (const parentRef of auditRefs) {
+          if (!Array.isArray(current[parentRef.parent])) {
+            readErrors.push({ code: "PARENT_SCOPE_UNRESOLVED" });
+            break;
+          }
+          const ids = [...new Set(current[parentRef.parent]
+            .map(row => row[parentRef.parentKey || "id"])
+            .filter(Boolean)
+            .map(String))];
+          for (let start = 0; start < ids.length; start += 200) {
+            const batch = ids.slice(start, start + 200);
+            for (let offset = 0; ; offset += PAGE) {
+              const { data, error } = await admin.from(table).select(select)
+                .in(parentRef.field, batch)
+                .order("changed_at", { ascending: true })
+                .order("id", { ascending: true })
+                .range(offset, offset + PAGE - 1);
+              if (error) {
+                readErrors.push({ code: "TARGET_SELECT_FAILED" });
+                break;
+              }
+              const page = data || [];
+              for (const row of page) merged.set(String(row.id), row);
+              if (merged.size > RESTORE_PREVIEW_MAX_ROWS_PER_TABLE) {
+                readErrors.push({ code: "TARGET_ROW_LIMIT" });
+                break;
+              }
+              if (page.length < PAGE) break;
+            }
+            if (readErrors.length) break;
+          }
+          if (readErrors.length) break;
+        }
+        if (readErrors.length) break;
+        current[table] = [...merged.values()].sort((left, right) =>
+          String(left.changed_at).localeCompare(String(right.changed_at)) ||
+          String(left.id).localeCompare(String(right.id))
+        );
+        continue;
+      }
       let query = admin.from(table).select(select);
       if (table === "teams") query = query.eq("id", scope.scope_id);
       else if (select.split(",").includes("team_id")) query = query.eq("team_id", scope.scope_id);
