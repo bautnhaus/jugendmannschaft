@@ -4334,7 +4334,7 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
               }
             }catch(_ignored){}
             const httpStatus=Number(error?.context?.status)||0;
-            const code=diagnostic?.error_code||diagnostic?.code||diagnostic?.message_code||'';
+            const code=diagnostic?.error_code||diagnostic?.code||diagnostic?.message_code||diagnostic?.error||'';
             const stage=diagnostic?.error_stage||'';
             const stageLabels={
               request_validation:'Backup-/Paketprüfung',
