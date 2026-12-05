@@ -50,7 +50,7 @@ export function canIssuePreviewReceipt({
 }: {
   previewStatus: string;
   complete: boolean;
-  rowPlan: { status?: string; counts?: { conflict?: number; blocked?: number } } | null;
+  rowPlan: { status?: string; counts?: { conflict?: number; blocked?: number }; rows?: Array<{ status?: string; reason?: string; table?: string }> } | null;
   tableConflicts: number;
   actorGate: string;
   assetsGate: string;
