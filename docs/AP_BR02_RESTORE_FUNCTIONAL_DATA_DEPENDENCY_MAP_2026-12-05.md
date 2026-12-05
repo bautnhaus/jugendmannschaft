@@ -122,3 +122,68 @@ Zusätzlich ist die tatsächliche Datenbankimplementierung der RPCs `save_matchd
 - `supabase/functions/create-backup-package/index.ts`: Exportumfang und Backup-Kategorien.
 
 **Ergebnis:** Die bisherige Restore-V1-Abdeckung ist für die fachlich vollständige Wiederherstellung der KADAssist-Statistiken und Kaderempfehlungen nicht ausreichend. Der Prüfauftrag muss mindestens die in dieser Matrix aufgeführten Datenbereiche umfassen. Es wurde keine Tabelle freigegeben und keine Datenbankänderung vorgenommen.
+
+
+## 8. Technische Trigger- und Audit-Prüfung – erster Befund (05.12.2026)
+
+Die Migrationen auf `develop` zeigen, dass mehrere historische Datenbereiche nicht als gewöhnliche Tabellenzeilen importiert werden dürfen:
+
+### 8.1 Trigger auf `matchday_players`
+
+- `matchday_players` löst beim INSERT/UPDATE einen Trigger zur automatischen Erfüllung von Nominierungsvormerkungen aus (`epic23_fulfill_nomination_reminder`).
+- Ein weiterer Trigger kann passende frühe Sperrausgleich-Vormerkungen automatisch stornieren (`e05_cancel_early_reset_on_nomination`).
+- Ein DELETE kann eine erfüllte Nominierungsvormerkung wieder öffnen (`epic23_reopen_nomination_reminder_on_delete`).
+- Zusätzlich existiert ein Sperren-Nominierungs-Guard (`prevent_suspended_matchday_nomination`).
+
+**Konsequenz:** Ein Restore-INSERT in `matchday_players` könnte aktuelle Prozesszustände verändern und neue Audit-Einträge auslösen. Historische Nominierungen müssen daher über einen ausdrücklich triggerbewussten Importpfad behandelt werden. Die normale Anwendungslogik darf nicht unkontrolliert erneut ausgeführt werden.
+
+### 8.2 Trigger auf `matchdays`
+
+- Änderungen am Spieltagsstatus lösen `e05_reconcile_early_resets_on_matchday_status` aus.
+- Bei Status `done` werden passende offene frühe Sperrausgleich-Vormerkungen als angewendet markiert.
+- Bei Status `cancelled` werden sie storniert.
+
+**Konsequenz:** Der bisherige Schutz, `matchdays.status` bei Updates nicht zu übernehmen, ist fachlich wichtig. Ein Restore darf historische Spieltagsstatus nicht durch gewöhnliche Updates nachträglich als neue Statuswechsel behandeln.
+
+### 8.3 Trigger und automatische Erzeugung von Sperren
+
+Die Funktion `award_training_behavior_event` erzeugt zu einem neuen Verhaltensereignis automatisch:
+- bei Rot eine rote Sperre,
+- bei der fünften relevanten aktiven gelben Karte eine gelbe Sperre.
+
+Sie schreibt außerdem in `training_behavior_event_audit` und bei Sperrauslösung in `training_suspensions` sowie `training_suspension_audit`.
+
+**Konsequenz:** Ein Restore von `training_behavior_events` darf nicht einfach die normale Award-RPC aufrufen. Sonst könnten historische Sperren neu erzeugt oder doppelt erzeugt werden. Ereignisse und bestehende Sperrzustände müssen gemeinsam betrachtet und kontrolliert importiert werden.
+
+### 8.4 Audit-Tabellen fehlen im aktuellen Exportumfang
+
+Die geprüfte Exportliste der 25 DB-Tabellen enthält nicht die folgenden Audit-Tabellen:
+- `training_behavior_event_audit`
+- `training_suspension_audit`
+- `matchday_early_suspension_reset_audit`
+- `matchday_nomination_reminder_audit)
+
+Diese Tabellen sind append-only bzw. gegen UPDATE/DELETE/TRUNCATE geschützt. Sie enthalten die nachvollziehbare Entstehungs- und Änderungshistorie der Ereignisse, Sperren, Resets und Vormerkungen.
+
+**Wichtige Einschränkung:** Die aktuelle Empfehlungsberechnung liest die aktiven Ereigniszeilen und offenen Sperren direkt, nicht die Audit-Tabellen. Fehlende Audit-Daten müssen daher nicht automatisch den aktuellen Score verändern; sie bedeuten aber einen Verlust der vollständigen fachlichen Änderungshistorie und erschweren die Nachvollziehbarkeit und Prüfung eines wiederhergestellten Zustands.
+
+Die Exportabdeckung muss deshalb ausdrücklich entscheiden, ob diese Audit-Historien in einem vollständigen Backup enthalten sein sollen. Falls ja, braucht es einen kontrollierten, append-only-kompatiblen Importmechanismus, der bestehende Audit-Schutzmechanismen nicht pauschal deaktiviert und keine falschen Akteure erfindet.
+
+### 8.5 Actor-Referenzen
+
+Die Sperr-, Reset- und Reminder-Datensätze enthalten teilweise UUID-Referenzen auf `auth.users` sowie Profilnamen-Snapshots. Benutzeridentitäten und Profile dürfen nicht aus einem Teambackup neu angelegt werden. Vorläufige Regel:
+- vorhandene Actor-UUIDs nur übernehmen, wenn sie im Zielsystem gültig und zulässig sind;
+- bei fehlenden Actor-Konten die Snapshot-/NULL-Semantik anhand der konkreten Tabellenregeln bewerten;
+- keine fremden oder fehlenden Nutzer durch erfundene IDs ersetzen.
+
+### 8.6 Konsequenz für die Restore-Architektur
+
+Für die betroffenen Historientabellen ist ein eigener, kontrollierter Importpfad erforderlich. Er muss:
+1. den Zielteam- und FK-Scope vor jedem Write erneut prüfen;
+2. historische Zeilen von neu auszulösenden Geschäftsereignissen unterscheiden;
+3. Triggerwirkungen gezielt verhindern oder kontrolliert neutralisieren, ohne allgemeine Sicherheits- und Audit-Trigger abzuschalten;
+4. bestehende Audit-Einträge append-only und idempotent behandeln;
+5. nach dem Import die fachlichen Zustände (aktive Ereignisse, Sperrstatus, Ausnahmen, Reset-Status, Reminder-Status) gegen den Backup-Snapshot abgleichen;
+6. den gesamten Restore atomar ausführen und bei jedem Fehler vollständig zurückrollen.
+
+**Status:** Quellcode-/Migrationsprüfung, kein Laufzeitnachweis der aktuell installierten DEV-Datenbank. Die tatsächliche Triggerdefinition in DEV muss vor einer späteren Implementierung read-only gegengeprüft werden.
