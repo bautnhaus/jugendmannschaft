@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
                 readErrors.push({ code: "TARGET_SELECT_FAILED" });
                 break;
               }
-              const page = data || [];
+              const page = (data || []) as any[];
               for (const row of page) merged.set(String(row.id), row);
               if (merged.size > RESTORE_PREVIEW_MAX_ROWS_PER_TABLE) {
                 readErrors.push({ code: "TARGET_ROW_LIMIT" });
