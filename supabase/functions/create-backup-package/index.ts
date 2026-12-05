@@ -1,6 +1,7 @@
 // AP-BR02 server-authorized backup snapshot (DEV source; deployment is a separate step).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { zipSync, strToU8 } from "npm:fflate@0.8.2";
+import { mergeAuditRowsById, isAuditParentScopeValid, isSuspensionAuditScopeValid } from "./audit-export-contract.ts";
 
 const corsOrigins = new Set(["https://dev.kadassist.de"]);
 function headers(req: Request) {
@@ -172,7 +173,7 @@ Deno.serve(async (req: Request) => {
           const parentIds = await loadScopedIds("training_behavior_events");
           const rows = await readAuditRows(name, "event_id", parentIds);
           const allowed = new Set(parentIds);
-          if (rows.some(row => !allowed.has(String(row.event_id)))) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          if (!isAuditParentScopeValid(rows, "event_id", allowed)) throw new Error("AP-BR02 audit team scope mismatch: " + name);
           snapshot[name] = rows;
           continue;
         }
@@ -199,7 +200,7 @@ Deno.serve(async (req: Request) => {
           const parentIds = await loadScopedIds("matchday_early_suspension_resets");
           const rows = await readAuditRows(name, "reset_id", parentIds);
           const allowed = new Set(parentIds);
-          if (rows.some(row => !allowed.has(String(row.reset_id)))) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          if (!isAuditParentScopeValid(rows, "reset_id", allowed)) throw new Error("AP-BR02 audit team scope mismatch: " + name);
           snapshot[name] = rows;
           continue;
         }
@@ -207,7 +208,7 @@ Deno.serve(async (req: Request) => {
           const parentIds = await loadScopedIds("matchday_nomination_reminders");
           const rows = await readAuditRows(name, "reminder_id", parentIds);
           const allowed = new Set(parentIds);
-          if (rows.some(row => !allowed.has(String(row.reminder_id)))) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          if (!isAuditParentScopeValid(rows, "reminder_id", allowed)) throw new Error("AP-BR02 audit team scope mismatch: " + name);
           snapshot[name] = rows;
           continue;
         }
