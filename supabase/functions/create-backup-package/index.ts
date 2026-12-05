@@ -184,15 +184,9 @@ Deno.serve(async (req: Request) => {
             readAuditRows(name, "suspension_id", suspensionIds),
             readAuditRows(name, "exception_id", exceptionIds),
           ]);
-          const merged = new Map<string, any>();
-          [...bySuspension, ...byException].forEach(row => merged.set(String(row.id), row));
-          const rows = [...merged.values()].sort((a,b) => String(a.changed_at).localeCompare(String(b.changed_at)) || String(a.id).localeCompare(String(b.id)));
+          const rows = mergeAuditRowsById(bySuspension, byException);
           const allowedSuspensions = new Set(suspensionIds), allowedExceptions = new Set(exceptionIds);
-          if (rows.some(row =>
-            (row.suspension_id != null && !allowedSuspensions.has(String(row.suspension_id))) ||
-            (row.exception_id != null && !allowedExceptions.has(String(row.exception_id))) ||
-            (row.suspension_id == null && row.exception_id == null)
-          )) throw new Error("AP-BR02 audit team scope mismatch: " + name);
+          if (!isSuspensionAuditScopeValid(rows, allowedSuspensions, allowedExceptions)) throw new Error("AP-BR02 audit team scope mismatch: " + name);
           snapshot[name] = rows;
           continue;
         }
