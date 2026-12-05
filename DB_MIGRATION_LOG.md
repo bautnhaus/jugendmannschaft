@@ -1873,3 +1873,19 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Statischer Regressionstest ergänzt; CI Run #117 erfolgreich. DEV-Web-Deploy Run #2095 erfolgreich (nur Web-App).
 - SQL weiterhin nicht ausgeführt; keine DB-Änderung, keine RPC, keine Receipt-Daten, PROD unverändert.
 - SQL-Commit: 2f0c72b40404fc06eb0e4272b2d93df079e8a307; Test-Commit: 3e9e06687e8c31f76ccf76f18bb5ca36a11540ba.
+
+
+### DB-MIG-2026-APBR02-RS0532 – DEV-Ausführung Receipt-Issue-RPC V1 (05.12.2026)
+
+- Umgebung: Supabase DEV pzazqvvoruqnqhcorbwx; PROD nicht berührt.
+- Migration: 20261205045216_ap_br02_restore_receipt_issue_rpc_v1 (Dateiversion auf develop: supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql).
+- Ausführung: über Supabase Migration API; Ergebnis success: true.
+- DB-Migrationsledger: Version 20261205045216, Name ap_br02_restore_receipt_issue_rpc_v1 ist registriert.
+- Angelegte Funktionen: ap_br02_private.issue_restore_preview_receipt_v1(uuid,uuid,text,text,text,jsonb,text,integer,integer) und public.ap_br02_issue_restore_preview_receipt_v1(uuid,uuid,text,text,text,jsonb,text,integer,integer).
+- Postflight: beide Funktionen vorhanden; SECURITY DEFINER=true, Owner postgres, search_path=pg_catalog, public, ap_br02_private, auth. ACL private: ausschließlich postgres EXECUTE. ACL Wrapper: postgres und authenticated EXECUTE. Kein EXECUTE für PUBLIC, anon oder service_role.
+- Control-Tabellen: RLS + FORCE RLS weiterhin aktiv. restore_receipts = 0 Zeilen; restore_attempts = 0 Zeilen.
+- Spaltenkommentar: selected_club_id enthält den kanonischen Team-Club-Anker, Kommentar erfolgreich ausgelesen.
+- Keine Fachdatenänderung. Keine Receipt-Datensätze angelegt. Kein Restore/Apply ausgeführt.
+- Rollback-Datei: supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql; nicht ausgeführt. Rücknahme nur nach separater Freigabe und Prüfung, dass kein aufrufender Edge Handler aktiv ist.
+- Einschränkung: Authentifizierte Positiv-/Negativ-Aufrufe der RPC wurden in diesem Schritt noch nicht durchgeführt. Der DB-Postflight belegt Existenz, Sicherheitsattribute und ACL, aber noch keinen End-to-End-Aufruf mit echten Benutzer-JWTs.
+- Nächster Schritt: authentifizierte Positiv-/Negativtests für Teamadmin und Vereinsadmin, danach Receipt-Reuse/TTL. Kein Apply/Restore.
