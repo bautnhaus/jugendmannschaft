@@ -1106,3 +1106,48 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `matchday_attendance` bleibt blockiert. Der Planer-Mismatch (UPDATE-Feld vorhanden, Tabelle aber außerhalb `CORE_TABLES`) ist als konkreter technischer Klärungspunkt festgehalten. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.45 – Read-only-Prüfung der Spieltags-Trainerzuordnungen `matchday_trainers` (05.12.2026)
+
+**Status: DEV-Schema und Anwendungspfad geprüft; Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.matchday_trainers`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 3.
+- Primärschlüssel: `(matchday_id, user_id)`.
+- Felder:
+  - `matchday_id` (UUID, FK auf `matchdays.id`)
+  - `user_id` (UUID, FK auf `auth.users.id`)
+  - `present` (Boolean, Default `false`)
+  - `created_at` (timestamptz, Default `now()`)
+- RLS ist aktiviert.
+- Die Tabelle besitzt keine direkte `team_id`; Mannschaftsbezug entsteht ausschließlich über den referenzierten Spieltag.
+- Der FK auf `auth.users` stellt nur die Existenz eines Auth-Benutzers sicher, nicht dessen Mitgliedschaft oder Trainerrolle in der Zielmannschaft.
+
+### Anwendungssemantik
+- Die App lädt die Traineranwesenheit je Spieltag und bildet daraus `md.trainerAttendance[user_id]`.
+- Änderung erfolgt per Upsert mit Konfliktziel `(matchday_id, user_id)`; gespeichert werden `matchday_id`, `user_id` und `present`.
+- Vor dem Speichern prüft die UI mit `isTrainerInCurrentTeam(userId)`, ob der Benutzer aktuell eine Trainerrolle im ausgewählten Mannschaftskontext besitzt.
+- Diese UI-Prüfung ist keine ausreichende serverseitige Restore-Autorisierung. Ein Restore muss die Zielmitgliedschaft und Trainerrolle serverseitig neu validieren; eine bloße FK-Prüfung auf `auth.users` genügt nicht.
+- Traineranwesenheit ist getrennt von Spieleranwesenheit (`matchday_attendance`) und Spieler-Nominierung/Einsatz (`matchday_players`).
+
+### Restore-Planer-Befund
+- `matchday_trainers` ist in `TABLE_KEYS` mit Schlüssel `(matchday_id, user_id)` enthalten.
+- `PREVIEW_SELECTS` und `PREVIEW_PARENT_REFS` enthalten die Tabelle.
+- `INSERT_ONLY_TABLES` führt sie als Insert-only-Tabelle; die bekannte Zeilenplanung kann sie daher grundsätzlich als Insert/Keep einordnen, sofern die gesamte Tabelle in den Writer-Scope aufgenommen wird.
+- `TABLE_REFS` enthält derzeit nur `matchday_id -> matchdays`; ein Ziel-Elternnachweis für `user_id` bzw. die aktuelle Teammitgliedschaft/Trainerrolle ist im Restore-Preview-Vertrag nicht abgebildet.
+- Die Tabelle ist nicht Teil von `CORE_TABLES` und bleibt daher aktuell blockiert.
+- Die App- und Exportpfade kennen die Tabelle. Der aktuelle v17-Praxistest weist 3 `matchday_trainers`-Zeilen im Paket aus; der Restore-Vorschau-Lauf blockiert sie als Nicht-Core-Tabelle.
+
+### Bewertung / mögliche spätere Behandlung
+- Nicht ohne zusätzliche Autorisierung wiederherstellen.
+- Ziel-Spieltag muss eindeutig zum ausgewählten Team gehören.
+- Ziel-`user_id` muss im Zielsystem existieren und aktuell Mitglied derselben Mannschaft mit Rolle `trainer` oder `admin` sein, entsprechend der verbindlichen Rollenregeln.
+- Keine Benutzerkonten und keine Teammitgliedschaften aus einem Backup anlegen oder ändern.
+- Nur fehlende Zuordnungen ergänzen; bestehende `present`-Werte nicht ungeprüft überschreiben.
+- Keine Löschungen.
+- Vor einer Freigabe sind serverseitige Mitgliedschafts-/Rollenprüfung, RLS-/RPC-Kontext sowie mögliche Trigger zu prüfen. Das konkrete Trigger-Verhalten wurde in diesem Schritt nicht verifiziert.
+
+### Ergebnis
+`matchday_trainers` bleibt blockiert. Wichtigster zusätzlicher Sicherheitsbedarf gegenüber Spieler-Anwesenheit: Die Zuordnung referenziert einen Auth-Benutzer und muss gegen die aktuelle Ziel-Teammitgliedschaft samt Rolle validiert werden. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
