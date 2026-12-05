@@ -1863,3 +1863,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Quelle: supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql; Rollback supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql.
 - SQL-Härtungs-Commit: 5bd96211522ef2a9c6986dc1448f0fc3e9925085; Test-Commit c8bcf892c5b8eb5c50cfd08197e977cb5d849cc6.
 - Nächster Schritt: separate Freigabe zur DEV-Migration; danach Postflight mit pg_get_functiondef, proacl, proconfig, Tabellenrechte und authentifizierten Positiv-/Negativtests. Kein Apply/Restore.
+
+
+### DB-MIG-2026-APBR02-RS0532 – Spaltenkommentar-Abgleich (05.12.2026)
+
+- Versionierte SQL-Quelle ergänzt um COMMENT ON COLUMN für ap_br02_private.restore_receipts.selected_club_id.
+- Neuer Kommentar beschreibt den kanonischen Anker aus teams.club_id für jeden Team-Receipt und die unabhängige Validierung des vom Aufrufer gewählten Clubkontexts bei Vereinsadmin-Autorisierung.
+- Keine Tabellen-/Constraint-Änderung; reine Objektbeschreibung innerhalb derselben noch nicht ausgeführten RPC-Migration.
+- Statischer Regressionstest ergänzt; CI Run #117 erfolgreich. DEV-Web-Deploy Run #2095 erfolgreich (nur Web-App).
+- SQL weiterhin nicht ausgeführt; keine DB-Änderung, keine RPC, keine Receipt-Daten, PROD unverändert.
+- SQL-Commit: 2f0c72b40404fc06eb0e4272b2d93df079e8a307; Test-Commit: 3e9e06687e8c31f76ccf76f18bb5ca36a11540ba.
