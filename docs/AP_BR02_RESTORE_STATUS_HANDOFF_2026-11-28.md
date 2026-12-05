@@ -1196,3 +1196,50 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `matchday_recommendation_runs` bleibt blockiert. Der zusätzliche Prüfpunkt ist der optionale `created_by`-FK auf `auth.users`; die Unique-Regel pro Spieltag muss im späteren Insert-only-Verhalten zwingend berücksichtigt werden. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.47 – Read-only-Prüfung der Kaderempfehlungs-Spieler `matchday_recommendation_players` (05.12.2026)
+
+**Status: DEV-Schema, Ladepfad und Restore-Verträge geprüft; Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.matchday_recommendation_players`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 172.
+- Primärschlüssel: `(recommendation_id, player_id)`.
+- Zusätzlicher Unique-Key: `(recommendation_id, rank)`; innerhalb eines Empfehlungslaufs ist ein Rang nur einmal zulässig.
+- Felder:
+  - `recommendation_id` (UUID, FK auf `matchday_recommendation_runs.id`)
+  - `player_id` (UUID, FK auf `players.id`)
+  - `rank` (integer, CHECK `rank > 0`)
+- RLS ist aktiviert.
+- Kein direkter `team_id`; Teamzugehörigkeit ergibt sich über den Empfehlungslauf -> Spieltag sowie über den Spieler.
+
+### Anwendungssemantik
+- Die App lädt die Empfehlungs-Spieler für die IDs der gespeicherten Empfehlungsläufe.
+- Pro Spieltag wird der Empfehlungslauf ermittelt; seine Spieler werden nach `rank` aufsteigend sortiert und als `md.recommendation` rekonstruiert.
+- Die Rangfolge ist damit Teil der gespeicherten Empfehlung und beeinflusst die Darstellung des Empfehlungsvorschlags.
+- Sie ist weiterhin nicht die tatsächliche Nominierung: nominierte Spieler werden getrennt aus `matchday_players` geladen; tatsächlicher Einsatz wird dort über `played` geführt.
+- Ein Restore darf daher weder Nominierungen noch Einsatzstatus aus Empfehlungseinträgen ableiten oder überschreiben.
+
+### Restore-Planer-Befund
+- `matchday_recommendation_players` ist in `TABLE_KEYS` mit Schlüssel `(recommendation_id, player_id)` enthalten.
+- `TABLE_UNIQUE_KEYS` berücksichtigt zusätzlich `(recommendation_id, rank)`.
+- `INSERT_ONLY_TABLES` führt die Tabelle als Insert-only.
+- `TABLE_REFS` und `PREVIEW_PARENT_REFS` verlangen beide Eltern:
+  - `recommendation_id -> matchday_recommendation_runs`
+  - `player_id -> players`
+- Die Vorschau kann die Tabelle strukturell erfassen und die Elternbeziehungen prüfen.
+- Die Tabelle ist nicht Teil von `CORE_TABLES` und bleibt daher aktuell blockiert.
+- Der aktuelle Snapshot-v17-Praxistest weist 160 Empfehlungs-Spieler im Backup aus; die 172 DEV-Zeilen sind der aktuelle Schema-/Datenbankstand zum Zeitpunkt dieser Einzelprüfung und müssen nicht mit dem damaligen Backup übereinstimmen.
+
+### Bewertung / mögliche spätere Behandlung
+- Als Bestandteil eines gespeicherten Empfehlungslaufs grundsätzlich sinnvoll zu erhalten.
+- Nur übernehmen, wenn sowohl der zugehörige Empfehlungslauf als auch der Spieler im Zielkontext vorhanden und dem ausgewählten Team zugeordnet sind.
+- Pro Empfehlungslauf dürfen Spieler nicht doppelt vorkommen; Rangwerte müssen positiv und innerhalb eines Laufs eindeutig sein.
+- Bestehende Empfehlungen nicht mischen oder überschreiben. Wenn ein Lauf bereits existiert, muss der gesamte zugehörige Ranglisten-Satz konsistent behandelt werden (bei V1-Empfehlung: vorhandenen Lauf samt Rangliste behalten, Backup-Rangliste überspringen).
+- Keine automatische Nominierung und keine Änderung von `matchday_players`.
+- Keine Löschungen und keine Neuberechnung.
+- Trigger-/RLS-Nebenwirkungen wurden in diesem Schritt nicht verifiziert.
+
+### Ergebnis
+`matchday_recommendation_players` bleibt blockiert. Ein späterer Restore muss Empfehlungslauf und Rangliste als zusammengehörigen historischen Datensatz behandeln und beide Elternbeziehungen sowie die Unique-Regel für `rank` prüfen. Keine Vermischung mit Nominierung oder Einsatz. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
