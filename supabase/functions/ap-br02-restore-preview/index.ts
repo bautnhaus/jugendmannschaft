@@ -4,6 +4,7 @@ import { authorizePreviewTeam } from "./restore-preview-auth.ts";
 import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
 import { buildRestoreRowPlan } from "./restore-row-plan.js";
+import { fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
@@ -204,7 +205,7 @@ Deno.serve(async (req: Request) => {
       conflicts: sum.conflicts + table.conflict,
       never_delete: sum.never_delete + table.neverDelete,
     }), { additions: 0, updates: 0, kept: 0, conflicts: 0, never_delete: 0 });
-    return reply(req, {
+    const previewResult = {
       ...envelope,
       ...(seasonGuard.status === "blocked" ? {
         status: "blocked",
@@ -218,6 +219,61 @@ Deno.serve(async (req: Request) => {
       season_guard: seasonGuard,
       actor_gate: actorGate,
       assets_gate: body.manifest.completeness?.files_images_included ? "deferred_not_restored_or_verified_by_preview" : "not_selected",
+    };
+
+    // Issue a short-lived receipt only for a complete, conflict-free, fully
+    // executable V1 plan. Review/blocked plans remain preview-only and cannot
+    // be used to authorize a later Apply.
+    let receipt: unknown = null;
+    let receiptError: string | null = null;
+    if (previewResult.status === "read_only_ready" &&
+        previewResult.complete === true &&
+        rowPlan.status === "ready" &&
+        rowPlan.counts.conflict === 0 &&
+        rowPlan.counts.blocked === 0 &&
+        tableTotals.conflicts === 0) {
+      const [packageFingerprint, previewFingerprint, targetFingerprint] = await Promise.all([
+        fingerprintPackage(body.manifest),
+        fingerprintPreview({
+          scope,
+          categories: body.manifest.categories,
+          summary: previewResult.summary,
+          tables: previewResult.tables,
+          restore_plan: previewResult.restore_plan,
+          season_guard: previewResult.season_guard,
+          actor_gate: previewResult.actor_gate,
+          assets_gate: previewResult.assets_gate,
+        }),
+        fingerprintTargetRows(current),
+      ]);
+      const { data: issued, error: issueError } = await authorization.userClient.rpc(
+        "ap_br02_issue_restore_preview_receipt_v1",
+        {
+          p_team_id: scope.scope_id,
+          p_selected_club_id: team.club_id,
+          p_package_fingerprint: packageFingerprint,
+          p_preview_fingerprint: previewFingerprint,
+          p_target_fingerprint: targetFingerprint,
+          p_confirmed_skip_conflict_ids: [],
+          p_contract_version: "restore-v1",
+          p_package_version: 1,
+          p_snapshot_version: 16,
+        },
+      );
+      if (issueError || !issued?.preview_id) {
+        receiptError = "RESTORE_RECEIPT_ISSUE_FAILED";
+        console.error("AP-BR02 receipt issuance failed", issueError);
+      } else {
+        receipt = issued;
+      }
+    } else {
+      receiptError = "RESTORE_RECEIPT_NOT_ISSUABLE";
+    }
+
+    return reply(req, {
+      ...previewResult,
+      receipt,
+      receipt_error: receiptError,
       notice: "Nur Vorschau – 0 Änderungen. Kein Restore wurde ausgeführt.",
     });
   } catch (e) {
