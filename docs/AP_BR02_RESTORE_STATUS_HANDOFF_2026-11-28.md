@@ -898,3 +898,40 @@ Kontrollierte SQL-Syntax-/Definitionsprüfung und danach – nur nach separater 
 
 ### Nächster Schritt
 - Separates, für die bestehende V1-Allowlist geeignetes DEV-Testpaket identifizieren bzw. vorbereiten und den echten authentifizierten HTTP-Aufruf einschließlich Receipt-Ausgabe und Replay prüfen. Keine SQL-/PROD-/Apply-Änderungen.
+
+
+## RS05.38 – Receipt bei vollständiger Vorschau mit bewusst ausgeschlossenen Tabellen: Semantikprüfung (05.12.2026)
+
+**Status: Read-only Code-/Vertragsprüfung; keine Codeänderung, kein Deploy, keine SQL-/DB-/Storage-Aktion.**
+
+### Geprüfte Semantik
+- `makePreviewEnvelope()` setzt `status=read_only_ready` und `complete=true`, wenn alle erforderlichen Zieltabellen vollständig gelesen wurden und keine Read-Fehler vorliegen. Diese Felder beschreiben die Vollständigkeit der **Vorschau-/Datenlesung**, nicht die Restore-Freigabe jeder Backup-Tabelle.
+- `buildRestoreRowPlan()` bewertet separat die Restore-Fähigkeit. Der Plan wird `blocked`, sobald eine Zeile blockiert ist. Nicht-Kerntabellen erhalten `TABLE_NOT_IN_CORE_V1_WRITE_SCOPE`; dies ist bei den 18 Tabellen außerhalb des V1-Kernumfangs eine bewusste Ausschlussentscheidung und nicht automatisch ein fehlerhafter oder unvollständiger Preview-Read.
+- Die Receipt-Prüfung verlangt derzeit `rowPlan.status=ready|manual_review` und `counts.blocked=0`. Damit vermischt sie Vorschau-Vollständigkeit und Restore-Ausführbarkeit und verhindert einen Receipt für eine vollständig gelesene, korrekt deklarierte Vorschau, sobald das Paket erwartungsgemäß Nicht-Core-Tabellen enthält.
+- Der synthetische `buildRestoreExecutionPlan()` ist separat und fail-closed: Er lehnt `operation=blocked` ab. Das ist für den späteren Apply wichtig; ein Receipt allein darf blockierte Datensätze nicht in ausführbare Operationen verwandeln.
+- Die Receipt-RPC speichert Paket-, Preview- und Ziel-Fingerprints und verlangt, dass Apply diese serverseitig neu berechnet und vergleicht. Sie führt selbst keine fachlichen Restore-Writes aus. Die aktuelle Apply-/Executor-Implementierung existiert noch nicht.
+
+### Fachliche Bewertung
+Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn die Vorschau ausdrücklich ausgewiesene, absichtlich nicht wiederherstellbare Tabellen enthält. Das ist aber nur sicher, wenn Receipt und spätere Apply-Freigabe klar getrennte Bedeutungen haben:
+1. `preview_complete`: alle für die gewählte Kategorie erforderlichen Ziel-Daten wurden vollständig und im richtigen Teamkontext gelesen.
+2. `restore_plan_status`: `ready`, `manual_review` oder `blocked`; beschreibt, was V1 überhaupt wiederherstellen darf.
+3. `excluded_rows`: jede absichtlich ausgeschlossene Zeile bleibt im Fingerprint/Preview sichtbar und wird als nicht wiederherstellbar ausgewiesen.
+4. Receipt bestätigt ausschließlich die exakt angezeigte Vorschau. Er ist **keine** Berechtigung, blockierte Zeilen zu schreiben.
+5. Ein späterer Apply muss die sechs V1-Kerntabellen strikt allowlisten, nur deren zulässige INSERT-/UPDATE-/KEEP-Entscheidungen übernehmen und alle ausgeschlossenen Tabellen/Zeilen explizit überspringen oder als nicht ausführbar behandeln. Unerwartete Blockierungsgründe, Scope-Fehler, ungültige Daten, Konflikte oder unvollständige Reads müssen weiterhin fail-closed stoppen. Die aktuelle Execution-Contract-Funktion lehnt Blocked-Operationen noch ab; ihre spätere Apply-Integration muss daher einen expliziten, geprüften Umgang mit bekannten V1-Ausschlüssen erhalten, statt Blockierungen pauschal zu ignorieren.
+
+### Auswirkungen der Tabellen (in Alltagssprache)
+- `teams`: Das Team selbst wird nicht aus dem Backup angelegt oder überschrieben. Das passende Team muss bereits existieren.
+- `player_positions`: Die Zuordnung Spieler ↔ Position wird nicht importiert. Spieler können daher wiederhergestellt sein, ohne dass ihre Positionszuordnungen aus dem Backup übernommen werden.
+- Trainings-/Spielteilnahmen und Rückmeldungen: Historische Anwesenheiten, Nominierungen, Trainerzuordnungen und Rückmeldungen werden nicht importiert.
+- Sperren, Disziplin- und Empfehlungsverläufe sowie Auditdaten: Diese bleiben im Zielbestand unangetastet; das Backup ergänzt sie in V1 nicht.
+- Die sechs Kernkandidaten sind `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`. `seasons` bleibt Guard-pflichtig; die übrigen Feld-/FK-/Triggerprüfungen und der spätere Executor bleiben zwingend.
+
+### Ergebnis / Entscheidungsvorschlag
+- Die 604 bekannten V1-Ausschlüsse des getesteten Pakets sind kein Grund, eine vollständige Vorschau als unvollständig zu bezeichnen.
+- Die Blockierung dieser Tabellen bleibt unverändert. Es wird keine Write-Allowlist erweitert.
+- Empfohlene nächste Änderung: Receipt-Eignung auf die Vollständigkeit und Integrität der Vorschau ausrichten und die Restore-Fähigkeit separat ausweisen. Vor Codeänderung müssen die erlaubten Blockierungsgründe eng und exakt definiert werden; keinesfalls `rowPlan.status=blocked` pauschal akzeptieren.
+- UI muss künftig klar zwischen „vollständig geprüft“, „für V1 wiederherstellbar“ und „bewusst nicht enthalten“ unterscheiden. Die bisherige Tabellenübersicht „Beibehalten“ darf nicht als Aussage verstanden werden, dass diese Zeilen später tatsächlich importiert/aktualisiert werden.
+- Keine Änderung am Code oder an der Datenbank in diesem Prüfschritt. DEV und PROD unverändert.
+
+### Nächster Schritt
+- Einen eng begrenzten Receipt-Vertrag entwerfen und mit Tests absichern: Receipt bei vollständiger Vorschau mit ausschließlich erwarteten V1-Ausschlüssen zulassen; bei unerwarteten Blockierungsgründen, Scope-/Validierungsfehlern, Konflikten, Actor-/Asset-Gates oder unvollständigen Reads weiterhin ablehnen. Parallel festlegen, wie Apply später die bekannten Ausschlüsse explizit überspringt, ohne sie auszuführen. Erst nach Review eine Codeänderung auf `develop`; keine SQL-/PROD-/Apply-Aktion.
