@@ -36,6 +36,7 @@ const AUDIT_TABLES = new Set([
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { status: 200, headers: headers(req) });
   if (req.method !== "POST") return reply(req, { error: "Nur POST ist zulässig." }, 405);
+  let stage = "request_validation";
   try {
     const length = Number(req.headers.get("Content-Length") || 0);
     if (length > MAX_BODY) return reply(req, { error: "Preview-Request überschreitet die sichere Paketgröße." }, 413);
@@ -66,6 +67,7 @@ Deno.serve(async (req: Request) => {
     const authHeader = req.headers.get("Authorization");
     if (!url || !anon || !service) return reply(req, { error: "Preview-Backend nicht konfiguriert." }, 500);
     if (!authHeader?.startsWith("Bearer ")) return reply(req, { error: "Anmeldung erforderlich." }, 401);
+    stage = "authorization";
     const authorization = await authorizePreviewTeam({
       createClient, url, anonKey: anon, authHeader, teamId: scope.scope_id,
       packageScopeType: scope.package_scope_type,
@@ -82,6 +84,7 @@ Deno.serve(async (req: Request) => {
       };
       return reply(req, { error: messages[String(authorization.code)] || "Autorisierung fehlgeschlagen." }, authorization.status);
     }
+    stage = "target_read";
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: team, error: teamError } = await admin.from("teams").select("id,club_id").eq("id", scope.scope_id).maybeSingle();
     if (teamError || !team) return reply(req, { error: "Zielmannschaft nicht eindeutig verfügbar." }, 404);
@@ -167,6 +170,7 @@ Deno.serve(async (req: Request) => {
     }
     if (readErrors.length) return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors }), 200);
 
+    stage = "scope_validation";
     // Check every known foreign key against the complete, authorized target parent rows.
     for (const table of required) {
       for (const row of current[table] || []) {
@@ -203,6 +207,7 @@ Deno.serve(async (req: Request) => {
     }
     const actorGate = actorIds.size ? "manual_review_required_no_user_lookup" : "not_applicable";
 
+    stage = "plan_build";
     const backup = snapshotData;
     const plan = buildMergePreview(backup, current, selectedTables);
     const seasonHistorySelected = (body.manifest.categories as string[]).includes("season_history");
@@ -275,6 +280,7 @@ Deno.serve(async (req: Request) => {
     // A receipt may bind either a ready plan or a manual-review plan whose
     // INSERT/UPDATE proposals still require explicit confirmation at Apply.
     // Any blocked row, conflict, unresolved actor or selected asset fails closed.
+    stage = "receipt";
     const receiptEligible = canIssuePreviewReceipt({
       previewStatus: previewResult.status,
       complete: previewResult.complete === true,
@@ -334,7 +340,7 @@ Deno.serve(async (req: Request) => {
     const message = String((e as Error)?.message || "");
     if (message.startsWith("RESTORE_PREFLIGHT_")) return reply(req, { status: "blocked", complete: false, write_count: 0, error_code: message.split(":")[0] }, 400);
     if (["REQUEST_INVALID","SCOPE_MISMATCH","MANIFEST_SCOPE_MISMATCH","TEAM_SET_MISMATCH"].includes(message)) return reply(req, { status: "blocked", complete: false, write_count: 0, error_code: message }, 400);
-    console.error("AP-BR02 restore preview error", e);
-    return reply(req, { status: "blocked", complete: false, write_count: 0, error_code: "PREVIEW_FAILED" }, 500);
+    console.error("AP-BR02 restore preview error", { stage, error: e });
+    return reply(req, { status: "blocked", complete: false, write_count: 0, error_code: "PREVIEW_FAILED", error_stage: stage }, 500);
   }
 });
