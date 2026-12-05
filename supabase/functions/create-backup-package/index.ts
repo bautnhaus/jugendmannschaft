@@ -143,7 +143,7 @@ Deno.serve(async (req: Request) => {
     const loadScopedIds = async (table: string): Promise<string[]> => {
       const ids: string[] = [];
       for (let offset = 0; ; offset += 500) {
-        const { data, error } = await admin.from(table).select("id").in("team_id", authorizedTeamIds).range(offset, offset + 499);
+        const { data, error } = await (admin.from(table) as any).select("id").in("team_id", authorizedTeamIds).range(offset, offset + 499);
         if (error) throw new Error("AP-BR02 audit parent scope query failed: " + table);
         const page = data || [];
         ids.push(...page.map((row: any) => String(row.id)));
@@ -157,7 +157,7 @@ Deno.serve(async (req: Request) => {
       for (let start = 0; start < parentIds.length; start += 200) {
         const batch = parentIds.slice(start, start + 200);
         for (let offset = 0; ; offset += 500) {
-          const { data, error } = await admin.from(table).select(TEAM_TABLES[table].select).in(foreignKey, batch).order("changed_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + 499);
+          const { data, error } = await (admin.from(table) as any).select(TEAM_TABLES[table].select).in(foreignKey, batch).order("changed_at", { ascending: true }).order("id", { ascending: true }).range(offset, offset + 499);
           if (error) throw new Error("AP-BR02 audit export query failed: " + table);
           const page = data || [];
           for (const row of page) rows.set(String(row.id), row);
@@ -415,7 +415,7 @@ Deno.serve(async (req: Request) => {
     };
     archiveEntries["manifest.json"] = strToU8(JSON.stringify(packageManifest));
     const archive = zipSync(archiveEntries, { level: 0 });
-    return new Response(archive, { status: 200, headers: { ...headers(req), "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="kadassist-backup.zip"', "X-KADAssist-Backup-Format": "1", "X-KADAssist-Asset-Count": String(assetManifest.length), "X-KADAssist-Asset-Bytes": String(totalAssetBytes) } });
+    return new Response(archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength) as ArrayBuffer, { status: 200, headers: { ...headers(req), "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="kadassist-backup.zip"', "X-KADAssist-Backup-Format": "1", "X-KADAssist-Asset-Count": String(assetManifest.length), "X-KADAssist-Asset-Bytes": String(totalAssetBytes) } });
   } catch (e) {
     console.error("AP-BR02 backup error", e);
     return reply(req, { error: "Backup-Snapshot konnte nicht erstellt werden." }, 500);
