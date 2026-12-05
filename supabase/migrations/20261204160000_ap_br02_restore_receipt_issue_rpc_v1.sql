@@ -151,6 +151,10 @@ COMMENT ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v1(
 'Issues/reuses a 15-minute AP-BR02 Team Restore preview receipt. Actor is auth.uid(); verifies team admin or existing club-admin team scope. Does not execute restore writes. selected_club_id stores the resolved team-club anchor for all callers. Apply must independently recalculate package, preview and target fingerprints and recheck authorization.';
 
 
+-- Keep the existing column documentation aligned with the canonical club anchor.
+COMMENT ON COLUMN ap_br02_private.restore_receipts.selected_club_id IS
+  'Canonical club anchor resolved from teams.club_id for every team receipt; the caller-selected club context is independently validated for club-admin authorization.';
+
 -- Narrow public wrapper required by Supabase PostgREST schema exposure.
 -- The implementation remains in the private schema and is called as its owner.
 CREATE FUNCTION public.ap_br02_issue_restore_preview_receipt_v1(
