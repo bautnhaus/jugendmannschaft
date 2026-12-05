@@ -1000,3 +1000,33 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 - Nach erfolgreichem Deploy DEV denselben Backup-Vorschau-Aufruf mit Mannschaftsadmin wiederholen.
 - Den nun angezeigten Fehlercode / die Stufe zurückmelden. Danach gezielte Fehlerbehebung; keine erneute Wiederholung vor Ermittlung der Diagnose.
 - Kein Apply/Restore. PROD bleibt unverändert.
+
+
+## RS05.41 – Backup-Exporter auf Snapshot v17 angeglichen (05.12.2026)
+
+**Status: Ursache identifiziert; Backup-Edge-Function in DEV auf Version 5 deployed und verifiziert. Kein Restore/Apply, keine fachlichen Datenänderungen, kein PROD-Deploy.**
+
+### Befund
+- Die Restore-Preview war bereits korrekt auf Snapshot-Version 17 eingestellt.
+- Der tatsächlich aktive DEV-Backup-Exporter `create-backup-package` war dagegen noch Version 4 und erzeugte im Paketmanifest weiterhin `snapshot.version = 16`.
+- Damit wurde ein technisch gültiges, frisch erstelltes Backup vom Restore-Preflight mit `RESTORE_PREFLIGHT_SNAPSHOT_VERSION_UNSUPPORTED` abgewiesen.
+- Das Problem lag somit nicht an der Mannschaftsadmin-Rolle oder an den Backup-Daten, sondern an einem nicht synchronisierten DEV-Deployment des Exporters.
+
+### Umsetzung
+- Quelle auf `develop` geprüft: `supabase/functions/create-backup-package/index.ts` erzeugt Snapshot-Version 17 und enthält die Audit-Export-Abhängigkeit.
+- DEV Edge Function `create-backup-package` mit beiden benötigten Dateien deployed:
+  - `index.ts`
+  - `audit-export-contract.ts`
+- Neue DEV-Version: **5**, Status `ACTIVE`, `verify_jwt=true`.
+- Postflight aus der tatsächlich deployten Funktion: Snapshot-Version 17 vorhanden, Snapshot-Version 16 nicht vorhanden; Kategorie `audit_history` ist vorhanden.
+
+### Auswirkung auf vorhandene Backups
+- Bereits erstellte ZIP-Backups werden durch das Deployment nicht verändert und bleiben Snapshot v16.
+- Für den nächsten Praxistest muss nach diesem Deployment ein **neues Backup** erstellt und geprüft werden. Dieses neue Paket sollte Snapshot v17 enthalten.
+- Das alte Backup nicht überschreiben oder als v17 behandeln.
+
+### Nächster Schritt
+1. Als Mannschaftsadmin in DEV ein neues Backup derselben Mannschaft erstellen.
+2. Dieses neue Backup direkt prüfen und „Nur Vorschau erstellen“ ausführen.
+3. Bei Erfolg Vorschauzahlen und Receipt-Nachweis kontrollieren. Bei erneutem Fehler den neuen Fehlercode melden.
+- Kein Apply/Restore. PROD unverändert.
