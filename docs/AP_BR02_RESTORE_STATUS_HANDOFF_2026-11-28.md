@@ -853,3 +853,17 @@ Die RPC beweist allein noch nicht, dass die übermittelten Fingerprints aus eine
 
 ### Nächster Schritt
 Kontrollierte SQL-Syntax-/Definitionsprüfung und danach – nur nach separater ausdrücklicher Freigabe – Ausführung der Receipt-RPC-Migration in DEV mit Postflight der Funktionsdefinitionen, ACLs und Negativ-/Positivfällen. Kein Restore/Apply.
+
+
+## RS05.34 – Abschließender statischer und DEV-Strukturabgleich der Receipt-RPC (05.12.2026)
+
+- Read-only DEV-Prüfung: PostgreSQL 17.6; public.teams.id ist UUID NOT NULL, teams.club_id ist UUID NULL und per validiertem FK an clubs(id) gebunden.
+- Receipt-/Attempt-Constraints und Spalten wurden mit der Migration abgeglichen. Der Receipt-Unique-Key und der exakte Attempt-FK enthalten dieselben Bindungsfelder; selected_club_id bleibt separat über clubs(id) abgesichert. Die RPC speichert dafür den serverseitig aufgelösten Team-Club-Anker.
+- Bestehende Berechtigungsfunktionen is_team_admin(uuid) und can_manage_club_context(uuid) sind SECURITY DEFINER, Owner postgres, fester search_path=pg_catalog, public; beide sind für authenticated ausführbar.
+- restore_receipts und restore_attempts: RLS und FORCE RLS aktiv; keine Policies; keine Tabellenrechte für API-Rollen.
+- SQL-Härtung: private RPC wird mit CREATE FUNCTION statt CREATE OR REPLACE FUNCTION angelegt; EXECUTE wird ausdrücklich auch für authenticated entzogen. Öffentlicher Wrapper wird ebenfalls mit CREATE FUNCTION angelegt und erhält EXECUTE nur für authenticated.
+- Statischer Migrationstest entsprechend erweitert. CI Run #115 erfolgreich (alle Prüfschritte einschließlich Receipt-Migrationstest). DEV-Web-Deploy Run #2091 erfolgreich; nur Web-App, keine Supabase-Edge-Function.
+- Migration nicht ausgeführt. Es existiert weiterhin keine Receipt-RPC; keine DB-Objekte/Daten wurden durch diesen Schritt verändert; PROD unverändert.
+- Einschränkung: CI prüft SQL-Quelltext statisch. Eine echte PostgreSQL-Parser-/Laufzeitprüfung der noch nicht angelegten Funktion wurde nicht durchgeführt. Diese kann erst mit kontrollierter Migration und anschließendem Postflight vollständig belegt werden.
+- Git-Commits: SQL-Härtung 5bd96211522ef2a9c6986dc1448f0fc3e9925085; Test c8bcf892c5b8eb5c50cfd08197e977cb5d849cc6.
+- Ergebnis: Code-/Strukturreview abgeschlossen; Migration zur DEV-Ausführung vorbereitet, jedoch nicht ausgeführt. Vor Ausführung separate Freigabe erforderlich.
