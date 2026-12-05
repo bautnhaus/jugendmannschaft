@@ -183,6 +183,14 @@ export function validateBackupTeamClosure({ backupData, selectedTables, teamId, 
       checked.set(token, false);
       return false;
     }
+    // A suspension audit entry belongs to either a suspension or an exception.
+    // Reject malformed entries that do not identify either authorized parent.
+    if (table === "training_suspension_audit" &&
+        row?.suspension_id == null && row?.exception_id == null) {
+      visiting.delete(token);
+      checked.set(token, false);
+      return false;
+    }
 
     for (const ref of parentRefs[table] || []) {
       const value = row?.[ref.field];
