@@ -242,3 +242,65 @@ Ein Backup/Restore gilt hinsichtlich Historie erst dann als vollständig, wenn:
 Die bisherige Exportabdeckung nennt 25 fachliche DB-Tabellen. Die technische Prüfung hat zusätzlich Audit-Tabellen identifiziert, die derzeit nicht in dieser Liste enthalten sind. Der Backup-Export muss deshalb gegen das vollständige Schema und die fachlichen Datenabhängigkeiten geprüft werden, nicht nur gegen die bisherige 25-Tabellen-Liste. Außerdem ist zu verifizieren, ob alle Exportabfragen tatsächlich ohne Zeitfilter arbeiten und ob Pagination/Zeilenlimits große historische Datenbestände vollständig erfassen.
 
 **Status:** Verbindliche fachliche Anforderung dokumentiert. Exportimplementierung, DEV-Datenbank und reale Backup-Pakete müssen separat darauf geprüft werden.
+
+
+## 10. Prüfung der Exportimplementierung `create-backup-package` (05.12.2026)
+
+Geprüfte Datei: `supabase/functions/create-backup-package/index.ts` auf `develop`.
+
+### 10.1 Zeitliche Vollständigkeit
+
+- In den geprüften Tabellenabfragen ist kein 56-Tage-, Saison- oder sonstiger Datumsfilter enthalten.
+- Die Exportfunktion liest die ausgewählten Tabellen über `.range(offset, offset + 499)` in 500er-Seiten.
+- Sie setzt die Abfrage fort, bis eine Seite weniger als 500 Zeilen enthält.
+- Damit ist im Code ein Mechanismus vorhanden, der die übliche Supabase-Standardbegrenzung nicht als stilles 1.000-Zeilen-Limit wirken lassen soll.
+
+**Befund:** Für die aktuell exportierten Tabellen ist keine zeitliche Beschränkung auf die letzten 56 Tage erkennbar. Die 56-Tage-Logik liegt in der Statistik-/Empfehlungsberechnung und nicht in dieser Exportfunktion.
+
+### 10.2 Kritische Lücke: Audit-Tabellen fehlen im Export
+
+Die aktuelle `TEAM_TABLES`-/Kategoriezuordnung exportiert unter anderem die fachlichen Tabellen `training_behavior_events`, `training_suspensions`, `training_suspension_exceptions`, `matchday_early_suspension_resets` und `matchday_nomination_reminders`.
+
+Nicht in `TEAM_TABLES` und keiner `CATEGORY_TABLES`-Kategorie enthalten sind jedoch die bereits in den Migrationen gefundenen Audit-Tabellen:
+- `training_behavior_event_audit`
+- `training_suspension_audit`
+- `matchday_early_suspension_reset_audit`
+- `matchday_nomination_reminder_audit`
+
+Die Saisonabschluss-Audit-Tabelle `team_season_closure_audit` ist dagegen enthalten.
+
+**Auswirkung:** Ein Backup kann die aktuellen fachlichen Zustände dieser Bereiche enthalten, aber nicht deren vollständige Änderungs- und Entstehungshistorie. Die Eigenschaft `completeness.snapshot = true` besagt aktuell nur, dass die angefragten Snapshot-Abfragen erfolgreich abgeschlossen wurden; sie besagt nicht, dass alle fachlich relevanten Tabellen oder Audit-Tabellen im Paket enthalten sind.
+
+### 10.3 Kategorien sind ausdrücklich auswählbar und können Teilmengen sein
+
+Die Funktion verlangt eine explizite Kategorienliste und exportiert nur die ausgewählten Kategorien. Das ist für gezielte Backups legitim, bedeutet aber:
+- ein Paket kann technisch erfolgreich erstellt werden, obwohl es nur ausgewählte Datenbereiche enthält;
+- `completeness.snapshot = true` darf nicht als „vollständiges Mannschaftsbackup“ interpretiert werden;
+- der Manifest-Eintrag `categories` muss bei Preview und Restore als Vollständigkeitsgrenze ausgewertet werden;
+- ein Restore darf bei fehlenden Kategorien nicht stillschweigend den Eindruck einer vollständigen Wiederherstellung vermitteln.
+
+### 10.4 Pagination und Integritätsprüfung
+
+Positiv:
+- Die Tabellenabfragen werden seitenweise durchgeführt.
+- Für viele Kindtabellen werden Eltern-IDs aus bereits autorisierten Snapshot-Daten ermittelt.
+- Die Funktion prüft mehrere Spieler-, Trainings-, Spieltags-, Empfehlungs- und Saisonreferenzen gegen den autorisierten Scope.
+- Asset-Downloads haben explizite Mengen- und Größenlimits und führen bei Überschreitung zu einem Fehler, nicht zu einem erfolgreichen stillen Teilauszug.
+
+Noch nicht bewiesen:
+- Die tatsächliche Vollständigkeit bei sehr großen Tabellen wurde nicht mit mehr als 500 bzw. 1.000 Datensätzen praktisch getestet.
+- Es gibt keine explizite Zeilenanzahl-/Checksumme je Tabelle im Manifest, mit der sich Export und spätere Wiederherstellung unabhängig abgleichen lassen.
+- Der Code erzeugt keinen konsistenten transaktionalen Datenbank-Snapshot über alle nacheinander gelesenen Tabellen. Bei parallelen Änderungen während eines Exports könnten Tabellenstände aus leicht unterschiedlichen Zeitpunkten im Paket landen.
+- Die Liste der exportierten Tabellen ist fest codiert. Neue fachliche Tabellen oder Audit-Tabellen werden nicht automatisch aufgenommen und könnten bei späteren Schemaerweiterungen unbemerkt fehlen.
+
+### 10.5 Konsequenzen / erforderliche Folgearbeiten
+
+1. Audit-Tabellen in den fachlichen Backup-Umfang aufnehmen oder begründet als separate, ausdrücklich nicht enthaltene Kategorie ausweisen.
+2. Manifest-Vollständigkeit differenzieren: ausgewählte Kategorien vollständig gelesen ist nicht gleich vollständiges Mannschaftsbackup.
+3. Pro Tabelle Zeilenanzahl und geeignete Integritätsinformationen (z. B. deterministische Inhaltsprüfsumme) erfassen.
+4. Eine konsistente Snapshot-Strategie für parallel veränderte Daten festlegen.
+5. Tests mit mehr als 500 und mehr als 1.000 historischen Datensätzen pro Tabelle durchführen.
+6. Einen Schema-/Exportabdeckungs-Test etablieren, der neue fachliche Tabellen und Audit-Tabellen gegen die Exportliste meldet.
+7. Die Restore-Vorschau muss fehlende Kategorien und fehlende Audit-Bereiche sichtbar ausweisen.
+
+**Status:** Statische Quellcodeprüfung auf `develop`; keine Funktion ausgeführt, keine DEV-/PROD-Datenbank gelesen oder verändert, kein Edge-Function-Deploy.
