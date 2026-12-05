@@ -25,7 +25,7 @@ const fail = (code: string, status = 400) => ({ code, status });
 
 const REFS: Record<string, { field: string; parent: string; parentKey?: string }[]> = PREVIEW_PARENT_REFS;
 
-const ACTOR_FIELDS = ["created_by","awarded_by","voided_by","granted_by","revoked_by","closed_by","updated_by","user_id","cancelled_by","fulfilled_by","served_by"];
+const ACTOR_FIELDS = ["created_by","awarded_by","voided_by","granted_by","revoked_by","closed_by","updated_by","user_id","cancelled_by","fulfilled_by","served_by","changed_by"];
 const AUDIT_TABLES = new Set([
   "training_behavior_event_audit",
   "training_suspension_audit",
