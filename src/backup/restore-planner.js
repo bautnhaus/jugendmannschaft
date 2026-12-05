@@ -4,7 +4,7 @@
  */
 export const PACKAGE_FORMAT = "KADAssist-Backup-Package";
 export const PACKAGE_VERSION = 1;
-export const SNAPSHOT_VERSION = 16;
+export const SNAPSHOT_VERSION = 17;
 
 export const CATEGORY_TABLES = Object.freeze({
   team_core: ["positions", "players", "player_positions", "teams"],
