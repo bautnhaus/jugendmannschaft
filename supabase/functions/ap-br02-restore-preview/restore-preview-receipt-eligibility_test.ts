@@ -24,7 +24,7 @@ Deno.test("receipt eligibility accepts manual review proposals when none are blo
 Deno.test("receipt eligibility rejects blocked rows when their exclusion reasons are not supplied", () => {
   assertEquals(canIssuePreviewReceipt({
     ...base,
-    rowPlan: { status: "blocked", counts: { conflict: 0, blocked: 604 }, rows: Array.from({ length: 604 }, () => ({ status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE" })) },
+    rowPlan: { status: "blocked", counts: { conflict: 0, blocked: 604 }, rows: [] },
   }), false);
 });
 
