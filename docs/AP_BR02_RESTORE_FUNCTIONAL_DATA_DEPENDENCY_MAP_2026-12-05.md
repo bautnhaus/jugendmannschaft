@@ -187,3 +187,58 @@ Für die betroffenen Historientabellen ist ein eigener, kontrollierter Importpfa
 6. den gesamten Restore atomar ausführen und bei jedem Fehler vollständig zurückrollen.
 
 **Status:** Quellcode-/Migrationsprüfung, kein Laufzeitnachweis der aktuell installierten DEV-Datenbank. Die tatsächliche Triggerdefinition in DEV muss vor einer späteren Implementierung read-only gegengeprüft werden.
+
+
+## 9. Verbindliche Grundanforderung: vollständige historische Datenbasis
+
+Der Backup- und Restore-Umfang ist **nicht** auf den aktuellen Berechnungszeitraum der Kaderempfehlung (derzeit rollierende 56 Tage) begrenzt.
+
+### 9.1 Grundsatz
+
+Ein vollständiges KADAssist-Backup muss die gesamte verfügbare, fachlich relevante Historie der Mannschaft enthalten – vom frühesten vorhandenen Datensatz bis zum Backup-Zeitpunkt. Dazu gehören insbesondere:
+- sämtliche Trainings und die zugehörigen Anwesenheits-/Rückmeldedaten;
+- sämtliche Spieltage, Nominierungen, tatsächlichen Einsätze und Spieltagsrückmeldungen;
+- sämtliche Verhaltensereignisse, Karten, Sperren, Ausnahmen und Sperrausgleichs-/Reset-Vorgänge;
+- sämtliche Nominierungsvormerkungen und deren Status;
+- sämtliche gespeicherten Empfehlungsläufe und deren Spieler-Rangfolgen;
+- erforderliche Saison-, Positions-, Spieler- und Konfigurationszuordnungen;
+- fachlich relevante Audit-Historien, soweit sie für Nachvollziehbarkeit und vollständige Historienwiederherstellung benötigt werden.
+
+### 9.2 Keine zeitliche Filterung anhand aktueller Produktlogik
+
+Ein Zeitraumfilter wie „letzte 56 Tage“ darf ausschließlich in der jeweiligen Statistik- oder Empfehlungsberechnung angewendet werden. Er darf nicht:
+- den Backup-Export beschneiden;
+- den Restore-Import beschneiden;
+- die Vorschau auf vermeintlich relevante historische Datensätze beschränken;
+- ältere Datensätze pauschal als entbehrlich oder ausgeschlossen behandeln.
+
+Falls ein Backup bewusst nur einen Teilzeitraum enthält, muss es ausdrücklich als Teilbackup gekennzeichnet werden. Ein Teilbackup darf nicht als vollständige Wiederherstellung der Mannschaftshistorie ausgewiesen werden.
+
+### 9.3 Zukunftssicherheit und Reproduzierbarkeit
+
+Die vollständige Historie soll spätere Änderungen ermöglichen, ohne dass ein erneuter Datenexport aus einer alten Umgebung nötig wird, zum Beispiel:
+- Änderung des Empfehlungszeitraums oder der Gewichtung;
+- neue Statistiken und Auswertungen über mehrere Saisons;
+- Langzeitvergleiche und Spielerentwicklungsverläufe;
+- neue Funktionen, die historische Trainings-, Spieltags- oder Disziplininformationen benötigen.
+
+Zusätzlich soll ein Backup den fachlichen Stand zum Erstellungszeitpunkt reproduzierbar machen. Deshalb sind neben Ereigniszeilen auch relevante Zustände, Zuordnungen, Konfigurationen und – soweit verfügbar – die Audit-Historie zu sichern.
+
+### 9.4 Abnahmekriterien für AP-BR02
+
+Ein Backup/Restore gilt hinsichtlich Historie erst dann als vollständig, wenn:
+1. der Export alle verfügbaren relevanten Datensätze unabhängig von ihrem Alter enthält;
+2. keine implizite 56-Tage- oder sonstige aktuelle Produktlogik-Zeitgrenze im Export oder Restore greift;
+3. die Vorschau die vollständigen Mengen je Tabelle ausweist und fehlende/teilweise Kategorien sichtbar kennzeichnet;
+4. der Restore alle freigegebenen historischen Datensätze innerhalb des korrekten Team-/Saisonkontexts wiederherstellt;
+5. nach dem Restore Langzeitstatistiken über den gesamten vorhandenen Zeitraum mit dem Backup-Snapshot abgeglichen werden können;
+6. neue oder künftige Auswertungslogik aus denselben historischen Quelldaten berechnet werden kann;
+7. Audit- und Actor-Einschränkungen transparent ausgewiesen werden, statt historische Daten stillschweigend wegzulassen.
+
+**Wichtig:** „Vollständige historische Datenbasis“ bedeutet nicht, dass jede Tabelle unkontrolliert geschrieben werden darf. FK-, Team-Scope-, Trigger-, Actor-, Audit-, Idempotenz- und Transaktionsschutz bleiben zwingend. Für nicht sicher importierbare Datentypen muss ein sicherer, explizit dokumentierter Importpfad entwickelt werden; sie dürfen nicht aufgrund ihres Alters oder des aktuellen 56-Tage-Fensters ausgelassen werden.
+
+### 9.5 Noch zu prüfende Exportlücken
+
+Die bisherige Exportabdeckung nennt 25 fachliche DB-Tabellen. Die technische Prüfung hat zusätzlich Audit-Tabellen identifiziert, die derzeit nicht in dieser Liste enthalten sind. Der Backup-Export muss deshalb gegen das vollständige Schema und die fachlichen Datenabhängigkeiten geprüft werden, nicht nur gegen die bisherige 25-Tabellen-Liste. Außerdem ist zu verifizieren, ob alle Exportabfragen tatsächlich ohne Zeitfilter arbeiten und ob Pagination/Zeilenlimits große historische Datenbestände vollständig erfassen.
+
+**Status:** Verbindliche fachliche Anforderung dokumentiert. Exportimplementierung, DEV-Datenbank und reale Backup-Pakete müssen separat darauf geprüft werden.
