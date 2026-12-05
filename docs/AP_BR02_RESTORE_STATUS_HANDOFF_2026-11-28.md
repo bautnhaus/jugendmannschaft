@@ -1243,3 +1243,48 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `matchday_recommendation_players` bleibt blockiert. Ein späterer Restore muss Empfehlungslauf und Rangliste als zusammengehörigen historischen Datensatz behandeln und beide Elternbeziehungen sowie die Unique-Regel für `rank` prüfen. Keine Vermischung mit Nominierung oder Einsatz. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.48 – Vertiefte Read-only-Prüfung der Ereignis-/Sperrenkopplung `training_behavior_events` (05.12.2026)
+
+**Status: DEV-Schema sowie dokumentierte SQL-Funktionen/Migrationsdefinitionen geprüft. Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema (erneut gelesen)
+- Tabelle: `public.training_behavior_events`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 74.
+- Primärschlüssel: `id`.
+- RLS aktiviert.
+- Relevante Felder: `team_id`, `season_id`, `training_id`, Trainings-Snapshots, nullable `player_id`, `player_name_snapshot`, `event_type`, `reason`, `status`, `awarded_by`, `awarded_at`, `voided_by`, `voided_at`, `void_reason`, `created_at`, `updated_at`.
+- Eventtypen: `yellow_card`, `red_card`, `positive_star`; Status: `active`, `voided`.
+- Gelbe/rote Karten benötigen eine Begründung; positiver Stern nicht.
+- Bei aufgehobenen Ereignissen sind Aufhebungszeitpunkt und Begründung erforderlich.
+- Partielle Unique-Indizes verhindern je Training/Spieler mehr als eine aktive Karte (gelb/rot zusammen) und mehr als einen aktiven positiven Stern. Die Indizes gelten nur bei nicht-null `player_id`.
+- `player_id` hat FK auf `players` mit `ON DELETE SET NULL`; `team_id`, `season_id` und `training_id` sind laut Paket-01-DDL absichtlich Snapshot-/Historienreferenzen ohne FK. `awarded_by` und `voided_by` verweisen auf `auth.users` mit `ON DELETE SET NULL`.
+
+### SQL-/Geschäftslogikbefund
+- Paket 01 definiert keine fachlichen Trigger auf `training_behavior_events`. Es definiert jedoch Trigger auf `training_behavior_event_audit`, die UPDATE, DELETE und TRUNCATE blockieren (append-only).
+- Schreibzugriff auf Ereignisse ist laut Paket 01 ausschließlich über geprüfte RPCs vorgesehen; direkte Tabellen-Schreibrechte sind entzogen.
+- `award_training_behavior_event` prüft Authentifizierung, Teamrolle bzw. ausgewählten Superadmin-Teamkontext, aktiven Spieler, Trainingsstatus, tatsächliche Trainingsanwesenheit und aktive Saison.
+- Die aktuelle Chronologie-Migration (Paket 10) erweitert die RPC:
+  - Rote Karte erzeugt eine offene rote Sperre.
+  - Gelbe Karten werden chronologisch ausgewertet; die fünfte aktive gelbe Karte löst die gelbe Sperre aus.
+  - Die Sperrenzuordnung wird anschließend über die kanonische Zuweisungsroutine anhand der konfigurierten Spielarten und Trainings-/Spieltagschronologie berechnet.
+- Die dokumentierte Korrektur-/Reconciliation-Logik behandelt Storno und Wiederherstellung von Ereignissen nicht isoliert: Bei roten Karten kann eine offene Sperre aufgehoben oder eine aufgehobene Sperre wieder geöffnet werden; bei gelben Karten wird die chronologische Zählung neu abgeglichen und betroffene Sperren können neu erstellt, aufgehoben oder neu zugeordnet werden.
+- Daraus folgt: Ein Import über die Ereignis-RPC wäre fachlich falsch, weil er die Sperrenlogik erneut auslösen könnte. Ein direkter Tabellenimport umgeht dagegen die RPC-/Audit- und Reconciliation-Semantik und könnte Ereignis- und Sperrenbestand inkonsistent machen.
+- Der Audit-Trigger schützt nur die Audit-Tabelle; er ist kein Ersatz für die Geschäftslogik und macht den Import der Ereignistabelle nicht automatisch sicher.
+
+### Restore-Planer-Befund / Konsequenz
+- `training_behavior_events` ist im aktuellen V1-Planer nicht Teil von `CORE_TABLES` und bleibt blockiert.
+- Die Eventtabelle ist fachlich nicht unabhängig: Sie ist Quelle für `training_suspensions.source_event_id`; die Sperren hängen ihrerseits an Spieltagszuordnungen, Ausnahmen, Rücksetzungen und Audit-Historie.
+- Snapshots müssen erhalten bleiben, insbesondere Spielername sowie Trainingsname/-datum, weil die Spielerreferenz nullable ist und Team-/Saison-/Trainingsreferenzen absichtlich nicht als FK modelliert wurden.
+- Die Unique-Indizes und die Chronologie machen eine naive Upsert-/RPC-Wiederholung ungeeignet.
+
+### Empfehlung
+- `training_behavior_events` nicht einzeln und nicht über `award_training_behavior_event` restaurieren.
+- Ereignisse und den vollständigen abhängigen Sperren-/Ausnahme-/Rücksetzungsbestand als zusammenhängenden historischen Disziplin-Datensatz behandeln.
+- Für eine spätere Restore-Version ist ein eigens definierter, serverseitig validierter Importpfad nötig, der keine Vergabe-RPCs und keine automatische Neuberechnung auslöst, gleichzeitig aber Auditierbarkeit, Snapshot-Treue, partielle Unique-Indizes und konsistente Verknüpfungen gewährleistet.
+- Vor Implementierung muss der tatsächliche Triggerbestand im DEV-Katalog nochmals live gelesen werden; die vorliegende Prüfung belegt die in Git dokumentierten DDL-/RPC-Definitionen, nicht eine unabhängige Live-Inventur aller Trigger.
+- Keine automatische Änderung an bestehenden Sperren, keine Neuberechnung und keine Löschungen im Restore.
+
+### Ergebnis
+`training_behavior_events` bleibt blockiert und ist als Hochrisiko-/Verbundtabelle klassifiziert. Die dokumentierte RPC-Geschäftslogik kann beim Anlegen/Korrigieren von Ereignissen Sperren erzeugen, aufheben, wiederherstellen und neu zuordnen. Ein späterer Restore benötigt daher einen separaten Importvertrag für den gesamten Disziplin-Verbund. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
