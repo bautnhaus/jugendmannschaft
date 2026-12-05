@@ -154,3 +154,24 @@ Die read-only Constraint-Prüfung der bereits in DEV vorhandenen Receipt-Tabelle
 **Teststatus:** Der statische Test prüft die Normalisierung. CI Run #113 ist erfolgreich; DEV-Web-Deploy Run #2084 erfolgreich. Diese Nachweise belegen keine SQL-Syntax oder RPC-Laufzeit.
 
 **Ausführung:** Die Receipt-RPC-Migration ist weiterhin **nicht ausgeführt**. Es wurden keine Funktionen angelegt, keine Daten geschrieben und keine Edge Function deployed. PROD unverändert.
+
+
+## 14. DEV-Ausführung Receipt-Issue-RPC V1 (05.12.2026)
+
+Die Migration 20261205045216_ap_br02_restore_receipt_issue_rpc_v1 wurde nach gesonderter Nutzerfreigabe erfolgreich in Supabase DEV ausgeführt.
+
+### Postflight
+- Private Funktion und öffentlicher Wrapper vorhanden.
+- Beide SECURITY DEFINER, Owner postgres, search_path pg_catalog, public, ap_br02_private, auth.
+- Private Funktion ACL: nur postgres EXECUTE.
+- Öffentlicher Wrapper ACL: postgres und authenticated EXECUTE; PUBLIC, anon und service_role nicht berechtigt.
+- restore_receipts und restore_attempts: RLS + FORCE RLS aktiv, jeweils 0 Zeilen.
+- Kommentar zu selected_club_id stimmt mit kanonischem Team-Club-Anker überein.
+
+### Abgrenzung
+- Keine Receipt-Ausgabe durch Tests.
+- Keine Fachdatenänderung.
+- Kein Apply/Restore.
+- PROD unverändert.
+- Authentifizierte Teamadmin-/Vereinsadmin-Positiv-/Negativtests und Receipt-Reuse/TTL-Tests stehen noch aus.
+- Rollback-Datei ist versioniert, nicht ausgeführt.
