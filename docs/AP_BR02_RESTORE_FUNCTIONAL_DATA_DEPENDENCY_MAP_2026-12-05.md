@@ -487,3 +487,57 @@ Zusätzlich fehlen die vier Audit-Tabellen aktuell in `TEAM_TABLES` und `CATEGOR
 - [ ] Erst danach Audit-Tabellen in Restore-Planung aufnehmen; keine pauschale Freigabe aller Discipline-Tabellen.
 
 **Sicherheitsstatus:** Keine Datenbankänderungen, keine SQL-Writes, keine Änderungen am Exporter oder Restore-Code, kein Deploy, kein Apply/Restore. DEV und PROD unverändert.
+
+
+## 14. Export-Erweiterung – Implementierungsstand auf develop (05.12.2026)
+
+### 14.1 Umgesetzte Änderungen
+
+In `supabase/functions/create-backup-package/index.ts` wurde auf `develop` vorbereitet/implementiert:
+- Kategorie `audit_history` in der erlaubten Kategorienliste und Kategoriezuordnung ergänzt.
+- Alle vier Audit-Tabellen mit expliziten Select-Feldlisten aufgenommen.
+- `training_trainers.created_at` und `matchday_trainers.created_at` in den Selects ergänzt.
+- Parent-IDs werden ausschließlich über die autorisierten Team-IDs geladen.
+- Audit-Daten werden pro Parent-Fremdschlüssel in Batches zu höchstens 200 IDs und je 500 Zeilen gelesen.
+- Stabile Reihenfolge nach `changed_at`, danach `id`.
+- Deduplizierung der `training_suspension_audit`-Zeilen, die sowohl über `suspension_id` als auch `exception_id` gefunden werden können.
+- Beide gültigen Pfade werden berücksichtigt; Ausnahme-only-Zeilen mit NULL `suspension_id` bleiben enthalten.
+- Scope-Validierung schlägt geschlossen fehl, wenn eine Parent-Referenz nicht zum autorisierten Team-Scope gehört.
+- Snapshot-Version wurde zunächst auf 17 gesetzt, weil der Snapshot-Vertrag um eine zusätzliche Datenkategorie erweitert wurde.
+
+Neue pure Hilfsfunktionen und Tests:
+- `supabase/functions/create-backup-package/audit-export-contract.ts`
+- `supabase/functions/create-backup-package/audit-export-contract_test.ts`
+
+CI:
+- Neuer Workflow `.github/workflows/ap-br02-backup-export-check.yml`.
+- Run `47530797053` (Commit `b3e200942a473e64d4f6af1c31ca924c45180ff1`) erfolgreich: Deno-Typecheck und pure Audit-Scope-Tests bestanden.
+- Ein anfänglicher Typecheck-Fehler wurde korrigiert; der nachfolgende Run ist erfolgreich.
+- Deploy-DEV-Workflow `47530797099` lief erfolgreich, deployt jedoch nur die statische Web-App ins separate DEV-GitHub-Pages-Repository. Die Supabase Edge Function wurde dadurch **nicht** deployed.
+
+### 14.2 Noch nicht freigegeben / Integrationsblocker
+
+Die Restore-Preview auf `develop` kennt weiterhin nur die bisherigen Kategorien und Snapshot-Version 16:
+- `CATEGORY_TABLES` in `supabase/functions/ap-br02-restore-preview/restore-planner.js` kennt `audit_history` noch nicht.
+- `PREVIEW_SELECTS` und `PREVIEW_PARENT_REFS` enthalten die vier Audit-Tabellen noch nicht.
+- Die Preview-Reihenfolge enthält sie noch nicht.
+- `ap-br02-restore-preview/index.ts` übergibt aktuell `p_snapshot_version: 16`.
+- Der Row-Plan blockiert alle Nicht-Core-Tabellen derzeit pauschal. Audit-Zeilen würden daher nicht wiederhergestellt, selbst wenn die Preview sie lesen könnte.
+- Receipt Eligibility akzeptiert keine unerwartet geblockten Zeilen; die bekannte Ausschlusslogik muss explizit und getrennt von tatsächlicher Preview-Vollständigkeit modelliert werden.
+
+**Folgerung:** Die Exportänderung ist noch nicht Ende-zu-Ende kompatibel. Ein Backup mit `audit_history` darf noch nicht praktisch erzeugt oder als vollständig wiederherstellbar dargestellt werden. Export- und Preview-Vertrag müssen gemeinsam versioniert und getestet werden. Der Snapshot-Version-Bump auf 17 ist vor Deploy mit dem Preview-/Receipt-Vertrag abzustimmen.
+
+### 14.3 Status und Sicherheitsgrenze
+
+- [x] Exporter-Erweiterung auf `develop` implementiert.
+- [x] Pure Scope-Tests hinzugefügt.
+- [x] Deno-Typecheck bestanden.
+- [x] CI-Testlauf erfolgreich.
+- [ ] Preview-Kategorie, SELECT-Allowlist, Parent-Closure und Preview-Reihenfolge ergänzen.
+- [ ] Row-Plan für Audit-Historie als explizite, weiterhin nicht ausführbare Plan-Klasse abbilden.
+- [ ] Receipt-Fingerprint und Eligibility mit bekannten Ausschlüssen koordinieren.
+- [ ] Export-UI um Auswahl bzw. verpflichtende Einbeziehung der Audit-Historie ergänzen.
+- [ ] Ende-zu-Ende-Test: Team-/Vereinsbackup, Team-Scope, Ausnahme-only-Auditzeilen, >500 Audit-Zeilen, vollständige Paket-/Preview-Übereinstimmung.
+- [ ] Erst nach separater Freigabe Edge Function in DEV deployen und praktisch testen.
+
+**Keine** Backup-Anfrage wurde ausgeführt; keine neue ZIP-Datei erstellt; keine Audit-Daten wurden geschrieben oder verändert. Keine Supabase-Edge-Function wurde deployed. Kein Apply/Restore. PROD unverändert.
