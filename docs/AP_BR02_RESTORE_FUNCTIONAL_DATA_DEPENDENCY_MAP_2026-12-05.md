@@ -304,3 +304,54 @@ Noch nicht bewiesen:
 7. Die Restore-Vorschau muss fehlende Kategorien und fehlende Audit-Bereiche sichtbar ausweisen.
 
 **Status:** Statische Quellcodeprüfung auf `develop`; keine Funktion ausgeführt, keine DEV-/PROD-Datenbank gelesen oder verändert, kein Edge-Function-Deploy.
+
+
+## 11. Schema- und Exportabgleich – fachliche Tabellenabdeckung (05.12.2026)
+
+### 11.1 Ergebnis der Gegenüberstellung
+
+Die vorhandene read-only DEV-Schema-Inventur vom 21.11.2026 in `docs/AP_BR02_BACKUP_EXPORT_INVENTORY_REVIEW_2026-11-21.md` klassifiziert 25 fachliche Teamdaten-Tabellen. Diese 25 Tabellen stimmen mit den 25 Einträgen des aktuellen `TEAM_TABLES`-/`CATEGORY_TABLES`-Exportvertrags in `supabase/functions/create-backup-package/index.ts` überein.
+
+**Damit ist im statischen Abgleich keine vollständige fachliche Teamdaten-Tabelle aus dem bisherigen 25-Tabellen-Katalog im Exportvertrag ausgelassen.** Insbesondere sind die Quelldaten für Trainingsanwesenheit, tatsächliche Spieltagseinsätze, Nominierungen, Verhaltensereignisse, Sperren, Ausnahmen, Reset-Vorgänge und Empfehlungshistorie als Exporttabellen vorgesehen.
+
+Das ist eine Aussage über den Tabellenkatalog und die Code-Konfiguration, nicht über einen aktuell erfolgreich ausgeführten Live-Export. Es ist auch keine Aussage, dass jede Kategorie in jedem einzelnen Paket ausgewählt wird.
+
+### 11.2 Nicht Bestandteil der 25 fachlichen Tabellen
+
+Die bisherige DEV-Schema-Inventur unterscheidet zusätzlich:
+- technische Audit-Tabellen: `training_behavior_event_audit`, `training_suspension_audit`, `matchday_early_suspension_reset_audit`, `matchday_nomination_reminder_audit`;
+- Clubdaten/-konfiguration: `clubs`, `club_suspension_settings`;
+- Identitäts-, Mitgliedschafts- und Berechtigungsdaten: `profiles`, `club_members`, `club_member_roles`, `global_user_roles`, `team_members`, `team_member_roles`, `team_role_change_log`, `user_club_context`, `user_team_context`.
+
+Die Identitäts-/Rollen-/Kontexttabellen dürfen nicht als normale Team-Backup-Nutzdaten importiert werden. Clubdaten und Clubkonfiguration gehören nur in einen ausdrücklich gewählten und separat autorisierten Club-Backup-Scope.
+
+### 11.3 Fachliche Historie versus technische Audit-Historie
+
+Für die zukünftige Berechnung von Statistiken und Empfehlungen sind die fachlichen Ereignis- und Zustandstabellen entscheidend. Diese sind im 25-Tabellen-Katalog enthalten. Die technischen Audit-Tabellen sind davon zu unterscheiden:
+- Sie sind nicht die primäre Quelle für die aktuelle Trainingsanwesenheits-, Einsatz- oder Empfehlungsauswertung.
+- Sie dokumentieren, wer wann welchen fachlichen Zustand angelegt oder geändert hat.
+- Ihr Fehlen verhindert nicht automatisch die Berechnung der aktuellen Statistiken aus den fachlichen Tabellen.
+- Ihr Fehlen bedeutet aber, dass die vollständige Änderungs- und Entstehungshistorie nicht wiederhergestellt werden kann.
+
+Da die verbindliche Anforderung eine langfristig vollständige historische Datenbasis und nachvollziehbare Backups verlangt, muss die Audit-Frage als eigener Backup-Bereich entschieden werden. Die Tabellen dürfen weder stillschweigend als „unwichtig“ verworfen noch ohne Konzept in einen Restore geschrieben werden. Insbesondere Append-only-Schutz, Actor-Referenzen und Datenschutz müssen berücksichtigt werden.
+
+### 11.4 Noch offene Vollständigkeitsrisiken trotz vollständigem Tabellenkatalog
+
+1. **Kategorieauswahl:** Die Exportfunktion erstellt nur die vom Benutzer ausdrücklich ausgewählten Kategorien. Ein Paket mit Teilkategorien ist ein Teilbackup, kein vollständiges Mannschaftsbackup.
+2. **Feldvollständigkeit:** Die Inventur vom 21.11. dokumentiert konkrete fehlende Select-Felder (u. a. `trainings.season_id/created_at/updated_at`, `matchdays.season_id/created_at/updated_at`, `matchday_attendance.updated_at`, `training_responses.created_at`, Trainerzuordnungs-`created_at`, `positions.created_at`). Diese Abweichungen sind gegen den aktuellen Exportcode weiterhin zu korrigieren oder ausdrücklich zu begründen.
+3. **Live-Schema:** Der Schema-Katalog stammt aus der read-only DEV-Prüfung vom 21.11.2026. Vor Freigabe ist er erneut gegen das aktuelle DEV-`information_schema` abzugleichen.
+4. **Große Datenmengen:** Pagination ist im Code vorhanden, aber die vollständige Verarbeitung sehr großer historischer Tabellen wurde noch nicht praktisch nachgewiesen.
+5. **Konsistenz:** Es fehlt ein transaktionskonsistenter Snapshot über alle Tabellen hinweg.
+6. **Integritätsnachweis:** Das Manifest enthält noch keine unabhängigen Zeilenzahlen und Prüfsummen pro Tabelle.
+
+### 11.5 Status
+
+- [x] Statischer Vergleich des bisherigen 25-Tabellen-DEV-Inventars mit dem Exportvertrag.
+- [x] Vier technische Audit-Tabellen als außerhalb des fachlichen 25-Tabellen-Katalogs liegend identifiziert.
+- [x] Identitäts-/Rollen-/Kontextdaten von fachlichen Teamdaten getrennt.
+- [ ] Aktuellen DEV-Schema-Katalog erneut read-only verifizieren.
+- [ ] Feldlisten aller 25 Tabellen gegen das aktuelle Schema abgleichen und fehlende Felder dokumentieren.
+- [ ] Vollständigkeitsregeln für Kategorien und Audit-Historien festlegen.
+- [ ] Pagination, Konsistenz und Prüfsummen praktisch testen.
+
+**Zwischenfazit:** Der aktuelle Code sieht alle 25 bisher inventarisierten fachlichen Teamdaten-Tabellen vor. Die offenen Probleme sind nicht ein fehlender kompletter Trainings- oder Spieltagsbereich, sondern die nicht exportierten technischen Audit-Historien, einzelne fehlende Felder, optionale Teilkategorien und noch nicht praktisch nachgewiesene Vollständigkeit des gesamten Snapshots. Die aktuelle DEV-Datenbank wurde in diesem Arbeitsschritt nicht live abgefragt.
