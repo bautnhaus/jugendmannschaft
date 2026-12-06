@@ -1502,3 +1502,36 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 Die aktuelle DEV-Vereinsvorgabe für TuS Hoberge umfasst alle drei unterstützten Spielarten. Sie gilt als Fallback für Teams ohne eigenen Override und beeinflusst deren Sperrenzuordnung. `club_suspension_settings` bleibt außerhalb des Team-Restore-Scopes; Team-Restore darf diese Konfiguration nicht verändern. Keine Datenänderung, kein Apply/Restore, kein Storage-Schreibzugriff, kein PROD.
+
+
+## RS05.55 – Audit-Historie automatisch an Disziplin-Backup koppeln (06.12.2026)
+
+**Status: Implementierung auf develop committed; automatisierte Vertragsprüfungen und DEV-Paketabnahme sind noch offen. Kein SQL, keine DEV-Datenänderung, kein Restore/Apply und kein PROD-Deploy.**
+
+### Ausgangsbefund
+- Die Backup-UI übermittelte bei Auswahl von `discipline_history` ausschließlich diese Kategorie; `audit_history` wurde nicht mitgesendet.
+- Der Exporter und der Restore-Preflight kannten die vier Audit-Tabellen bereits. Deshalb fehlten sie trotz bestehender Exportlogik in den Snapshot-v17-Paketen.
+- Die lokale Paketprüfung listete Audit-Tabellen nicht in der Kategorie-/Tabellenübersicht.
+
+### Umsetzung auf develop
+- `normalizeBackupCategories` ergänzt `audit_history` automatisch, wenn `discipline_history` gewählt wurde.
+- Der Exporter nutzt die normalisierten Kategorien für Snapshot und Manifest.
+- Zwei reine Vertrags-Tests prüfen die automatische Ergänzung und dass Audit-Historie ohne Disziplinbereich nicht versehentlich ergänzt wird.
+- Die Backup-UI kennzeichnet, dass Disziplin-Backups die Änderungshistorie einschließen.
+- Die lokale Paketprüfung kennt die vier Audit-Tabellen, deren Bezeichnungen und die Kategorie `audit_history`; die Datensatzanzahlen werden damit separat dargestellt.
+- Die Audit-Tabellen bleiben im Restore-Plan insert-only/gesperrt. Die Änderung erweitert ausschließlich Backup und Paketprüfung, nicht den Restore-Writer.
+
+### Geänderte Dateien / Commits
+- `supabase/functions/create-backup-package/audit-export-contract.ts` – Commit `50d2257`
+- `supabase/functions/create-backup-package/audit-export-contract_test.ts` – Commit `bd12847`
+- `supabase/functions/create-backup-package/index.ts` – Commit `d9aeecc`
+- `index.html` – Commit `a5c3fe3`
+
+### Noch offene Abnahme
+1. GitHub Actions: Exporter-Typecheck und Audit-Export-Vertragstests müssen PASS sein.
+2. DEV-Deployment der Edge Function und der UI über den vorgesehenen DEV-Workflow; kein PROD-Deploy.
+3. Neues DEV-Teambackup erstellen und prüfen, dass Manifest und Snapshot `audit_history` sowie alle vier Audit-Tabellen enthalten.
+4. Erwartete Tabellenzahl bei vollständigem bisherigen Umfang: 29 statt 25; tatsächliche Zahl und Audit-Zeilen werden aus dem Paket ermittelt.
+5. Read-only Restore-Preview kontrollieren: Audit-Zeilen bleiben BLOCKED; keine Schreiboperationen und keine Löschungen.
+
+**Keine Freigabe für Apply/Restore, Audit-Schreiboperationen oder PROD.**
