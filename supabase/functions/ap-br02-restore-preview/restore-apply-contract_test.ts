@@ -101,7 +101,7 @@ Deno.test("Apply plan accepts only explicit non-core exclusions and never counts
     status: "blocked",
     counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 1, review: 0 },
     rows: [{
-      table: "attendance", operation: "blocked", status: "blocked",
+      table: "attendance", identity: null, operation: "blocked", status: "blocked",
       reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE",
     }],
   });
