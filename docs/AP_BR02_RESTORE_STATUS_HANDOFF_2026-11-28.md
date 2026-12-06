@@ -1593,3 +1593,37 @@ Der Nutzer führte die entschlüsselte Paketprüfung und anschließende Restore-
 **RS05.58 Status: PASS – Code, CI, DEV-Webdeploy, aktive Edge Function und reale Browser-/Paketprüfung.**
 
 **Sicherheitsgrenze:** Keine Apply-/Restore-Ausführung, keine Datenbank-/Storage-Schreiboperation, keine SQL-/Schemaänderung und kein PROD-Deployment. Receipt-Ausstellung ist keine Apply-Freigabe.
+
+
+## RS06 – Restore Apply V1: Plan-Validierung (06.12.2026)
+
+**Status: erster technischer Apply-Baustein implementiert; CI und DEV-Webdeploy PASS. Noch keine Datenbankmigration, keine Apply-RPC/Edge-Function-Ausführung, kein Restore und kein PROD.**
+
+### Umsetzung auf develop
+- Neues reines Modul `supabase/functions/ap-br02-restore-preview/restore-apply-contract.ts`.
+- Validiert den kanonischen Row-Plan gegen die sechs Restore-V1-Kerntabellen: `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`.
+- Prüft Zielteam-Bindung, Zeilenidentitäten, eindeutige Operationen, Zählerkonsistenz, Statuskonsistenz und die explizite Bestätigung jeder INSERT-/UPDATE-Zeile.
+- INSERT-Payloads sind auf die tabellenspezifischen Felder begrenzt; `team_id` und `id` müssen exakt zum Ziel-/Zeilenkontext passen.
+- UPDATE ist nur für die bestehende Newer-wins-Allowlist zulässig. Geschützte Felder, unbekannte Felder und nicht erlaubte Tabellenoperationen werden abgelehnt.
+- Konflikte mit `KEEP_CURRENT_SKIP_BACKUP` werden als Skip/KEEP behandelt und erzeugen keine Writes.
+- Bekannte Nicht-Core-Tabellen werden ausschließlich als explizite BLOCKED-Ausschlüsse akzeptiert. BLOCKED-Core-Zeilen verhindern Apply.
+- Löschungen bleiben kategorisch ausgeschlossen; das Modul führt selbst keinerlei Datenbankzugriffe oder Writes aus.
+- Tests in `restore-apply-contract_test.ts`; der bestehende Workflow `.github/workflows/ap-br02-preview-handler-check.yml` führt sie aus.
+
+### Korrekturen aus CI
+- Die ersten CI-Läufe #164–#170 deckten nacheinander TypeScript-Typfehler und Abweichungen zwischen Test-Fixtures und dem kanonischen Row-Plan-Format auf.
+- Die Implementierung wurde daraufhin an die tatsächlichen Planner-Statuswerte (`manual_review`), Konfliktauflösung (`KEEP_CURRENT_SKIP_BACKUP`) und Nicht-Core-Blockzeilen (ohne Zeilenidentität) angepasst.
+- Finaler AP-BR02 Preview Handler Check Run #171 auf Commit `462f2abd10de5c064de8f39ee7ea1178db19a63f`: **SUCCESS**. Der Apply-Vertragstest enthält 7 erfolgreiche Fälle; alle übrigen Workflow-Schritte einschließlich Handler-Typecheck und bestehender Receipt-Migration-Contract-Tests ebenfalls PASS.
+- DEV-Webdeploy Run #2201 auf demselben Commit: **SUCCESS**. Das ist ausschließlich der Web-App-Deploy; keine Supabase-DB-Migration und kein Apply-Deploy.
+
+### SQL-Änderungsprotokoll RS06
+- In diesem RS06-Schritt wurde **keine SQL-Datei erstellt oder geändert**.
+- Es wurde keine SQL-Anweisung mit Schreibwirkung ausgeführt; Supabase DEV wurde nur im Rahmen früherer Read-only-Prüfungen betrachtet.
+- Vor der ersten SQL-Änderung wird eine versionierte Migration in `supabase/migrations/` erstellt und im Handover mit Zweck, DDL/RPC-Änderungen, betroffenen Objekten, Sicherheits-/Rollback-Konzept, Tests, Commit und Ausführungsstatus dokumentiert.
+- Eine passende Rollback-Datei und ein statischer Migration-Contract-Test werden mitgeführt, soweit die Änderung reversibel ist.
+- Migrationen werden ausschließlich nach separater ausdrücklicher Freigabe in Supabase DEV ausgeführt. PROD bleibt bis zu einer weiteren separaten Freigabe unangetastet.
+
+### Nächster konkreter Schritt
+Die transaktionale PostgreSQL-Apply-RPC vorbereiten. Dafür werden Receipt-Verbrauch/Idempotenz, Auth-/Team-Scope, serverseitig erneute Plan-/Fingerprint-Prüfung, Tabellen-/Feld-Allowlist, stale-target-Schutz, Eltern-Kind-Reihenfolge, vollständiger Rollback und Ergebnisprotokoll in einem Transaktionsentwurf umgesetzt. Vor einer Migration-Ausführung wird die vollständige SQL-Änderung einschließlich Rollback und Dokumentation separat zur Freigabe vorgelegt.
+
+**Sicherheitsgrenze:** Der Apply-Vertrag ist noch kein ausführbarer Restore. Keine DB-/Storage-Writes, keine Restore-Ausführung, kein PROD.
