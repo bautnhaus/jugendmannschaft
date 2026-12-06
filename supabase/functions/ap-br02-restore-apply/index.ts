@@ -3,7 +3,6 @@
 // package, requires the same issued receipt, then invokes the service-role-only
 // atomic SQL RPC. No Storage writes; database-only six-table scope.
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { authorizePreviewTeam } from "../ap-br02-restore-preview/restore-preview-auth.ts";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
 const MAX_BODY = 32 * 1024 * 1024;
