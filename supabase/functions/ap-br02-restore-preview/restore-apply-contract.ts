@@ -94,7 +94,6 @@ export function validateRestoreApplyPlan({
       requiredConfirmations.add(key);
       if (!exactKeys(row.insertData, ["team_id", ...INSERT_FIELDS[table]])) return fail("INSERT_FIELD_NOT_ALLOWED");
       if (row.insertData.team_id !== targetTeamId || row.insertData.id !== identity.id) return fail("INSERT_SCOPE_OR_ID_MISMATCH");
-      if (Object.keys(row.insertData).length !== INSERT_FIELDS[table].length + 1) return fail("INSERT_REQUIRED_FIELD_MISSING");
       operations.push({ table, id: identity.id, operation: "insert", data: row.insertData, reason });
       continue;
     }
