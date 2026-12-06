@@ -4320,6 +4320,21 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
                 table.appendChild(details);
               }
             }
+            const receiptNotice=document.createElement('p');
+            receiptNotice.className='backupVerifyDetails';
+            if(preview.receipt&&preview.receipt.preview_id){
+              receiptNotice.textContent='Prüfnachweis erstellt: '+preview.receipt.preview_id+
+                (preview.receipt.expires_at?' · gültig bis '+new Date(preview.receipt.expires_at).toLocaleString('de-DE'):'')+
+                ' · gebunden an die ausgewählte Mannschaft. Noch keine Änderungen ausgeführt.';
+            }else{
+              receiptNotice.textContent='Kein Restore-Prüfnachweis erstellt ('+(preview.receipt_error||'Grund nicht übermittelt')+'). Die Vorschau bleibt unverbindlich; es kann kein Apply gestartet werden.';
+            }
+            table.appendChild(receiptNotice);
+            if(preview.assets_gate==='excluded_db_only_restore'){
+              const assetsNotice=document.createElement('p');
+              assetsNotice.textContent='Wichtig: DB-only-Restore. Dateien und Bilder sind zwar im Backup enthalten, werden in Restore V1 ausdrücklich nicht wiederhergestellt und nicht verändert.';
+              table.appendChild(assetsNotice);
+            }
             const safety=document.createElement('p');
             safety.textContent='Sicherheitsregel: Es werden keine Datensätze gelöscht. Diese Vorschau führt keine Änderungen aus.';
             table.appendChild(safety);
