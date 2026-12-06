@@ -70,7 +70,7 @@ Relevante Constraints:
 7. **Reihenfolge und Constraints.** Eltern vor Kindern: mindestens Positions/Players/Seasons/Training Series vor Trainings/Matchdays, mit expliziter Prüfung der FK-Ziele. Trigger und Constraints bleiben aktiv; Triggerwirkungen müssen vor einer Freigabe je Tabelle berücksichtigt werden.
 8. **Atomare Ergebnisprotokollierung.** Erfolgsdatensatz in `restore_attempts` und Receipt-Konsum müssen Teil derselben Transaktion wie alle Inserts/Updates sein. Jeder Fehler rollt Daten, Receipt-Status und Attempt vollständig zurück.
 
-## 4. Migrationshistorie / Quellenlücke
+## 4. Migrationshistorie / Quellenlücke (ursprünglicher Befund, durch Abschnitt 7 korrigiert)
 
 Die DEV-Migrationshistorie enthält:
 - `20261204145315_ap_br02_restore_receipt_attempt_foundation_dev`
@@ -91,3 +91,43 @@ Die beiden späteren SQL-Dateien sind in `develop` unter den erwarteten Zeitstem
 ## 6. Nächster Schritt
 
 Foundation-Migrationsquelle wiederherstellen bzw. vollständig rekonstruieren; danach den Apply-RPC-Entwurf gegen das tatsächliche Receipt-/Attempt-Schema, Rechte und die sechs Tabellenconstraints validieren. Erst anschließend die komplette SQL-Migration samt Rollback und Änderungsprotokoll zur Freigabe vorlegen.
+
+
+## 7. Abgleich abgeschlossen – Foundation-Quelle wiedergefunden (06.12.2026)
+
+**Korrektur zum Abschnitt 4: Die zuvor angenommene Quellenlücke besteht nicht.** Die Datei war vorhanden, wurde zunächst nur unter dem falschen Dateinamen gesucht.
+
+### Maßgebliche Foundation-Quelle
+- SQL: `supabase/migrations/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql`
+- Git-Blob-SHA: `649170c3ef600b802977315949dd71bf77bfcc20`
+- Guarded Rollback: `supabase/rollback/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev_rollback.sql`
+- Rollback-Blob-SHA: `9dc17258ce47ab118d723ad2040a20bcc5e3bbc8`
+- Begleitdokumentation: `docs/AP_BR02_RECEIPT_ATTEMPT_FOUNDATION_DEV_2026-12-04.md`
+- Detailliertes Foundation-Paket bestätigt die tatsächliche DEV-Ausführung und den Postflight.
+
+### Dateiname vs. Supabase-Ledger
+| Stufe | Datei-/Ledger-Version | Status |
+|---|---|---|
+| Foundation | Dateiname `20261204063000`; Ledger `20261204145315` | In DEV registriert |
+| Receipt Issue RPC | Dateiname `20261204160000`; Ledger `20261205045216` | In DEV registriert |
+| Snapshot v17 | Dateiname `20261205182000`; Ledger `20261205172416` | In DEV registriert |
+
+Die Ledger-Abfrage bestätigt den Foundation-Eintrag `20261204145315 / ap_br02_restore_receipt_attempt_foundation_dev`. Der Dateiname ist daher **nicht** als Ledger-Version zu behandeln. Die vorhandene Release-Dokumentation erklärt die abweichenden Versionswerte. Es wird keine Migration umbenannt oder erneut ausgeführt.
+
+### Schema-Abgleich Foundation gegen Live-DEV
+- `restore_receipts`: alle 16 Spalten, Datentypen, Nullability und Defaults stimmen mit der Foundation-DDL überein.
+- `restore_attempts`: alle 17 Spalten, Datentypen, Nullability und Defaults stimmen mit der Foundation-DDL überein.
+- Primärschlüssel, FK-Bindungen, zusammengesetzter Receipt-/Attempt-FK, CHECK-Constraints und Unique-Constraints entsprechen der Foundation-DDL.
+- Die drei Foundation-Indizes auf Receipts sowie zwei Indizes auf Attempts sind vorhanden.
+- RLS und FORCE RLS sind auf beiden Tabellen aktiv; keine Policies vorhanden.
+- Tabellen-Owner ist `postgres`. Die frühere Postflight-Dokumentation hält zusätzlich fest, dass API-Rollen weder Schema-USAGE noch Tabellenrechte besitzen.
+- Live-Snapshot-v17-Constraint `snapshot_version = 17` entspricht der nachfolgenden v17-Migration, nicht dem initialen Foundation-Stand 16. Der Übergang ist beabsichtigt und durch die Folge-DDL belegt.
+
+### SQL-Quellen- und Ledger-Status
+- Die Foundation-DDL ist als maßgebliche SQL-Quelle vorhanden; keine Rekonstruktion erforderlich.
+- Die SQL-Datei enthält im Kopf einen historischen Statuskommentar „NICHT auf DEV ... ausgeführt“, der inzwischen durch die spätere Ausführungsdokumentation überholt ist. Die Datei selbst wird nicht nachträglich verändert, um die ursprüngliche ausgeführte Quelle nicht zu verfälschen. Der aktuelle Ausführungsstatus ist durch Ledger und Postflight belegt.
+- Die Receipt-Issue-RPC und Snapshot-v17-Migration sind ebenfalls als Dateien vorhanden und entsprechen den registrierten Folgeversionen.
+- Keine SQL-Datei wurde im Rahmen dieses Abgleichs geändert.
+- Alle Live-Abfragen waren SELECT/Metadatenabfragen. Keine DDL-/DML-/RPC-Write-Operation, kein Restore/Apply, kein PROD.
+
+**Ergebnis: Foundation-Abgleich PASS.** Die Datenbankgrundlage ist vollständig nachvollziehbar und kann als Basis für den RS06-Apply-Entwurf verwendet werden.
