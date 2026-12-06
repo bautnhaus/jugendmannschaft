@@ -4,7 +4,7 @@ import { authorizePreviewTeam } from "./restore-preview-auth.ts";
 import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
 import { buildRestoreRowPlan } from "./restore-row-plan.js";
-import { canIssuePreviewReceipt, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
+import { canIssuePreviewReceipt, collectRestoreV1ActorIds, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
@@ -202,10 +202,7 @@ Deno.serve(async (req: Request) => {
     // Avoid querying profiles for arbitrary IDs supplied by the untrusted backup:
     // this could expose a profile-existence oracle. Actor FK resolution is a
     // separate validation gate; the preview never silently remaps actors.
-    const actorIds = new Set<string>();
-    for (const table of selectedTables.filter(table => RESTORE_V1_WRITE_TABLES.has(table))) for (const row of snapshotData[table] || []) {
-      for (const field of ACTOR_FIELDS) if (row[field] && UUID.test(String(row[field]))) actorIds.add(String(row[field]));
-    }
+    const actorIds = collectRestoreV1ActorIds(snapshotData, selectedTables, RESTORE_V1_WRITE_TABLES);
     const actorGate = actorIds.size ? "manual_review_required_no_user_lookup" : "not_applicable";
 
     stage = "plan_build";
