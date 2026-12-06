@@ -1,23 +1,54 @@
 # AP-BR02 – RS05.56 Audit-Sicherheitsregression (06.12.2026)
 
 - Branch: `develop`
-- CI-Commit: `6e90e1db93ab59ef94ec8d2c3a56dcf42abc4cec`
+- Test-Commit: `6e90e1db93ab59ef94ec8d2c3a56dcf42abc4cec`
+- Dokumentations-Commit (CI-Nachweis): `e5fd4c888d440928205fd16e0326f9bbd0f008f4`
 - CI: [AP-BR02 Preview Handler Check – Run 47664180487](https://github.com/bautnhaus/jugendmannschaft/actions/runs/47664180487) – **SUCCESS**
 - PROD: unverändert
 - Supabase DEV-Daten: unverändert
 - Kein Restore/Apply, keine SQL-/Schemaänderung, keine Storage-Schreiboperation.
 
-## Ausgangslage
+## Ausgangslage und DEV-Paketabnahme
 
-Die DEV-Paketabnahme vom 06.12.2026 bestätigte ein entschlüsseltes und lokal geprüftes Backup mit 29 Datentabellen, 5 Assets (465,7 KB) und 107 Audit-Datensätzen über die vier Audit-Tabellen. Die read-only Restore-Vorschau ergab 73 KEEP und 711 BLOCKED, ohne Konflikte, manuelle Prüfpositionen oder Löschungen.
+Der Nutzer bestätigte am 06.12.2026 erneut die erfolgreiche Entschlüsselung und AP-BR02-Paketprüfung:
+- 29 Datentabellen
+- 5 Assets mit insgesamt 465,7 KB
+- 107 Datensätze in den vier Audit-Tabellen
+- Schema, ausgewählte Tabellen, Datensatz-IDs, interne Referenzen, ZIP-Einträge, Asset-Manifest und tatsächliche Asset-Bytegrößen geprüft.
+
+Die anschließende read-only Restore-Vorschau war vollständig:
+- 0 Ergänzen
+- 0 Aktualisieren
+- 73 Beibehalten
+- 711 Blockiert
+- 0 Konflikte
+- 0 manuell zu prüfen
+- 0 Löschungen vorgesehen.
+
+Die 73 KEEP verteilen sich auf die sechs Core-V1-Tabellen: positions (4), players (25), training_series (8), trainings (21), matchdays (14), seasons (1).
+
+## Audit-Tabellen – Browsernachweis
+
+Alle vier Audit-Tabellen wurden in der Nutzer-Vorschau vollständig als BLOCKED ausgewiesen:
+
+| Tabelle | Backup-Zeilen | Ergebnis |
+|---|---:|---|
+| `training_behavior_event_audit` | 32 | BLOCKED |
+| `training_suspension_audit` | 45 | BLOCKED |
+| `matchday_early_suspension_reset_audit` | 16 | BLOCKED |
+| `matchday_nomination_reminder_audit` | 14 | BLOCKED |
+| **Gesamt** | **107** | **BLOCKED** |
+
+Die Vorschau zeigte ausdrücklich: „Vorschau vollständig – keine Änderungen ausgeführt“ und „Löschungen vorgesehen: 0“. Der Nutzer bestätigte, dass nichts wiederhergestellt wurde.
+
+Hinweis zur Messbarkeit: Die vom Nutzer übermittelte Browserausgabe enthält kein separates technisches Feld `write_count`. Der Wert `write_count = 0` ist durch die automatisierten Contract-Tests abgesichert; im Browser-Praxistest sind read-only Status, null Änderungen und null Löschungen sichtbar bestätigt. Diese Nachweise werden nicht miteinander verwechselt.
 
 ## Automatisierte Regression
 
 Erweitert wurde ausschließlich:
-
 `supabase/functions/ap-br02-restore-preview/restore-audit-preview-contract_test.ts`
 
-Commit: `6e90e1d`.
+Test-Commit: `6e90e1d`.
 
 Zusätzliche Prüfungen:
 1. Fremde Parent-Ancestry wird für jede der vier Audit-Tabellen abgewiesen.
@@ -30,19 +61,14 @@ Der bereits bestehende Test zur Ausnahme-only-Verknüpfung von `training_suspens
 
 ## CI-Nachweis
 
-Der Workflow führte Typecheck sowie die bestehenden Planner-, Execution-Contract-, Season-Guard-, Auth-, Audit-Scope-, Receipt- und statischen Migrationstests aus. Alle Schritte waren erfolgreich. Der neue Audit-Scope-Test lief ebenfalls mit SUCCESS.
+GitHub Actions Workflow [Run 47664180487](https://github.com/bautnhaus/jugendmannschaft/actions/runs/47664180487) auf Commit `6e90e1d`: **SUCCESS**. Typecheck sowie Planner-, Execution-Contract-, Season-Guard-, Auth-, Audit-Scope-, Receipt- und statische Migrationstests waren erfolgreich. Der neue Audit-Scope-Test lief ebenfalls erfolgreich.
 
-## Noch ausstehender DEV-Browsernachweis
+## Abnahme RS05.56
 
-Die automatisierten Tests sind keine zusätzliche Live-Browserausführung. Im DEV-Frontend ist deshalb mit dem bestehenden, unveränderten Testbackup noch einmal die Restore-Vorschau zu starten und zu kontrollieren:
+**Status: PASS – automatisierte Sicherheitsregression und read-only DEV-Browserprüfung bestanden.**
 
-- Vorschau bleibt read-only und zeigt `write_count = 0`.
-- `summary.deletes = 0`.
-- Die vier Audit-Tabellen werden vollständig als BLOCKED angezeigt.
-- Kein Apply/Restore wird gestartet; Ausführung bleibt deaktiviert.
-
-Nach Bestätigung dieses Browserlaufs kann RS05.56 als vollständig abgenommen dokumentiert werden.
+Die Audit-Historie ist im Backup enthalten und wird in der Restore-Vorschau vollständig erkannt, bleibt aber außerhalb des Core-V1-Writer-Scopes. Der Restore-Writer wurde nicht geändert oder aufgerufen. Es fand kein Apply/Restore statt.
 
 ## Sicherheitsgrenze
 
-Diese Stufe ergänzt nur synthetische Tests und Dokumentation. Es wurde kein Restore-Writer geändert oder aufgerufen, keine Datenbank-/Storage-Schreiboperation ausgeführt und kein PROD-Deployment vorgenommen.
+Diese Stufe ergänzt ausschließlich synthetische Tests und Dokumentation. Es wurde keine Datenbank-/Storage-Schreiboperation ausgeführt, keine SQL-/Schemaänderung vorgenommen und kein PROD-Deployment durchgeführt. Restore-Apply bleibt eine getrennte, gesondert freizugebende spätere Stufe.
