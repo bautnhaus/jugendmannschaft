@@ -54,6 +54,8 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-audit-preview-contract_test.ts
       - name: Test receipt eligibility boundaries (pure logic, no Supabase writes)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-receipt-eligibility_test.ts
+      - name: Test Restore Apply plan validation (pure contract, no writes)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-apply-contract_test.ts
       - name: Check receipt RPC migration contract (static SQL source only)
         run: deno test --allow-read=supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts
       - name: Check snapshot v17 receipt migration contract (static SQL source only)
