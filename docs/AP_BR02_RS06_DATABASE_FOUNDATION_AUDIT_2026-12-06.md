@@ -194,3 +194,35 @@ Ausschließlich SELECT-Abfragen auf `pg_trigger`, `pg_constraint`, `pg_class`, `
 
 ### Statusgrenze
 Dies ist weiterhin nur eine serverseitig abgeleitete Plan-/Vertragsabsicherung. Es gibt noch keine ausführbare Apply-RPC, keine Receipt-Verbrauchslogik im Apply, keine Apply-Edge-Function und keinen realen Restore. Kein SQL wurde geändert oder ausgeführt; kein PROD.
+
+
+## 10. RS06 – Atomarer Apply V1: Implementierungsstand auf develop (06.12.2026)
+
+### Angelegte Artefakte
+- Migration: `supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql`
+- Guarded Rollback: `supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql`
+- Apply Edge Function: `supabase/functions/ap-br02-restore-apply/index.ts`
+- Statischer SQL-Vertragstest: `supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts`
+- Preview-Receipt-Ausgabe nutzt V2-RPC und bindet den vollständigen serverseitig erzeugten Row-Plan sowie Package-/Preview-/Target-Fingerprints.
+- CI-Workflow erweitert um Apply-Typecheck und SQL-Vertragstest.
+
+### Sicherheitsmechanismen im Quellstand
+- Receipt-V2-Plan-Ausstellung ausschließlich über Service-Role-RPC; Actor-ID wird vom authentifizierten Preview-Handler abgeleitet und in der DB gegen aktuelle Team-/Vereins-/Superadmin-Kontexte geprüft.
+- Apply-RPC und Attempt-Lookup ausschließlich für service_role; keine direkte Ausführbarkeit für PUBLIC, anon oder authenticated.
+- Apply-Edge-Function authentifiziert Nutzer, prüft aktuelle Team-/Vereinsberechtigung, revalidiert das vollständige Paket über die Read-only Preview und vergleicht Preview-ID plus alle drei Fingerprints.
+- Datenbank sperrt Receipt, UPDATE-Zielzeilen und KEEP-Zielzeilen; jede Zeile muss mit dem vollständigen erwarteten Zustand übereinstimmen.
+- INSERT-/UPDATE-Zeilen erfordern exakte Bestätigungsschlüssel und Tabellen-/Feld-Allowlist.
+- Sechs Tabellen in Eltern-vor-Kind-Reihenfolge; keine DELETEs, kein Storage und keine Writes in abhängige/audit Tabellen.
+- Receipt-Verbrauch, fachliche Writes und erfolgreicher Attempt werden in derselben RPC-Transaktion geschrieben; Fehler sollen die Transaktion vollständig zurückrollen.
+- Erfolgreiche Wiederholung wird über gespeicherten Attempt beantwortet, ohne die fachlichen Writes erneut auszuführen.
+
+### Noch offene Verifikation / bekannte Grenze
+- Die SQL-Migration wurde **nicht** auf DEV ausgeführt. Es gibt noch keinen realen PostgreSQL-/PLpgSQL-Parser- oder RPC-Laufzeittest.
+- Der erste CI-Lauf #182 fand einen TypeScript-Typfehler bei `receipt.preview_id`; die Typdeklaration wurde korrigiert.
+- CI-Lauf #183 ist der Lauf auf dem korrigierten Stand; abschließendes Ergebnis muss separat geprüft werden.
+- Ein erfolgreicher Deno-Typecheck und statischer SQL-Texttest sind keine Bestätigung, dass PL/pgSQL in DEV fehlerfrei kompiliert oder die RPC-Laufzeitrechte wie vorgesehen greifen.
+- Vor einer DEV-Ausführung muss zusätzlich die Receipt-V2-Ausstellungsgrenze samt Service-Role-JWT-Claims, RPC-Schema, SQL-Syntax und tatsächlichem Retry-/Rollback-Verhalten in einer kontrollierten DEV-Testumgebung verifiziert werden.
+- Apply Edge Function ist nur Quellcode auf develop; noch nicht deployt. Der Preview-Edge-Handler ist ebenfalls noch nicht mit dem V2-RPC deployed.
+- Keine SQL-Ausführung, keine DDL-/DML-Änderung, kein Apply/Restore, kein Storage-Write, kein PROD.
+
+**RS06 Status:** Quellimplementierung vorbereitet, technische CI-Verifikation offen, Datenbankmigration nicht ausgeführt. Nicht als einsatzbereit oder abgenommen kennzeichnen.
