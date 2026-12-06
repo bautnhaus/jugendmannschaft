@@ -23,6 +23,7 @@ ALTER TABLE ap_br02_private.restore_receipts
   CHECK (restore_plan IS NULL OR jsonb_typeof(restore_plan) = 'object');
 
 CREATE FUNCTION ap_br02_private.issue_restore_preview_receipt_v2(
+  p_actor_user_id uuid,
   p_team_id uuid,
   p_selected_club_id uuid,
   p_package_fingerprint text,
@@ -40,50 +41,150 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, ap_br02_private, auth
 AS $function$
 DECLARE
-  v_receipt jsonb;
+  v_team_club uuid;
+  v_authorized boolean := false;
   v_preview_id uuid;
+  v_expires_at timestamptz;
+  v_now timestamptz := transaction_timestamp();
+  v_existing_plan jsonb;
 BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'RESTORE_RECEIPT_AUTH_REQUIRED' USING ERRCODE='42501';
+  -- This RPC is an internal Edge Function boundary. Never allow an authenticated
+  -- client to choose the stored plan directly; only the service-role Edge Function
+  -- may call it after validating the caller JWT and constructing the plan itself.
+  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  IF p_actor_user_id IS NULL OR p_team_id IS NULL THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_ACTOR_OR_TEAM_REQUIRED' USING ERRCODE='22023';
+  END IF;
+  IF p_package_fingerprint IS NULL OR p_package_fingerprint !~ '^[0-9a-f]{64}$'
+     OR p_preview_fingerprint IS NULL OR p_preview_fingerprint !~ '^[0-9a-f]{64}$'
+     OR p_target_fingerprint IS NULL OR p_target_fingerprint !~ '^[0-9a-f]{64}$' THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_FINGERPRINT_INVALID' USING ERRCODE='22023';
+  END IF;
+  IF p_contract_version IS DISTINCT FROM 'restore-v1'
+     OR p_package_version IS DISTINCT FROM 1
+     OR p_snapshot_version IS DISTINCT FROM 17 THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_VERSION_UNSUPPORTED' USING ERRCODE='22023';
+  END IF;
+  IF p_confirmed_skip_conflict_ids IS NULL
+     OR jsonb_typeof(p_confirmed_skip_conflict_ids) <> 'array'
+     OR jsonb_array_length(p_confirmed_skip_conflict_ids) <> 0 THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_CONFLICT_CONFIRMATION_NOT_YET_SUPPORTED' USING ERRCODE='22023';
   END IF;
   IF p_restore_plan IS NULL OR jsonb_typeof(p_restore_plan) <> 'object'
      OR p_restore_plan->>'targetTeamId' IS DISTINCT FROM p_team_id::text
      OR p_restore_plan->>'policy' IS DISTINCT FROM 'same-team-merge-never-delete-v1'
      OR COALESCE((p_restore_plan->>'deleteCount')::integer, -1) <> 0
-     OR jsonb_typeof(p_restore_plan->'rows') <> 'array' THEN
+     OR jsonb_typeof(p_restore_plan->'rows') <> 'array'
+     OR p_restore_plan->>'status' NOT IN ('ready','manual_review','blocked') THEN
     RAISE EXCEPTION 'RESTORE_RECEIPT_PLAN_INVALID' USING ERRCODE='22023';
   END IF;
 
-  -- Reuse the established authenticated issuance path. It independently checks
-  -- auth.uid(), team admin / club admin scope, versions, fingerprints and TTL.
-  v_receipt := ap_br02_private.issue_restore_preview_receipt_v1(
-    p_team_id, p_selected_club_id, p_package_fingerprint, p_preview_fingerprint,
-    p_target_fingerprint, p_confirmed_skip_conflict_ids, p_contract_version,
-    p_package_version, p_snapshot_version
-  );
-  v_preview_id := (v_receipt->>'preview_id')::uuid;
-
-  UPDATE ap_br02_private.restore_receipts
-     SET restore_plan = p_restore_plan
-   WHERE preview_id = v_preview_id
-     AND actor_user_id = auth.uid()
-     AND (restore_plan IS NULL OR restore_plan = p_restore_plan);
-
+  SELECT t.club_id INTO v_team_club FROM public.teams t WHERE t.id = p_team_id;
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'RESTORE_RECEIPT_PLAN_BINDING_MISMATCH' USING ERRCODE='22023';
+    RAISE EXCEPTION 'RESTORE_RECEIPT_TEAM_NOT_FOUND' USING ERRCODE='22023';
   END IF;
-  RETURN v_receipt;
+  IF p_selected_club_id IS NOT NULL AND p_selected_club_id IS DISTINCT FROM v_team_club THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_CLUB_TEAM_MISMATCH' USING ERRCODE='42501';
+  END IF;
+
+  SELECT EXISTS (
+    SELECT 1 FROM public.team_member_roles r
+     WHERE r.team_id = p_team_id AND r.user_id = p_actor_user_id AND r.role = 'admin'
+  ) INTO v_authorized;
+  IF NOT v_authorized THEN
+    SELECT EXISTS (
+      SELECT 1 FROM public.global_user_roles g
+      JOIN public.user_team_context utc ON utc.user_id = g.user_id
+      WHERE g.user_id = p_actor_user_id AND g.role = 'super_admin'
+        AND utc.team_id = p_team_id
+    ) INTO v_authorized;
+  END IF;
+  IF NOT v_authorized AND v_team_club IS NOT NULL THEN
+    SELECT EXISTS (
+      SELECT 1
+        FROM public.club_members cm
+        JOIN public.club_member_roles cmr ON cmr.user_id = cm.user_id
+        JOIN public.user_club_context ucc ON ucc.user_id = cm.user_id
+       WHERE cm.user_id = p_actor_user_id
+         AND cm.club_id = v_team_club
+         AND cmr.role = 'club_admin'
+         AND ucc.club_id = v_team_club
+         AND p_selected_club_id = v_team_club
+    ) INTO v_authorized;
+  END IF;
+  IF NOT v_authorized THEN
+    RAISE EXCEPTION 'RESTORE_RECEIPT_SCOPE_DENIED' USING ERRCODE='42501';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    p_actor_user_id::text || ':' || p_team_id::text || ':' || p_package_fingerprint || ':' ||
+    p_preview_fingerprint || ':' || p_target_fingerprint || ':' || p_contract_version, 0
+  ));
+
+  SELECT r.preview_id, r.expires_at, r.restore_plan
+    INTO v_preview_id, v_expires_at, v_existing_plan
+    FROM ap_br02_private.restore_receipts r
+   WHERE r.actor_user_id = p_actor_user_id
+     AND r.team_id = p_team_id
+     AND r.selected_club_id IS NOT DISTINCT FROM v_team_club
+     AND r.package_fingerprint = p_package_fingerprint
+     AND r.preview_fingerprint = p_preview_fingerprint
+     AND r.target_fingerprint = p_target_fingerprint
+     AND r.confirmed_skip_conflict_ids = p_confirmed_skip_conflict_ids
+     AND r.contract_version = p_contract_version
+     AND r.package_version = p_package_version
+     AND r.snapshot_version = p_snapshot_version
+     AND r.status = 'issued'
+     AND r.expires_at > v_now
+   ORDER BY r.created_at DESC
+   LIMIT 1
+   FOR UPDATE;
+
+  IF v_preview_id IS NULL THEN
+    v_expires_at := v_now + interval '15 minutes';
+    INSERT INTO ap_br02_private.restore_receipts (
+      actor_user_id, scope_type, team_id, selected_club_id,
+      package_fingerprint, preview_fingerprint, target_fingerprint,
+      confirmed_skip_conflict_ids, contract_version, package_version,
+      snapshot_version, status, created_at, expires_at, restore_plan
+    ) VALUES (
+      p_actor_user_id, 'team', p_team_id, v_team_club,
+      p_package_fingerprint, p_preview_fingerprint, p_target_fingerprint,
+      p_confirmed_skip_conflict_ids, p_contract_version, p_package_version,
+      p_snapshot_version, 'issued', v_now, v_expires_at, p_restore_plan
+    ) RETURNING preview_id INTO v_preview_id;
+  ELSE
+    IF v_existing_plan IS NOT NULL AND v_existing_plan IS DISTINCT FROM p_restore_plan THEN
+      RAISE EXCEPTION 'RESTORE_RECEIPT_PLAN_BINDING_MISMATCH' USING ERRCODE='22023';
+    END IF;
+    UPDATE ap_br02_private.restore_receipts
+       SET restore_plan = p_restore_plan
+     WHERE preview_id = v_preview_id AND restore_plan IS NULL;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'preview_id', v_preview_id,
+    'expires_at', v_expires_at,
+    'expires_in_seconds', greatest(0, floor(extract(epoch FROM (v_expires_at - v_now)))::integer),
+    'scope_type', 'team',
+    'team_id', p_team_id,
+    'selected_club_id', v_team_club,
+    'reused', v_existing_plan IS NOT NULL
+  );
 END;
 $function$;
 
 REVOKE ALL ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v2(
-  uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
-) FROM PUBLIC, anon, service_role;
+  uuid, uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
+) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION ap_br02_private.issue_restore_preview_receipt_v2(
-  uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
-) TO authenticated;
+  uuid, uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
+) TO service_role;
 
 CREATE FUNCTION public.ap_br02_issue_restore_preview_receipt_v2(
+  p_actor_user_id uuid,
   p_team_id uuid,
   p_selected_club_id uuid,
   p_package_fingerprint text,
@@ -101,19 +202,18 @@ SECURITY DEFINER
 SET search_path = pg_catalog, public, ap_br02_private, auth
 AS $wrapper$
   SELECT ap_br02_private.issue_restore_preview_receipt_v2(
-    p_team_id, p_selected_club_id, p_package_fingerprint,
-    p_preview_fingerprint, p_target_fingerprint,
-    p_confirmed_skip_conflict_ids, p_contract_version,
-    p_package_version, p_snapshot_version, p_restore_plan
+    p_actor_user_id, p_team_id, p_selected_club_id, p_package_fingerprint,
+    p_preview_fingerprint, p_target_fingerprint, p_confirmed_skip_conflict_ids,
+    p_contract_version, p_package_version, p_snapshot_version, p_restore_plan
   );
 $wrapper$;
 
 REVOKE ALL ON FUNCTION public.ap_br02_issue_restore_preview_receipt_v2(
-  uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
-) FROM PUBLIC, anon, service_role;
+  uuid, uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
+) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ap_br02_issue_restore_preview_receipt_v2(
-  uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
-) TO authenticated;
+  uuid, uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
+) TO service_role;
 
 CREATE FUNCTION ap_br02_private.apply_restore_preview_receipt_v1(
   p_preview_id uuid,
@@ -161,7 +261,7 @@ DECLARE
   v_authorized boolean := false;
   v_now timestamptz := clock_timestamp();
 BEGIN
-  IF p_preview_id IS NULL OR p_actor_user_id IS NULL OR p_team_id IS NULL THEN
+  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN\n    RAISE EXCEPTION 'RESTORE_APPLY_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';\n  END IF;\n  IF p_preview_id IS NULL OR p_actor_user_id IS NULL OR p_team_id IS NULL THEN
     RAISE EXCEPTION 'RESTORE_APPLY_ARGUMENT_REQUIRED' USING ERRCODE='22023';
   END IF;
   IF p_package_fingerprint !~ '^[0-9a-f]{64}$'
@@ -234,6 +334,22 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'RESTORE_APPLY_RECEIPT_NOT_FOUND' USING ERRCODE='22023';
   END IF;
+  -- A concurrent request may have committed while this call waited for the
+  -- receipt row lock. Re-check the attempt after acquiring the lock and replay
+  -- its result instead of treating a successful concurrent Apply as expired.
+  SELECT * INTO v_existing
+    FROM ap_br02_private.restore_attempts
+   WHERE preview_id = p_preview_id;
+  IF FOUND THEN
+    IF v_existing.actor_user_id <> p_actor_user_id
+       OR v_existing.team_id <> p_team_id
+       OR v_existing.package_fingerprint <> p_package_fingerprint
+       OR v_existing.preview_fingerprint <> p_preview_fingerprint
+       OR v_existing.target_fingerprint <> p_target_fingerprint THEN
+      RAISE EXCEPTION 'RESTORE_APPLY_REPLAY_BINDING_MISMATCH' USING ERRCODE='42501';
+    END IF;
+    RETURN v_existing.result || jsonb_build_object('replayed', true);
+  END IF;
   IF v_receipt.actor_user_id <> p_actor_user_id
      OR v_receipt.team_id <> p_team_id
      OR v_receipt.package_fingerprint <> p_package_fingerprint
@@ -257,6 +373,12 @@ BEGIN
     RAISE EXCEPTION 'RESTORE_APPLY_PLAN_INVALID' USING ERRCODE='22023';
   END IF;
 
+  IF EXISTS (
+    SELECT 1 FROM jsonb_array_elements(p_confirmed_row_keys) AS confirmations(value)
+     WHERE jsonb_typeof(confirmations.value) <> 'string'
+  ) THEN
+    RAISE EXCEPTION 'RESTORE_APPLY_CONFIRMATIONS_INVALID' USING ERRCODE='22023';
+  END IF;
   SELECT count(*) INTO v_confirm_count
     FROM jsonb_array_elements(p_confirmed_row_keys) e;
   IF v_confirm_count <> (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(p_confirmed_row_keys)) THEN
@@ -298,7 +420,7 @@ BEGIN
         IF v_data IS NULL OR jsonb_typeof(v_data) <> 'object'
            OR v_data->>'id' IS DISTINCT FROM v_id::text
            OR v_data->>'team_id' IS DISTINCT FROM p_team_id::text
-           OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) k WHERE NOT (k = ANY(v_allowed))) THEN
+           OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) AS keys(k) WHERE NOT (k = ANY(v_allowed))) THEN
           RAISE EXCEPTION 'RESTORE_APPLY_INSERT_PAYLOAD_INVALID' USING ERRCODE='22023';
         END IF;
         v_key := v_table || ':' || v_id::text;
@@ -346,7 +468,7 @@ BEGIN
            OR v_expected->>'team_id' IS DISTINCT FROM p_team_id::text
            OR (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(v_expected) k)
               IS DISTINCT FROM (SELECT array_agg(k ORDER BY k) FROM unnest(v_expected_keys) k)
-           OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) k WHERE NOT (k = ANY(v_allowed)))
+           OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) AS keys(k) WHERE NOT (k = ANY(v_allowed)))
            OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') f WHERE NOT (f = ANY(v_allowed)))
            OR jsonb_array_length(v_row->'updateFields') <> (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(v_row->'updateFields'))
            OR (SELECT count(*) FROM jsonb_object_keys(v_data)) <> jsonb_array_length(v_row->'updateFields') THEN
@@ -394,7 +516,7 @@ BEGIN
        SELECT 1 FROM jsonb_array_elements_text(p_confirmed_row_keys) k
         WHERE NOT EXISTS (
           SELECT 1 FROM jsonb_array_elements(v_plan->'rows') r
-           WHERE r->>'table' || ':' || r->'identity'->>'id' = k
+           WHERE (r->>'table') || ':' || (r->'identity'->>'id') = k
              AND r->>'operation' IN ('insert','update_newer')
              AND r->>'status' = 'manual_review'
         )
@@ -404,17 +526,20 @@ BEGIN
 
   v_write_count := v_insert_count + v_update_count;
   v_blocked_count := (
-    SELECT count(*) FROM jsonb_array_elements(v_plan->'rows') r
-     WHERE r->>'operation' = 'blocked'
-       AND r->>'status' = 'blocked'
-       AND r->>'reason' = 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
-       AND r->'identity' = 'null'::jsonb
+    SELECT count(*) FROM jsonb_array_elements(v_plan->'rows') AS rows(value)
+     WHERE value->>'operation' = 'blocked'
+       AND value->>'status' = 'blocked'
+       AND value->>'reason' = 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
+       AND value->'identity' = 'null'::jsonb
+       AND NOT ((value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
   );
   IF EXISTS (
-    SELECT 1 FROM jsonb_array_elements(v_plan->'rows') r
-     WHERE r->>'operation' = 'blocked'
-       AND (r->>'reason' IS DISTINCT FROM 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
-            OR r->'identity' IS DISTINCT FROM 'null'::jsonb)
+    SELECT 1 FROM jsonb_array_elements(v_plan->'rows') AS rows(value)
+     WHERE value->>'operation' = 'blocked'
+       AND (value->>'status' IS DISTINCT FROM 'blocked'
+            OR value->>'reason' IS DISTINCT FROM 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
+            OR value->'identity' IS DISTINCT FROM 'null'::jsonb
+            OR (value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
   ) THEN
     RAISE EXCEPTION 'RESTORE_APPLY_BLOCKED_ROW_INVALID' USING ERRCODE='22023';
   END IF;
