@@ -33,10 +33,14 @@ Deno.test("receipt eligibility accepts a complete preview with explicitly known 
     ...base,
     rowPlan: {
       status: "blocked",
-      counts: { conflict: 0, blocked: 2 },
+      counts: { conflict: 0, blocked: 6 },
       rows: [
         { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "attendance" },
         { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "player_positions" },
+        { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "training_behavior_event_audit" },
+        { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "training_suspension_audit" },
+        { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "matchday_early_suspension_reset_audit" },
+        { status: "blocked", reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE", table: "matchday_nomination_reminder_audit" },
       ],
     },
   }), true);
