@@ -1,7 +1,7 @@
 // AP-BR02 server-authorized backup snapshot (DEV source; deployment is a separate step).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { zipSync, strToU8 } from "npm:fflate@0.8.2";
-import { mergeAuditRowsById, isAuditParentScopeValid, isSuspensionAuditScopeValid } from "./audit-export-contract.ts";
+import { mergeAuditRowsById, isAuditParentScopeValid, isSuspensionAuditScopeValid, normalizeBackupCategories } from "./audit-export-contract.ts";
 
 const corsOrigins = new Set(["https://dev.kadassist.de"]);
 function headers(req: Request) {
@@ -83,6 +83,8 @@ Deno.serve(async (req: Request) => {
     if (!body || !["team", "club", "platform"].includes(body.scope_type) || (body.scope_type === "platform" ? String(body.scope_id || "") !== "platform" : !UUID.test(String(body.scope_id || ""))) || (body.team_ids !== undefined && (body.scope_type !== "club" || !Array.isArray(body.team_ids) || !body.team_ids.length || body.team_ids.some((id: unknown) => typeof id !== "string" || !UUID.test(id)) || new Set(body.team_ids).size !== body.team_ids.length)) || !Array.isArray(body.categories) || !body.categories.length || body.categories.some((c: unknown) => typeof c !== "string" || !CATEGORIES.has(c)) || new Set(body.categories).size !== body.categories.length) {
       return reply(req, { error: "Scope oder Kategorien ungültig. Bitte ausschließlich erlaubte Kategorien ausdrücklich auswählen." }, 400);
     }
+    // Selecting disciplinary history always carries its append-only audit trail.
+    const selectedCategories = normalizeBackupCategories(body.categories as string[]);
     const admin = createClient(url, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const scopeId = String(body.scope_id);
     const authorizedTeamIds: string[] = [];
@@ -166,7 +168,7 @@ Deno.serve(async (req: Request) => {
       }
       return [...rows.values()];
     };
-    for (const category of body.categories as string[]) {
+    for (const category of selectedCategories) {
       for (const name of (CATEGORY_TABLES[category] || [])) {
         const spec = TEAM_TABLES[name];
         if (name === "training_behavior_event_audit") {
@@ -330,7 +332,7 @@ Deno.serve(async (req: Request) => {
       archiveEntries[archivePath] = bytes;
       assetManifest.push({ bucket, object_path: objectPath, archive_path: archivePath, bytes: bytes.byteLength, source });
     };
-    if ((body.categories as string[]).includes("files_images")) {
+    if (selectedCategories.includes("files_images")) {
       // Team/club-scoped player photo references. Query only IDs belonging to authorized teams.
       const scopedPlayers: any[] = [];
       for (let offset = 0; ; offset += 500) {
@@ -408,7 +410,7 @@ Deno.serve(async (req: Request) => {
       format_version: 1,
       created_at: new Date().toISOString(),
       scope: { type: body.scope_type, id: scopeId, club_id: clubId, club_ids: authorizedClubIds, team_ids: authorizedTeamIds, display_names: displayNames },
-      categories: body.categories,
+      categories: selectedCategories,
       snapshot: { format: "KADAssist-Teamdaten-JSON", version: 17, data: snapshot },
       assets: assetManifest,
       completeness: { snapshot: true, files_images_included: (body.categories as string[]).includes("files_images"), asset_count: assetManifest.length, asset_bytes: totalAssetBytes },
