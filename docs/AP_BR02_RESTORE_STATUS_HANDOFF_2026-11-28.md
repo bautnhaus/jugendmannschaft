@@ -1411,3 +1411,55 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `matchday_early_suspension_resets` bleibt blockiert und ist als Hochrisiko-Teil des Disziplinverbunds klassifiziert. Besonders kritisch ist die direkte Auswirkung des Status `applied` auf die gelbe-Karten-Chronologie sowie die automatische Triggersteuerung durch Nominierung und Spieltagsstatus. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.52 – Read-only-Prüfung der Nominierungserinnerungen `matchday_nomination_reminders` (06.12.2026)
+
+**Status: DEV-Schema live gelesen und dokumentierte DDL-/Trigger-/RPC-Logik geprüft. Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.matchday_nomination_reminders`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 11.
+- Primärschlüssel: `id`; RLS aktiviert.
+- Statuswerte: `pending`, `fulfilled`, `cancelled`.
+- Wesentliche Felder:
+  - Team-/Spieler-Snapshots: `team_name_snapshot`, `player_name_snapshot`
+  - Ausgangsspieltag: `source_matchday_id`, Datum-/Gegner-Snapshot
+  - Ursprüngliche Nominierung: `source_nomination_snapshot` (jsonb)
+  - Status/Grund: `status`, `reason`
+  - Ersteller: `created_by`, `created_by_snapshot`, `created_at`
+  - Erfüllung: `fulfilled_matchday_id`, Datum-Snapshot, `fulfilled_at`
+  - Stornierung: `cancelled_by`, Snapshot, `cancelled_at`, `cancel_reason`
+- FKs: `team_id -> teams` (ON DELETE CASCADE), `player_id -> players` (ON DELETE SET NULL), `source_matchday_id -> matchdays` und `fulfilled_matchday_id -> matchdays` (je ON DELETE SET NULL), `created_by/cancelled_by -> auth.users` (ON DELETE SET NULL).
+- CHECK-Constraint erzwingt konsistente Statusmetadaten: pending ohne Fulfillment-/Stornierungsdaten; fulfilled mit Fulfillment-Spieltag und -Zeitpunkt; cancelled mit Stornierungszeitpunkt und nichtleerer Begründung.
+- Partieller Unique-Index: höchstens eine offene Erinnerung pro `(team_id, player_id)`, sofern `player_id` nicht NULL ist.
+- Separate Audit-Tabelle `matchday_nomination_reminder_audit`; FK auf Reminder mit ON DELETE RESTRICT. Audit ist append-only und blockiert UPDATE, DELETE und TRUNCATE.
+
+### Geschäftslogik aus Epic-23-DDL
+- Anlage erfolgt über `create_matchday_nomination_reminder`; erfordert Authentifizierung, Trainer/Admin der Mannschaft oder Superadmin mit ausgewähltem Teamkontext, geplanten und nicht vergangenen Ausgangsspieltag sowie aktiven Spieler derselben Mannschaft.
+- Wenn bereits eine Nominierung besteht, darf der Spieler nicht als nicht verfügbar markiert oder bereits als eingesetzt markiert sein. Die bestehende Nominierung wird als JSON-Snapshot gespeichert und aus `matchday_players` entfernt.
+- Die Erstellung schreibt eine Audit-Zeile (`created`). Eine offene Erinnerung pro Spieler/Mannschaft wird durch RPC-Prüfung und partiellen Unique-Index verhindert.
+- Manuelle Stornierung über `cancel_matchday_nomination_reminder` ist nur bei pending möglich, benötigt Begründung, setzt cancelled-Metadaten und schreibt Audit.
+- Trigger `matchday_players_fulfill_nomination_reminder` reagiert auf INSERT bzw. UPDATE von Spieltags-/Spielerzuordnung. Eine spätere Nominierung desselben Spielers für einen späteren Spieltag derselben Mannschaft erfüllt eine ältere pending-Erinnerung und schreibt Audit. Historische Nominierungen vor Erstellung der Erinnerung werden nicht berücksichtigt.
+- Trigger `matchday_players_reopen_nomination_reminder` reagiert auf DELETE einer Nominierung. Eine zuvor erfüllte Erinnerung wird nur dann wieder pending, wenn keine weitere spätere Nominierung des Spielers mehr existiert. Die Wiederöffnung wird auditiert.
+- Fulfillment-Hotfixes enthalten zusätzliche Sperr-/Serialisierungslogik gegen konkurrierende Reminder-Erstellung und Nominierungsereignisse.
+- Die Audit-Tabelle ist append-only; direkte Tabellen-Schreibrechte sind eingeschränkt, Schreiboperationen laufen über geprüfte RPCs bzw. Trigger.
+
+### Restore-Planer-Befund
+- `matchday_nomination_reminders` ist in `TABLE_KEYS` mit Schlüssel `id` bekannt, als Insert-only geführt und besitzt Referenzprüfungen für Team, Spieler sowie Ausgangs- und Erfüllungsspieltag.
+- Die Tabelle ist nicht in `CORE_TABLES` enthalten und bleibt daher aktuell blockiert.
+- Audit-Tabelle ist ebenfalls im Preview-/Planner-Vertrag als Insert-only und mit Parent-Referenz `reminder_id -> matchday_nomination_reminders` erfasst.
+- Ein Restore, der `matchday_players` gleichzeitig einfügt/löscht, kann die Reminder-Trigger auslösen. Daher reicht es nicht, nur Reminder-Zeilen zu importieren; Reihenfolge und Triggerinteraktionen des gesamten Vorgangs müssen ausdrücklich kontrolliert werden.
+- Die Snapshot-v17-Prüfung hatte 7 Reminder-Zeilen im Backup; der aktuelle DEV-Schema-Stand umfasst 11 Zeilen. Die unterschiedlichen Werte beziehen sich auf verschiedene Prüfzeitpunkte und dürfen nicht gleichgesetzt werden.
+
+### Restore-Bewertung
+- Reminder-Datensatz und Audit-Historie als zusammengehörigen historischen Verbund behandeln.
+- Status, Snapshot und Zeitstempel exakt bewahren; nicht anhand aktueller Nominierungen neu erfüllen oder wieder öffnen.
+- Niemals Reminder-RPCs als generischen Restore-Pfad aufrufen.
+- Bei gleichzeitigem Restore von `matchday_players` Triggerauswirkungen kontrollieren bzw. durch einen speziell entworfenen atomaren Importpfad verhindern, ohne Auditierbarkeit zu umgehen.
+- Partiellen Unique-Index beachten; bestehende offene Reminder nicht überschreiben oder duplizieren.
+- Keine Benutzerkonten aus Backup anlegen; optionale Benutzerreferenzen nur nach sicherer Zielprüfung übernehmen oder bewusst neutralisieren.
+- Keine Löschungen, keine Neuberechnung und keine unbeabsichtigten Statuswechsel.
+
+### Ergebnis
+`matchday_nomination_reminders` bleibt blockiert und ist als Trigger-sensitiver Bestandteil des Spieltags-/Disziplinverbunds klassifiziert. Nominierungen können Reminder automatisch erfüllen; das Entfernen einer späteren Nominierung kann Reminder wieder öffnen. Ein späterer Restore muss Reminder, Audit und `matchday_players` als koordinierten Vorgang behandeln. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
