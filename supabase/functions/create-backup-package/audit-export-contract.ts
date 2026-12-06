@@ -36,3 +36,11 @@ export function isSuspensionAuditScopeValid(
     return true;
   });
 }
+
+
+/** Adds the append-only audit history whenever disciplinary history is selected. */
+export function normalizeBackupCategories(categories: string[]) {
+  const normalized = [...categories];
+  if (normalized.includes("discipline_history") && !normalized.includes("audit_history")) normalized.push("audit_history");
+  return normalized;
+}
