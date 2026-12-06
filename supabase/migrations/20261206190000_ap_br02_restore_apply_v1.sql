@@ -77,7 +77,7 @@ BEGIN
      OR p_restore_plan->>'policy' IS DISTINCT FROM 'same-team-merge-never-delete-v1'
      OR COALESCE((p_restore_plan->>'deleteCount')::integer, -1) <> 0
      OR jsonb_typeof(p_restore_plan->'rows') <> 'array'
-     OR p_restore_plan->>'status' NOT IN ('ready','manual_review','blocked') THEN
+     OR COALESCE(p_restore_plan->>'status','') NOT IN ('ready','manual_review','blocked') THEN
     RAISE EXCEPTION 'RESTORE_RECEIPT_PLAN_INVALID' USING ERRCODE='22023';
   END IF;
 
@@ -438,7 +438,7 @@ BEGIN
      OR v_plan->>'policy' IS DISTINCT FROM 'same-team-merge-never-delete-v1'
      OR COALESCE((v_plan->>'deleteCount')::integer, -1) <> 0
      OR jsonb_typeof(v_plan->'rows') <> 'array'
-     OR v_plan->>'status' NOT IN ('ready','manual_review','blocked') THEN
+     OR COALESCE(v_plan->>'status','') NOT IN ('ready','manual_review','blocked') THEN
     RAISE EXCEPTION 'RESTORE_APPLY_PLAN_INVALID' USING ERRCODE='22023';
   END IF;
 
@@ -448,6 +448,32 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'RESTORE_APPLY_CONFIRMATIONS_INVALID' USING ERRCODE='22023';
   END IF;
+  -- Validate the complete plan, including every excluded non-core row.
+  -- No unknown table or unknown operation may be silently ignored by the six-table loop.
+  IF EXISTS (
+    SELECT 1
+      FROM jsonb_array_elements(v_plan->'rows') AS plan_rows(value)
+     WHERE (
+       (value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays'])
+       AND (
+         value->>'operation' NOT IN ('keep','insert','update_newer')
+         OR (value->>'operation' = 'keep' AND value->>'status' IS DISTINCT FROM 'ready')
+         OR (value->>'operation' IN ('insert','update_newer') AND value->>'status' IS DISTINCT FROM 'manual_review')
+       )
+     )
+     OR (
+       NOT ((value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
+       AND (
+         value->>'operation' IS DISTINCT FROM 'blocked'
+         OR value->>'status' IS DISTINCT FROM 'blocked'
+         OR value->>'reason' IS DISTINCT FROM 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
+         OR value->'identity' IS DISTINCT FROM 'null'::jsonb
+       )
+     )
+  ) THEN
+    RAISE EXCEPTION 'RESTORE_APPLY_PLAN_ROW_SCOPE_INVALID' USING ERRCODE='22023';
+  END IF;
+
   SELECT count(*) INTO v_confirm_count
     FROM jsonb_array_elements(p_confirmed_row_keys) e;
   IF v_confirm_count <> (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(p_confirmed_row_keys)) THEN
@@ -617,7 +643,12 @@ BEGIN
      OR COALESCE((v_plan->'counts'->>'update')::integer, -1) <> v_update_count
      OR COALESCE((v_plan->'counts'->>'keep')::integer, -1) <> v_keep_count
      OR COALESCE((v_plan->'counts'->>'blocked')::integer, -1) <> v_blocked_count
-     OR COALESCE((v_plan->'counts'->>'conflict')::integer, -1) <> 0 THEN
+     OR COALESCE((v_plan->'counts'->>'conflict')::integer, -1) <> 0
+     OR COALESCE((v_plan->'counts'->>'review')::integer, -1) <> v_write_count
+     OR COALESCE((v_plan->>'status'),'') IS DISTINCT FROM
+       CASE WHEN v_blocked_count > 0 THEN 'blocked'
+            WHEN v_write_count > 0 THEN 'manual_review'
+            ELSE 'ready' END THEN
     RAISE EXCEPTION 'RESTORE_APPLY_PLAN_COUNTS_MISMATCH' USING ERRCODE='22023';
   END IF;
 
