@@ -1,0 +1,93 @@
+# AP-BR02 RS06 – Datenbankgrundlage Restore Apply
+
+- Datum: 06.12.2026
+- Branch: `develop`
+- Supabase-Umgebung: DEV (`pzazqvvoruqnqhcorbwx`)
+- Prüftyp: ausschließlich lesende Schema-, Constraint-, Index-, Funktions- und Migrationshistorienprüfung
+- PROD: nicht geprüft/verändert
+- SQL-Schreiboperationen: keine
+- Restore/Apply: nicht ausgeführt
+
+## 1. Vorhandene Receipt-Struktur
+
+Schema: `ap_br02_private`
+
+### `restore_receipts`
+Vorhandene Felder:
+- `preview_id` UUID, PK, `gen_random_uuid()`
+- `actor_user_id`, `scope_type`, `team_id`, `selected_club_id`
+- `package_fingerprint`, `preview_fingerprint`, `target_fingerprint`
+- `confirmed_skip_conflict_ids` JSONB
+- `contract_version`, `package_version`, `snapshot_version`
+- `status`, `created_at`, `expires_at`, `consumed_at`
+
+Relevante Constraints:
+- Snapshot-Version ist exakt 17; Package-Version exakt 1.
+- Fingerprints müssen 64-stellige Hex-SHA-256-Werte sein.
+- Ablaufzeit liegt nach Erstellung und maximal 15 Minuten danach.
+- Status ist auf `issued`, `consumed`, `expired`, `revoked` begrenzt.
+- `consumed_at` ist genau dann gesetzt, wenn Status `consumed` ist.
+- Club-, Team- und Actor-FKs verwenden `ON DELETE RESTRICT`.
+
+### `restore_attempts`
+Vorhandene Felder:
+- `attempt_id`, `preview_id`, `actor_user_id`, `team_id`
+- Package-, Preview- und Target-Fingerprint
+- `contract_version`, `status`, `result`
+- `write_count`, `insert_count`, `update_count`, `keep_count`, `skip_count`, `blocked_count`
+- `committed_at`
+
+Relevante Constraints:
+- Status ist derzeit ausschließlich `succeeded`.
+- `write_count = insert_count + update_count`.
+- Alle Zähler sind nicht-negativ.
+- `result` muss ein JSON-Objekt sein.
+- `preview_id` ist UNIQUE: maximal ein erfolgreicher Attempt pro Receipt.
+- Zusammengesetzter FK bindet Attempt exakt an Receipt, Actor, Team, alle drei Fingerprints und Contract-Version.
+- Team-/Actor-FKs verwenden `ON DELETE RESTRICT`.
+
+### Indizes
+- Receipt: Actor/Team/Erstellungszeit; Ablaufzeit für issued Receipts; eindeutige Attempt-Bindung.
+- Attempt: eindeutiger Erfolg pro Preview; Actor/Team/Commitzeit.
+
+## 2. Bestehende Receipt-RPC
+
+- Private Implementierung: `ap_br02_private.issue_restore_preview_receipt_v1`.
+- Öffentlicher PostgREST-Wrapper: `public.ap_br02_issue_restore_preview_receipt_v1`.
+- Beide wurden live aus `pg_get_functiondef` gelesen.
+- Private Implementierung verwendet `auth.uid()`, prüft Team-/Vereinskontext und stellt ein 15-Minuten-Receipt aus bzw. verwendet ein identisches, noch gültiges Receipt erneut.
+- Aktueller Receipt-Ausstellungsweg unterstützt keine Konfliktbestätigungen; nur leeres Array wird akzeptiert.
+- Die Receipt-Ausstellung führt keinen Restore aus.
+
+## 3. Sicherheitsfolgen für den Apply-Entwurf
+
+1. **Nur vertrauenswürdiger Server darf Apply aufrufen.** Der spätere Apply-RPC-EXECUTE-Grant darf nicht an `authenticated`, `anon` oder `PUBLIC` gehen. Vorgesehen ist ausschließlich `service_role`; der Edge-Handler muss vorher JWT, Actor, Team-/Clubkontext und Berechtigung prüfen.
+2. **Receipt atomar sperren und konsumieren.** Die RPC muss Receipt per `SELECT ... FOR UPDATE` sperren, Actor/Team/Version/Fingerprints/Status/TTL prüfen und erst innerhalb derselben erfolgreichen Transaktion auf `consumed` setzen.
+3. **Idempotenz.** Bereits erfolgreich verwendete Receipt-IDs müssen über `restore_attempts.preview_id UNIQUE` als bereits erledigt erkannt werden. Kein zweiter Write-Durchlauf.
+4. **Plan nicht vom Browser übernehmen.** Edge-Handler muss Manifest/Snapshot erneut validieren, Zielbestand frisch und vollständig lesen und den Plan serverseitig neu berechnen. Nur dieser vertrauenswürdige Plan darf der Apply-RPC übergeben werden.
+5. **Stale-target-Schutz.** Vor jedem UPDATE muss die RPC den exakten erwarteten alten Zustand bzw. eine serverseitig berechnete Row-Version vergleichen und die betroffene Zeile sperren. Bei Abweichung gesamte Transaktion abbrechen.
+6. **Allowlist und Feldprojektion in beiden Schichten.** Nur die sechs V1-Core-Tabellen; keine dynamischen unkontrollierten Tabellennamen/Felder, kein DELETE, keine Storage-Writes.
+7. **Reihenfolge und Constraints.** Eltern vor Kindern: mindestens Positions/Players/Seasons/Training Series vor Trainings/Matchdays, mit expliziter Prüfung der FK-Ziele. Trigger und Constraints bleiben aktiv; Triggerwirkungen müssen vor einer Freigabe je Tabelle berücksichtigt werden.
+8. **Atomare Ergebnisprotokollierung.** Erfolgsdatensatz in `restore_attempts` und Receipt-Konsum müssen Teil derselben Transaktion wie alle Inserts/Updates sein. Jeder Fehler rollt Daten, Receipt-Status und Attempt vollständig zurück.
+
+## 4. Migrationshistorie / Quellenlücke
+
+Die DEV-Migrationshistorie enthält:
+- `20261204145315_ap_br02_restore_receipt_attempt_foundation_dev`
+- `20261205045216_ap_br02_restore_receipt_issue_rpc_v1`
+- `20261205172416_ap_br02_restore_receipt_snapshot_v17_dev`
+
+Die beiden späteren SQL-Dateien sind in `develop` unter den erwarteten Zeitstempel-Dateinamen vorhanden und wurden geprüft. Die Datei zur Foundation-Migration `20261204145315_ap_br02_restore_receipt_attempt_foundation_dev.sql` konnte unter diesem und mehreren naheliegenden Dateinamen in `develop` nicht abgerufen werden, obwohl die Migration in Supabase DEV registriert ist.
+
+**Konsequenz:** Vor einer neuen DDL-Migration muss diese Quellenlücke geschlossen werden: Foundation-DDL aus dem Repository/Commit-Verlauf wiederfinden oder den aktuellen DEV-DDL-Stand vollständig rekonstruieren und mit dem Live-Schema vergleichen. Keine Annahmen über unbekannte Defaults, Policies oder Constraints. Diese Lücke darf nicht durch eine weitere Migration überdeckt werden.
+
+## 5. SQL-Änderungsprotokoll
+
+- In dieser Prüfung wurden ausschließlich SELECTs auf `information_schema`, `pg_catalog`, `pg_constraint`, `pg_indexes`, `pg_policies`, `information_schema.routine_privileges` und `supabase_migrations.schema_migrations` ausgeführt.
+- Keine Migration wurde angelegt, angewendet, geändert oder zurückgerollt.
+- Keine DDL-, DML-, RPC-Write- oder Storage-Operation ausgeführt.
+- Die nächste SQL-Änderung wird als versionierte Datei unter `supabase/migrations/` erstellt, mit passender Rollback-Datei und statischem Migration-Contract-Test dokumentiert und erst nach gesonderter ausdrücklicher DEV-Freigabe ausgeführt.
+
+## 6. Nächster Schritt
+
+Foundation-Migrationsquelle wiederherstellen bzw. vollständig rekonstruieren; danach den Apply-RPC-Entwurf gegen das tatsächliche Receipt-/Attempt-Schema, Rechte und die sechs Tabellenconstraints validieren. Erst anschließend die komplette SQL-Migration samt Rollback und Änderungsprotokoll zur Freigabe vorlegen.
