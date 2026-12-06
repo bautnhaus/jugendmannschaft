@@ -215,6 +215,75 @@ GRANT EXECUTE ON FUNCTION public.ap_br02_issue_restore_preview_receipt_v2(
   uuid, uuid, uuid, text, text, text, jsonb, text, integer, integer, jsonb
 ) TO service_role;
 
+CREATE FUNCTION ap_br02_private.get_restore_attempt_result_v1(
+  p_preview_id uuid,
+  p_actor_user_id uuid,
+  p_team_id uuid,
+  p_package_fingerprint text,
+  p_preview_fingerprint text,
+  p_target_fingerprint text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, ap_br02_private
+AS $lookup$
+DECLARE
+  v_attempt ap_br02_private.restore_attempts%ROWTYPE;
+BEGIN
+  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+    RAISE EXCEPTION 'RESTORE_ATTEMPT_LOOKUP_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
+  END IF;
+  SELECT * INTO v_attempt
+    FROM ap_br02_private.restore_attempts
+   WHERE preview_id = p_preview_id;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+  IF v_attempt.actor_user_id <> p_actor_user_id
+     OR v_attempt.team_id <> p_team_id
+     OR v_attempt.package_fingerprint <> p_package_fingerprint
+     OR v_attempt.preview_fingerprint <> p_preview_fingerprint
+     OR v_attempt.target_fingerprint <> p_target_fingerprint THEN
+    RAISE EXCEPTION 'RESTORE_ATTEMPT_LOOKUP_BINDING_MISMATCH' USING ERRCODE='42501';
+  END IF;
+  RETURN v_attempt.result || jsonb_build_object('replayed', true);
+END;
+$lookup$;
+
+REVOKE ALL ON FUNCTION ap_br02_private.get_restore_attempt_result_v1(
+  uuid, uuid, uuid, text, text, text
+) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION ap_br02_private.get_restore_attempt_result_v1(
+  uuid, uuid, uuid, text, text, text
+) TO service_role;
+
+CREATE FUNCTION public.ap_br02_get_restore_attempt_result_v1(
+  p_preview_id uuid,
+  p_actor_user_id uuid,
+  p_team_id uuid,
+  p_package_fingerprint text,
+  p_preview_fingerprint text,
+  p_target_fingerprint text
+)
+RETURNS jsonb
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = pg_catalog, public, ap_br02_private
+AS $wrapper$
+  SELECT ap_br02_private.get_restore_attempt_result_v1(
+    p_preview_id,p_actor_user_id,p_team_id,
+    p_package_fingerprint,p_preview_fingerprint,p_target_fingerprint
+  );
+$wrapper$;
+
+REVOKE ALL ON FUNCTION public.ap_br02_get_restore_attempt_result_v1(
+  uuid, uuid, uuid, text, text, text
+) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.ap_br02_get_restore_attempt_result_v1(
+  uuid, uuid, uuid, text, text, text
+) TO service_role;
+
 CREATE FUNCTION ap_br02_private.apply_restore_preview_receipt_v1(
   p_preview_id uuid,
   p_actor_user_id uuid,
