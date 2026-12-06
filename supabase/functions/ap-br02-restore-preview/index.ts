@@ -26,6 +26,7 @@ const fail = (code: string, status = 400) => ({ code, status });
 const REFS: Record<string, { field: string; parent: string; parentKey?: string }[]> = PREVIEW_PARENT_REFS;
 
 const ACTOR_FIELDS = ["created_by","awarded_by","voided_by","granted_by","revoked_by","closed_by","updated_by","user_id","cancelled_by","fulfilled_by","served_by","changed_by"];
+const RESTORE_V1_WRITE_TABLES = new Set(["positions", "players", "seasons", "training_series", "trainings", "matchdays"]);
 const AUDIT_TABLES = new Set([
   "training_behavior_event_audit",
   "training_suspension_audit",
@@ -202,7 +203,7 @@ Deno.serve(async (req: Request) => {
     // this could expose a profile-existence oracle. Actor FK resolution is a
     // separate validation gate; the preview never silently remaps actors.
     const actorIds = new Set<string>();
-    for (const table of selectedTables) for (const row of snapshotData[table] || []) {
+    for (const table of selectedTables.filter(table => RESTORE_V1_WRITE_TABLES.has(table))) for (const row of snapshotData[table] || []) {
       for (const field of ACTOR_FIELDS) if (row[field] && UUID.test(String(row[field]))) actorIds.add(String(row[field]));
     }
     const actorGate = actorIds.size ? "manual_review_required_no_user_lookup" : "not_applicable";
@@ -269,12 +270,16 @@ Deno.serve(async (req: Request) => {
         message_code: "SEASON_RESTORE_GUARD_BLOCKED",
       } : {}),
       categories: body.manifest.categories,
+      restore_mode: "database_only",
+      excluded_categories: (body.manifest.categories as string[]).includes("files_images") || body.manifest.completeness?.files_images_included ? ["files_images"] : [],
       summary: { ...tableTotals, deletes: 0 },
       tables: plan.tables,
       restore_plan: rowPlan,
       season_guard: seasonGuard,
       actor_gate: actorGate,
-      assets_gate: body.manifest.completeness?.files_images_included ? "deferred_not_restored_or_verified_by_preview" : "not_selected",
+      assets_gate: (body.manifest.categories as string[]).includes("files_images") || body.manifest.completeness?.files_images_included
+        ? "excluded_db_only_restore"
+        : "not_selected",
     };
 
     // A receipt may bind either a ready plan or a manual-review plan whose
