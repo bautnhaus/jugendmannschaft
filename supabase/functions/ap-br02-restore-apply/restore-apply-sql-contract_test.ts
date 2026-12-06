@@ -1,0 +1,66 @@
+// AP-BR02 RS06 static SQL contract checks.
+// These inspect source only. They do not execute SQL or replace DEV integration tests.
+import { assertMatch, assertNotMatch } from "jsr:@std/assert@1";
+
+const sql = await Deno.readTextFile(
+  new URL("../../migrations/20261206190000_ap_br02_restore_apply_v1.sql", import.meta.url),
+);
+
+Deno.test("Apply SQL is transactional and has no DELETE or Storage writes", () => {
+  assertMatch(sql, /^BEGIN;/);
+  assertMatch(sql, /COMMIT;\s*$/);
+  assertNotMatch(sql, /\bDELETE\s+FROM\s+public\./i);
+  assertNotMatch(sql, /storage\.objects|storage\.buckets/i);
+});
+
+Deno.test("Receipt plan issuance is service-role only and actor-bound", () => {
+  assertMatch(sql, /issue_restore_preview_receipt_v2[\s\S]*?p_actor_user_id uuid/);
+  assertMatch(sql, /RESTORE_RECEIPT_SERVICE_ROLE_REQUIRED/);
+  assertMatch(sql, /GRANT EXECUTE ON FUNCTION ap_br02_private\.issue_restore_preview_receipt_v2[\s\S]*?TO service_role/);
+  assertNotMatch(sql, /GRANT EXECUTE ON FUNCTION public\.ap_br02_issue_restore_preview_receipt_v2[\s\S]*?TO authenticated/);
+});
+
+Deno.test("Apply RPC is service-role only and pins snapshot/package contract", () => {
+  assertMatch(sql, /RESTORE_APPLY_SERVICE_ROLE_REQUIRED/);
+  assertMatch(sql, /v_receipt\.package_version <> 1/);
+  assertMatch(sql, /v_receipt\.snapshot_version <> 17/);
+  assertMatch(sql, /v_receipt\.status <> 'issued'/);
+  assertMatch(sql, /v_receipt\.expires_at <= v_now/);
+});
+
+Deno.test("All six core tables are explicitly ordered and projected", () => {
+  for (const table of ["positions", "players", "seasons", "training_series", "trainings", "matchdays"]) {
+    assertMatch(sql, new RegExp("'" + table + "'"));
+  }
+  assertMatch(sql, /FOREACH v_table IN ARRAY ARRAY\['positions','players','seasons','training_series','trainings','matchdays'\]/);
+});
+
+Deno.test("Update and KEEP rows are locked and compared to expected state", () => {
+  assertMatch(sql, /FOR UPDATE/);
+  assertMatch(sql, /RESTORE_APPLY_TARGET_CHANGED/);
+  assertMatch(sql, /RESTORE_APPLY_KEEP_TARGET_CHANGED/);
+});
+
+Deno.test("Receipt consumption and attempt ledger are inside the same transaction", () => {
+  assertMatch(sql, /SET status='consumed', consumed_at=v_now/);
+  assertMatch(sql, /INSERT INTO ap_br02_private\.restore_attempts/);
+  assertMatch(sql, /RESTORE_APPLY_RECEIPT_CONSUME_FAILED/);
+});
+
+Deno.test("Retry lookup returns the committed result without reapplying writes", () => {
+  assertMatch(sql, /get_restore_attempt_result_v1/);
+  assertMatch(sql, /jsonb_build_object\('replayed', true\)/);
+  assertMatch(sql, /RESTORE_APPLY_REPLAY_BINDING_MISMATCH/);
+});
+
+Deno.test("Unknown rows, conflicts, blocked core rows and count mismatches fail closed", () => {
+  assertMatch(sql, /RESTORE_APPLY_PLAN_ROW_SCOPE_INVALID/);
+  assertMatch(sql, /RESTORE_APPLY_CORE_ROW_BLOCKED/);
+  assertMatch(sql, /RESTORE_APPLY_PLAN_COUNTS_MISMATCH/);
+  assertMatch(sql, /RESTORE_APPLY_CONFIRMATION_SET_MISMATCH/);
+});
+
+Deno.test("Public wrappers do not grant execution to anon or authenticated", () => {
+  assertMatch(sql, /REVOKE ALL ON FUNCTION public\.ap_br02_apply_restore_preview_receipt_v1[\s\S]*?FROM PUBLIC, anon, authenticated/);
+  assertMatch(sql, /GRANT EXECUTE ON FUNCTION public\.ap_br02_apply_restore_preview_receipt_v1[\s\S]*?TO service_role/);
+});
