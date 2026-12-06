@@ -12,6 +12,7 @@ export const CATEGORY_TABLES = Object.freeze({
   matchday: ["matchdays", "matchday_players", "matchday_attendance", "matchday_trainers", "matchday_recommendation_runs", "matchday_recommendation_players"],
   season_history: ["seasons", "team_season_closure_audit"],
   discipline_history: ["training_behavior_events", "training_suspensions", "training_suspension_exceptions", "matchday_early_suspension_resets", "matchday_nomination_reminders", "team_suspension_game_type_settings", "team_suspension_game_types"],
+  audit_history: ["training_behavior_event_audit", "training_suspension_audit", "matchday_early_suspension_reset_audit", "matchday_nomination_reminder_audit"],
   files_images: []
 });
 
@@ -25,7 +26,9 @@ const TABLE_KEYS = Object.freeze({
   training_players: ["training_id", "player_id"], training_trainers: ["training_id", "user_id"],
   training_responses: ["training_id", "player_id"], matchday_players: ["matchday_id", "player_id"],
   matchday_attendance: ["matchday_id", "player_id"], matchday_trainers: ["matchday_id", "user_id"],
-  matchday_recommendation_players: ["recommendation_id", "player_id"]
+  matchday_recommendation_players: ["recommendation_id", "player_id"],
+  training_behavior_event_audit: ["id"], training_suspension_audit: ["id"],
+  matchday_early_suspension_reset_audit: ["id"], matchday_nomination_reminder_audit: ["id"]
 });
 
 // Actual DEV-schema unique constraints beyond the primary/merge key.
@@ -54,6 +57,8 @@ const INSERT_ONLY_TABLES = new Set([
   "matchday_players", "matchday_trainers", "matchday_recommendation_runs", "matchday_recommendation_players",
   "training_behavior_events", "training_suspensions", "training_suspension_exceptions",
   "matchday_early_suspension_resets", "matchday_nomination_reminders",
+  "training_behavior_event_audit", "training_suspension_audit",
+  "matchday_early_suspension_reset_audit", "matchday_nomination_reminder_audit",
   "team_suspension_game_type_settings", "team_suspension_game_types", "team_season_closure_audit"
 ]);
 
@@ -81,7 +86,11 @@ const TABLE_REFS = Object.freeze({
   matchday_nomination_reminders: [["team_id", "teams"], ["player_id", "players"], ["source_matchday_id", "matchdays"], ["fulfilled_matchday_id", "matchdays"]],
   team_suspension_game_type_settings: [["team_id", "teams"]],
   team_suspension_game_types: [["team_id", "team_suspension_game_type_settings", "team_id"]],
-  team_season_closure_audit: [["team_id", "teams"], ["season_id", "seasons"]]
+  team_season_closure_audit: [["team_id", "teams"], ["season_id", "seasons"]],
+  training_behavior_event_audit: [["event_id", "training_behavior_events"]],
+  training_suspension_audit: [["suspension_id", "training_suspensions"], ["exception_id", "training_suspension_exceptions"]],
+  matchday_early_suspension_reset_audit: [["reset_id", "matchday_early_suspension_resets"]],
+  matchday_nomination_reminder_audit: [["reminder_id", "matchday_nomination_reminders"]]
 });
 
 const fail = (code, detail) => { throw new Error("RESTORE_PREFLIGHT_" + code + (detail ? ":" + detail : "")); };
