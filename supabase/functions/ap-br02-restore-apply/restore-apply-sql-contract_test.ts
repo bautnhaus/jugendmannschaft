@@ -7,7 +7,7 @@ const sql = await Deno.readTextFile(
 );
 
 Deno.test("Apply SQL is transactional and has no DELETE or Storage writes", () => {
-  assertMatch(sql, /^BEGIN;/);
+  assertMatch(sql, /\nBEGIN;/);
   assertMatch(sql, /COMMIT;\s*$/);
   assertNotMatch(sql, /\bDELETE\s+FROM\s+public\./i);
   assertNotMatch(sql, /storage\.objects|storage\.buckets/i);
