@@ -79,7 +79,12 @@ export function validateRestoreApplyPlan(options: any = {}): any {
     if (operation === "keep" && status === "ready") {
       counts.keep++;
       if (own(row, "insertData") || own(row, "updateData") || own(row, "updateFields")) return fail("KEEP_HAS_WRITE_PAYLOAD");
-      operations.push({ table, id: identity.id, operation: "keep", reason });
+      const expected = row.expectedCurrent;
+      if (!expected || typeof expected !== "object" || Array.isArray(expected) ||
+          expected.id !== identity.id || expected.team_id !== targetTeamId) {
+        return fail("KEEP_EXPECTED_STATE_INVALID");
+      }
+      operations.push({ table, id: identity.id, operation: "keep", expectedCurrent: expected, reason });
       continue;
     }
 
