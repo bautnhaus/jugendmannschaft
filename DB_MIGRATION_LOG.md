@@ -1901,3 +1901,27 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Wiederholungs-/Positivproben wurden jeweils mit ROLLBACK beendet. Postflight danach: restore_receipts=0 und restore_attempts=0.
 - Vereinsadmin-Positivprobe nicht möglich: DEV-Abfrage ergab derzeit 0 club_admin-Kandidaten. Daher kein positiver Vereinsadmin-Nachweis.
 - Echte JWT-Integration über die Edge Function / PostgREST bleibt offen. Keine persistenten Receipt-Daten, keine Fachdatenänderung, kein Apply/Restore, PROD unverändert.
+
+
+### DB-MIG-2026-APBR02-RS06 – Atomarer Restore Apply V1 (nur Quelle auf develop)
+
+- **Ausführungsdatensatz:** DEV – geplant, nicht ausgeführt
+- **Datum/Uhrzeit (mit Zeitzone):** 06.12.2026, Vorbereitung; keine Datenbankausführung
+- **Umgebung:** Supabase DEV – Projekt `pzazqvvoruqnqhcorbwx`
+- **Ausführungsweg:** Noch keiner; SQL-Datei ausschließlich in GitHub `develop` angelegt
+- **Anlass/Zweck:** Transaktionale Anwendung eines bestätigten, receipt-gebundenen Restore-Plans für die sechs V1-Core-Tabellen
+- **Betroffene Objekte (geplant):** `ap_br02_private.restore_receipts.restore_plan`; private/public RPCs `issue_restore_preview_receipt_v2`, `get_restore_attempt_result_v1`, `apply_restore_preview_receipt_v1); öffentliche Wrapper mit Service-Role-Beschränkung
+- **Freigabe:** Nutzer hat die Umsetzung auf `develop` beauftragt. Keine Freigabe zur Ausführung der SQL-Migration, zum Deploy der Apply-Edge-Function oder zu einem Restore erteilt.
+- **Ausführender:** Nicht zutreffend – keine Ausführung
+- **Status:** Geplant / Nicht ausgeführt
+- **SQL-Quelle:** `supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql`
+- **Guarded Rollback:** `supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql`
+- **Edge Function Quelle:** `supabase/functions/ap-br02-restore-apply/index.ts`
+- **Statische SQL-Tests:** `supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts`
+- **Workflow:** `.github/workflows/ap-br02-preview-handler-check.yml` erweitert um Typecheck der Apply-Edge-Function und statischen SQL-Vertragstest.
+- **Ergebnis / Verifikation:** Noch keine SQL-Ausführung, kein DDL/DML, keine Fachdatenänderung, kein Storage-Zugriff, kein Apply/Restore. CI-Lauf #182 schlug zunächst beim Typecheck der Preview-Rückgabe fehl (`receipt` als `unknown`); Korrektur committed, CI-Lauf #183 gestartet. Der abschließende Status ist separat zu dokumentieren.
+- **Verifikationsgrenze:** Statische Tests und Typecheck prüfen nicht die tatsächliche PL/pgSQL-Ausführbarkeit oder Laufzeitrechte. Vor DEV-Ausführung sind vollständiger SQL-Parser-/Migrationstest, RPC-Integrationstest und Security Advisor erforderlich.
+- **Rollback/Wiederherstellung:** Guarded Rollback verweigert Rücknahme bei vorhandenen Apply-Attempts oder gespeicherten Restore-Plänen. Es werden keine fachlichen Tabelleninhalte zurückgesetzt.
+- **Gegenstück in PROD:** Nicht ausgeführt; PROD unverändert.
+- **GitHub:** Branch `develop`; keine PROD-Übernahme.
+- **Zusätzliche Hinweise:** Keine Deletes, keine Storage-Writes, keine abhängigen Tabellen/Audit-Tabellen. V1 beschränkt Writes auf `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`. Jede KEEP- und UPDATE-Zeile wird gegen den vollständigen erwarteten Zielzustand unter Row-Lock verglichen. Receipt-Verbrauch, Writes und erfolgreicher Attempt sind für eine einzelne SQL-Transaktion vorgesehen.
