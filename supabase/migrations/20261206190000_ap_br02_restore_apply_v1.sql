@@ -494,6 +494,17 @@ BEGIN
       END IF;
 
       IF v_row->>'operation' = 'keep' AND v_row->>'status' = 'ready' THEN
+        v_expected := v_row->'expectedCurrent';
+        IF v_expected IS NULL OR jsonb_typeof(v_expected) <> 'object'
+           OR v_expected->>'id' IS DISTINCT FROM v_id::text
+           OR v_expected->>'team_id' IS DISTINCT FROM p_team_id::text THEN
+          RAISE EXCEPTION 'RESTORE_APPLY_KEEP_EXPECTED_STATE_INVALID' USING ERRCODE='22023';
+        END IF;
+        EXECUTE format('SELECT to_jsonb(t) FROM public.%I t WHERE t.id = $1 AND t.team_id = $2 FOR UPDATE', v_table)
+          INTO v_current USING v_id, p_team_id;
+        IF v_current IS NULL OR v_current IS DISTINCT FROM v_expected THEN
+          RAISE EXCEPTION 'RESTORE_APPLY_KEEP_TARGET_CHANGED' USING ERRCODE='40001';
+        END IF;
         v_keep_count := v_keep_count + 1;
         CONTINUE;
       END IF;
