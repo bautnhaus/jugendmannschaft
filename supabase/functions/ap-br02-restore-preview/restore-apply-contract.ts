@@ -99,13 +99,23 @@ export function validateRestoreApplyPlan(options: any = {}): any {
       counts.review++;
       requiredConfirmations.add(key);
       const allowed: string[] = UPDATE_FIELDS[table as keyof typeof UPDATE_FIELDS] || [];
+      const expectedFields = ["id", "team_id", "updated_at", ...allowed];
+      const expected = row.expectedCurrent;
       if (!allowed.length || !Array.isArray(row.updateFields) || !row.updateFields.length ||
           new Set(row.updateFields).size !== row.updateFields.length ||
           row.updateFields.some((field: string) => !allowed.includes(field)) ||
           !exactKeys(row.updateData, allowed) ||
           Object.keys(row.updateData).length !== row.updateFields.length ||
-          row.updateFields.some((field: string) => !own(row.updateData, field))) return fail("UPDATE_FIELD_NOT_ALLOWED");
-      operations.push({ table, id: identity.id, operation: "update_newer", fields: row.updateFields, data: row.updateData, reason });
+          row.updateFields.some((field: string) => !own(row.updateData, field)) ||
+          !exactKeys(expected, expectedFields) ||
+          expected.id !== identity.id || expected.team_id !== targetTeamId ||
+          typeof expected.updated_at !== "string" || !Number.isFinite(Date.parse(expected.updated_at))) {
+        return fail("UPDATE_FIELD_OR_EXPECTED_STATE_INVALID");
+      }
+      operations.push({
+        table, id: identity.id, operation: "update_newer", fields: row.updateFields,
+        data: row.updateData, expectedCurrent: expected, reason
+      });
       continue;
     }
 
