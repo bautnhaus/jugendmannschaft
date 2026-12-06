@@ -1463,3 +1463,42 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `matchday_nomination_reminders` bleibt blockiert und ist als Trigger-sensitiver Bestandteil des Spieltags-/Disziplinverbunds klassifiziert. Nominierungen können Reminder automatisch erfüllen; das Entfernen einer späteren Nominierung kann Reminder wieder öffnen. Ein späterer Restore muss Reminder, Audit und `matchday_players` als koordinierten Vorgang behandeln. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.54 – Read-only-Prüfung der Vereinsvorgabe `club_suspension_settings` (06.12.2026)
+
+**Status: DEV-Schema live gelesen, vorhandene Vereinskonfiguration per SELECT geprüft und dokumentierte Read-RPC-/Berechnungslogik ausgewertet. Keine Datenänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema und aktueller Datensatz
+- Tabelle: `public.club_suspension_settings`; RLS aktiviert.
+- DEV-Zeilenanzahl: 1.
+- Primärschlüssel: `club_id`; FK auf `clubs.id`.
+- `relevant_game_types`: `text[]`, Default leeres Array; CHECK erlaubt ausschließlich `Meisterschaft`, `Freundschaftsspiel`, `Turnier`.
+- `updated_at`: timestamptz, Default `now()`.
+- `updated_by`: nullable UUID, FK auf `auth.users.id`.
+- Die aktuelle DEV-Zeile gehört zu TuS Hoberge und enthält alle drei Spielarten: `Freundschaftsspiel`, `Meisterschaft`, `Turnier`.
+- `updated_at` des Datensatzes: 2026-11-11 20:02:23 UTC.
+- Die konkrete Vereins-ID und Benutzer-ID werden hier bewusst nicht in der Projektdokumentation wiederholt.
+
+### Vererbungs- und Berechnungslogik
+- `get_team_suspension_game_type_settings(p_team_id)` prüft Teammitgliedschaft bzw. ausgewählten Teamkontext und liefert Team-Override-Status, Team-Spielarten und Vereins-Spielarten.
+- Die Sperren-Zuweisungsroutine in `20261111161403_e05_package_10_training_date_suspensions.sql` verwendet den Team-Override, wenn ein Datensatz in `team_suspension_game_type_settings` existiert. Andernfalls verwendet sie `club_suspension_settings.relevant_game_types` des Vereins.
+- Ein Team-Override mit leerer Kindliste bedeutet weiterhin eine leere Menge; die Vereinsvorgabe wird nur verwendet, wenn überhaupt kein Override-Parent existiert.
+- Die Spielarten bestimmen, welche Matchdays bei der Sperrenzuordnung und -chronologie berücksichtigt werden. Änderungen an der Vereinsvorgabe können deshalb die effektive Sperrenlogik aller Teams ohne Override dieses Vereins beeinflussen.
+- Die vorhandene Read-RPC `get_club_suspension_game_types` verlangt Authentifizierung und `can_manage_club_context(p_club_id)`; sie ist nur für authenticated freigegeben, nicht für PUBLIC/anon.
+
+### Restore-Planer-Befund
+- Die Vereinsvorgabetabelle ist nicht Teil der Snapshot-v17-Team-Backup-Kategorien und nicht Bestandteil des aktuellen AP-BR02-Team-Preview-/Row-Planer-Scopes.
+- Die Team-Backup-Kategorie exportiert Teamdaten, nicht den Vereins-Stammdatensatz oder die Vereinsweite Konfiguration.
+- Die Vereinsvorgabe darf daher nicht aus einem Team-Backup rekonstruiert oder in ein anderes Zielteam/-verein kopiert werden.
+- Die Team-Overrides sind separate Tabellen und aktuell ebenfalls außerhalb des V1-Writer-Scopes.
+
+### Restore-Bewertung
+- `club_suspension_settings` ist vereinsweiter Konfigurationsstamm, kein teamlokaler Backup-Datensatz.
+- Bei Team-Restore muss die bestehende Zielvereinskonfiguration maßgeblich bleiben; sie darf durch ein Team-Backup nicht geändert werden.
+- Team-Overrides bleiben eigenständige explizite Einstellungen; keine automatische Übertragung oder Umwandlung der Vereinsvorgabe in einen Team-Override.
+- Änderungen an Vereins- oder Team-Spielarten während Restore sind ausgeschlossen; keine Sperren-Neuberechnung.
+- Ein eigener Vereins-Backup-/Restore-Scope wäre eine separate Produktentscheidung und darf nicht in AP-BR02 Team-Restore hineingezogen werden.
+
+### Ergebnis
+Die aktuelle DEV-Vereinsvorgabe für TuS Hoberge umfasst alle drei unterstützten Spielarten. Sie gilt als Fallback für Teams ohne eigenen Override und beeinflusst deren Sperrenzuordnung. `club_suspension_settings` bleibt außerhalb des Team-Restore-Scopes; Team-Restore darf diese Konfiguration nicht verändern. Keine Datenänderung, kein Apply/Restore, kein Storage-Schreibzugriff, kein PROD.
