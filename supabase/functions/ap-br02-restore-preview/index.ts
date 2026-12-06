@@ -309,7 +309,7 @@ Deno.serve(async (req: Request) => {
         fingerprintTargetRows(current),
       ]);
       const { data: issued, error: issueError } = await authorization.userClient.rpc(
-        "ap_br02_issue_restore_preview_receipt_v1",
+        "ap_br02_issue_restore_preview_receipt_v2",
         {
           p_team_id: scope.scope_id,
           p_selected_club_id: team.club_id,
@@ -320,6 +320,7 @@ Deno.serve(async (req: Request) => {
           p_contract_version: "restore-v1",
           p_package_version: 1,
           p_snapshot_version: 17,
+          p_restore_plan: previewResult.restore_plan,
         },
       );
       if (issueError || !issued?.preview_id) {
@@ -335,6 +336,22 @@ Deno.serve(async (req: Request) => {
     return reply(req, {
       ...previewResult,
       receipt,
+      receipt_binding: receipt && receipt.preview_id ? {
+        package_fingerprint: await fingerprintPackage(body.manifest),
+        preview_fingerprint: await fingerprintPreview({
+          scope,
+          categories: body.manifest.categories,
+          restore_mode: previewResult.restore_mode,
+          excluded_categories: previewResult.excluded_categories,
+          summary: previewResult.summary,
+          tables: previewResult.tables,
+          restore_plan: previewResult.restore_plan,
+          season_guard: previewResult.season_guard,
+          actor_gate: previewResult.actor_gate,
+          assets_gate: previewResult.assets_gate,
+        }),
+        target_fingerprint: await fingerprintTargetRows(current),
+      } : null,
       receipt_error: receiptError,
       notice: "Nur Vorschau – 0 Änderungen. Kein Restore wurde ausgeführt.",
     });
