@@ -131,3 +131,43 @@ Die Ledger-Abfrage bestätigt den Foundation-Eintrag `20261204145315 / ap_br02_r
 - Alle Live-Abfragen waren SELECT/Metadatenabfragen. Keine DDL-/DML-/RPC-Write-Operation, kein Restore/Apply, kein PROD.
 
 **Ergebnis: Foundation-Abgleich PASS.** Die Datenbankgrundlage ist vollständig nachvollziehbar und kann als Basis für den RS06-Apply-Entwurf verwendet werden.
+
+
+## 8. Core-Tabellen: Trigger- und FK-Prüfung für Apply V1 (06.12.2026)
+
+### Aktive Trigger im DEV
+- `players_updated_at`: BEFORE UPDATE, setzt `updated_at`.
+- `prevent_player_team_change`: BEFORE UPDATE OF `team_id`; Apply darf `team_id` nicht ändern.
+- `protect_player_active_status`: BEFORE UPDATE OF `active`; Apply-Update-Allowlist schließt `active` aus.
+- `matchdays_updated_at`: BEFORE UPDATE, setzt `updated_at`.
+- `matchdays_reconcile_early_resets`: AFTER UPDATE OF `status`, führt E05-Abgleich aus. `status` ist in der Apply-Update-Allowlist für Matchdays ausgeschlossen; der Restore kann diesen Trigger nicht durch einen normalen Matchday-Update auslösen.
+- `seasons_updated_at`, `trainings_updated_at`: BEFORE UPDATE, setzen `updated_at`.
+- `trg_cleanup_matchday_recommendations_before_player_delete`: BEFORE DELETE auf players; Restore V1 führt keine DELETE-Operationen aus, der Trigger ist daher nicht Teil des Apply-Pfads.
+- Für `positions` und `training_series` wurden keine nicht-internen Trigger zurückgegeben.
+
+### FK-Abhängigkeiten
+- Alle sechs Tabellen hängen über `team_id` an `teams`.
+- `trainings.season_id -> seasons.id` (ON DELETE SET NULL).
+- `trainings.series_id -> training_series.id` (ON DELETE SET NULL).
+- `matchdays.season_id -> seasons.id` (ON DELETE SET NULL).
+- Die Team-FKs verwenden ON DELETE CASCADE; Apply führt keinerlei DELETE auf Eltern- oder Kindtabellen aus.
+- V1-Insertreihenfolge: `positions`, `players`, `seasons`, `training_series`, danach `trainings` und `matchdays`. Innerhalb des V1-Scope gibt es keine FK-Beziehung zwischen den ersten vier Tabellen; die beiden Eventtabellen referenzieren nur Seasons bzw. Training Series.
+
+### Weitere live bestätigte Checks
+- `players.birth_year`: NULL oder zwischen 1900 und aktuellem Kalenderjahr.
+- `players.preferred_foot`: NULL oder links/rechts/beidfüßig.
+- `players.level`: NULL oder Einsteiger/Fortgeschritten/Stark/Profi.
+- `training_series.end_date >= start_date`, Dauer > 0, weekdays nicht leer und ausschließlich 1..7.
+- `trainings.duration_minutes`: NULL oder > 0; `overrides` muss JSON-Objekt sein; Status planned/done/cancelled.
+- `matchdays.duration_minutes`: NULL oder > 0; Status NULL oder planned/done/cancelled.
+- `positions(team_id,name)` und `seasons(team_id,name)` sind zusätzlich UNIQUE.
+
+### Konsequenzen für Apply
+- Team-, Spieler-Aktivstatus- und Actor-/Systemfelder sind keine Update-Felder.
+- Matchday-Status bleibt beim Update unverändert, damit E05-Status-Trigger nicht ausgelöst wird.
+- Jede INSERT-Operation wird mit intakten Constraints ausgeführt; ein Unique-/FK-/CHECK-Verstoß muss die gesamte Apply-Transaktion abbrechen.
+- UPDATEs benötigen einen exakten erwarteten Zielzustand für alle erlaubten veränderbaren Felder sowie `id`, `team_id` und `updated_at`; Abweichung führt zum Abbruch.
+- Keine Trigger werden deaktiviert oder umgangen. Keine DELETEs und keine Storage-Writes.
+
+### SQL-Änderungsprotokoll
+Ausschließlich SELECT-Abfragen auf `pg_trigger`, `pg_constraint`, `pg_class`, `pg_proc` und `pg_namespace`. Keine SQL-Datei geändert, keine Migration ausgeführt, keine Daten verändert.
