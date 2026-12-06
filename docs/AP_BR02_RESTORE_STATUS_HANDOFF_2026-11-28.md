@@ -1636,3 +1636,20 @@ Die transaktionale PostgreSQL-Apply-RPC vorbereiten. Dafür werden Receipt-Verbr
 - Wichtige Feststellung: Die in DEV registrierte Foundation-Migration `20261204145315_ap_br02_restore_receipt_attempt_foundation_dev` ist unter dem erwarteten Dateinamen nicht in `develop` abrufbar. Die beiden Folge-Migrationen für Receipt-Ausstellung und Snapshot v17 sind vorhanden. Diese Quelllücke muss vor einer neuen DDL-Migration geschlossen werden; kein Überschreiben oder Überdecken durch eine neue Migration.
 - Receipt-/Attempt-Schema und Constraints sind live bestätigt. Apply-RPC-Entwurf bleibt server-only, transaktional, mit Receipt-Zeilenlock, einmaligem Erfolg pro Receipt, stale-target-Schutz und atomarem Attempt-Protokoll.
 - In diesem Audit ausschließlich SELECT/Metadatenabfragen; keine SQL-/Datenbankänderung, keine Apply-Ausführung, kein PROD.
+
+
+### RS06 – Foundation-Migration abgeglichen und Quellenlücke geschlossen (06.12.2026)
+
+- Die zuvor vermutete Quellenlücke war ein Suchfehler: Die Originaldatei ist vorhanden unter `supabase/migrations/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql` (Blob `649170c3ef600b802977315949dd71bf77bfcc20`).
+- Zugehöriges guarded Rollback: `supabase/rollback/20261204063000_ap_br02_restore_receipt_attempt_foundation_dev_rollback.sql` (Blob `9dc17258ce47ab118d723ad2040a20bcc5e3bbc8`).
+- Begleitdokumentation bestätigt DEV-Ausführung und Postflight.
+- Dateizeitstempel und Supabase-Ledger-Version unterscheiden sich: Foundation-Datei `20261204063000`, Ledger `20261204145315`; Receipt-Issue-Datei `20261204160000`, Ledger `20261205045216`; Snapshot-v17-Datei `20261205182000`, Ledger `20261205172416`. Die jeweiligen Ledger-Einträge sind live in DEV bestätigt. Dateinamen werden nicht in Ledger-Versionen umgedeutet; keine Migration wird umbenannt oder erneut ausgeführt.
+- Read-only-Abgleich: alle 16 Receipt-Spalten und 17 Attempt-Spalten einschließlich Typen, Nullability und Defaults stimmen mit Foundation-DDL überein. PK/FK/Unique-/Check-Constraints, Indizes, RLS/FORCE RLS und Policy-Abwesenheit sind live bestätigt.
+- Snapshot-Version 17 ist die erwartete Folgeänderung durch die Snapshot-v17-Migration; initiale Foundation-Version 16 ist historisch korrekt.
+- Der ursprüngliche Audit-Fehlbefund wurde in `docs/AP_BR02_RS06_DATABASE_FOUNDATION_AUDIT_2026-12-06.md` korrigiert, Commit `a371bff32d8341a4671f99e0e84a04e3a767748e`.
+- Die Foundation-SQL-Datei enthält einen historischen Statuskommentar „nicht ausgeführt“, der durch die später dokumentierte DEV-Ausführung überholt ist. Die historische SQL-Quelle wurde nicht verändert; Ledger und Postflight sind die maßgeblichen Ausführungsnachweise.
+- Im Abgleich wurden keine SQL-Dateien geändert und ausschließlich SELECT-/Metadatenabfragen ausgeführt. Kein DDL/DML, kein Apply/Restore, kein PROD.
+- **Ergebnis: Foundation-Abgleich PASS; keine offene Quellenlücke.**
+
+### Nächster Schritt RS06
+Mit der verifizierten Receipt-/Attempt-Grundlage den transaktionalen Apply-Entwurf weiter ausarbeiten. Vor Erstellung der finalen SQL-Migration werden insbesondere der vollständige Row-Plan-Payload, serverseitige Revalidierung, Triggerwirkungen und FK-Abhängigkeiten für alle sechs Core-Tabellen geschlossen. Die vollständige Migration, ihr guarded Rollback, Contract-Test und SQL-Änderungsprotokoll werden vor jeder DEV-Ausführung separat vorgelegt.
