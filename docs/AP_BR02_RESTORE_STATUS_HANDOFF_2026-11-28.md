@@ -1627,3 +1627,12 @@ Der Nutzer führte die entschlüsselte Paketprüfung und anschließende Restore-
 Die transaktionale PostgreSQL-Apply-RPC vorbereiten. Dafür werden Receipt-Verbrauch/Idempotenz, Auth-/Team-Scope, serverseitig erneute Plan-/Fingerprint-Prüfung, Tabellen-/Feld-Allowlist, stale-target-Schutz, Eltern-Kind-Reihenfolge, vollständiger Rollback und Ergebnisprotokoll in einem Transaktionsentwurf umgesetzt. Vor einer Migration-Ausführung wird die vollständige SQL-Änderung einschließlich Rollback und Dokumentation separat zur Freigabe vorgelegt.
 
 **Sicherheitsgrenze:** Der Apply-Vertrag ist noch kein ausführbarer Restore. Keine DB-/Storage-Writes, keine Restore-Ausführung, kein PROD.
+
+
+### RS06 – Datenbankgrundlage geprüft (06.12.2026, Ergänzung)
+
+- Read-only DEV-Audit der Receipt-/Attempt-Tabellen, Constraints, Indizes, Receipt-RPCs, Core-Tabellenconstraints und Migrationshistorie abgeschlossen.
+- Detailbericht: `docs/AP_BR02_RS06_DATABASE_FOUNDATION_AUDIT_2026-12-06.md`, Commit `1fa818f`.
+- Wichtige Feststellung: Die in DEV registrierte Foundation-Migration `20261204145315_ap_br02_restore_receipt_attempt_foundation_dev` ist unter dem erwarteten Dateinamen nicht in `develop` abrufbar. Die beiden Folge-Migrationen für Receipt-Ausstellung und Snapshot v17 sind vorhanden. Diese Quelllücke muss vor einer neuen DDL-Migration geschlossen werden; kein Überschreiben oder Überdecken durch eine neue Migration.
+- Receipt-/Attempt-Schema und Constraints sind live bestätigt. Apply-RPC-Entwurf bleibt server-only, transaktional, mit Receipt-Zeilenlock, einmaligem Erfolg pro Receipt, stale-target-Schutz und atomarem Attempt-Protokoll.
+- In diesem Audit ausschließlich SELECT/Metadatenabfragen; keine SQL-/Datenbankänderung, keine Apply-Ausführung, kein PROD.
