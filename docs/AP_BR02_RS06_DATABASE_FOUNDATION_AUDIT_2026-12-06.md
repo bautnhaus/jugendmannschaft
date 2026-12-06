@@ -171,3 +171,26 @@ Die Ledger-Abfrage bestätigt den Foundation-Eintrag `20261204145315 / ap_br02_r
 
 ### SQL-Änderungsprotokoll
 Ausschließlich SELECT-Abfragen auf `pg_trigger`, `pg_constraint`, `pg_class`, `pg_proc` und `pg_namespace`. Keine SQL-Datei geändert, keine Migration ausgeführt, keine Daten verändert.
+
+
+## 9. Apply-Plan: stale-target-Bindung (06.12.2026)
+
+### Umsetzung auf develop
+- `restore-row-plan.js` ergänzt jede `update_newer`-Zeile um `expectedCurrent`.
+- Die erwartete Zielprojektion umfasst exakt `id`, `team_id`, `updated_at` und sämtliche erlaubten mutierbaren Felder der jeweiligen Tabelle.
+- Die Projektion stammt aus dem frisch gelesenen, serverseitig scope-geprüften Zielbestand; sie wird nicht aus dem Backup abgeleitet.
+- `restore-apply-contract.ts` verlangt diese Projektion bei jeder Update-Operation und prüft Identität, Zielteam und gültigen Änderungszeitpunkt.
+- Ein fehlender oder teamfremder erwarteter Zielzustand wird fail-closed abgelehnt.
+- Die SQL-RPC muss dieselben Felder innerhalb der Transaktion unter Row-Lock erneut vergleichen. Ein abweichender Wert führt zum vollständigen Rollback; die Edge Function allein kann diese Race Condition nicht schließen.
+
+### CI / DEV
+- CI Run #175 deckte einen zu allgemeinen Testfehlercode auf; der Validator unterscheidet nun Allowlist-Fehler von ungültigem erwarteten Zielzustand.
+- AP-BR02 Preview Handler Check Run #176: SUCCESS.
+- DEV-Webdeploy Run #2212: SUCCESS.
+- Ergänzender Test für fehlenden/fremden erwarteten Zielzustand hinzugefügt.
+- AP-BR02 Preview Handler Check Run #177 auf Commit `254ae3c62a1f70029746edc74b983d38848ab8d1`: SUCCESS.
+- DEV-Webdeploy Run #2213 auf demselben Commit: SUCCESS.
+- Apply-Contract-Tests: 8 Fälle erfolgreich; der bestehende Row-Plan-Test bestätigt zusätzlich, dass Update-Vorschläge den erwarteten Zielzustand mitführen.
+
+### Statusgrenze
+Dies ist weiterhin nur eine serverseitig abgeleitete Plan-/Vertragsabsicherung. Es gibt noch keine ausführbare Apply-RPC, keine Receipt-Verbrauchslogik im Apply, keine Apply-Edge-Function und keinen realen Restore. Kein SQL wurde geändert oder ausgeführt; kein PROD.
