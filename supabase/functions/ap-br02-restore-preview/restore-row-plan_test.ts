@@ -23,6 +23,7 @@ Deno.test("newer training update contains only explicitly allowed mutable fields
   assertEquals(plan.counts.update, 1);
   assertEquals((plan.rows[0] as any).updateData, { training_date: "2026-02-01", status: "done" });
   assertEquals((plan.rows[0] as any).updateFields, ["training_date", "status"]);
+  assertEquals((plan.rows[0] as any).expectedCurrent, { id: "training-1", team_id: team, updated_at: "2026-02-01T10:00:00Z", training_date: "2026-01-01", name: null, start_time: null, duration_minutes: null, location: null, status: "planned", note: null, series_id: null, overrides: null, season_id: null });
 });
 
 Deno.test("insert-only matchday player collision is conflict and skip, never update", () => {
