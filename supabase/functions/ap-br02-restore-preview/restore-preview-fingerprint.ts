@@ -71,5 +71,5 @@ export function canIssuePreviewReceipt({
     onlyKnownScopeExclusions &&
     tableConflicts === 0 &&
     actorGate === "not_applicable" &&
-    assetsGate === "not_selected";
+    (assetsGate === "not_selected" || assetsGate === "excluded_db_only_restore");
 }
