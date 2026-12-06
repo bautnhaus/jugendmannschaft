@@ -1669,3 +1669,20 @@ Mit der verifizierten Receipt-/Attempt-Grundlage den transaktionalen Apply-Entwu
 
 ### Nächster konkreter RS06-Schritt
 Den transaktionalen Apply-Mechanismus auf Basis des vollständigen serverseitig neu validierten Row-Plans implementieren. Vor dem SQL-Entwurf müssen die serverseitige Revalidierung (Manifest/Snapshot und Fingerprints), exakte JSON-Payload-Vertragsform, RPC-Argumente, Service-Role-/Edge-Handler-Grenze und Transaktions-/Idempotenzregeln als gemeinsamer Vertrag feststehen. Danach vollständige Migration + guarded Rollback + statische SQL-Contract-Tests + SQL-Änderungsprotokoll in develop. Keine DEV-Ausführung ohne separate Freigabe.
+
+
+### RS06 – Atomarer Apply V1 Quellimplementierung vorbereitet (06.12.2026)
+
+- SQL-Quelle `supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql` angelegt; guarded Rollback unter `supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql`.
+- Neue Edge Function `supabase/functions/ap-br02-restore-apply/index.ts`: Authentifizierung, aktuelle Berechtigungsprüfung, Receipt-/Fingerprint-Abgleich, erneute Read-only Preview und Aufruf der service_role-only Apply-RPC.
+- Preview-Handler verwendet nun Receipt-V2, um den vollständigen serverseitig abgeleiteten Restore-Plan zusammen mit Fingerprints auf dem Receipt zu binden.
+- SQL-RPCs: Receipt-V2-Ausstellung, Attempt-Replay-Lookup und atomarer Apply. Apply prüft Team-/Vereins-/Superadmin-Scope, sperrt Receipt und Zielzeilen, validiert Allowlist/Bestätigungen, vergleicht UPDATE- und KEEP-Zielzustände und protokolliert Erfolg in derselben Transaktion.
+- V1 Write Scope bleibt auf `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays` beschränkt; keine Deletes, Storage-Writes oder abhängigen Tabellen.
+- Statischer SQL-Vertragstest ergänzt; CI-Workflow prüft Apply-TypeScript und SQL-Textvertrag.
+- SQL-Änderungsprotokoll in `DB_MIGRATION_LOG.md` ergänzt; Migration als geplant/nicht ausgeführt gekennzeichnet.
+- Audit-Bericht Abschnitt 10 dokumentiert Quellstand und offene Verifikationsgrenzen.
+- CI #182 fand einen TypeScript-Typfehler bei der Receipt-Rückgabe; behoben. CI #183 läuft/Ergebnis noch offen.
+- **Wichtig:** Migration nicht auf DEV ausgeführt; Apply Edge Function nicht deployed; kein echter Restore, keine Fachdaten-/Storage-Writes und kein PROD.
+- Vor Freigabe zur DEV-Ausführung müssen SQL-/PLpgSQL-Parserprüfung, vollständige CI, RPC-Security-/Service-Role-Claim-Verifikation, kontrollierter Integrationstest einschließlich Rollback und Retry durchgeführt werden.
+
+**Status:** Implementierung in `develop` vorbereitet, nicht einsatzbereit/abgenommen. Nächster Schritt: CI #183 abschließen und SQL-/RPC-Laufzeitrisiken vor DEV-Migrationsfreigabe beheben.
