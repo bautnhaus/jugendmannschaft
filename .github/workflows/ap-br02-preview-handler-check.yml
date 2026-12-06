@@ -5,6 +5,9 @@ on:
     branches: [develop]
     paths:
       - "supabase/functions/ap-br02-restore-preview/**"
+      - "supabase/functions/ap-br02-restore-apply/**"
+      - "supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql"
+      - "supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql"
       - "supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql"
       - "supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql"
       - "supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql"
@@ -60,3 +63,7 @@ jobs:
         run: deno test --allow-read=supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql supabase/functions/ap-br02-restore-preview/receipt-rpc-migration_test.ts
       - name: Check snapshot v17 receipt migration contract (static SQL source only)
         run: deno test --allow-read=supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql supabase/functions/ap-br02-restore-preview/receipt-rpc-snapshot-v17-migration_test.ts
+      - name: Type-check Restore Apply Edge Function (no deployment or request execution)
+        run: deno check supabase/functions/ap-br02-restore-apply/index.ts
+      - name: Test Restore Apply SQL contract (static source only)
+        run: deno test --allow-read=supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts
