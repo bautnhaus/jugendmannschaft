@@ -106,11 +106,13 @@ export function validateRestoreApplyPlan(options: any = {}): any {
           row.updateFields.some((field: string) => !allowed.includes(field)) ||
           !exactKeys(row.updateData, allowed) ||
           Object.keys(row.updateData).length !== row.updateFields.length ||
-          row.updateFields.some((field: string) => !own(row.updateData, field)) ||
-          !exactKeys(expected, expectedFields) ||
+          row.updateFields.some((field: string) => !own(row.updateData, field))) {
+        return fail("UPDATE_FIELD_NOT_ALLOWED");
+      }
+      if (!exactKeys(expected, expectedFields) ||
           expected.id !== identity.id || expected.team_id !== targetTeamId ||
           typeof expected.updated_at !== "string" || !Number.isFinite(Date.parse(expected.updated_at))) {
-        return fail("UPDATE_FIELD_OR_EXPECTED_STATE_INVALID");
+        return fail("UPDATE_EXPECTED_STATE_INVALID");
       }
       operations.push({
         table, id: identity.id, operation: "update_newer", fields: row.updateFields,
