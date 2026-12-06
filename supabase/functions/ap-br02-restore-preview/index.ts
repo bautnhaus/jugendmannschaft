@@ -308,9 +308,10 @@ Deno.serve(async (req: Request) => {
         }),
         fingerprintTargetRows(current),
       ]);
-      const { data: issued, error: issueError } = await authorization.userClient.rpc(
+      const { data: issued, error: issueError } = await admin.rpc(
         "ap_br02_issue_restore_preview_receipt_v2",
         {
+          p_actor_user_id: authorization.userId,
           p_team_id: scope.scope_id,
           p_selected_club_id: team.club_id,
           p_package_fingerprint: packageFingerprint,
