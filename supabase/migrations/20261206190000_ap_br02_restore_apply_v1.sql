@@ -454,7 +454,7 @@ BEGIN
     SELECT 1
       FROM jsonb_array_elements(v_plan->'rows') AS plan_rows(value)
      WHERE (
-       (value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays'])
+       COALESCE(value->>'table','') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays'])
        AND (
          value->>'operation' NOT IN ('keep','insert','update_newer')
          OR (value->>'operation' = 'keep' AND value->>'status' IS DISTINCT FROM 'ready')
@@ -462,7 +462,7 @@ BEGIN
        )
      )
      OR (
-       NOT ((value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
+       NOT (COALESCE(value->>'table','') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
        AND (
          value->>'operation' IS DISTINCT FROM 'blocked'
          OR value->>'status' IS DISTINCT FROM 'blocked'
