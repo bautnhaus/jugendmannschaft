@@ -8,7 +8,6 @@ import { canIssuePreviewReceipt, collectRestoreV1ActorIds, fingerprintPackage, f
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de"]);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PAGE = 250;
 const MAX_BODY = 32 * 1024 * 1024;
 const headers = (req: Request) => ({
@@ -25,7 +24,6 @@ const fail = (code: string, status = 400) => ({ code, status });
 
 const REFS: Record<string, { field: string; parent: string; parentKey?: string }[]> = PREVIEW_PARENT_REFS;
 
-const ACTOR_FIELDS = ["created_by","awarded_by","voided_by","granted_by","revoked_by","closed_by","updated_by","user_id","cancelled_by","fulfilled_by","served_by","changed_by"];
 const RESTORE_V1_WRITE_TABLES = new Set(["positions", "players", "seasons", "training_series", "trainings", "matchdays"]);
 const AUDIT_TABLES = new Set([
   "training_behavior_event_audit",
@@ -299,6 +297,8 @@ Deno.serve(async (req: Request) => {
         fingerprintPreview({
           scope,
           categories: body.manifest.categories,
+          restore_mode: previewResult.restore_mode,
+          excluded_categories: previewResult.excluded_categories,
           summary: previewResult.summary,
           tables: previewResult.tables,
           restore_plan: previewResult.restore_plan,
