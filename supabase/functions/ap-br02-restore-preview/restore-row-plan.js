@@ -165,8 +165,11 @@ export function buildRestoreRowPlan({
           rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "UPDATE_FIELD_PROJECTION_EMPTY"));
         } else {
           const updateData = Object.fromEntries(updateFields.filter(field => own(backupRow, field)).map(field => [field, backupRow[field]]));
+          const currentRow = currentRows.find(row => row.id === backupRow.id);
+          const expectedFields = ["id", "team_id", "updated_at", ...allowed];
+          const expectedCurrent = Object.fromEntries(expectedFields.map(field => [field, currentRow?.[field] ?? null]));
           rows.push(result(table, backupRow, OPERATION.UPDATE_NEWER, ROW_PLAN_STATUS.REVIEW, decision.reason, {
-            updateFields, updateData
+            updateFields, updateData, expectedCurrent
           }));
         }
       } else if (decision.operation === OPERATION.KEEP) {
