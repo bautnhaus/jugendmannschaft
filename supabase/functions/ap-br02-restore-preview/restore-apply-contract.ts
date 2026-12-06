@@ -51,7 +51,7 @@ export function validateRestoreApplyPlan({
   if (!plan || typeof plan !== "object" || Array.isArray(plan)) return fail("PLAN_INVALID");
   if (plan.targetTeamId !== targetTeamId) return fail("PLAN_TARGET_MISMATCH");
   if (plan.policy !== "same-team-merge-never-delete-v1") return fail("PLAN_POLICY_UNSUPPORTED");
-  if (!["ready", "manual_review"].includes(plan.status)) return fail("PLAN_NOT_APPLYABLE");
+  if (!["ready", "manual_review", "blocked"].includes(plan.status)) return fail("PLAN_NOT_APPLYABLE");
   if (plan.deleteCount !== 0) return fail("DELETE_OPERATION_FORBIDDEN");
   if (!Array.isArray(plan.rows) || !Array.isArray(confirmedRowKeys)) return fail("PLAN_ROWS_INVALID");
 
@@ -67,7 +67,15 @@ export function validateRestoreApplyPlan({
   for (const row of plan.rows) {
     if (!row || typeof row !== "object" || Array.isArray(row)) return fail("PLAN_ROW_INVALID");
     const { table, identity, operation, status, reason } = row;
-    if (!RESTORE_APPLY_TABLES.includes(table)) return fail("TABLE_OUTSIDE_V1_WRITE_SCOPE");
+    if (!RESTORE_APPLY_TABLES.includes(table)) {
+      if (operation === "blocked" && status === "blocked" &&
+          reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE" && typeof table === "string" && table.length > 0) {
+        counts.blocked++;
+        operations.push({ table, operation: "blocked", reason });
+        continue;
+      }
+      return fail("TABLE_OUTSIDE_V1_WRITE_SCOPE");
+    }
     if (!identity || typeof identity !== "object" || !UUID.test(String(identity.id || ""))) return fail("ROW_IDENTITY_INVALID");
     const key = table + ":" + identity.id;
     if (seen.has(key)) return fail("DUPLICATE_ROW_OPERATION");
@@ -116,8 +124,12 @@ export function validateRestoreApplyPlan({
   if (!plan.counts || Object.keys(counts).some((key) => Number(plan.counts[key] || 0) !== counts[key])) {
     return fail("PLAN_COUNTS_MISMATCH");
   }
-  if (plan.status === "ready" && counts.review > 0) return fail("PLAN_STATUS_MISMATCH");
-  if (plan.status === "manual_review" && counts.review === 0) return fail("PLAN_STATUS_MISMATCH");
+  if (plan.status === "ready" && (counts.review > 0 || counts.blocked > 0)) return fail("PLAN_STATUS_MISMATCH");
+  if (plan.status === "manual_review" && (counts.review === 0 || counts.blocked > 0)) return fail("PLAN_STATUS_MISMATCH");
+  if (plan.status === "blocked" && (counts.blocked === 0 ||
+      operations.some((item) => item.operation === "blocked" && item.reason !== "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE"))) {
+    return fail("PLAN_STATUS_MISMATCH");
+  }
 
   return {
     ok: true,
