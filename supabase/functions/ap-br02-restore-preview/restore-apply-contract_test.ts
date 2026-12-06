@@ -77,11 +77,16 @@ Deno.test("Apply plan rejects deletes, conflicts, blocked core rows and non-core
   }).code, "DELETE_OPERATION_FORBIDDEN");
 
   const conflict = plan({
-    status: "blocked",
-    counts: { insert: 0, update: 0, keep: 0, conflict: 1, blocked: 0, review: 0 },
-    rows: [{ table: "players", identity: { id: player }, operation: "conflict", status: "manual_review" }],
+    status: "manual_review",
+    counts: { insert: 0, update: 0, keep: 0, conflict: 1, blocked: 0, review: 1 },
+    rows: [{
+      table: "players", identity: { id: player }, operation: "conflict", status: "manual_review",
+      resolution: "KEEP_CURRENT_SKIP_BACKUP",
+    }],
   });
-  assertEquals(validateRestoreApplyPlan({ plan: conflict, targetTeamId: team }).code, "PLAN_NOT_APPLYABLE");
+  const conflictResult = validateRestoreApplyPlan({ plan: conflict, targetTeamId: team });
+  assertEquals(conflictResult.ok, true);
+  if (conflictResult.ok) assertEquals(conflictResult.writeCount, 0);
 
   const otherTable = plan({
     rows: [{ table: "attendance", identity: { id: player }, operation: "insert", status: "manual_review" }],
