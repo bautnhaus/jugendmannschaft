@@ -1574,14 +1574,22 @@ Die aktuelle DEV-Vereinsvorgabe für TuS Hoberge umfasst alle drei unterstützte
 - Alle acht deployten Funktionsdateien wurden bytegenau mit dem aktuellen `develop`-Stand verglichen: PASS.
 - Kein Supabase-DB-Migrationslauf und keine SQL-Änderung in RS05.58.
 
-### Noch offene reale DEV-Abnahme
-Mit dem vorhandenen 29-Tabellen-/5-Asset-Backup muss der Browserlauf noch bestätigen:
-1. Preview vollständig und `write_count = 0`.
-2. Receipt wird tatsächlich ausgestellt; Receipt-ID und Ablaufzeit sind sichtbar.
-3. `restore_mode = database_only`; `files_images` ist explizit ausgeschlossen.
-4. Alle vier Audit-Tabellen bleiben BLOCKED (zusammen 107 Backup-Zeilen).
-5. Die bisherigen 73 KEEP / 711 BLOCKED bleiben konsistent, soweit der aktuelle Zielbestand unverändert ist.
-6. `deletes = 0); keine Datenbank- oder Storage-Schreiboperation.
-7. Kein Apply-Button bzw. keine Apply-Ausführung.
+### Reale DEV-Abnahme – 06.12.2026
 
-**Sicherheitsgrenze:** RS05.58 ändert ausschließlich die Receipt-Eligibility für den expliziten DB-only-Modus. Es erteilt keine Freigabe zur Restore-Ausführung, zum Apply, zu Storage-Writes oder zu PROD.
+Der Nutzer führte die entschlüsselte Paketprüfung und anschließende Restore-Vorschau mit dem vorhandenen Backup erneut aus. Ergebnis:
+- Paketprüfung bestanden: 29 Datentabellen, 5 Assets, 465,7 KB; Schema, IDs, interne Referenzen, ZIP-Einträge, Asset-Manifest und Bytegrößen geprüft.
+- Preview vollständig: 0 Ergänzen, 0 Aktualisieren, 73 Beibehalten, 711 Blockiert, 0 Konflikte, 0 manuell zu prüfen, 0 Löschungen vorgesehen.
+- Receipt erfolgreich erstellt: `3755ec45-8008-4790-937e-fa2ebec6c859`.
+- Angezeigte Ablaufzeit: 06.12.2026, 17:47:05.
+- Receipt ist an die ausgewählte DEV-Mannschaft gebunden.
+- UI zeigt ausdrücklich: `DB-only-Restore`; enthaltene Dateien und Bilder werden in Restore V1 nicht wiederhergestellt und nicht verändert.
+- Alle vier Audit-Tabellen bleiben BLOCKED: 32 + 45 + 16 + 14 = 107 Datensätze.
+- Keine Wiederherstellung ausgeführt; die Oberfläche bestätigt „Noch keine Änderungen ausgeführt“ und 0 Löschungen.
+
+**Zeitliche Einschränkung:** Das Receipt hat eine TTL von 15 Minuten und die angezeigte Ablaufzeit 17:47:05 ist inzwischen verstrichen. Es ist daher nur ein erfolgreicher Ausstellungsnachweis und darf nicht für einen späteren Apply wiederverwendet werden. Für jede weitere Prüfung muss eine neue Vorschau mit neuem Receipt erstellt werden.
+
+**Nachweisgrenze:** Die Browserausgabe enthält kein separates technisches Feld `write_count`; dessen Nullwert bleibt über den Preview-Contract und automatisierte Tests abgesichert. Die sichtbaren Browserindikatoren sind vollständiger Read-only-Preview-Status, 0 Löschungen und „Noch keine Änderungen ausgeführt“.
+
+**RS05.58 Status: PASS – Code, CI, DEV-Webdeploy, aktive Edge Function und reale Browser-/Paketprüfung.**
+
+**Sicherheitsgrenze:** Keine Apply-/Restore-Ausführung, keine Datenbank-/Storage-Schreiboperation, keine SQL-/Schemaänderung und kein PROD-Deployment. Receipt-Ausstellung ist keine Apply-Freigabe.
