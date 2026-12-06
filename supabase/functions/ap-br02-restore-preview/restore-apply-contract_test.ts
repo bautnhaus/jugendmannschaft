@@ -1,0 +1,121 @@
+import { assertEquals } from "jsr:@std/assert@1";
+import { validateRestoreApplyPlan } from "./restore-apply-contract.ts";
+
+const team = "11111111-1111-4111-8111-111111111111";
+const player = "22222222-2222-4222-8222-222222222222";
+
+function plan(overrides = {}) {
+  return {
+    status: "manual_review",
+    targetTeamId: team,
+    policy: "same-team-merge-never-delete-v1",
+    deleteCount: 0,
+    counts: { insert: 1, update: 0, keep: 0, conflict: 0, blocked: 0, review: 1 },
+    rows: [{
+      table: "players",
+      identity: { id: player },
+      operation: "insert",
+      status: "manual_review",
+      reason: "MISSING_ALLOWED_ROW",
+      insertData: { id: player, team_id: team, name: "Test", active: true },
+    }],
+    ...overrides,
+  };
+}
+
+Deno.test("Apply plan accepts exact, explicitly confirmed insert projection", () => {
+  const result = validateRestoreApplyPlan({
+    plan: plan(),
+    targetTeamId: team,
+    confirmedRowKeys: ["players:" + player],
+  });
+  assertEquals(result.ok, true);
+  if (result.ok) {
+    assertEquals(result.writeCount, 1);
+    assertEquals(result.deleteCount, 0);
+    assertEquals(result.operations[0].data.team_id, team);
+  }
+});
+
+Deno.test("Apply plan rejects missing or extra row confirmations", () => {
+  assertEquals(validateRestoreApplyPlan({ plan: plan(), targetTeamId: team }).code, "ROW_CONFIRMATION_MISMATCH");
+  assertEquals(validateRestoreApplyPlan({
+    plan: plan(), targetTeamId: team, confirmedRowKeys: ["players:" + player, "players:33333333-3333-4333-8333-333333333333"],
+  }).code, "ROW_CONFIRMATION_MISMATCH");
+});
+
+Deno.test("Apply plan rejects client-injected fields and foreign team rebinding", () => {
+  const injected = plan();
+  injected.rows[0].insertData.is_admin = true;
+  assertEquals(validateRestoreApplyPlan({
+    plan: injected, targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "INSERT_FIELD_NOT_ALLOWED");
+
+  const foreign = plan();
+  foreign.rows[0].insertData.team_id = "33333333-3333-4333-8333-333333333333";
+  assertEquals(validateRestoreApplyPlan({
+    plan: foreign, targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "INSERT_SCOPE_OR_ID_MISMATCH");
+});
+
+Deno.test("Apply plan rejects updates to fields outside the explicit update allowlist", () => {
+  const updatePlan = plan({
+    counts: { insert: 0, update: 1, keep: 0, conflict: 0, blocked: 0, review: 1 },
+    rows: [{
+      table: "players", identity: { id: player }, operation: "update_newer", status: "manual_review",
+      updateFields: ["active"], updateData: { active: false },
+    }],
+  });
+  assertEquals(validateRestoreApplyPlan({
+    plan: updatePlan, targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "UPDATE_FIELD_NOT_ALLOWED");
+});
+
+Deno.test("Apply plan rejects deletes, conflicts, blocked core rows and non-core writes", () => {
+  assertEquals(validateRestoreApplyPlan({
+    plan: plan({ deleteCount: 1 }), targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "DELETE_OPERATION_FORBIDDEN");
+
+  const conflict = plan({
+    status: "blocked",
+    counts: { insert: 0, update: 0, keep: 0, conflict: 1, blocked: 0, review: 0 },
+    rows: [{ table: "players", identity: { id: player }, operation: "conflict", status: "manual_review" }],
+  });
+  assertEquals(validateRestoreApplyPlan({ plan: conflict, targetTeamId: team }).code, "PLAN_NOT_APPLYABLE");
+
+  const otherTable = plan({
+    rows: [{ table: "attendance", identity: { id: player }, operation: "insert", status: "manual_review" }],
+  });
+  assertEquals(validateRestoreApplyPlan({
+    plan: otherTable, targetTeamId: team, confirmedRowKeys: ["attendance:" + player],
+  }).code, "TABLE_OUTSIDE_V1_WRITE_SCOPE");
+});
+
+Deno.test("Apply plan accepts only explicit non-core exclusions and never counts them as writes", () => {
+  const blocked = plan({
+    status: "blocked",
+    counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 1, review: 0 },
+    rows: [{
+      table: "attendance", operation: "blocked", status: "blocked",
+      reason: "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE",
+    }],
+  });
+  const result = validateRestoreApplyPlan({ plan: blocked, targetTeamId: team });
+  assertEquals(result.ok, true);
+  if (result.ok) {
+    assertEquals(result.writeCount, 0);
+    assertEquals(result.deleteCount, 0);
+  }
+});
+
+Deno.test("Apply plan rejects mismatched counts and target team", () => {
+  assertEquals(validateRestoreApplyPlan({
+    plan: plan(), targetTeamId: "33333333-3333-4333-8333-333333333333",
+    confirmedRowKeys: ["players:" + player],
+  }).code, "PLAN_TARGET_MISMATCH");
+
+  const wrongCounts = plan({ counts: { insert: 2, update: 0, keep: 0, conflict: 0, blocked: 0, review: 2 } });
+  assertEquals(validateRestoreApplyPlan({
+    plan: wrongCounts, targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "PLAN_COUNTS_MISMATCH");
+});
