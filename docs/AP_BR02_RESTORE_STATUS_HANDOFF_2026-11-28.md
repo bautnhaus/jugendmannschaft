@@ -1686,3 +1686,11 @@ Den transaktionalen Apply-Mechanismus auf Basis des vollständigen serverseitig 
 - Vor Freigabe zur DEV-Ausführung müssen SQL-/PLpgSQL-Parserprüfung, vollständige CI, RPC-Security-/Service-Role-Claim-Verifikation, kontrollierter Integrationstest einschließlich Rollback und Retry durchgeführt werden.
 
 **Status:** Implementierung in `develop` vorbereitet, nicht einsatzbereit/abgenommen. Nächster Schritt: CI #183 abschließen und SQL-/RPC-Laufzeitrisiken vor DEV-Migrationsfreigabe beheben.
+
+
+### RS06 – CI-Ergebnis nach Korrekturen (06.12.2026)
+- AP-BR02 Preview Handler Check #184: SUCCESS auf Commit `663fb61d2e6e7c8cd119420b93406eab31cc4f15`.
+- Alle 17 Prüfschritte erfolgreich, darunter Preview-/Apply-Typechecks und statische SQL-Vertragstests.
+- DEV-Deploy #2233: SUCCESS (Webdeploy; keine Supabase-Edge-Function-Deploys).
+- Migration, Preview-V2-Handler und Apply-Edge-Function sind noch nicht in Supabase DEV deployed. Kein SQL ausgeführt, keine Daten verändert, kein Restore, kein PROD.
+- Statische Tests beweisen keine PL/pgSQL-Laufzeitfähigkeit. Vor DEV-Ausführung muss eine separate SQL-/RPC-Laufzeitprüfung und Security-Verifikation abgeschlossen werden.
