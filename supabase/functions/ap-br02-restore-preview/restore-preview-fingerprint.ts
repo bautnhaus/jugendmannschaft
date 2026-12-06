@@ -2,6 +2,26 @@
  * AP-BR02 receipt fingerprint helpers.
  * Deterministic SHA-256 over canonical JSON; no credentials, database access or writes.
  */
+
+const ACTOR_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const RESTORE_ACTOR_FIELDS = ["created_by","awarded_by","voided_by","granted_by","revoked_by","closed_by","updated_by","user_id","cancelled_by","fulfilled_by","served_by","changed_by"];
+
+/** Collect only Actor references in rows that may enter the V1 write scope. */
+export function collectRestoreV1ActorIds(snapshotData: Record<string, unknown>, selectedTables: string[], writeTables: Set<string>): Set<string> {
+  const ids = new Set<string>();
+  for (const table of selectedTables.filter(name => writeTables.has(name))) {
+    const rows = snapshotData?.[table];
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows as Record<string, unknown>[]) {
+      for (const field of RESTORE_ACTOR_FIELDS) {
+        const value = row?.[field];
+        if (typeof value === "string" && ACTOR_UUID.test(value)) ids.add(value);
+      }
+    }
+  }
+  return ids;
+}
+
 function canonical(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
