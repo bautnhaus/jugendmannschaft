@@ -1925,3 +1925,6 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Gegenstück in PROD:** Nicht ausgeführt; PROD unverändert.
 - **GitHub:** Branch `develop`; keine PROD-Übernahme.
 - **Zusätzliche Hinweise:** Keine Deletes, keine Storage-Writes, keine abhängigen Tabellen/Audit-Tabellen. V1 beschränkt Writes auf `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`. Jede KEEP- und UPDATE-Zeile wird gegen den vollständigen erwarteten Zielzustand unter Row-Lock verglichen. Receipt-Verbrauch, Writes und erfolgreicher Attempt sind für eine einzelne SQL-Transaktion vorgesehen.
+
+
+**Nachtrag DB-MIG-2026-APBR02-RS06 (06.12.2026):** AP-BR02 Preview Handler Check #184 auf Commit `663fb61d2e6e7c8cd119420b93406eab31cc4f15` erfolgreich; alle Prüfschritte einschließlich Apply-Typecheck und statischem SQL-Vertragstest PASS. DEV-Webdeploy #2233 erfolgreich, jedoch kein Supabase-Edge-Function-Deploy. Der Datenbankstatus bleibt **Nicht ausgeführt**; keine DDL-/DML-Ausführung und keine Datenänderung. Statische CI ersetzt keine PL/pgSQL-/RPC-Laufzeitprüfung.
