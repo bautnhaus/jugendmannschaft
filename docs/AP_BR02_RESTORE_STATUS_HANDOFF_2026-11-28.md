@@ -1535,3 +1535,53 @@ Die aktuelle DEV-Vereinsvorgabe für TuS Hoberge umfasst alle drei unterstützte
 5. Read-only Restore-Preview kontrollieren: Audit-Zeilen bleiben BLOCKED; keine Schreiboperationen und keine Löschungen.
 
 **Keine Freigabe für Apply/Restore, Audit-Schreiboperationen oder PROD.**
+
+
+## RS05.58 – Receipt für ausdrücklich ausgewiesenen DB-only-Restore (06.12.2026)
+
+**Status: Implementierung auf develop; automatisierte Prüfungen PASS; DEV-Webdeploy PASS; Supabase-DEV-Edge-Function aktiv und bytegenau mit develop abgeglichen. Der erneute Browser-/Paketlauf mit dem realen Backup steht noch aus. Kein Apply/Restore und kein PROD.**
+
+### Beschlossene Produktregel
+- Ein Receipt darf für einen ausdrücklich ausgewiesenen **DB-only-Restore** ausgestellt werden, auch wenn das Backup die Kategorie `files_images` enthält.
+- Dateien und Bilder werden in Restore V1 ausdrücklich ausgeschlossen. Es erfolgen keinerlei Storage-Writes, Datei-/Bildkopien oder implizite Asset-Übernahmen.
+- Der Preview-Bericht muss `restore_mode: database_only` und `excluded_categories: ["files_images"]` ausweisen, sofern Assets im Paket enthalten sind.
+- Die vollständige Paket-Fingerprint-Bindung bleibt bestehen; die Preview-Fingerprint-Bindung enthält zusätzlich Restore-Modus und ausgeschlossene Kategorien.
+- Die bestehende Restore-V1-Write-Allowlist bleibt unverändert: `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`.
+- Die vier Audit-Tabellen sowie alle anderen Nicht-Core-Tabellen bleiben BLOCKED.
+
+### Actor-Gate
+- Actor-IDs werden ausschließlich in ausgewählten Restore-V1-Write-Tabellen geprüft.
+- Actor-Referenzen in vollständig BLOCKED Tabellen (z. B. Trainer-Zuordnungen und Audit-Historie) verhindern die Receipt-Ausstellung nicht mehr pauschal.
+- Actor-Referenzen in schreibbaren Core-Zeilen bleiben fail-closed; keine Profil-/Auth-User-Abfrage anhand beliebiger Backup-IDs, kein Remapping und keine Benutzeranlage.
+
+### UI / Nachweis
+- Die Restore-Vorschau zeigt Receipt-ID und Ablaufzeit, sofern die RPC ein Receipt zurückliefert.
+- Bei fehlendem Receipt wird der Ablehnungsgrund bzw. ein stabiler Fallback sichtbar gemacht.
+- Bei enthaltenen Assets erscheint der ausdrückliche Hinweis, dass Dateien und Bilder nicht wiederhergestellt oder verändert werden.
+- Die Oberfläche stellt weiterhin klar, dass die Vorschau keine Änderungen ausführt.
+
+### Geänderte Dateien / Commits
+- `restore-preview-fingerprint.ts` – Asset-Eligibility, DB-only-Fingerprint-Metadaten und Actor-Collector (Commits `b0549c9`, `8f9005f`, `55aeee3`, `890d6d1`)
+- `index.ts` – DB-only-Modus, explizite Asset-Ausnahme und auf V1-Write-Scope begrenztes Actor-Gate (Commits `536f837`, `259c802`, `55aeee3`, `3b144c1`)
+- `restore-preview-receipt-eligibility_test.ts` – Assets-Ausnahme und Audit-Tabellen als bekannte BLOCKED-Exclusions (`dd2a9bc`, `a9b31e0`)
+- `restore-preview-fingerprint_test.ts` – Actor-Gate-Scope und Asset-Eligibility (`9dcd2fc`, `e7bd13b`)
+- `index.html` – Receipt-Ausgabe und DB-only-Asset-Hinweis (`76405e6`, finaler Stand `8a04b43`)
+
+### Automatisierte Abnahme und DEV-Deployment
+- AP-BR02 Preview Handler Check Run #159: PASS, Commit `a9b31e0`.
+- DEV-Webdeploy Run #2187: PASS, Commit `a9b31e0`.
+- Supabase DEV Edge Function `ap-br02-restore-preview`: Status ACTIVE, Version 13, `verify_jwt = true`.
+- Alle acht deployten Funktionsdateien wurden bytegenau mit dem aktuellen `develop`-Stand verglichen: PASS.
+- Kein Supabase-DB-Migrationslauf und keine SQL-Änderung in RS05.58.
+
+### Noch offene reale DEV-Abnahme
+Mit dem vorhandenen 29-Tabellen-/5-Asset-Backup muss der Browserlauf noch bestätigen:
+1. Preview vollständig und `write_count = 0`.
+2. Receipt wird tatsächlich ausgestellt; Receipt-ID und Ablaufzeit sind sichtbar.
+3. `restore_mode = database_only`; `files_images` ist explizit ausgeschlossen.
+4. Alle vier Audit-Tabellen bleiben BLOCKED (zusammen 107 Backup-Zeilen).
+5. Die bisherigen 73 KEEP / 711 BLOCKED bleiben konsistent, soweit der aktuelle Zielbestand unverändert ist.
+6. `deletes = 0); keine Datenbank- oder Storage-Schreiboperation.
+7. Kein Apply-Button bzw. keine Apply-Ausführung.
+
+**Sicherheitsgrenze:** RS05.58 ändert ausschließlich die Receipt-Eligibility für den expliziten DB-only-Modus. Es erteilt keine Freigabe zur Restore-Ausführung, zum Apply, zu Storage-Writes oder zu PROD.
