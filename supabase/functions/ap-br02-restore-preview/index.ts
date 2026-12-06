@@ -289,7 +289,7 @@ Deno.serve(async (req: Request) => {
       actorGate,
       assetsGate: previewResult.assets_gate,
     });
-    let receipt: unknown = null;
+    let receipt: any = null;
     let receiptError: string | null = null;
     if (receiptEligible) {
       const [packageFingerprint, previewFingerprint, targetFingerprint] = await Promise.all([
