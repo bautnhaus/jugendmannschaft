@@ -125,3 +125,29 @@ Deno.test("Apply plan rejects mismatched counts and target team", () => {
     plan: wrongCounts, targetTeamId: team, confirmedRowKeys: ["players:" + player],
   }).code, "PLAN_COUNTS_MISMATCH");
 });
+
+
+Deno.test("Apply plan requires exact expected target snapshot for update operations", () => {
+  const validExpected = {
+    id: player, team_id: team, updated_at: "2026-01-01T00:00:00Z",
+    name: "Test", first_name: null, last_name: null, birth_year: null,
+    preferred_foot: null, level: null, notes: null,
+  };
+  const makeUpdate = (expectedCurrent: unknown) => plan({
+    counts: { insert: 0, update: 1, keep: 0, conflict: 0, blocked: 0, review: 1 },
+    rows: [{
+      table: "players", identity: { id: player }, operation: "update_newer", status: "manual_review",
+      updateFields: ["name"], updateData: { name: "New name" }, expectedCurrent,
+    }],
+  });
+  assertEquals(validateRestoreApplyPlan({
+    plan: makeUpdate(validExpected), targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).ok, true);
+  assertEquals(validateRestoreApplyPlan({
+    plan: makeUpdate({ ...validExpected, team_id: "33333333-3333-4333-8333-333333333333" }),
+    targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "UPDATE_EXPECTED_STATE_INVALID");
+  assertEquals(validateRestoreApplyPlan({
+    plan: makeUpdate(null), targetTeamId: team, confirmedRowKeys: ["players:" + player],
+  }).code, "UPDATE_EXPECTED_STATE_INVALID");
+});
