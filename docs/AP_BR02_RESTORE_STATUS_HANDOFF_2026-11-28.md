@@ -1653,3 +1653,19 @@ Die transaktionale PostgreSQL-Apply-RPC vorbereiten. Dafür werden Receipt-Verbr
 
 ### Nächster Schritt RS06
 Mit der verifizierten Receipt-/Attempt-Grundlage den transaktionalen Apply-Entwurf weiter ausarbeiten. Vor Erstellung der finalen SQL-Migration werden insbesondere der vollständige Row-Plan-Payload, serverseitige Revalidierung, Triggerwirkungen und FK-Abhängigkeiten für alle sechs Core-Tabellen geschlossen. Die vollständige Migration, ihr guarded Rollback, Contract-Test und SQL-Änderungsprotokoll werden vor jeder DEV-Ausführung separat vorgelegt.
+
+
+### RS06 – Zielzustandsbindung und Core-Tabellen-Trigger/FK-Abgleich (06.12.2026)
+
+- Read-only DEV-Abgleich der sechs V1-Core-Tabellen abgeschlossen: Constraints, Fremdschlüssel und nicht-interne Trigger wurden live geprüft; Details siehe Audit-Bericht Abschnitt 8.
+- V1-FK-Struktur: alle sechs Tabellen hängen an `teams`; `trainings` referenziert optional `seasons` und `training_series`; `matchdays` referenziert optional `seasons`.
+- Kritische Trigger identifiziert: Player-Update-Schutz für Team-/Aktivstatus, Matchday-Status-Folgeaktion `e05_reconcile_early_resets_on_matchday_status`, Updated-at-Trigger. Apply-Update-Allowlist schließt geschützte Felder und Matchday-Status aus. Trigger bleiben aktiv.
+- `restore-row-plan.js` liefert bei jedem `update_newer` zusätzlich `expectedCurrent`: `id`, `team_id`, `updated_at` und die vollständige Tabelle-spezifische Update-Allowlist aus dem frisch gelesenen Zielzustand.
+- `restore-apply-contract.ts` verlangt diesen erwarteten Zielzustand und validiert Identität, Team und Timestamp. SQL-Apply muss den gleichen Zustand unter Row-Lock in der DB-Transaktion vergleichen; sonst Abbruch und Rollback.
+- Commit der Planner-Änderung `33ea07f`, Testfixture `c159241`, Validator `49687b0`, Validator-Test `3737aee`, differenzierte Fehlercodes `4c53a96`, stale-state-Test `254ae3c`.
+- AP-BR02 Preview Handler Check #177: PASS; DEV-Webdeploy #2213: PASS.
+- Dokumentation: Audit-Bericht Abschnitt 8/9, Commit `0c3e96a`.
+- Kein SQL geändert oder ausgeführt; keine DB-/Storage-Writes, kein Apply/Restore, kein PROD.
+
+### Nächster konkreter RS06-Schritt
+Den transaktionalen Apply-Mechanismus auf Basis des vollständigen serverseitig neu validierten Row-Plans implementieren. Vor dem SQL-Entwurf müssen die serverseitige Revalidierung (Manifest/Snapshot und Fingerprints), exakte JSON-Payload-Vertragsform, RPC-Argumente, Service-Role-/Edge-Handler-Grenze und Transaktions-/Idempotenzregeln als gemeinsamer Vertrag feststehen. Danach vollständige Migration + guarded Rollback + statische SQL-Contract-Tests + SQL-Änderungsprotokoll in develop. Keine DEV-Ausführung ohne separate Freigabe.
