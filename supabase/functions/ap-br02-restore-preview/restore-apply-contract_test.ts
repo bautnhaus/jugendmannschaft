@@ -46,7 +46,7 @@ Deno.test("Apply plan rejects missing or extra row confirmations", () => {
 
 Deno.test("Apply plan rejects client-injected fields and foreign team rebinding", () => {
   const injected = plan();
-  injected.rows[0].insertData.is_admin = true;
+  (injected.rows[0].insertData as Record<string, unknown>).is_admin = true;
   assertEquals(validateRestoreApplyPlan({
     plan: injected, targetTeamId: team, confirmedRowKeys: ["players:" + player],
   }).code, "INSERT_FIELD_NOT_ALLOWED");
