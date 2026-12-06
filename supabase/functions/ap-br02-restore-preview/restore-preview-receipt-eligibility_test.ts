@@ -73,3 +73,22 @@ Deno.test("receipt eligibility rejects incomplete or non-ready previews", () => 
   assertEquals(canIssuePreviewReceipt({ ...base, complete: false }), false);
   assertEquals(canIssuePreviewReceipt({ ...base, previewStatus: "blocked" }), false);
 });
+
+
+Deno.test("receipt eligibility accepts explicitly excluded assets for DB-only restore", () => {
+  assertEquals(canIssuePreviewReceipt({
+    ...base,
+    assetsGate: "excluded_db_only_restore",
+  }), true);
+});
+
+Deno.test("receipt eligibility still rejects unknown or ambiguous asset handling", () => {
+  assertEquals(canIssuePreviewReceipt({
+    ...base,
+    assetsGate: "deferred_not_restored_or_verified_by_preview",
+  }), false);
+  assertEquals(canIssuePreviewReceipt({
+    ...base,
+    assetsGate: "assets_pending",
+  }), false);
+});
