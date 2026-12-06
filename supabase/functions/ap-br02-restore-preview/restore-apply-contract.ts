@@ -88,7 +88,7 @@ export function validateRestoreApplyPlan(options: any = {}): any {
       counts.review++;
       requiredConfirmations.add(key);
       const data = row.insertData;
-      if (!exactKeys(data, ["team_id", ...INSERT_FIELDS[table]])) return fail("INSERT_FIELD_NOT_ALLOWED");
+      if (!exactKeys(data, ["team_id", ...INSERT_FIELDS[table as keyof typeof INSERT_FIELDS]])) return fail("INSERT_FIELD_NOT_ALLOWED");
       if (data.team_id !== targetTeamId || data.id !== identity.id) return fail("INSERT_SCOPE_OR_ID_MISMATCH");
       operations.push({ table, id: identity.id, operation: "insert", data, reason });
       continue;
@@ -98,7 +98,7 @@ export function validateRestoreApplyPlan(options: any = {}): any {
       counts.update++;
       counts.review++;
       requiredConfirmations.add(key);
-      const allowed: string[] = UPDATE_FIELDS[table] || [];
+      const allowed: string[] = UPDATE_FIELDS[table as keyof typeof UPDATE_FIELDS] || [];
       if (!allowed.length || !Array.isArray(row.updateFields) || !row.updateFields.length ||
           new Set(row.updateFields).size !== row.updateFields.length ||
           row.updateFields.some((field: string) => !allowed.includes(field)) ||
