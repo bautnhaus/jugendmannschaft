@@ -64,6 +64,7 @@ Deno.test("Apply plan rejects updates to fields outside the explicit update allo
     rows: [{
       table: "players", identity: { id: player }, operation: "update_newer", status: "manual_review",
       updateFields: ["active"], updateData: { active: false },
+      expectedCurrent: { id: player, team_id: team, updated_at: "2026-01-01T00:00:00Z", name: "Test", first_name: null, last_name: null, birth_year: null, preferred_foot: null, level: null, notes: null },
     }],
   });
   assertEquals(validateRestoreApplyPlan({
