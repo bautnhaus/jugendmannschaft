@@ -1335,3 +1335,79 @@ Ein Receipt darf künftig eine **vollständige Vorschau quittieren**, auch wenn 
 
 ### Ergebnis
 `training_suspensions` bleibt blockiert und ist als Hochrisiko-Verbundtabelle klassifiziert. Sie trägt den aktuellen Sperrenstatus und die historische Ziel-/Ableistungsinformation; die tatsächliche Wirkung hängt von Quellereignis, Spieltagschronologie, manueller Zuordnung und Ausnahmen ab. Für einen späteren Restore ist ein eigener, atomarer Importvertrag für den gesamten Disziplin-Verbund erforderlich. Live-Triggerinventur ist weiterhin offen; die fachliche Bewertung stützt sich auf das live gelesene Tabellenschema und die im Repository dokumentierten RPC-/Migrationsdefinitionen. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+
+## RS05.50 – Read-only-Prüfung der Sperrausnahmen `training_suspension_exceptions` (05.12.2026)
+
+**Status: DEV-Schema live gelesen und dokumentierte DDL-/RPC-Logik geprüft. Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.training_suspension_exceptions`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 8.
+- Primärschlüssel: `id`; RLS aktiviert.
+- Pflichtfelder/Snapshots: `suspension_id`, `team_id`, `team_name_snapshot`, `player_name_snapshot`, `matchday_id`, `matchday_date_snapshot`, `reason`, `granted_at`.
+- Optionale Referenzen: `player_id`, `granted_by`, `revoked_by`; Benutzerreferenzen zeigen auf `auth.users` mit `ON DELETE SET NULL), Spielerreferenz auf `players` mit `ON DELETE SET NULL).
+- `suspension_id` ist FK auf `training_suspensions.id` mit `ON DELETE RESTRICT`.
+- Im Schema-Listing wurden keine direkten FKs für `team_id` und `matchday_id` ausgewiesen; ihre fachliche Konsistenz wird durch die RPC geprüft.
+- CHECK-Regeln verlangen eine nichtleere Begründung und konsistente Widerrufsdaten.
+- Partieller Unique-Index verhindert mehr als eine aktive Ausnahme je `(suspension_id, matchday_id)`; widerrufene Ausnahmen bleiben historisch erhalten.
+
+### Geschäftslogik aus Paket-05-DDL
+- `grant_suspension_exception` ist der autorisierte Schreibpfad.
+- Nur offene Sperren können eine Ausnahme erhalten.
+- Der Akteur muss Trainer/Admin der Mannschaft oder Superadmin mit ausgewähltem Mannschaftskontext sein.
+- Der Spieltag muss zum selben Team und derselben Saison gehören, exakt der aktuell zugewiesene Sperrspieltag sein und den Status `planned` haben.
+- Eine Begründung ist Pflicht.
+- Beim Anlegen werden Team-, Spieler- und Spieltags-Snapshots sowie Genehmiger und Zeitpunkt festgehalten.
+- Danach wird `e05_assign_player_suspensions` aufgerufen. Die Ausnahme kann also die Zuordnung weiterer offener Sperren verändern.
+- Das Suspension-Audit unterstützt Ausnahmen als eigenes Subjekt (`exception_id)); jede Genehmigung wird dort protokolliert.
+- Der Tabellenzugriff ist für normale Benutzer read-only; Schreibrechte laufen über die RPC.
+
+### Restore-Bewertung
+- Ausnahme niemals unabhängig von der zugehörigen Sperre übernehmen.
+- Team, Saison, Spieler und Spieltag müssen zum Zielverbund passen; bei fehlender Spielerreferenz bleibt der Snapshot erhalten.
+- Genehmigungs- und Widerrufszustand einschließlich Snapshots exakt bewahren.
+- Aktive Ausnahmen dürfen nicht dupliziert werden; Unique-Regel beachten.
+- Keine Vergabe-RPC und keine automatische Neuberechnung beim Restore aufrufen.
+- Keine Auth-Benutzer anlegen; optionale Benutzerreferenzen nur nach sicherer Zielprüfung erhalten oder bewusst neutralisieren.
+- Keine Löschungen. Trigger-/Live-Kataloginventur bleibt separat offen.
+
+### Ergebnis
+`training_suspension_exceptions` bleibt blockiert und ist Teil des Hochrisiko-Disziplinverbunds. Die Ausnahme beeinflusst nicht nur eine Anzeige, sondern die automatische Zuweisung weiterer Sperren. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
+
+## RS05.51 – Read-only-Prüfung vorzeitiger Sperrausgleiche `matchday_early_suspension_resets` (05.12.2026)
+
+**Status: DEV-Schema live gelesen und Paket-08-DDL/Trigger/RPCs geprüft. Tabelle bleibt außerhalb des V1-Writer-Umfangs. Keine SQL-Ausführung, keine Datenbankänderung, kein Apply/Restore, kein PROD.**
+
+### DEV-Schema
+- Tabelle: `public.matchday_early_suspension_resets`
+- DEV-Zeilenanzahl zum Prüfzeitpunkt: 10.
+- Primärschlüssel: `id`; RLS aktiviert.
+- Statuswerte: `pending`, `applied`, `cancelled`.
+- Pflicht-Snapshots: Teamname, Saisonname, Spielername, Spieltagsdatum; zusätzlich Matchday-Gegner-Snapshot optional.
+- Referenzen: `player_id` -> `players` (ON DELETE SET NULL); `created_by` und `cancelled_by` -> `auth.users` (ON DELETE SET NULL).
+- Das Live-Schema weist keine FKs für `team_id`, `season_id` oder `matchday_id` aus. Diese Werte werden in der RPC gegen den Team-/Saison-/Spieler-/Spieltagkontext geprüft.
+- CHECK-Constraint koppelt Status und Metadaten: pending ohne Abschlussdaten; applied mit `applied_at`; cancelled mit `cancelled_at` und nichtleerer `cancel_reason`.
+- Partieller Unique-Index: höchstens ein nicht-stornierter Reset (`pending` oder `applied`) je `(matchday_id, player_id)`.
+- Separate Audit-Tabelle `matchday_early_suspension_reset_audit` referenziert den Reset per FK ON DELETE RESTRICT; Audit ist append-only.
+
+### Geschäftslogik aus Paket-08-DDL
+- Anlage ausschließlich über `schedule_early_suspension_reset` mit authentifiziertem Trainer/Admin oder Superadmin im ausgewählten Teamkontext.
+- Zulässig nur für zukünftigen geplanten Spieltag, aktive Saison, aktiven Spieler derselben Mannschaft und Spieler, der für diesen Spieltag noch nicht nominiert ist. Begründung ist Pflicht.
+- Anlage erzeugt einen `pending`-Reset und einen Audit-Eintrag.
+- Manuelle Stornierung ist nur für `pending` zulässig und benötigt eine Begründung; sie erzeugt einen Audit-Eintrag.
+- Trigger `matchday_players_cancel_early_reset`: Wird der Spieler später für denselben Spieltag nominiert, wird ein passender pending Reset automatisch storniert und auditiert.
+- Trigger `matchdays_reconcile_early_resets`: Bei Spieltagsstatus `cancelled` wird pending storniert; bei `done` wird pending auf `applied` gesetzt. Beide Übergänge schreiben Audit.
+- Die Sperrenberechnung berücksichtigt das maximale `applied_at` als zusätzlichen Startpunkt für die gelbe-Karten-Chronologie. Ein angewendeter vorzeitiger Ausgleich beeinflusst somit die spätere Zählung gelber Karten.
+- Audit-Tabelle blockiert UPDATE, DELETE und TRUNCATE über einen Trigger.
+
+### Restore-Bewertung
+- Reset-Datensatz ist kein isolierter Vermerk: Status und Zeitpunkt `applied_at` beeinflussen die Sperrenberechnung.
+- Niemals die Scheduling-/Cancel-RPCs oder Transition-Helper für einen generischen Restore aufrufen; das würde Statusübergänge und Audit-Einträge auslösen.
+- Historische Status- und Zeitstempel müssen erhalten bleiben; ein Restore darf nicht anhand des aktuellen Spieltagsstatus pending automatisch in applied/cancelled umwandeln.
+- Team-/Saison-/Spieltag-/Spielerbezüge trotz fehlender FKs serverseitig gegen den Zielkontext prüfen.
+- Unique-Regel je Spieltag/Spieler beachten; vorhandene Reset-Historie nicht vermischen oder überschreiben.
+- Reset und Audit-Historie zusammenhängend betrachten. Keine Löschungen, keine Neuberechnung und keine automatische Stornierung während des Imports.
+
+### Ergebnis
+`matchday_early_suspension_resets` bleibt blockiert und ist als Hochrisiko-Teil des Disziplinverbunds klassifiziert. Besonders kritisch ist die direkte Auswirkung des Status `applied` auf die gelbe-Karten-Chronologie sowie die automatische Triggersteuerung durch Nominierung und Spieltagsstatus. Kein Apply/Restore, keine Datenbank- oder Storage-Schreiboperation, kein PROD.
