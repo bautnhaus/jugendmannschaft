@@ -2,6 +2,7 @@ import {
   isAuditParentScopeValid,
   isSuspensionAuditScopeValid,
   mergeAuditRowsById,
+  normalizeBackupCategories,
 } from "./audit-export-contract.ts";
 
 Deno.test("audit rows are merged by stable id and sorted chronologically", () => {
@@ -47,4 +48,15 @@ Deno.test("suspension audit rejects unresolved and out-of-scope references", () 
     { suspension_id: null, exception_id: "x-foreign" },
   ];
   if (isSuspensionAuditScopeValid(invalid, suspensions, exceptions)) throw new Error("Invalid audit scope accepted.");
+});
+
+Deno.test("discipline history automatically includes append-only audit history", () => {
+  const categories = normalizeBackupCategories(["team_core", "discipline_history"]);
+  if (!categories.includes("audit_history")) throw new Error("Discipline backup must include audit history.");
+  if (categories.filter(category => category === "audit_history").length !== 1) throw new Error("Audit history must be included exactly once.");
+});
+
+Deno.test("audit history remains optional when discipline history is not selected", () => {
+  const categories = normalizeBackupCategories(["team_core", "training"]);
+  if (categories.includes("audit_history")) throw new Error("Unselected audit history must remain excluded.");
 });
