@@ -51,7 +51,7 @@ BEGIN
   -- This RPC is an internal Edge Function boundary. Never allow an authenticated
   -- client to choose the stored plan directly; only the service-role Edge Function
   -- may call it after validating the caller JWT and constructing the plan itself.
-  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+  IF COALESCE(current_setting('request.jwt.claim.role', true), auth.jwt()->>'role') IS DISTINCT FROM 'service_role' THEN
     RAISE EXCEPTION 'RESTORE_RECEIPT_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
   END IF;
   IF p_actor_user_id IS NULL OR p_team_id IS NULL THEN
