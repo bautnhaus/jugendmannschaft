@@ -42,11 +42,8 @@ function exactKeys(value, allowed) {
  * confirmedRowKeys format: ["table:<uuid>", ...], derived from the exact plan shown
  * in the preview UI. Extra, missing or duplicate confirmations are rejected.
  */
-export function validateRestoreApplyPlan({
-  plan,
-  targetTeamId,
-  confirmedRowKeys = [],
-} = {}) {
+export function validateRestoreApplyPlan(options: any = {}): any {
+  const { plan, targetTeamId, confirmedRowKeys = [] } = options;
   if (typeof targetTeamId !== "string" || !UUID.test(targetTeamId)) return fail("TARGET_TEAM_INVALID");
   if (!plan || typeof plan !== "object" || Array.isArray(plan)) return fail("PLAN_INVALID");
   if (plan.targetTeamId !== targetTeamId) return fail("PLAN_TARGET_MISMATCH");
