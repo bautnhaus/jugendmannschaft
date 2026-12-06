@@ -27,10 +27,10 @@ const UPDATE_FIELDS = Object.freeze({
 });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
-const fail = (code) => ({ ok: false, code });
+const own = (value: any, key: string): boolean => Object.prototype.hasOwnProperty.call(value, key);
+const fail = (code: string): { ok: false; code: string } => ({ ok: false, code });
 
-function exactKeys(value, allowed) {
+function exactKeys(value: any, allowed: string[]): boolean {
   return value && typeof value === "object" && !Array.isArray(value) &&
     Object.keys(value).every((key) => allowed.includes(key));
 }
@@ -64,24 +64,25 @@ export function validateRestoreApplyPlan(options: any = {}): any {
   for (const row of plan.rows) {
     if (!row || typeof row !== "object" || Array.isArray(row)) return fail("PLAN_ROW_INVALID");
     const { table, identity, operation, status, reason } = row;
-    if (!RESTORE_APPLY_TABLES.includes(table)) {
+    const tableName = String(table);
+    if (!RESTORE_APPLY_TABLES.includes(tableName)) {
       if (operation === "blocked" && status === "blocked" &&
-          reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE" && typeof table === "string" && table.length > 0) {
+          reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE" && tableName.length > 0) {
         counts.blocked++;
-        operations.push({ table, operation: "blocked", reason });
+        operations.push({ table: tableName, operation: "blocked", reason });
         continue;
       }
       return fail("TABLE_OUTSIDE_V1_WRITE_SCOPE");
     }
     if (!identity || typeof identity !== "object" || !UUID.test(String(identity.id || ""))) return fail("ROW_IDENTITY_INVALID");
-    const key = table + ":" + identity.id;
+    const key = tableName + ":" + identity.id;
     if (seen.has(key)) return fail("DUPLICATE_ROW_OPERATION");
     seen.add(key);
 
     if (operation === "keep" && status === "ready") {
       counts.keep++;
       if (own(row, "insertData") || own(row, "updateData") || own(row, "updateFields")) return fail("KEEP_HAS_WRITE_PAYLOAD");
-      operations.push({ table, id: identity.id, operation: "keep", reason });
+      operations.push({ table: tableName, id: identity.id, operation: "keep", reason });
       continue;
     }
 
@@ -89,9 +90,9 @@ export function validateRestoreApplyPlan(options: any = {}): any {
       counts.insert++;
       counts.review++;
       requiredConfirmations.add(key);
-      if (!exactKeys(row.insertData, ["team_id", ...INSERT_FIELDS[table]])) return fail("INSERT_FIELD_NOT_ALLOWED");
+      if (!exactKeys(row.insertData, ["team_id", ...INSERT_FIELDS[tableName as keyof typeof INSERT_FIELDS]])) return fail("INSERT_FIELD_NOT_ALLOWED");
       if (row.insertData.team_id !== targetTeamId || row.insertData.id !== identity.id) return fail("INSERT_SCOPE_OR_ID_MISMATCH");
-      operations.push({ table, id: identity.id, operation: "insert", data: row.insertData, reason });
+      operations.push({ table: tableName, id: identity.id, operation: "insert", data: row.insertData, reason });
       continue;
     }
 
@@ -99,14 +100,14 @@ export function validateRestoreApplyPlan(options: any = {}): any {
       counts.update++;
       counts.review++;
       requiredConfirmations.add(key);
-      const allowed = UPDATE_FIELDS[table] || [];
+      const allowed: string[] = UPDATE_FIELDS[tableName as keyof typeof UPDATE_FIELDS] || [];
       if (!allowed.length || !Array.isArray(row.updateFields) || !row.updateFields.length ||
           new Set(row.updateFields).size !== row.updateFields.length ||
-          row.updateFields.some((field) => !allowed.includes(field)) ||
+          row.updateFields.some((field: string) => !allowed.includes(field)) ||
           !exactKeys(row.updateData, allowed) ||
           Object.keys(row.updateData).length !== row.updateFields.length ||
-          row.updateFields.some((field) => !own(row.updateData, field))) return fail("UPDATE_FIELD_NOT_ALLOWED");
-      operations.push({ table, id: identity.id, operation: "update_newer", fields: row.updateFields, data: row.updateData, reason });
+          row.updateFields.some((field: string) => !own(row.updateData, field))) return fail("UPDATE_FIELD_NOT_ALLOWED");
+      operations.push({ table: tableName, id: identity.id, operation: "update_newer", fields: row.updateFields, data: row.updateData, reason });
       continue;
     }
 
@@ -117,7 +118,7 @@ export function validateRestoreApplyPlan(options: any = {}): any {
       [...requiredConfirmations].some((key) => !confirmations.has(key)) ||
       [...confirmations].some((key) => !requiredConfirmations.has(key))) return fail("ROW_CONFIRMATION_MISMATCH");
 
-  if (!plan.counts || Object.keys(counts).some((key) => Number(plan.counts[key] || 0) !== counts[key])) {
+  if (!plan.counts || Object.keys(counts).some((key) => Number(plan.counts[key] || 0) !== counts[key as keyof typeof counts])) {
     return fail("PLAN_COUNTS_MISMATCH");
   }
   if (plan.status === "ready" && (counts.review > 0 || counts.blocked > 0)) return fail("PLAN_STATUS_MISMATCH");
