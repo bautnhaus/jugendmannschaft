@@ -1,8 +1,9 @@
 import { assertEquals } from "jsr:@std/assert@1";
-import { PREVIEW_PARENT_REFS, resolvePreviewReadClosure, validateBackupTeamClosure } from "./restore-preview-contract.js";
+import { PREVIEW_PARENT_REFS, resolvePreviewReadClosure, validateBackupTeamClosure, makePreviewEnvelope } from "./restore-preview-contract.js";
 import { buildRestoreRowPlan } from "./restore-row-plan.js";
 
 const team = "11111111-1111-4111-8111-111111111111";
+const foreignTeam = "55555555-5555-4555-8555-555555555555";
 const suspension = "22222222-2222-4222-8222-222222222222";
 const exception = "33333333-3333-4333-8333-333333333333";
 const audit = "44444444-4444-4444-8444-444444444444";
@@ -44,7 +45,7 @@ Deno.test("audit rows with an out-of-scope parent are rejected", () => {
     backupData: {
       training_suspension_audit: [{ id: audit, suspension_id: null, exception_id: exception }],
       training_suspension_exceptions: [{
-        id: exception, team_id: "55555555-5555-4555-8555-555555555555", suspension_id: suspension,
+        id: exception, team_id: foreignTeam, suspension_id: suspension,
       }],
     },
     targetRows: { training_suspensions: [{ id: suspension, team_id: team }] },
@@ -63,4 +64,84 @@ Deno.test("audit history remains blocked from restore writes", () => {
   assertEquals(plan.rows[0].reason, "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE");
   assertEquals(plan.rows[0].operation, "blocked");
   assertEquals(plan.deleteCount, 0);
+});
+
+Deno.test("all four audit tables reject foreign parent ancestry", () => {
+  const cases = [
+    {
+      table: "training_behavior_event_audit",
+      parentTable: "training_behavior_events",
+      parentField: "event_id",
+      parentRow: { id: suspension, team_id: foreignTeam },
+    },
+    {
+      table: "training_suspension_audit",
+      parentTable: "training_suspension_exceptions",
+      parentField: "exception_id",
+      parentRow: { id: exception, team_id: foreignTeam, suspension_id: suspension },
+    },
+    {
+      table: "matchday_early_suspension_reset_audit",
+      parentTable: "matchday_early_suspension_resets",
+      parentField: "reset_id",
+      parentRow: { id: suspension, team_id: foreignTeam },
+    },
+    {
+      table: "matchday_nomination_reminder_audit",
+      parentTable: "matchday_nomination_reminders",
+      parentField: "reminder_id",
+      parentRow: { id: suspension, team_id: foreignTeam },
+    },
+  ];
+
+  for (const item of cases) {
+    const result = validateBackupTeamClosure({
+      teamId: team,
+      selectedTables: [item.table, item.parentTable],
+      backupData: {
+        [item.table]: [{ id: audit, [item.parentField]: item.parentRow.id }],
+        [item.parentTable]: [item.parentRow],
+      },
+      targetRows: {},
+    });
+    assertEquals(result.ok, false, item.table + " must reject foreign parent ancestry");
+  }
+});
+
+Deno.test("all four audit tables remain blocked and execution stays disabled", () => {
+  const tables = [
+    "training_behavior_event_audit",
+    "training_suspension_audit",
+    "matchday_early_suspension_reset_audit",
+    "matchday_nomination_reminder_audit",
+  ];
+  const backupData = Object.fromEntries(tables.map(table => [table, [{ id: audit }]]));
+  const targetData = Object.fromEntries(tables.map(table => [table, []]));
+  const plan = buildRestoreRowPlan({
+    backupData,
+    targetData,
+    tableNames: tables,
+    targetTeamId: team,
+  });
+
+  assertEquals(plan.counts.blocked, 4);
+  assertEquals(plan.counts.insert, 0);
+  assertEquals(plan.counts.update, 0);
+  assertEquals(plan.deleteCount, 0);
+  assertEquals(plan.executionEnabled, false);
+  assertEquals(plan.rows.every(row => row.operation === "blocked"), true);
+  assertEquals(plan.rows.every(row => row.reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE"), true);
+});
+
+Deno.test("preview envelope always reports zero writes", () => {
+  const ready = makePreviewEnvelope({ scope: { scope_type: "team", scope_id: team }, rowsByTable: {} });
+  const blocked = makePreviewEnvelope({
+    scope: { scope_type: "team", scope_id: team },
+    rowsByTable: {},
+    readErrors: [{ code: "TARGET_READ_FAILED" }],
+  });
+  assertEquals(ready.write_count, 0);
+  assertEquals(blocked.write_count, 0);
+  assertEquals(ready.status, "read_only_ready");
+  assertEquals(blocked.status, "blocked");
 });
