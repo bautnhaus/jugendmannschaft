@@ -233,3 +233,35 @@ Dies ist weiterhin nur eine serverseitig abgeleitete Plan-/Vertragsabsicherung. 
 - Erfolgreich: Preview Typecheck, Planner-/Execution-/Season-/Auth-/Audit-/Receipt-Tests, Apply-Contract-Test, Receipt-SQL-Static-Tests, Snapshot-v17-Static-Tests, Apply-Edge-Typecheck und Apply-SQL-Static-Contract-Test.
 - DEV-Deploy Workflow #2233: SUCCESS. Dieser Workflow betrifft die DEV-Webseite; die Supabase Edge Functions wurden dadurch **nicht** deployed.
 - SQL-Migration wurde weiterhin nicht ausgeführt. Es fand kein DB-Write, kein Apply/Restore und kein PROD-Vorgang statt.
+
+
+
+## 11. RS06 – gezielte SQL-Härtung und erneute CI-Abnahme (07.12.2026)
+
+Nach erneuter Prüfung der vollständigen Apply-Migration wurden drei deterministische/sicherheitsrelevante Details korrigiert:
+
+1. **Deterministische INSERT-Projektion:** Spaltennamen und Werteausdrücke werden nun jeweils mit identischer alphabetischer Sortierung aggregiert. Dadurch ist die Zuordnung unabhängig von der nicht garantierten Reihenfolge von `jsonb_object_keys`.
+2. **Receipt-Kontext nach Sperre:** Ablaufzeit wird nach dem Erhalt des Receipt-Row-Locks erneut mit `clock_timestamp()` bestimmt. Zusätzlich wird die gespeicherte Vereinsbindung mit dem aktuellen Verein der Zielmannschaft verglichen.
+3. **UPDATE-Planvalidierung:** `updateFields` muss ausdrücklich ein nichtleeres JSON-Array sein, bevor Array-Funktionen und Feldabgleiche ausgeführt werden.
+
+### Geänderte Dateien / Commits
+- `supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql`
+  - Commit: `91d3fb5ee522eda614c8f107b259f0d82f874235`
+  - Blob: `6fc1adddf312a184e187a75a651ca7da7a146234`
+- `supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts`
+  - Commit: `3883c2dbacc0758388b4283d21cdf0203b18ce96`
+  - Blob: `ef48193f1ebf35747eca2647b6012cf173d3b3e0`
+
+### CI / DEV-Website
+- AP-BR02 Preview Handler Check Run `47764846293`: SUCCESS.
+- DEV-Deploy Run `47764846091`: SUCCESS.
+- Der CI-Check umfasst die Restore-Apply-Plan-Tests, Receipt-RPC-/Snapshot-Migrations-Contracts, Apply-Edge-Typecheck und den erweiterten statischen SQL-Vertragstest.
+- DEV-Deploy betrifft ausschließlich die GitHub-Pages-Website. Keine Supabase-Edge-Function wurde damit deployed.
+
+### Weiterhin bewusst nicht ausgeführt
+- Keine SQL-Migration auf Supabase DEV angewendet.
+- Keine Edge Function deployed.
+- Keine DB-DML-/RPC-Schreiboperation, kein Restore/Apply, keine Storage-Änderung.
+- Kein PROD-Zugriff und kein PROD-Deploy.
+
+**RS06 Status nach dieser Runde:** Quellcode-Härtung und CI PASS. PostgreSQL-Compile-/RPC-Laufzeitprüfung weiterhin offen. Die Migration ist vorbereitet, aber noch nicht für einen echten Restore freigegeben.
