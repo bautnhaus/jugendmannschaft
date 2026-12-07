@@ -48,6 +48,21 @@ Deno.test("Apply SQL uses deterministic INSERT projection and rechecks receipt c
   assertMatch(sql, /jsonb_typeof\(v_row->'updateFields'\) IS DISTINCT FROM 'array'/);
 });
 
+Deno.test("Malformed receipt and row-plan arrays fail closed", () => {
+  assertMatch(sql, /jsonb_typeof\(p_restore_plan->'rows'\) IS DISTINCT FROM 'array'/);
+  assertMatch(sql, /jsonb_typeof\(v_plan->'rows'\) IS DISTINCT FROM 'array'/);
+  assertMatch(sql, /CASE WHEN jsonb_typeof\(v_row->'updateFields'\) = 'array' THEN v_row->'updateFields' ELSE '\[\]'::jsonb END/);
+  assertMatch(sql, /jsonb_object_keys\(CASE WHEN jsonb_typeof\(v_data\) = 'object' THEN v_data ELSE '\{\}'::jsonb END\)/);
+});
+
+Deno.test("Receipt TTL starts only after the serialization lock is acquired", () => {
+  assertMatch(sql, /pg_advisory_xact_lock[\s\S]*?v_now := clock_timestamp\(\);[\s\S]*?SELECT r\.preview_id/);
+});
+
+Deno.test("UPDATE assignment projection has deterministic field ordering", () => {
+  assertMatch(sql, /string_agg\(format\('%I = \(jsonb_populate_record\(NULL::public\.%I, \$1\)\)\.%I', f, v_table, f\), ', ' ORDER BY f\)/);
+});
+
 Deno.test("Receipt consumption and attempt ledger are inside the same transaction", () => {
   assertMatch(sql, /SET status='consumed', consumed_at=v_now/);
   assertMatch(sql, /INSERT INTO ap_br02_private\.restore_attempts/);
