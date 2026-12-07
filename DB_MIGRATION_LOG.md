@@ -1981,3 +1981,25 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Nächster Schritt: Integration der aktualisierten Preview-/Apply-Edge-Functions in DEV, danach kontrollierte RPC-/HTTP-Negativtests und anschließend echter Restore-Test in isoliertem DEV-Zielbestand.
 
 **Nachtrag DB-MIG-2026-APBR02-RS06 (07.12.2026):** Die im vorigen Abschnitt genannten Edge Functions sind in DEV bereitgestellt: `ap-br02-restore-apply` Version 1 und `ap-br02-restore-preview` Version 14 (Receipt V2). Nachweis in `SUPABASE_CHANGELOG.md`, SUPA-2026-003 und SUPA-2026-004. Keine SQL-Ausführung, keine DDL/DML und keine Datenänderung in diesem Schritt; kein Restore/Apply-Aufruf; PROD unverändert.
+
+### DB-DATA-2026-APBR02-RS07 – Isolierte Testkonten und Testmannschaften für Restore-Tests (07.12.2026)
+
+- **Art:** Datenanlage (DML) in DEV, keine Schema-/DDL-Änderung, kein Eintrag im Migrationsledger.
+- **Umgebung:** ausschließlich Supabase DEV `pzazqvvoruqnqhcorbwx`. PROD unverändert.
+- **Freigabe:** Nutzerfreigabe am 07.12.2026 („Ja, mach das so, zuerst die Netzwerkfreigabe“) für das Anlegen temporärer Testkonten und einer isolierten Testmannschaft für die AP-BR02-Negativtests und den späteren Restore-Test.
+- **Ausführung:** eine einzige Transaktion (`begin … commit`) über die Supabase-MCP-Schnittstelle. Passwörter wurden lokal zufällig erzeugt und nur als bcrypt-Hash übertragen; Klartext-Passwörter liegen ausschließlich in einer zugriffsgeschützten Datei der Arbeitssitzung, nicht im Repo, nicht im Chat.
+- **Angelegt (Marker „AP-BR02 Restore-Test“, E-Mail-Muster `apbr02-*@example.com`, `raw_user_meta_data.apbr02_test = true`):**
+  - `auth.users` + `auth.identities` (Provider `email`, E-Mail bestätigt) für 4 Konten; `public.profiles` automatisch über `handle_new_user`:
+    - `apbr02-admin-a@example.com` – `f2793be5-3ed2-4a08-819e-e5a0b6f3e3ee` – Admin + Trainer Mannschaft A
+    - `apbr02-trainer-a@example.com` – `07f2f336-60cd-444a-b878-952bfcc75360` – nur Trainer Mannschaft A
+    - `apbr02-admin-b@example.com` – `3efda887-c561-4653-b18a-88bb7ee2ad44` – Admin + Trainer Mannschaft B
+    - `apbr02-club-admin@example.com` – `ab1260dd-3549-43c3-92fd-2095299b6f0b` – `club_members` + `club_member_roles(club_admin)` im Testverein, keine Mannschaft
+  - `clubs`: `a9b20000-0000-4000-8000-000000000001` „AP-BR02 Restore-Test“.
+  - `teams`: A `a9b20000-0000-4000-8000-0000000000a1`, B `a9b20000-0000-4000-8000-0000000000b1`.
+  - `team_members` (3), `team_member_roles` (5; Trigger `log_team_role_change` erzeugte 5 Einträge in `team_role_change_log` mit `actor_user_id = NULL`).
+  - Mannschaft A: 1 Saison (aktiv), 2 Positionen, 3 Spieler, 1 Spieler-Position, 1 Trainingsserie, 2 Trainings, 1 Spieltag. Mannschaft B: 1 Saison (aktiv). Alle Fach-IDs beginnen mit `a9b20000-0000-4000-8000-`.
+- **Nicht berührt:** TuS Hoberge, TEST G1–G5 / „KADAssist E05 TESTDATEN“, bestehende Konten, Storage.
+- **Verifikation:**
+  - Anmeldung aller 4 Konten über DEV-Auth (Passwort-Login): HTTP 200, Benutzer-ID jeweils korrekt.
+  - Als jedes Konto per REST-RPC geprüft: `is_team_admin(A)` nur für Admin A true, `is_team_admin(B)` nur für Admin B true, `can_manage_club_context(Testverein)` nur für den Vereinsadmin true; Trainer A überall false.
+- **Rückbau (separat freizugeben):** `auth.users` der 4 Konten löschen (kaskadiert `profiles`, `team_members`, `team_member_roles`, `club_members`, `club_member_roles`), danach Teams A/B (kaskadiert Fachdaten) und den Testverein löschen; Restore-Receipts/Attempts der Testmannschaft und `team_role_change_log`-Einträge vorher gesondert prüfen.
