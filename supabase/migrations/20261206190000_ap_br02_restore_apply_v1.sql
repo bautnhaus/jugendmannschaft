@@ -76,7 +76,7 @@ BEGIN
      OR p_restore_plan->>'targetTeamId' IS DISTINCT FROM p_team_id::text
      OR p_restore_plan->>'policy' IS DISTINCT FROM 'same-team-merge-never-delete-v1'
      OR COALESCE((p_restore_plan->>'deleteCount')::integer, -1) <> 0
-     OR jsonb_typeof(p_restore_plan->'rows') <> 'array'
+     OR jsonb_typeof(p_restore_plan->'rows') IS DISTINCT FROM 'array'
      OR COALESCE(p_restore_plan->>'status','') NOT IN ('ready','manual_review','blocked') THEN
     RAISE EXCEPTION 'RESTORE_RECEIPT_PLAN_INVALID' USING ERRCODE='22023';
   END IF;
@@ -443,7 +443,7 @@ BEGIN
   IF v_plan->>'targetTeamId' IS DISTINCT FROM p_team_id::text
      OR v_plan->>'policy' IS DISTINCT FROM 'same-team-merge-never-delete-v1'
      OR COALESCE((v_plan->>'deleteCount')::integer, -1) <> 0
-     OR jsonb_typeof(v_plan->'rows') <> 'array'
+     OR jsonb_typeof(v_plan->'rows') IS DISTINCT FROM 'array'
      OR COALESCE(v_plan->>'status','') NOT IN ('ready','manual_review','blocked') THEN
     RAISE EXCEPTION 'RESTORE_APPLY_PLAN_INVALID' USING ERRCODE='22023';
   END IF;
@@ -532,7 +532,7 @@ BEGIN
         IF v_data IS NULL OR jsonb_typeof(v_data) <> 'object'
            OR v_data->>'id' IS DISTINCT FROM v_id::text
            OR v_data->>'team_id' IS DISTINCT FROM p_team_id::text
-           OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) AS keys(k) WHERE NOT (k = ANY(v_allowed))) THEN
+           OR EXISTS (SELECT 1 FROM jsonb_object_keys(CASE WHEN jsonb_typeof(v_data) = 'object' THEN v_data ELSE '{}'::jsonb END) AS keys(k) WHERE NOT (k = ANY(v_allowed))) THEN
           RAISE EXCEPTION 'RESTORE_APPLY_INSERT_PAYLOAD_INVALID' USING ERRCODE='22023';
         END IF;
         v_key := v_table || ':' || v_id::text;
@@ -576,20 +576,20 @@ BEGIN
         END CASE;
         IF v_data IS NULL OR jsonb_typeof(v_data) <> 'object'
            OR jsonb_typeof(v_row->'updateFields') IS DISTINCT FROM 'array'
-           OR jsonb_array_length(v_row->'updateFields') = 0
+           OR COALESCE(jsonb_array_length(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END), 0) = 0
            OR v_expected IS NULL OR jsonb_typeof(v_expected) <> 'object'
            OR v_expected->>'id' IS DISTINCT FROM v_id::text
            OR v_expected->>'team_id' IS DISTINCT FROM p_team_id::text
            OR (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(v_expected) AS expected_keys(k))
               IS DISTINCT FROM (SELECT array_agg(k ORDER BY k) FROM unnest(v_expected_keys) AS expected_keys(k))
-           OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) AS keys(k) WHERE NOT (k = ANY(v_allowed)))
-           OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') AS update_fields(f) WHERE NOT (f = ANY(v_allowed)))
-           OR jsonb_array_length(v_row->'updateFields') <> (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(v_row->'updateFields'))
+           OR EXISTS (SELECT 1 FROM jsonb_object_keys(CASE WHEN jsonb_typeof(v_data) = 'object' THEN v_data ELSE '{}'::jsonb END) AS keys(k) WHERE NOT (k = ANY(v_allowed)))
+           OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END) AS update_fields(f) WHERE NOT (f = ANY(v_allowed)))
+           OR COALESCE(jsonb_array_length(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END), 0) <> (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END))
            OR (SELECT count(*) FROM jsonb_object_keys(v_data)) <> jsonb_array_length(v_row->'updateFields') THEN
           RAISE EXCEPTION 'RESTORE_APPLY_UPDATE_PAYLOAD_INVALID' USING ERRCODE='22023';
         END IF;
         IF EXISTS (
-          SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') AS update_fields(f)
+          SELECT 1 FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END) AS update_fields(f)
            WHERE NOT (v_data ? f)
         ) THEN
           RAISE EXCEPTION 'RESTORE_APPLY_UPDATE_FIELDS_MISMATCH' USING ERRCODE='22023';
@@ -609,7 +609,7 @@ BEGIN
 
         SELECT string_agg(format('%I = (jsonb_populate_record(NULL::public.%I, $1)).%I', f, v_table, f), ', ')
           INTO v_set_clause
-          FROM jsonb_array_elements_text(v_row->'updateFields') AS fields(f);
+          FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END) AS fields(f);
         EXECUTE format('UPDATE public.%I SET %s WHERE id = $2 AND team_id = $3', v_table, v_set_clause)
           USING v_data, v_id, p_team_id;
         GET DIAGNOSTICS v_actual_count = ROW_COUNT;
