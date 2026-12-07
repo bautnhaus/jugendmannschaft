@@ -1760,7 +1760,34 @@ Postflight (Datenbank, nach Tests 1/2/4): 0 Einträge in `ap_br02_private.restor
 - Entscheidung offen: Edge- und SQL-Regel angleichen (entweder Kontext in der UI vor Restore erzwingen oder SQL-Bedingung lockern). Erst klären, wie der Vereinsadmin-Ablauf in der App fachlich gedacht ist.
 - Nebenwirkung der Gegenprobe: `user_club_context`-Zeile für das Test-Vereinsadmin-Konto (Teil der Testdaten, wird mit dem Konto entfernt).
 
+### RS07 – Entscheidungen des Nutzers zur Restore-Ansicht (07.12.2026)
+- Skizze (Wireframe, 5 Bildschirme): Claude-Artifact „KADAssist – Skizze Restore-Bestätigung“.
+- Frage 1 – einzelne Einträge abwählbar: **ja**. Achtung: Die Apply-RPC verlangt heute die Bestätigung **aller** insert/update-Vorschläge (`RESTORE_APPLY_ROW_NOT_CONFIRMED` bzw. `RESTORE_APPLY_CONFIRMATION_SET_MISMATCH`). Für Abwählen ist eine Anpassung nötig (SQL-Apply oder Plan-Neuberechnung ohne abgewählte Zeilen); separat zu entwerfen und freizugeben.
+- Frage 2 – technische Details (IDs, Prüfcodes) nur für Superadmin: **ja**.
+- Frage 3 – Vereinsadmin / Mehrmannschafts-Backups: Restore V1 akzeptiert nur Pakete mit genau einer Mannschaft (`TEAM_SET_MISMATCH` in `validateRestorePreviewRequest`; UI zeigt „Mehrteam- und Plattformpakete bleiben gesperrt“). Vereinbart: nach Schritt 5 als eigener Schritt „Mannschaft aus Vereins-/Plattform-Backup wählen“ – Restore immer einzeln pro Mannschaft; beim Vereinsweg setzt die App dabei den Vereinskontext (löst F-RS07-01, SQL-Regel bleibt streng).
+
+### RS07 – Schritt 5: echter Restore-Test in Testmannschaft A (07.12.2026)
+Freigabe des Nutzers: „Ok weiter“ auf den Vorschlag „zuerst Schritt 5 mit einer Mannschaft“. Ausgeführt ausschließlich in Testmannschaft A über die Edge Functions (noch ohne App-Oberfläche).
+
+| Schritt | Ergebnis |
+|---|---|
+| Datenverlust simulieren: Admin A löscht per REST (wie die App) Spieler „Testspieler Drei“ (`…00e3`) und „AP-BR02 Training 2“ (`…0102`) | je 1 Zeile gelöscht |
+| Vorschau mit Backup von 17:03 UTC | `read_only_ready`, insert 2, keep 8, blocked 2 (`teams`, `player_positions`), Beleg `a9c6823b-…` |
+| **Fehler-/Rollback-Test:** nur `players:…00e3` bestätigt, Training nicht | 409 `RESTORE_APPLY_FAILED` / `RESTORE_APPLY_ROW_NOT_CONFIRMED`; der zuerst eingefügte Spieler ist danach **nicht** vorhanden → Transaktion vollständig zurückgerollt; Beleg nicht verbraucht |
+| **Echter Restore** mit beiden Bestätigungen | 200 `succeeded`, insert 2, keep 8, delete 0, `assets_restored=false` |
+| **Wiederholung** mit identischer Anfrage | 200 `succeeded`, `replayed=true`, gleiches `committed_at`; keine Duplikate (3 Spieler, 2 Trainings) |
+| Datenbank danach | Spieler und Training inhaltlich wie im Backup; 1 Eintrag in `restore_attempts`, 1 Beleg `consumed` |
+| Neue Vorschau mit demselben Backup | insert 0, keep 8, blocked 4 → siehe F-RS07-02; kein Beleg (`RESTORE_RECEIPT_NOT_ISSUABLE`) |
+
+Definition of Done (Server-Ebene): fehlende Daten wiederhergestellt ✔, Wiederholung ohne Duplikate ✔, gezielter Fehler vollständig zurückgerollt ✔. Offen: Ablauf über die App-Oberfläche (Backup wählen → Vorschau → ausdrücklich bestätigen → Kontrolle nach Neuladen).
+
+### Befund F-RS07-02 – Wiederhergestellte Einträge erscheinen in späteren Vorschauen als „blockiert“
+- Beobachtung: Nach dem Restore meldet die Vorschau mit demselben Backup die beiden wiederhergestellten Zeilen als `blocked` / `PROTECTED_FIELD`.
+- Ursache: Die Insert-Projektion (`INSERT_FIELDS` in `restore-row-plan.js` und Allowlist in der Apply-RPC) übernimmt `created_at`/`updated_at` nicht; die DB setzt den Restore-Zeitpunkt. `decideRestoreOperation` zählt `created_at` zu `PROTECTED_FIELDS` und blockiert bei Abweichung.
+- Folgen: Kein Datenschaden, keine Duplikate. Aber: (a) der Nutzer sähe „2 blockiert“ ohne verständlichen Grund, (b) mit diesem Backup ist kein weiterer Beleg/Restore möglich, (c) das ursprüngliche Anlagedatum geht verloren.
+- Lösungsoptionen (Entscheidung offen): (1) `created_at` beim Insert aus dem Backup übernehmen (Row-Plan + SQL-Allowlist, also neue Migration) – bewahrt das Original; (2) `created_at` beim Keep-Vergleich ignorieren – kleiner, verliert aber das Originaldatum. Empfehlung: Option 1.
+
 ### Nächste Schritte
 1. Negativtests in DEV gegen die deployten Funktionen: fremde Mannschaft, Trainer ohne Adminrecht, abgelaufenes Receipt, Replay mit gleichem Receipt (benötigt Testkonten; separate Freigabe).
 2. Skizze/Wireframe der Restore-Bestätigungsansicht mit dem Nutzer abstimmen (Summen je Datenbereich und Entscheidung, Konflikte hervorgehoben, technische Details nur auf Aufklappen, rollenabhängige Detailtiefe).
-3. Echter Restore-Test in DEV mit einer isolierten Testmannschaft (separate Freigabe; TEST G1–G5 / „KADAssist E05 TESTDATEN“ nicht anfassen).
+3. ~~Echter Restore-Test in DEV~~ – auf Server-Ebene erledigt (siehe oben); offen: F-RS07-02 beheben, Abwählen einzelner Einträge, App-Oberfläche nach Skizze, danach „Mannschaft aus Vereins-Backup wählen“.
