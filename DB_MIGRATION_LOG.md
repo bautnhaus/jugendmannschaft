@@ -1960,3 +1960,22 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Regressionstest ergänzt: `supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts`; Commit `f86cc7d92540a370ffbea772fd03296bed4a91af`.
 - Vollständige Migration wurde danach noch nicht dauerhaft angewendet. Der Nutzer hat die Anwendung auf DEV freigegeben; vor dauerhafter Anwendung wird der korrigierte Stand erneut aus develop gelesen und die CI geprüft.
 - Kein Apply/Restore, kein Edge-Function-Deploy, kein Storage-Schreibvorgang, PROD unverändert.
+
+
+### DB-MIG-2026-APBR02-RS06 – DEV-Migration erfolgreich angewendet (07.12.2026)
+
+- Umgebung: Supabase DEV `pzazqvvoruqnqhcorbwx`.
+- Migration: `20261207065513_ap_br02_restore_apply_v1`; Supabase Migration API meldete `success: true`.
+- SQL-Quelle: `supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql`, Blob `9a179ecddb21fe9b7ec733cbd44b2a074c1d2f4a`.
+- Vorheriger Syntaxfehler: Der erste Versuch wurde vollständig zurückgerollt. Korrektur: Klammerung des CASE-Ausdrucks in der Statusvalidierung. Isolierter Apply-Funktions-Probelauf und vollständiger transaktionaler DDL-Probelauf danach erfolgreich.
+- Postflight bestätigt:
+  - Spalte `ap_br02_private.restore_receipts.restore_plan` vorhanden.
+  - Drei private Funktionen und drei öffentliche Wrapper vorhanden; Owner postgres, SECURITY DEFINER.
+  - Öffentliche Wrapper: EXECUTE nur für `service_role`; kein EXECUTE für `anon` oder `authenticated`.
+  - Private Apply-Funktion nicht direkt für anon/authenticated/service_role ausführbar; wird ausschließlich vom service-role-only SECURITY DEFINER-Wrapper intern aufgerufen.
+  - Private Receipt-V2- und Attempt-Lookup-Funktionen: EXECUTE nur für `service_role`.
+  - Migrationsledger enthält Version `20261207065513`, Name `ap_br02_restore_apply_v1`.
+- Receipt-/Attempt-Postflight: 1 vorhandener Receipt-Datensatz aus dem vorangegangenen Preview-Test vom 06.12.2026; Status `issued`, Ablaufzeit 06.12.2026 16:47:05 UTC, somit inzwischen abgelaufen; `restore_plan IS NULL`. Keine Apply-Attempts (0). Dieser Datensatz wurde nicht durch RS06 erzeugt oder verändert.
+- Security Advisor: Keine neuen RS06-Wrapper-Funde mit EXECUTE für authenticated. Ein bestehender Hinweis bleibt für den älteren V1-Receipt-Wrapper `public.ap_br02_issue_restore_preview_receipt_v1`, der bereits vor RS06 existierte und authenticated EXECUTE besitzt; nicht Teil dieser Migration.
+- Keine Fachdatenänderung, kein Storage-Schreibvorgang, kein Restore/Apply-Aufruf, keine Edge-Function deployed. PROD unverändert.
+- Nächster Schritt: Integration der aktualisierten Preview-/Apply-Edge-Functions in DEV, danach kontrollierte RPC-/HTTP-Negativtests und anschließend echter Restore-Test in isoliertem DEV-Zielbestand.
