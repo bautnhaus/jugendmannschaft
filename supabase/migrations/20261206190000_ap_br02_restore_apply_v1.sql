@@ -422,8 +422,11 @@ BEGIN
     END IF;
     RETURN v_existing.result || jsonb_build_object('replayed', true);
   END IF;
+  -- Re-evaluate the TTL after waiting for the receipt lock, not before it.
+  v_now := clock_timestamp();
   IF v_receipt.actor_user_id <> p_actor_user_id
      OR v_receipt.team_id <> p_team_id
+     OR v_receipt.selected_club_id IS DISTINCT FROM v_team_club
      OR v_receipt.package_fingerprint <> p_package_fingerprint
      OR v_receipt.preview_fingerprint <> p_preview_fingerprint
      OR v_receipt.target_fingerprint <> p_target_fingerprint
@@ -538,8 +541,8 @@ BEGIN
           RAISE EXCEPTION 'RESTORE_APPLY_ROW_NOT_CONFIRMED' USING ERRCODE='22023';
         END IF;
 
-        SELECT string_agg(format('%I', k), ', '),
-               string_agg(format('(jsonb_populate_record(NULL::public.%I, $1)).%I', v_table, k), ', ')
+        SELECT string_agg(format('%I', k), ', ' ORDER BY k),
+               string_agg(format('(jsonb_populate_record(NULL::public.%I, $1)).%I', v_table, k), ', ' ORDER BY k)
           INTO v_columns, v_values
           FROM jsonb_object_keys(v_data) AS keys(k);
         EXECUTE format('INSERT INTO public.%I (%s) VALUES (%s)', v_table, v_columns, v_values)
@@ -572,6 +575,8 @@ BEGIN
             RAISE EXCEPTION 'RESTORE_APPLY_UPDATE_TABLE_FORBIDDEN' USING ERRCODE='22023';
         END CASE;
         IF v_data IS NULL OR jsonb_typeof(v_data) <> 'object'
+           OR jsonb_typeof(v_row->'updateFields') IS DISTINCT FROM 'array'
+           OR jsonb_array_length(v_row->'updateFields') = 0
            OR v_expected IS NULL OR jsonb_typeof(v_expected) <> 'object'
            OR v_expected->>'id' IS DISTINCT FROM v_id::text
            OR v_expected->>'team_id' IS DISTINCT FROM p_team_id::text
