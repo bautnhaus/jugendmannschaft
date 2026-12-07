@@ -122,6 +122,8 @@ BEGIN
     p_actor_user_id::text || ':' || p_team_id::text || ':' || p_package_fingerprint || ':' ||
     p_preview_fingerprint || ':' || p_target_fingerprint || ':' || p_contract_version, 0
   ));
+  -- Start the receipt TTL after any wait for the serialization lock.
+  v_now := clock_timestamp();
 
   SELECT r.preview_id, r.expires_at, r.restore_plan
     INTO v_preview_id, v_expires_at, v_existing_plan
@@ -607,7 +609,7 @@ BEGIN
           RAISE EXCEPTION 'RESTORE_APPLY_TARGET_CHANGED' USING ERRCODE='40001';
         END IF;
 
-        SELECT string_agg(format('%I = (jsonb_populate_record(NULL::public.%I, $1)).%I', f, v_table, f), ', ')
+        SELECT string_agg(format('%I = (jsonb_populate_record(NULL::public.%I, $1)).%I', f, v_table, f), ', ' ORDER BY f)
           INTO v_set_clause
           FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(v_row->'updateFields') = 'array' THEN v_row->'updateFields' ELSE '[]'::jsonb END) AS fields(f);
         EXECUTE format('UPDATE public.%I SET %s WHERE id = $2 AND team_id = $3', v_table, v_set_clause)
