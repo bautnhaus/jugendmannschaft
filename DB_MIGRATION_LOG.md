@@ -1947,3 +1947,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Erwartete Änderungen: Spalte `restore_plan` an `ap_br02_private.restore_receipts`, dazugehöriger Check-Constraint sowie private Funktionen und service-role-only öffentliche Wrapper für Receipt V2, Attempt Lookup und Apply V1.
 - Keine Fachdaten sollen geschrieben oder verändert werden. Keine Löschungen, keine Storage-Writes, keine Änderungen an PROD.
 - Rollback: `supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql`; nur nach gesonderter Freigabe und Guard-Prüfung.
+
+
+### DB-MIG-2026-APBR02-RS06 – Syntaxkorrektur und transaktionaler SQL-Probelauf (07.12.2026)
+
+- Erster freigegebener DEV-Migrationsversuch schlug mit PostgreSQL 42601 in der Apply-Funktion bei `IS DISTINCT FROM CASE ... END` fehl.
+- Postflight nach Fehler bestätigte vollständigen Rollback: `restore_plan`-Spalte nicht vorhanden; keine RS06-Funktionen/Wrapper angelegt; RS06-Version nicht im Migrationsledger. Keine Fachdatenänderung.
+- Ursache: PostgreSQL erwartete eine Klammerung des CASE-Ausdrucks im Vergleich.
+- Korrektur in `supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql`: CASE-Ausdruck wird nun explizit geklammert. SQL-Blob `9a179ecddb21fe9b7ec733cbd44b2a074c1d2f4a`.
+- Isolierter Apply-Funktions-Probelauf mit temporärer Spalte und anschließendem ROLLBACK erfolgreich.
+- Vollständige RS06-Migration einschließlich aller Funktionen/Wrapper/Grants innerhalb einer Transaktion als Probelauf ausgeführt und explizit zurückgerollt: erfolgreich, keine persistenten Änderungen.
+- Regressionstest ergänzt: `supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts`; Commit `f86cc7d92540a370ffbea772fd03296bed4a91af`.
+- Vollständige Migration wurde danach noch nicht dauerhaft angewendet. Der Nutzer hat die Anwendung auf DEV freigegeben; vor dauerhafter Anwendung wird der korrigierte Stand erneut aus develop gelesen und die CI geprüft.
+- Kein Apply/Restore, kein Edge-Function-Deploy, kein Storage-Schreibvorgang, PROD unverändert.
