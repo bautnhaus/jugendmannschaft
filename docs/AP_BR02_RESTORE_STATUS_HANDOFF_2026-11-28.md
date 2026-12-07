@@ -1694,3 +1694,31 @@ Den transaktionalen Apply-Mechanismus auf Basis des vollständigen serverseitig 
 - DEV-Deploy #2233: SUCCESS (Webdeploy; keine Supabase-Edge-Function-Deploys).
 - Migration, Preview-V2-Handler und Apply-Edge-Function sind noch nicht in Supabase DEV deployed. Kein SQL ausgeführt, keine Daten verändert, kein Restore, kein PROD.
 - Statische Tests beweisen keine PL/pgSQL-Laufzeitfähigkeit. Vor DEV-Ausführung muss eine separate SQL-/RPC-Laufzeitprüfung und Security-Verifikation abgeschlossen werden.
+
+
+## RS07 – Lokale Abnahme und Edge-Function-Deploy nach DEV (07.12.2026)
+
+**Status: Preview V14 und Apply V1 in Supabase DEV aktiv und verifiziert. Kein Apply aufgerufen, kein Restore, keine SQL-Änderung, kein PROD.**
+
+### Lokale automatisierte Prüfung
+- Alle 16 Schritte des Workflows `.github/workflows/ap-br02-preview-handler-check.yml` lokal mit Deno 2 ausgeführt: 126 Tests, 0 Fehler (Typechecks Preview/Apply, Row-Plan, Fingerprints, Receipt-Eignung, statischer SQL-Vertragstest).
+
+### Supabase DEV (pzazqvvoruqnqhcorbwx)
+- `ap-br02-restore-apply`: neu, Version 1, ACTIVE, `verify_jwt=true`; Live-Quelltext zurückgelesen und mit `develop` verglichen (SUPA-2026-003).
+- `ap-br02-restore-preview`: Version 13 → 14, ACTIVE, `verify_jwt=true`; alle 8 Bundle-Dateien per SHA-256 mit `develop` (Commit `a48d4b9`) verglichen, 8/8 identisch (SUPA-2026-004).
+- Freigabe des Nutzers: „Ja, starte mit Schritt 1 und deploye danach nach DEV“.
+
+### Dokumentationsnachträge
+- `SUPABASE_CHANGELOG.md`: SUPA-2026-003/004 neu; SUPA-2026-005 verweist auf die bisher nur hier im Handoff belegten früheren AP-BR02-Deployments. Dabei aufgefallen: `create-backup-package` steht in DEV auf **Version 6** (06.12.2026, 14:44), im Handoff ist nur Version 5 ausdrücklich belegt; der Live-Code enthält die Audit-Kopplung aus RS05.55.
+- `src/backup/restore-row-plan.js` war gegenüber der Edge-Function-Kopie veraltet (fehlende RS06-Logik `expectedCurrent` / `KEEP_TARGET_MISSING`). Von der Edge-Function-Kopie übernommen; Dateien jetzt identisch. Die Datei wird derzeit von keinem Client-Code importiert.
+
+### Bekannte offene Punkte (nicht bearbeitet)
+- PROD (`main`) enthält noch die alte, destruktive Funktion „JSON wiederherstellen“; auf `develop` ist sie deaktiviert.
+- `main` enthält den Commit `80b0e3c`, der nicht auf `develop` liegt; der Fast-Forward-Workflow „Deploy PROD“ würde daran scheitern.
+- In PROD fehlen alle AP-BR02-Migrationen.
+- Security-Advisor-Hinweis: Wrapper `public.ap_br02_issue_restore_preview_receipt_v1` ist weiterhin für `authenticated` ausführbar (aus der Zeit vor RS06).
+
+### Nächste Schritte
+1. Negativtests in DEV gegen die deployten Funktionen: fremde Mannschaft, Trainer ohne Adminrecht, abgelaufenes Receipt, Replay mit gleichem Receipt (benötigt Testkonten; separate Freigabe).
+2. Skizze/Wireframe der Restore-Bestätigungsansicht mit dem Nutzer abstimmen (Summen je Datenbereich und Entscheidung, Konflikte hervorgehoben, technische Details nur auf Aufklappen, rollenabhängige Detailtiefe).
+3. Echter Restore-Test in DEV mit einer isolierten Testmannschaft (separate Freigabe; TEST G1–G5 / „KADAssist E05 TESTDATEN“ nicht anfassen).

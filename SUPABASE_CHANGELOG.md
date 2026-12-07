@@ -1,6 +1,6 @@
 # Supabase-Laufzeit- und Konfigurationsänderungsprotokoll
 
-**Stand:** 06.11.2026  
+**Stand:** 07.12.2026  
 **Geltungsbereich:** Nicht-SQL-basierte Änderungen in Supabase DEV und Supabase PROD.  
 **Führende Prozessdokumentation:** `docs/SUPABASE_CHANGE_CONTROL.md`
 
@@ -100,3 +100,59 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Datenbankumfang:** Keine SQL-Migration, keine Tabellen-/Daten-/RLS-/RPC-/Trigger-Änderung und keine Änderung von Supabase-Secrets im Rahmen dieses Arbeitsschritts.
 - **Offene optionale Randfälle:** Ablehnung einer zweiten Mannschaftszuordnung bei erneuter Einladung, CORS-Ablehnung einer nicht erlaubten Origin und erneute Einladung eines bereits bestätigten Benutzers. Der Standardablauf ist abgeschlossen; diese optionalen Tests dürfen nicht mit einem offenen Standardablauf verwechselt werden.
 - **PROD-Gegenstück:** Dies ist der PROD-Nachweis; DEV ist separat in SUPA-2026-001 und AP05 dokumentiert.
+
+
+### SUPA-2026-003 – AP-BR02: Edge Function `ap-br02-restore-apply` erstmals in DEV bereitgestellt
+
+- **Datum/Uhrzeit (Europe/Berlin):** 07.12.2026, 17:42:25.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Neuanlage).
+- **Anlass/Zweck:** Serverseitiger Apply-Endpunkt für Restore V1 (RS06). Authentifiziert den Aufrufer, prüft die aktuelle Mannschafts- bzw. Vereinsberechtigung (`is_team_admin`, Fallback `can_manage_club_context`), beantwortet Wiederholungen über `ap_br02_get_restore_attempt_result_v1`, erstellt die Vorschau serverseitig neu, vergleicht `preview_id` und alle drei Fingerprints und ruft erst dann die atomare service_role-only RPC `ap_br02_apply_restore_preview_receipt_v1` auf.
+- **Betroffene Funktion:** ap-br02-restore-apply.
+- **Vorheriger Zustand:** Funktion existierte in DEV nicht.
+- **Neuer Zustand:** Version 1, ACTIVE, `verify_jwt=true`, Funktions-ID `e61192ce-6090-4832-8b01-c9411106668e`.
+- **Freigabe:** Ausdrückliche Nutzerfreigabe am 07.12.2026 („Ja, starte mit Schritt 1 und deploye danach nach DEV“) für die Edge-Function-Deployments von Preview und Apply in DEV. Keine SQL-Änderung, kein PROD, keine Restore-/Apply-Ausführung.
+- **Ausführungsweg:** Supabase-Management-Deployment über die Supabase-MCP-Schnittstelle (`deploy_edge_function`), Entry point `index.ts`.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-apply/index.ts` auf `develop`, Stand Commit `a48d4b9` (Datei-SHA256 beginnt mit `c8ce4e49`).
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 1, ezbr_sha256 `89e5d1aad6b12fcc86812865b650bff5c3c5f3c6192feece702720cc08642923`.
+- **Verifikation:**
+  - Vor dem Deploy lokal alle 16 Prüfschritte des CI-Workflows `ap-br02-preview-handler-check.yml` ausgeführt: 126 Tests, 0 Fehler, inklusive Apply-Typecheck und statischem SQL-Vertragstest.
+  - Nach dem Deploy per `get_edge_function` zurückgelesen: ACTIVE, Version 1, `verify_jwt=true`; ausgelieferter Quelltext stimmt mit `develop` überein.
+- **Rollback/Wiederherstellung:** Funktion in DEV löschen oder durch einen 410-Gone-Ersatz überschreiben; separat freizugeben. Ohne Client-Aufruf (in `index.html` existiert noch kein Apply-Button) wird die Funktion derzeit von der App nicht angesprochen.
+- **Zugehörige DB-Migrationen:** `20261207065513_ap_br02_restore_apply_v1` (RS06, separat in DEV ausgeführt, siehe `DB_MIGRATION_LOG.md`).
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben. In PROD fehlen zudem sämtliche AP-BR02-Migrationen.
+- **Offene Punkte/Nachweisgrenzen:** Kein authentifizierter HTTP-Aufruf, kein Negativtest (fremde Mannschaft, fehlende Rolle, abgelaufenes Receipt, Replay) und kein echter Apply durchgeführt. Deployment ist kein Funktionsnachweis.
+
+
+### SUPA-2026-004 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 14 (Receipt V2)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 07.12.2026, 17:47:56.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung).
+- **Anlass/Zweck:** Der Preview-Handler stellt Receipts jetzt über `ap_br02_issue_restore_preview_receipt_v2` aus und bindet den vollständigen serverseitig abgeleiteten Restore-Plan an das Receipt. Der Row-Plan liefert für UPDATE- und KEEP-Zeilen den erwarteten Zielzustand (`expectedCurrent`), den die Apply-RPC unter Zeilensperre vergleicht. Voraussetzung dafür, dass `ap-br02-restore-apply` überhaupt ein gültiges Receipt vorfindet.
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 13, ACTIVE, `verify_jwt=true` (Receipt V1; Stand RS05.58).
+- **Neuer Zustand:** Version 14, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** wie SUPA-2026-003.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, acht Dateien.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Stand Commit `a48d4b9`. Dateien: `index.ts`, `restore-preview-auth.ts`, `restore-season-guard.js`, `restore-planner.js`, `restore-row-plan.js`, `restore-operation-contract.js`, `restore-preview-fingerprint.ts`, `restore-preview-contract.js`. Testdateien sind nicht Teil des Bundles.
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 14, ezbr_sha256 `0ae9a7a9797ef09813401846952d43a52d1e9bf17dafe8a41d481b0dd4b79178`.
+- **Verifikation:** Nach dem Deploy per `get_edge_function` zurückgelesen; für alle acht Dateien wurde der SHA-256 des Live-Quelltexts maschinell mit der jeweiligen `develop`-Datei verglichen: 8/8 identisch. Lokale Tests wie in SUPA-2026-003.
+- **Rollback/Wiederherstellung:** Bundle-Stand von RS05.58 (Version 13) erneut deployen; separat freizugeben. Achtung: Mit dem V1-Receipt-Handler kann der Apply-Pfad kein gültiges Receipt finden.
+- **Zugehörige DB-Migrationen:** `20261207065513_ap_br02_restore_apply_v1` (enthält `ap_br02_issue_restore_preview_receipt_v2`).
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** Noch keine reale Browser-Vorschau gegen Version 14 durchgeführt. Die Browser-Anzeige des Receipts ist unverändert; ein Apply-Aufruf aus der App existiert noch nicht.
+
+
+### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
+
+- **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
+- **Umgebung:** ausschließlich DEV (pzazqvvoruqnqhcorbwx).
+- **`ap-br02-restore-preview` Versionen 1–13:** Belege im Handoff, u. a. Version 3 (Abschnitt „RS04 Fortsetzung“, 28.11.2026), Version 6 (RS05.14, Bundle-SHA `83f9dc58…`), Version 7/8 (RS05.19, Bundle-SHA `ec069c4e…`), Version 9 (erwähnt in RS05.37), Version 11 (RS05.39), Version 12 (RS05.40) und Version 13 (RS05.58, 8/8 Dateien bytegenau verglichen). Nicht jede Zwischenversion ist im Handoff einzeln belegt.
+- **`create-backup-package` Versionen 4–6:** Version 5 (Snapshot-Version 17) ist im Handoff belegt. **Version 6** (aktualisiert 06.12.2026, 14:44:36 Europe/Berlin, ezbr_sha256 `213fd1bebb78999ba6c05f232e07e161d3c70fa1b698193d535aab3ee30725b1`, `verify_jwt=true`) ist im Handoff nicht ausdrücklich als Deployment dokumentiert. Am 07.12.2026 read-only zurückgelesen: Der Live-Quelltext enthält die automatische Audit-Kopplung (`normalizeBackupCategories` aus `audit-export-contract.ts`, Commits `b570733`/`d9aeecc`, RS05.55). Ein maschineller Byte-Vergleich mit `develop` wurde für diese Funktion nicht durchgeführt.
+- **`create-backup`:** Version 4, ACTIVE; laut Handoff nicht mehr die von der UI genutzte Exportquelle.
+- **Grenze:** Freigaben, Uhrzeiten und Ausführungswege dieser früheren Deployments sind nur so belegt, wie es der Handoff ausweist.

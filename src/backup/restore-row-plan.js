@@ -139,7 +139,14 @@ export function buildRestoreRowPlan({
             insertData: project(backupRow, INSERT_FIELDS.seasons, targetTeamId)
           }));
         } else if (decision.operation === "keep") {
-          rows.push(result(table, backupRow, OPERATION.KEEP, ROW_PLAN_STATUS.READY, decision.reason || "SEASON_KEEP_CURRENT"));
+          const currentRow = currentRows.find(row => row.id === backupRow.id);
+          if (!currentRow) {
+            rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "SEASON_KEEP_TARGET_MISSING"));
+          } else {
+            rows.push(result(table, backupRow, OPERATION.KEEP, ROW_PLAN_STATUS.READY, decision.reason || "SEASON_KEEP_CURRENT", {
+              expectedCurrent: currentRow
+            }));
+          }
         } else if (decision.operation === "conflict") {
           rows.push(result(table, backupRow, OPERATION.CONFLICT, ROW_PLAN_STATUS.REVIEW, decision.reason || "SEASON_CONFLICT", {
             resolution: "KEEP_CURRENT_SKIP_BACKUP",
@@ -165,12 +172,22 @@ export function buildRestoreRowPlan({
           rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "UPDATE_FIELD_PROJECTION_EMPTY"));
         } else {
           const updateData = Object.fromEntries(updateFields.filter(field => own(backupRow, field)).map(field => [field, backupRow[field]]));
+          const currentRow = currentRows.find(row => row.id === backupRow.id);
+          const expectedFields = ["id", "team_id", "updated_at", ...allowed];
+          const expectedCurrent = Object.fromEntries(expectedFields.map(field => [field, currentRow?.[field] ?? null]));
           rows.push(result(table, backupRow, OPERATION.UPDATE_NEWER, ROW_PLAN_STATUS.REVIEW, decision.reason, {
-            updateFields, updateData
+            updateFields, updateData, expectedCurrent
           }));
         }
       } else if (decision.operation === OPERATION.KEEP) {
-        rows.push(result(table, backupRow, OPERATION.KEEP, ROW_PLAN_STATUS.READY, decision.reason));
+        const currentRow = currentRows.find(row => row.id === backupRow.id);
+        if (!currentRow) {
+          rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "KEEP_TARGET_MISSING"));
+        } else {
+          rows.push(result(table, backupRow, OPERATION.KEEP, ROW_PLAN_STATUS.READY, decision.reason, {
+            expectedCurrent: currentRow
+          }));
+        }
       } else if (decision.operation === OPERATION.CONFLICT) {
         rows.push(result(table, backupRow, OPERATION.CONFLICT, ROW_PLAN_STATUS.REVIEW, decision.reason, {
           resolution: "KEEP_CURRENT_SKIP_BACKUP",

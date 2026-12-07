@@ -1979,3 +1979,5 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - Security Advisor: Keine neuen RS06-Wrapper-Funde mit EXECUTE für authenticated. Ein bestehender Hinweis bleibt für den älteren V1-Receipt-Wrapper `public.ap_br02_issue_restore_preview_receipt_v1`, der bereits vor RS06 existierte und authenticated EXECUTE besitzt; nicht Teil dieser Migration.
 - Keine Fachdatenänderung, kein Storage-Schreibvorgang, kein Restore/Apply-Aufruf, keine Edge-Function deployed. PROD unverändert.
 - Nächster Schritt: Integration der aktualisierten Preview-/Apply-Edge-Functions in DEV, danach kontrollierte RPC-/HTTP-Negativtests und anschließend echter Restore-Test in isoliertem DEV-Zielbestand.
+
+**Nachtrag DB-MIG-2026-APBR02-RS06 (07.12.2026):** Die im vorigen Abschnitt genannten Edge Functions sind in DEV bereitgestellt: `ap-br02-restore-apply` Version 1 und `ap-br02-restore-preview` Version 14 (Receipt V2). Nachweis in `SUPABASE_CHANGELOG.md`, SUPA-2026-003 und SUPA-2026-004. Keine SQL-Ausführung, keine DDL/DML und keine Datenänderung in diesem Schritt; kein Restore/Apply-Aufruf; PROD unverändert.
