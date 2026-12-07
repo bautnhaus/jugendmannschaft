@@ -1718,6 +1718,44 @@ Den transaktionalen Apply-Mechanismus auf Basis des vollständigen serverseitig 
 - In PROD fehlen alle AP-BR02-Migrationen.
 - Security-Advisor-Hinweis: Wrapper `public.ap_br02_issue_restore_preview_receipt_v1` ist weiterhin für `authenticated` ausführbar (aus der Zeit vor RS06).
 
+### RS07 – Isolierte Testumgebung in DEV angelegt (07.12.2026)
+- Eigene Cloud-Arbeitsumgebung „jugendmannschaft“ mit Netzwerkfreigabe ausschließlich für `pzazqvvoruqnqhcorbwx.supabase.co` (DEV); PROD nicht erreichbar.
+- Testverein „AP-BR02 Restore-Test“ mit Mannschaft A (`…0000000000a1`, Testinhalt) und B (`…0000000000b1`) sowie vier Testkonten `apbr02-{admin-a,trainer-a,admin-b,club-admin}@example.com`. Details, IDs und Rückbau: `DB_MIGRATION_LOG.md`, DB-DATA-2026-APBR02-RS07.
+- Passwörter nur in einer zugriffsgeschützten Datei der Arbeitssitzung; nicht im Repo, nicht im Chat.
+
+### RS07 – Negativtests gegen Preview V14 / Apply V1 (07.12.2026)
+Freigabe des Nutzers: „Ja, starte mit 1–4, Restore-Test heben wir für Schritt 5 auf“.
+
+Vorbereitung: Admin A erstellt über `create-backup-package` ein Backup von Mannschaft A (Kategorien team_core, training, matchday, season_history; Snapshot v17) und ruft die Vorschau auf. Ergebnis: `read_only_ready`, Row-Plan 10× keep, 2× blocked (`teams`, `player_positions` außerhalb V1-Write-Scope), 0 insert/update/conflict; Beleg R1 ausgestellt.
+
+Sicherheitsregel während der Tests: Admin A hat nie einen vollständig korrekt gebundenen Apply-Aufruf mit gültigem Beleg gesendet (das wäre ein echter Restore).
+
+| Nr. | Fall | Erwartung | Ergebnis |
+|---|---|---|---|
+| 1a | Admin B: Vorschau für Mannschaft A | 403 | PASS – 403 „Kein Zugriff auf diesen Mannschaftskontext.“ |
+| 1b | Admin B: Apply für Mannschaft A mit Beleg R1 | 403 | PASS – 403 `TEAM_ACCESS_DENIED` |
+| 1c | Admin B: Paket von A als Mannschaft B ausgegeben (Scope im Manifest umgeschrieben) | blockiert | PASS – 200, `status=blocked`, `BACKUP_TEAM_OR_FOREIGN_KEY_SCOPE_INVALID`, kein Beleg, `write_count=0` |
+| 2a | Trainer A (ohne Admin): Vorschau | 403 | PASS – 403 |
+| 2b | Trainer A: Apply mit Beleg R1 | 403 | PASS – 403 `TEAM_ACCESS_DENIED` |
+| 3 | Admin A: Apply mit abgelaufenem Beleg R1 | 409 | siehe Nachtrag unten |
+| 4a | Apply ohne Anmeldung | 401 | PASS – 401 `AUTH_REQUIRED` |
+| 4b | Apply mit gefälschtem Token | 401 | PASS – 401 `Invalid JWT` (Gateway) |
+| 4c | Admin A: Beleg R1 mit verändertem Zielzustands-Fingerprint | 409 | PASS – 409 `RESTORE_PREVIEW_STALE_OR_CHANGED` |
+| 4d | Admin A: erfundene Beleg-ID | 409 | PASS – 409 `RESTORE_PREVIEW_STALE_OR_CHANGED` |
+| 4e | Admin A: manipuliertes Paket (Spieler-Notiz + Zeitstempel 2099) mit Beleg R1 | 409 | PASS – 409 `RESTORE_PREVIEW_STALE_OR_CHANGED` |
+| 4f | Admin A: Anfrage ohne Bestätigungsliste | 400 | PASS – 400 `APPLY_BINDING_OR_CONFIRMATIONS_INVALID` |
+| 4g | Admin A: Apply-RPC direkt per REST an der Edge Function vorbei | verweigert | PASS – 403, Postgres 42501 permission denied |
+
+Postflight (Datenbank, nach Tests 1/2/4): 0 Einträge in `ap_br02_private.restore_attempts`; Fachdaten von Mannschaft A unverändert (alle `updated_at` = Anlagezeitpunkt). In `ap_br02_private.restore_receipts` entstanden für Mannschaft A 3 Belege (R1, Test 4e, Vereinsadmin) – erwartetes Verhalten der Vorschau.
+
+### Befund F-RS07-01 – Vereinsadmin erhält ohne ausgewählten Vereinskontext keinen Beleg
+- Beobachtung: Der Test-Vereinsadmin erhält von der Vorschau `read_only_ready`, aber `receipt_error = RESTORE_RECEIPT_ISSUE_FAILED`.
+- Ursache: Die Edge Function autorisiert über `can_manage_club_context` (für Nicht-Superadmins genügt `club_members` + `club_member_roles`). Die SQL-RPC `ap_br02_issue_restore_preview_receipt_v2` verlangt für den Vereinsweg zusätzlich eine Zeile in `user_club_context` (ausgewählter Vereinskontext).
+- Gegenprobe: Nach `select_club_context` durch den Test-Vereinsadmin wird der Beleg ausgestellt.
+- Tragweite: In DEV hat aktuell kein Vereinsadmin einen gespeicherten Vereinskontext; in `index.html` wird `select_club_context` nur im Vereinskachel-Dialog aufgerufen. Vereinsadmins könnten Restore damit in der Praxis nicht nutzen; Mannschaftsadmins sind nicht betroffen. Sicherheitsrisiko: keines (die Prüfung ist strenger, nicht lockerer).
+- Entscheidung offen: Edge- und SQL-Regel angleichen (entweder Kontext in der UI vor Restore erzwingen oder SQL-Bedingung lockern). Erst klären, wie der Vereinsadmin-Ablauf in der App fachlich gedacht ist.
+- Nebenwirkung der Gegenprobe: `user_club_context`-Zeile für das Test-Vereinsadmin-Konto (Teil der Testdaten, wird mit dem Konto entfernt).
+
 ### Nächste Schritte
 1. Negativtests in DEV gegen die deployten Funktionen: fremde Mannschaft, Trainer ohne Adminrecht, abgelaufenes Receipt, Replay mit gleichem Receipt (benötigt Testkonten; separate Freigabe).
 2. Skizze/Wireframe der Restore-Bestätigungsansicht mit dem Nutzer abstimmen (Summen je Datenbereich und Entscheidung, Konflikte hervorgehoben, technische Details nur auf Aufklappen, rollenabhängige Detailtiefe).
