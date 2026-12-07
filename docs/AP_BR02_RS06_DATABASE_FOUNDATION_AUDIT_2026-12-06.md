@@ -265,3 +265,20 @@ Nach erneuter Prüfung der vollständigen Apply-Migration wurden drei determinis
 - Kein PROD-Zugriff und kein PROD-Deploy.
 
 **RS06 Status nach dieser Runde:** Quellcode-Härtung und CI PASS. PostgreSQL-Compile-/RPC-Laufzeitprüfung weiterhin offen. Die Migration ist vorbereitet, aber noch nicht für einen echten Restore freigegeben.
+
+
+## 13. RS06 – DEV-Migration freigegeben und finales Preflight (07.12.2026)
+
+- Nutzerfreigabe zur Anwendung der Migration `20261206190000_ap_br02_restore_apply_v1` auf Supabase DEV liegt ausdrücklich vor.
+- DEV-Projekt `pzazqvvoruqnqhcorbwx`: ACTIVE_HEALTHY, PostgreSQL 17.6.
+- Ledger-Preflight: RS06-Migration noch nicht registriert; vorherige Receipt-Migrationen vorhanden.
+- Tatsächlicher Schemaabgleich: Receipt-/Attempt-Spalten, Constraints und Kernspalten der sechs Write-Tabellen wurden gegen die Migration geprüft.
+- Finaler SQL-Stand: Blob `25e0d574c442d1901bcead11752f099c68e6abf2`.
+- Fail-closed JSON-Validierung: fehlende/falsch typisierte Plan-Arrays werden abgewiesen; JSONB-Array-/Objektfunktionen verwenden defensive CASE-Eingaben.
+- Receipt TTL: Ausgabe und Apply berechnen den Zeitpunkt nach Erhalt ihrer Advisory-/Row-Locks neu.
+- Dynamische INSERT-/UPDATE-Projektionen sind deterministisch sortiert.
+- Service-Role-only RPC-Wrapper; keine EXECUTE-Rechte für PUBLIC, anon oder authenticated. Apply prüft Actor-/Team-/Club-Kontext erneut.
+- CI-/Laufzeitgrenze: Die statischen Tests prüfen SQL-Vertragsmerkmale; echte PL/pgSQL-Kompilierung und RPC-Laufzeitprüfung erfolgen erst nach der freigegebenen DEV-Migration.
+- Diese Freigabe umfasst ausschließlich die RS06-Datenbankmigration auf DEV. Sie umfasst weder Edge-Function-Deployment noch einen Restore/Apply-Aufruf.
+- Keine Fachdaten-/Storage-Änderungen vorgesehen; keine Deletes; PROD bleibt unangetastet.
+- Guarded Rollback liegt unter `supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql`; Ausführung nur mit separater Freigabe.
