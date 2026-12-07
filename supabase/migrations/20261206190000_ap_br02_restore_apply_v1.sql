@@ -575,16 +575,16 @@ BEGIN
            OR v_expected IS NULL OR jsonb_typeof(v_expected) <> 'object'
            OR v_expected->>'id' IS DISTINCT FROM v_id::text
            OR v_expected->>'team_id' IS DISTINCT FROM p_team_id::text
-           OR (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(v_expected) k)
-              IS DISTINCT FROM (SELECT array_agg(k ORDER BY k) FROM unnest(v_expected_keys) k)
+           OR (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(v_expected) AS expected_keys(k))
+              IS DISTINCT FROM (SELECT array_agg(k ORDER BY k) FROM unnest(v_expected_keys) AS expected_keys(k))
            OR EXISTS (SELECT 1 FROM jsonb_object_keys(v_data) AS keys(k) WHERE NOT (k = ANY(v_allowed)))
-           OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') f WHERE NOT (f = ANY(v_allowed)))
+           OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') AS update_fields(f) WHERE NOT (f = ANY(v_allowed)))
            OR jsonb_array_length(v_row->'updateFields') <> (SELECT count(DISTINCT value) FROM jsonb_array_elements_text(v_row->'updateFields'))
            OR (SELECT count(*) FROM jsonb_object_keys(v_data)) <> jsonb_array_length(v_row->'updateFields') THEN
           RAISE EXCEPTION 'RESTORE_APPLY_UPDATE_PAYLOAD_INVALID' USING ERRCODE='22023';
         END IF;
         IF EXISTS (
-          SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') f
+          SELECT 1 FROM jsonb_array_elements_text(v_row->'updateFields') AS update_fields(f)
            WHERE NOT (v_data ? f)
         ) THEN
           RAISE EXCEPTION 'RESTORE_APPLY_UPDATE_FIELDS_MISMATCH' USING ERRCODE='22023';
@@ -622,9 +622,9 @@ BEGIN
   -- Every confirmation must correspond to exactly one insert/update proposal.
   IF v_required_count <> v_confirm_count
      OR EXISTS (
-       SELECT 1 FROM jsonb_array_elements_text(p_confirmed_row_keys) k
+       SELECT 1 FROM jsonb_array_elements_text(p_confirmed_row_keys) AS confirmations(k)
         WHERE NOT EXISTS (
-          SELECT 1 FROM jsonb_array_elements(v_plan->'rows') r
+          SELECT 1 FROM jsonb_array_elements(v_plan->'rows') AS plan_rows(r)
            WHERE (r->>'table') || ':' || (r->'identity'->>'id') = k
              AND r->>'operation' IN ('insert','update_newer')
              AND r->>'status' = 'manual_review'
