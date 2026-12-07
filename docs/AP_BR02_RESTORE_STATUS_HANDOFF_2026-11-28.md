@@ -1737,7 +1737,7 @@ Sicherheitsregel während der Tests: Admin A hat nie einen vollständig korrekt 
 | 1c | Admin B: Paket von A als Mannschaft B ausgegeben (Scope im Manifest umgeschrieben) | blockiert | PASS – 200, `status=blocked`, `BACKUP_TEAM_OR_FOREIGN_KEY_SCOPE_INVALID`, kein Beleg, `write_count=0` |
 | 2a | Trainer A (ohne Admin): Vorschau | 403 | PASS – 403 |
 | 2b | Trainer A: Apply mit Beleg R1 | 403 | PASS – 403 `TEAM_ACCESS_DENIED` |
-| 3 | Admin A: Apply mit abgelaufenem Beleg R1 | 409 | siehe Nachtrag unten |
+| 3 | Admin A: Apply mit abgelaufenem Beleg R1 (Aufruf 47 s nach Ablauf) | 409 | PASS – 409 `RESTORE_PREVIEW_STALE_OR_CHANGED` (die erneute Vorschau stellt einen neuen Beleg aus, dessen ID nicht zu R1 passt) |
 | 4a | Apply ohne Anmeldung | 401 | PASS – 401 `AUTH_REQUIRED` |
 | 4b | Apply mit gefälschtem Token | 401 | PASS – 401 `Invalid JWT` (Gateway) |
 | 4c | Admin A: Beleg R1 mit verändertem Zielzustands-Fingerprint | 409 | PASS – 409 `RESTORE_PREVIEW_STALE_OR_CHANGED` |
@@ -1745,6 +1745,10 @@ Sicherheitsregel während der Tests: Admin A hat nie einen vollständig korrekt 
 | 4e | Admin A: manipuliertes Paket (Spieler-Notiz + Zeitstempel 2099) mit Beleg R1 | 409 | PASS – 409 `RESTORE_PREVIEW_STALE_OR_CHANGED` |
 | 4f | Admin A: Anfrage ohne Bestätigungsliste | 400 | PASS – 400 `APPLY_BINDING_OR_CONFIRMATIONS_INVALID` |
 | 4g | Admin A: Apply-RPC direkt per REST an der Edge Function vorbei | verweigert | PASS – 403, Postgres 42501 permission denied |
+
+Postflight nach Test 3 (17:21 UTC): weiterhin 0 Einträge in `restore_attempts`, Fachdaten von Mannschaft A unverändert, 4 Belege für Mannschaft A (zusätzlich der bei Test 3 neu ausgestellte, ungenutzte Beleg).
+
+**Ergebnis RS07-Negativtests 1–4: alle 13 Fälle PASS.** Replay-Test (doppeltes Absenden) bewusst auf Schritt 5 (echter Restore-Test) verschoben.
 
 Postflight (Datenbank, nach Tests 1/2/4): 0 Einträge in `ap_br02_private.restore_attempts`; Fachdaten von Mannschaft A unverändert (alle `updated_at` = Anlagezeitpunkt). In `ap_br02_private.restore_receipts` entstanden für Mannschaft A 3 Belege (R1, Test 4e, Vereinsadmin) – erwartetes Verhalten der Vorschau.
 
