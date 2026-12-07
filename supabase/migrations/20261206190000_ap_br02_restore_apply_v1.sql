@@ -231,7 +231,7 @@ AS $lookup$
 DECLARE
   v_attempt ap_br02_private.restore_attempts%ROWTYPE;
 BEGIN
-  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN
+  IF COALESCE(current_setting('request.jwt.claim.role', true), auth.jwt()->>'role') IS DISTINCT FROM 'service_role' THEN
     RAISE EXCEPTION 'RESTORE_ATTEMPT_LOOKUP_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';
   END IF;
   SELECT * INTO v_attempt
@@ -330,7 +330,7 @@ DECLARE
   v_authorized boolean := false;
   v_now timestamptz := clock_timestamp();
 BEGIN
-  IF current_setting('request.jwt.claim.role', true) IS DISTINCT FROM 'service_role' THEN\n    RAISE EXCEPTION 'RESTORE_APPLY_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';\n  END IF;\n  IF p_preview_id IS NULL OR p_actor_user_id IS NULL OR p_team_id IS NULL THEN
+  IF COALESCE(current_setting('request.jwt.claim.role', true), auth.jwt()->>'role') IS DISTINCT FROM 'service_role' THEN\n    RAISE EXCEPTION 'RESTORE_APPLY_SERVICE_ROLE_REQUIRED' USING ERRCODE='42501';\n  END IF;\n  IF p_preview_id IS NULL OR p_actor_user_id IS NULL OR p_team_id IS NULL THEN
     RAISE EXCEPTION 'RESTORE_APPLY_ARGUMENT_REQUIRED' USING ERRCODE='22023';
   END IF;
   IF p_package_fingerprint !~ '^[0-9a-f]{64}$'
@@ -637,7 +637,7 @@ BEGIN
        AND value->>'status' = 'blocked'
        AND value->>'reason' = 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
        AND value->'identity' = 'null'::jsonb
-       AND NOT ((value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
+       AND NOT (COALESCE(value->>'table','') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
   );
   IF EXISTS (
     SELECT 1 FROM jsonb_array_elements(v_plan->'rows') AS rows(value)
@@ -645,7 +645,7 @@ BEGIN
        AND (value->>'status' IS DISTINCT FROM 'blocked'
             OR value->>'reason' IS DISTINCT FROM 'TABLE_NOT_IN_CORE_V1_WRITE_SCOPE'
             OR value->'identity' IS DISTINCT FROM 'null'::jsonb
-            OR (value->>'table') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
+            OR COALESCE(value->>'table','') = ANY(ARRAY['positions','players','seasons','training_series','trainings','matchdays']))
   ) THEN
     RAISE EXCEPTION 'RESTORE_APPLY_BLOCKED_ROW_INVALID' USING ERRCODE='22023';
   END IF;
