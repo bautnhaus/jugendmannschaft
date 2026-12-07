@@ -41,6 +41,13 @@ Deno.test("Update and KEEP rows are locked and compared to expected state", () =
   assertMatch(sql, /RESTORE_APPLY_KEEP_TARGET_CHANGED/);
 });
 
+Deno.test("Apply SQL uses deterministic INSERT projection and rechecks receipt context after locking", () => {
+  assertMatch(sql, /string_agg\(format\('%I', k\), ', ' ORDER BY k\)/);
+  assertMatch(sql, /jsonb_populate_record\(NULL::public\.%I, \$1\)\)\.%I', v_table, k\), ', ' ORDER BY k\)/);
+  assertMatch(sql, /v_now := clock_timestamp\(\);[\s\S]*?v_receipt\.selected_club_id IS DISTINCT FROM v_team_club/);
+  assertMatch(sql, /jsonb_typeof\(v_row->'updateFields'\) IS DISTINCT FROM 'array'/);
+});
+
 Deno.test("Receipt consumption and attempt ledger are inside the same transaction", () => {
   assertMatch(sql, /SET status='consumed', consumed_at=v_now/);
   assertMatch(sql, /INSERT INTO ap_br02_private\.restore_attempts/);
