@@ -1928,3 +1928,22 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 
 
 **Nachtrag DB-MIG-2026-APBR02-RS06 (06.12.2026):** AP-BR02 Preview Handler Check #184 auf Commit `663fb61d2e6e7c8cd119420b93406eab31cc4f15` erfolgreich; alle Prüfschritte einschließlich Apply-Typecheck und statischem SQL-Vertragstest PASS. DEV-Webdeploy #2233 erfolgreich, jedoch kein Supabase-Edge-Function-Deploy. Der Datenbankstatus bleibt **Nicht ausgeführt**; keine DDL-/DML-Ausführung und keine Datenänderung. Statische CI ersetzt keine PL/pgSQL-/RPC-Laufzeitprüfung.
+
+
+### DB-MIG-2026-APBR02-RS06 – final DEV-Ausführungsvorbereitung (07.12.2026)
+
+- Umgebung: Supabase DEV `pzazqvvoruqnqhcorbwx`, PostgreSQL 17.6; Projektstatus ACTIVE_HEALTHY.
+- Vorab-Ledgerprüfung: Migration `20261206190000_ap_br02_restore_apply_v1` ist noch nicht registriert.
+- Tatsächlicher Schemaabgleich: vorhandene Receipt-/Attempt-Spalten, Unique-/FK-/Check-Constraints und die sechs Core-Tabellen wurden gegen die Migration geprüft.
+- Zusätzliche Härtung im finalen SQL-Stand:
+  - fehlende oder falsch typisierte `restore_plan.rows` werden fail-closed abgewiesen;
+  - JSONB-Objekt-/Array-Operationen verwenden defensive Eingaben;
+  - Receipt-TTL startet nach der Advisory-Lock-Wartezeit;
+  - dynamische UPDATE-Feldprojektion ist deterministisch sortiert.
+- Finaler SQL-Blob vor DEV-Ausführung: `25e0d574c442d1901bcead11752f099c68e6abf2`.
+- Statische SQL-Tests wurden um die obigen Regressionen erweitert. CI-Status dieses letzten Test-Commits wird separat nachgeprüft; statische Tests ersetzen keinen PostgreSQL-Laufzeittest.
+- Nutzerfreigabe zur Anwendung der Migration auf DEV: ausdrücklich erteilt am 07.12.2026.
+- Umfang der Freigabe: ausschließlich DDL/RPC-Migration RS06 auf DEV. Kein Edge-Function-Deploy und kein Restore/Apply durch diese Freigabe.
+- Erwartete Änderungen: Spalte `restore_plan` an `ap_br02_private.restore_receipts`, dazugehöriger Check-Constraint sowie private Funktionen und service-role-only öffentliche Wrapper für Receipt V2, Attempt Lookup und Apply V1.
+- Keine Fachdaten sollen geschrieben oder verändert werden. Keine Löschungen, keine Storage-Writes, keine Änderungen an PROD.
+- Rollback: `supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql`; nur nach gesonderter Freigabe und Guard-Prüfung.
