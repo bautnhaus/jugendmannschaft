@@ -666,10 +666,11 @@ BEGIN
      OR COALESCE((v_plan->'counts'->>'blocked')::integer, -1) <> v_blocked_count
      OR COALESCE((v_plan->'counts'->>'conflict')::integer, -1) <> 0
      OR COALESCE((v_plan->'counts'->>'review')::integer, -1) <> v_write_count
-     OR COALESCE((v_plan->>'status'),'') IS DISTINCT FROM
+     OR COALESCE((v_plan->>'status'),'') IS DISTINCT FROM (
        CASE WHEN v_blocked_count > 0 THEN 'blocked'
             WHEN v_write_count > 0 THEN 'manual_review'
-            ELSE 'ready' END THEN
+            ELSE 'ready' END
+     ) THEN
     RAISE EXCEPTION 'RESTORE_APPLY_PLAN_COUNTS_MISMATCH' USING ERRCODE='22023';
   END IF;
 
