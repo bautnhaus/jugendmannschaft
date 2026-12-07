@@ -63,6 +63,10 @@ Deno.test("UPDATE assignment projection has deterministic field ordering", () =>
   assertMatch(sql, /string_agg\(format\('%I = \(jsonb_populate_record\(NULL::public\.%I, \$1\)\)\.%I', f, v_table, f\), ', ' ORDER BY f\)/);
 });
 
+Deno.test("Restore plan status CASE is parenthesized for IS DISTINCT FROM", () => {
+  assertMatch(sql, /IS DISTINCT FROM \(\s*CASE WHEN v_blocked_count > 0 THEN 'blocked'[\s\S]*?ELSE 'ready' END\s*\) THEN/);
+});
+
 Deno.test("Receipt consumption and attempt ledger are inside the same transaction", () => {
   assertMatch(sql, /SET status='consumed', consumed_at=v_now/);
   assertMatch(sql, /INSERT INTO ap_br02_private\.restore_attempts/);
