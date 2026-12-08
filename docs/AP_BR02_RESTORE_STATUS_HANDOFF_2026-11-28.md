@@ -1762,7 +1762,7 @@ Postflight (Datenbank, nach Tests 1/2/4): 0 Einträge in `ap_br02_private.restor
 
 ### RS07 – Entscheidungen des Nutzers zur Restore-Ansicht (07.12.2026)
 - Skizze (Wireframe, 5 Bildschirme): Claude-Artifact „KADAssist – Skizze Restore-Bestätigung“.
-- Frage 1 – einzelne Einträge abwählbar: **ja**. Achtung: Die Apply-RPC verlangt heute die Bestätigung **aller** insert/update-Vorschläge (`RESTORE_APPLY_ROW_NOT_CONFIRMED` bzw. `RESTORE_APPLY_CONFIRMATION_SET_MISMATCH`). Für Abwählen ist eine Anpassung nötig (SQL-Apply oder Plan-Neuberechnung ohne abgewählte Zeilen); separat zu entwerfen und freizugeben.
+- Frage 1 – einzelne Einträge abwählbar: zunächst „ja“, am 08.12.2026 vom Nutzer revidiert: **nein – alles oder nichts.** Mit der Bestätigung werden alle insert/update-Vorschläge zusammen übernommen. Das entspricht dem bestehenden Verhalten der Apply-RPC (`RESTORE_APPLY_ROW_NOT_CONFIRMED` / `RESTORE_APPLY_CONFIRMATION_SET_MISMATCH`); keine Änderung nötig. Die Oberfläche sendet bei Bestätigung alle Vorschlags-Schlüssel.
 - Frage 2 – technische Details (IDs, Prüfcodes) nur für Superadmin: **ja**.
 - Frage 3 – Vereinsadmin / Mehrmannschafts-Backups: Restore V1 akzeptiert nur Pakete mit genau einer Mannschaft (`TEAM_SET_MISMATCH` in `validateRestorePreviewRequest`; UI zeigt „Mehrteam- und Plattformpakete bleiben gesperrt“). Vereinbart: nach Schritt 5 als eigener Schritt „Mannschaft aus Vereins-/Plattform-Backup wählen“ – Restore immer einzeln pro Mannschaft; beim Vereinsweg setzt die App dabei den Vereinskontext (löst F-RS07-01, SQL-Regel bleibt streng).
 
@@ -1790,4 +1790,4 @@ Definition of Done (Server-Ebene): fehlende Daten wiederhergestellt ✔, Wiederh
 ### Nächste Schritte
 1. Negativtests in DEV gegen die deployten Funktionen: fremde Mannschaft, Trainer ohne Adminrecht, abgelaufenes Receipt, Replay mit gleichem Receipt (benötigt Testkonten; separate Freigabe).
 2. Skizze/Wireframe der Restore-Bestätigungsansicht mit dem Nutzer abstimmen (Summen je Datenbereich und Entscheidung, Konflikte hervorgehoben, technische Details nur auf Aufklappen, rollenabhängige Detailtiefe).
-3. ~~Echter Restore-Test in DEV~~ – auf Server-Ebene erledigt (siehe oben); offen: F-RS07-02 beheben, Abwählen einzelner Einträge, App-Oberfläche nach Skizze, danach „Mannschaft aus Vereins-Backup wählen“.
+3. ~~Echter Restore-Test in DEV~~ – auf Server-Ebene erledigt (siehe oben); offen: F-RS07-02 beheben, App-Oberfläche nach Skizze, danach „Mannschaft aus Vereins-Backup wählen“.
