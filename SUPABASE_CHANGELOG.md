@@ -1,6 +1,6 @@
 # Supabase-Laufzeit- und Konfigurationsänderungsprotokoll
 
-**Stand:** 07.12.2026  
+**Stand:** 08.12.2026  
 **Geltungsbereich:** Nicht-SQL-basierte Änderungen in Supabase DEV und Supabase PROD.  
 **Führende Prozessdokumentation:** `docs/SUPABASE_CHANGE_CONTROL.md`
 
@@ -146,6 +146,28 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** `20261207065513_ap_br02_restore_apply_v1` (enthält `ap_br02_issue_restore_preview_receipt_v2`).
 - **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
 - **Offene Punkte/Nachweisgrenzen:** Noch keine reale Browser-Vorschau gegen Version 14 durchgeführt. Die Browser-Anzeige des Receipts ist unverändert; ein Apply-Aufruf aus der App existiert noch nicht.
+
+
+### SUPA-2026-006 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 15 (Original-Zeitstempel, F-RS07-02)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 08.12.2026, 05:30:16.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung).
+- **Anlass/Zweck:** Befund F-RS07-02. Der Row-Plan übernimmt beim Einfügen jetzt `created_at`/`updated_at` aus dem Backup (bei `positions` nur `created_at`) und blockiert ungültige oder in der Zukunft liegende Zeitstempel mit `BACKUP_TIMESTAMP_INVALID`. Dadurch erkennt eine spätere Vorschau wiederhergestellte Zeilen als unverändert.
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 14, ACTIVE, `verify_jwt=true` (SUPA-2026-004).
+- **Neuer Zustand:** Version 15, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** Nutzer am 08.12.2026: „Freigabe erteilt.“ (auf den Vorschlag: Probelauf, Migration, Postflight, Preview V15, Wiederholung Restore-Test).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, acht Dateien wie SUPA-2026-004.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Stand Commit `9f3957d` (unverändert in `849a2b6`). Geändert gegenüber Version 14 nur `restore-row-plan.js`.
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 15, ezbr_sha256 `afa8cb6d1087444c4ccb7eb28b2b566685260d39e380909e9f95e544c2fdd222`.
+- **Verifikation:** Per `get_edge_function` zurückgelesen; SHA-256 aller acht Live-Dateien mit `develop` verglichen: 8/8 identisch. Funktionstest: Restore-Test in Testmannschaft A wiederholt (Handoff RS07, Abschnitt „F-RS07-02 in DEV umgesetzt“): danach Vorschau keep 10, Konflikte 0, Beleg wieder ausstellbar.
+- **Rollback/Wiederherstellung:** Bundle-Stand Commit `a48d4b9` (Version 14) erneut deployen; separat freizugeben. Version 14 bleibt mit der neuen Apply-Funktion kompatibel (Pläne ohne Zeitstempel sind weiterhin gültig).
+- **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-RS07, Ledger `20261208041813_ap_br02_restore_apply_v1_preserve_timestamps` (vorher ausgeführt).
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** Noch keine Prüfung über die App-Oberfläche (die Restore-Ansicht ist noch nicht gebaut).
 
 
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
