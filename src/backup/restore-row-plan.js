@@ -21,14 +21,17 @@ const MATCHDAY_STATUSES = new Set(["planned", "done", "cancelled"]);
 
 // Explicit insert projection derived from the reviewed V1 table matrix.
 // Scope and identity are checked separately and team_id is always rebound to targetTeamId.
+// RS07 (F-RS07-02): original created_at/updated_at are restored as well, so a
+// later preview of the same backup recognises restored rows as unchanged.
 const INSERT_FIELDS = Object.freeze({
-  positions: ["id", "name", "sort_order", "color"],
-  players: ["id", "name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes", "active"],
-  seasons: ["id", "name", "start_date", "end_date", "is_active"],
-  training_series: ["id", "start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name"],
-  trainings: ["id", "training_date", "name", "start_time", "duration_minutes", "location", "status", "note", "series_id", "overrides", "season_id"],
-  matchdays: ["id", "match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "status", "season_id"]
+  positions: ["id", "name", "sort_order", "color", "created_at"],
+  players: ["id", "name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes", "active", "created_at", "updated_at"],
+  seasons: ["id", "name", "start_date", "end_date", "is_active", "created_at", "updated_at"],
+  training_series: ["id", "start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name", "created_at", "updated_at"],
+  trainings: ["id", "training_date", "name", "start_time", "duration_minutes", "location", "status", "note", "series_id", "overrides", "season_id", "created_at", "updated_at"],
+  matchdays: ["id", "match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "status", "season_id", "created_at", "updated_at"]
 });
+const TIMESTAMP_FIELDS = ["created_at", "updated_at"];
 
 const UPDATE_FIELDS = Object.freeze({
   players: ["name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes"],
@@ -53,6 +56,18 @@ function project(row, fields, targetTeamId) {
   }
   return result;
 }
+/** Restored timestamps must parse, must not lie in the future and keep created_at <= updated_at. */
+function insertTimestampsValid(row, nowMs) {
+  const parsed = {};
+  for (const field of TIMESTAMP_FIELDS) {
+    if (!own(row, field)) continue;
+    const value = row[field];
+    const ms = typeof value === "string" ? Date.parse(value) : NaN;
+    if (!Number.isFinite(ms) || ms > nowMs) return false;
+    parsed[field] = ms;
+  }
+  return !(parsed.created_at !== undefined && parsed.updated_at !== undefined && parsed.updated_at < parsed.created_at);
+}
 function result(table, row, operation, status, reason, extra = {}) {
   return { table, identity: rowIdentity(table, row), operation, status, reason, ...extra };
 }
@@ -68,7 +83,8 @@ export function buildRestoreRowPlan({
   targetData,
   tableNames = Object.keys(backupData || {}),
   targetTeamId,
-  seasonDecisions = null
+  seasonDecisions = null,
+  now = Date.now()
 } = {}) {
   if (typeof targetTeamId !== "string" || !targetTeamId) {
     return { status: ROW_PLAN_STATUS.BLOCKED, reason: "TARGET_TEAM_REQUIRED", rows: [], counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0 }, deleteCount: 0 };
@@ -134,6 +150,8 @@ export function buildRestoreRowPlan({
           : null;
         if (!decision) {
           rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "SEASON_GUARD_DECISION_REQUIRED"));
+        } else if (decision.operation === "insert" && !insertTimestampsValid(backupRow, now)) {
+          rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "BACKUP_TIMESTAMP_INVALID"));
         } else if (decision.operation === "insert") {
           rows.push(result(table, backupRow, OPERATION.INSERT, ROW_PLAN_STATUS.REVIEW, decision.reason || "SEASON_GUARD_INSERT", {
             insertData: project(backupRow, INSERT_FIELDS.seasons, targetTeamId)
@@ -161,7 +179,9 @@ export function buildRestoreRowPlan({
       const decision = decideRestoreOperation({
         table, backupRow, targetRows: currentRows, allowedTables: [...CORE_TABLES]
       });
-      if (decision.operation === OPERATION.INSERT) {
+      if (decision.operation === OPERATION.INSERT && !insertTimestampsValid(backupRow, now)) {
+        rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "BACKUP_TIMESTAMP_INVALID"));
+      } else if (decision.operation === OPERATION.INSERT) {
         rows.push(result(table, backupRow, OPERATION.INSERT, ROW_PLAN_STATUS.REVIEW, decision.reason, {
           insertData: project(backupRow, INSERT_FIELDS[table], targetTeamId)
         }));

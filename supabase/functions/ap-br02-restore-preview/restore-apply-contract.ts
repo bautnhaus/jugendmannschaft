@@ -9,12 +9,12 @@ export const RESTORE_APPLY_TABLES = Object.freeze([
 ]);
 
 const INSERT_FIELDS = Object.freeze({
-  positions: ["id", "name", "sort_order", "color"],
-  players: ["id", "name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes", "active"],
-  seasons: ["id", "name", "start_date", "end_date", "is_active"],
-  training_series: ["id", "start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name"],
-  trainings: ["id", "training_date", "name", "start_time", "duration_minutes", "location", "status", "note", "series_id", "overrides", "season_id"],
-  matchdays: ["id", "match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "status", "season_id"],
+  positions: ["id", "name", "sort_order", "color", "created_at"],
+  players: ["id", "name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes", "active", "created_at", "updated_at"],
+  seasons: ["id", "name", "start_date", "end_date", "is_active", "created_at", "updated_at"],
+  training_series: ["id", "start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name", "created_at", "updated_at"],
+  trainings: ["id", "training_date", "name", "start_time", "duration_minutes", "location", "status", "note", "series_id", "overrides", "season_id", "created_at", "updated_at"],
+  matchdays: ["id", "match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "status", "season_id", "created_at", "updated_at"],
 });
 const UPDATE_FIELDS = Object.freeze({
   players: ["name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes"],

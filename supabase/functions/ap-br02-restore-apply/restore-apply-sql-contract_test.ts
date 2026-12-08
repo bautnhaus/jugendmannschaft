@@ -90,3 +90,44 @@ Deno.test("Public wrappers do not grant execution to anon or authenticated", () 
   assertMatch(sql, /REVOKE ALL ON FUNCTION public\.ap_br02_apply_restore_preview_receipt_v1[\s\S]*?FROM PUBLIC, anon, authenticated/);
   assertMatch(sql, /GRANT EXECUTE ON FUNCTION public\.ap_br02_apply_restore_preview_receipt_v1[\s\S]*?TO service_role/);
 });
+
+// RS07 F-RS07-02: follow-up migration restores original timestamps on insert.
+const rs07 = await Deno.readTextFile(
+  new URL("../../migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql", import.meta.url),
+);
+const rs07Rollback = await Deno.readTextFile(
+  new URL("../../rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql", import.meta.url),
+);
+
+Deno.test("RS07: timestamp migration is transactional, replaces only the private apply function", () => {
+  assertMatch(rs07, /\nBEGIN;/);
+  assertMatch(rs07, /COMMIT;\s*$/);
+  assertMatch(rs07, /CREATE OR REPLACE FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\(/);
+  assertNotMatch(rs07, /CREATE (OR REPLACE )?FUNCTION public\./);
+  assertNotMatch(rs07, /\bDELETE\s+FROM\s+public\./i);
+  assertNotMatch(rs07, /ALTER TABLE|DROP |storage\.objects|GRANT EXECUTE[\s\S]*?TO (anon|authenticated)/i);
+  assertMatch(rs07, /REVOKE ALL ON FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\([\s\S]*?FROM PUBLIC, anon, authenticated, service_role;/);
+  assertMatch(rs07, /SECURITY DEFINER/);
+  assertMatch(rs07, /RESTORE_APPLY_SERVICE_ROLE_REQUIRED/);
+});
+
+Deno.test("RS07: insert allowlists accept original timestamps; positions only created_at", () => {
+  assertMatch(rs07, /WHEN 'positions' THEN v_allowed := ARRAY\['id','team_id','name','sort_order','color','created_at'\];/);
+  for (const table of ["players", "seasons", "training_series", "trainings", "matchdays"]) {
+    assertMatch(rs07, new RegExp("WHEN '" + table + "' THEN v_allowed := ARRAY\\[[^\\]]*'created_at','updated_at'\\];"));
+  }
+  assertMatch(rs07, /RESTORE_APPLY_INSERT_TIMESTAMP_INVALID/);
+  assertMatch(rs07, /::timestamptz > v_now/);
+  assertMatch(rs07, /'updated_at'\)::timestamptz < \(v_data->>'created_at'\)::timestamptz/);
+});
+
+Deno.test("RS07: update allowlists are unchanged (timestamps never written by UPDATE)", () => {
+  assertNotMatch(rs07, /v_allowed := ARRAY\['name','first_name'[^\]]*created_at/);
+  assertNotMatch(rs07, /v_allowed := ARRAY\['training_date'[^\]]*updated_at/);
+});
+
+Deno.test("RS07: rollback restores the previous allowlists without timestamps", () => {
+  assertMatch(rs07Rollback, /CREATE OR REPLACE FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\(/);
+  assertNotMatch(rs07Rollback, /RESTORE_APPLY_INSERT_TIMESTAMP_INVALID/);
+  assertMatch(rs07Rollback, /WHEN 'positions' THEN v_allowed := ARRAY\['id','team_id','name','sort_order','color'\];/);
+});

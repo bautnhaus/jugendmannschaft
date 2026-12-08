@@ -4267,7 +4267,8 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
               UNIQUE_CONSTRAINT_COLLISION:'Eindeutiger Schlüssel ist bereits belegt',
               UPDATE_UNIQUE_CONSTRAINT_COLLISION:'Aktualisierung würde einen eindeutigen Schlüssel verletzen',
               TRAINING_STATUS_INVALID:'Trainingsstatus fehlt oder ist ungültig',
-              MATCHDAY_STATUS_INVALID:'Spieltagstatus fehlt oder ist ungültig'
+              MATCHDAY_STATUS_INVALID:'Spieltagstatus fehlt oder ist ungültig',
+              BACKUP_TIMESTAMP_INVALID:'Zeitstempel im Backup ist ungültig oder liegt in der Zukunft'
             };
             for(const tableName of tableNames){
               const items=byTable.get(tableName)||[];

@@ -2007,3 +2007,19 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 **Nachtrag DB-DATA-2026-APBR02-RS07 (07.12.2026, Negativtests):** Durch die Tests entstanden ausschließlich erwartete Nebenschreibvorgänge: 3 Belege in `ap_br02_private.restore_receipts` für Mannschaft A (durch Vorschau-Aufrufe) und eine `user_club_context`-Zeile für `apbr02-club-admin@example.com` (Gegenprobe zu Befund F-RS07-01, über die App-RPC `select_club_context`). 0 Einträge in `restore_attempts`, keine Fachdatenänderung. Ergebnisse im Handoff, Abschnitt RS07.
 
 **Nachtrag DB-DATA-2026-APBR02-RS07 (07.12.2026, Schritt 5 – echter Restore-Test):** Ausschließlich Testmannschaft A (`a9b20000-0000-4000-8000-0000000000a1`). Admin A löschte per REST `players` `…00e3` und `trainings` `…0102`; ein gezielt unvollständiger Apply wurde vollständig zurückgerollt; der anschließende Apply V1 stellte beide Zeilen wieder her (insert 2, delete 0). Folge-Einträge: 1 `restore_attempts`-Zeile, 1 verbrauchter Beleg, weitere ausgestellte Belege für Mannschaft A. Keine anderen Mannschaften berührt, kein Storage, kein PROD. Details: Handoff RS07, Befund F-RS07-02.
+
+### DB-MIG-2026-APBR02-RS07 – Restore Apply V1: Original-Zeitstempel beim Wiederherstellen (Entwurf, 08.12.2026)
+
+- **Status: Nicht ausgeführt.** Entwurf auf `develop`; DEV-Ausführung nur nach gesonderter Freigabe.
+- **Anlass:** Befund F-RS07-02 (Handoff RS07). Wiederhergestellte Zeilen erhielten den Restore-Zeitpunkt als `created_at`/`updated_at`; eine spätere Vorschau mit demselben Backup meldete sie als `blocked`/`PROTECTED_FIELD`, und es war kein weiterer Beleg möglich.
+- **Lokale Simulation mit dem echten Testbackup:** nur `created_at` übernehmen → Row-Plan sauber, aber Tabellen-Konfliktzähler 2 (kein Beleg). `created_at` **und** `updated_at` übernehmen → keep 10, blocked 0, Konflikte 0. Daher beide Felder.
+- **Quelle:** `supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql` (Blob `2bdacc203e8c0b5dfb6f4cc2cdf5099604625823`); Rollback `supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql` (Blob `618ee6adf2bd8d71e60d2d320767a45530dc17c6`).
+- **Basis:** Live-Funktion `ap_br02_private.apply_restore_preview_receipt_v1` in DEV am 08.12.2026 per md5 des Funktionskörpers mit dem Repo-Stand von 20261206190000 verglichen: identisch (`adafe5e8…`).
+- **Änderung (nur diese Funktion, `CREATE OR REPLACE`, gleiche Signatur, SECURITY DEFINER und search_path, Rechte erneut entzogen wie bisher):**
+  - Insert-Allowlists: `created_at` für alle sechs Kern-Tabellen, `updated_at` für alle außer `positions` (hat keine Spalte). UPDATE-Allowlists unverändert.
+  - Neue Prüfung `RESTORE_APPLY_INSERT_TIMESTAMP_INVALID`: Zeitstempel muss gültig sein, darf nicht in der Zukunft liegen, `updated_at` nicht vor `created_at`.
+  - Keine Tabellen-, RLS-, Daten- oder Storage-Änderung; kein DELETE; Wrapper und Grants unverändert. In DEV verletzt keine bestehende Zeile der sechs Tabellen die neue Regel (Abfrage am 08.12.2026: 0 Treffer).
+- **Abwärtskompatibel:** Pläne ohne Zeitstempel (Preview V14) bleiben gültig. Reihenfolge der Einführung: zuerst Migration, dann Preview-Edge-Function (Row-Plan mit Zeitstempeln) deployen.
+- **Zugehörige Code-Änderung:** `restore-row-plan.js` (Edge-Function-Kopie und `src/backup/`) projiziert die Zeitstempel und blockiert ungültige mit `BACKUP_TIMESTAMP_INVALID`; `restore-apply-contract.ts` angeglichen.
+- **Tests (lokal, alle CI-Schritte):** 134 bestanden, 0 fehlgeschlagen; neu 4 Row-Plan-Tests (inkl. Regression F-RS07-02) und 4 statische SQL-Vertragstests.
+- **Vor DEV-Ausführung offen:** transaktionaler Probelauf mit ROLLBACK in DEV, danach Ausführung, Postflight (Funktionskörper, Rechte, Ledger), Preview-Deploy V15 und Wiederholung des Restore-Tests in Testmannschaft A (erwartet: nach Restore zeigt die Vorschau „alles aktuell“).

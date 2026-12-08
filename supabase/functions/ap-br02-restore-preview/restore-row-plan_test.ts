@@ -154,3 +154,47 @@ Deno.test("partial backup without season_history cannot produce a season INSERT 
   assertEquals(plan.deleteCount, 0);
   assertEquals(plan.executionEnabled, false);
 });
+
+// RS07 F-RS07-02: restored rows keep their original timestamps.
+const T0 = "2026-12-07T17:03:19.081607+00:00";
+const NOW = Date.parse("2026-12-08T09:00:00Z");
+const player = (id: string, extra: Record<string, unknown> = {}) =>
+  base(id, { name: "P " + id, first_name: "P", last_name: id, birth_year: 2014, preferred_foot: null, level: null, notes: "", active: true, created_at: T0, updated_at: T0, ...extra });
+
+Deno.test("RS07: INSERT carries the backup's original created_at and updated_at", () => {
+  const plan = buildRestoreRowPlan({ backupData: { players: [player("p-1")] }, targetData: { players: [] }, tableNames: ["players"], targetTeamId: team, now: NOW });
+  assertEquals(plan.counts.insert, 1);
+  assertEquals((plan.rows[0] as any).insertData.created_at, T0);
+  assertEquals((plan.rows[0] as any).insertData.updated_at, T0);
+});
+
+Deno.test("RS07: positions INSERT carries created_at only (table has no updated_at)", () => {
+  const position = base("pos-1", { name: "Tor", sort_order: 1, color: "#000", created_at: T0 });
+  const plan = buildRestoreRowPlan({ backupData: { positions: [position] }, targetData: { positions: [] }, tableNames: ["positions"], targetTeamId: team, now: NOW });
+  assertEquals((plan.rows[0] as any).insertData.created_at, T0);
+  assertEquals("updated_at" in (plan.rows[0] as any).insertData, false);
+});
+
+Deno.test("RS07: a row restored with original timestamps is KEEP in the next preview (regression F-RS07-02)", () => {
+  const backup = { players: [player("p-1")] };
+  const restoredWithOriginal = { players: [player("p-1")] };
+  const keep = buildRestoreRowPlan({ backupData: backup, targetData: restoredWithOriginal, tableNames: ["players"], targetTeamId: team, now: NOW });
+  assertEquals(keep.counts, { insert: 0, update: 0, keep: 1, conflict: 0, blocked: 0, review: 0 });
+  const restoredOldWay = { players: [player("p-1", { created_at: "2026-12-07T18:18:11.885415+00:00", updated_at: "2026-12-07T18:18:11.885415+00:00" })] };
+  const blocked = buildRestoreRowPlan({ backupData: backup, targetData: restoredOldWay, tableNames: ["players"], targetTeamId: team, now: NOW });
+  assertEquals(blocked.rows[0].reason, "PROTECTED_FIELD");
+});
+
+Deno.test("RS07: future or inconsistent backup timestamps block the INSERT", () => {
+  for (const extra of [
+    { created_at: "2099-01-01T00:00:00Z", updated_at: "2099-01-01T00:00:00Z" },
+    { updated_at: "2099-01-01T00:00:00Z" },
+    { created_at: "2026-12-07T10:00:00Z", updated_at: "2026-12-06T10:00:00Z" },
+    { created_at: "kein-datum" },
+    { created_at: 12345 },
+  ]) {
+    const plan = buildRestoreRowPlan({ backupData: { players: [player("p-1", extra)] }, targetData: { players: [] }, tableNames: ["players"], targetTeamId: team, now: NOW });
+    assertEquals(plan.rows[0].reason, "BACKUP_TIMESTAMP_INVALID", JSON.stringify(extra));
+    assertEquals("insertData" in plan.rows[0], false);
+  }
+});
