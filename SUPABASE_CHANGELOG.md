@@ -236,6 +236,27 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Offene Punkte/Nachweisgrenzen:** Disziplin-Verbund folgt in Schritt 5.
 
 
+### SUPA-2026-010 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 19 (Disziplin-Verbund, Restore V2 Schritt 5)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 08.12.2026, abends.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Kein zusätzliches SQL (zugehörige Migration: DB-MIG-2026-APBR02-V2S5).
+- **Anlass/Zweck:** Restore V2 Schritt 5. Die Vorschau plant den Disziplin-Verbund (Sterne/Karten, Sperren, Ausnahmen, vorzeitige Sperr-Aufhebungen, Nominierungs-Vormerkungen, vier Änderungsprotokolle): fehlende Einträge als Kette einfügen, leeren Spieler-Verweis neu verknüpfen (`relink`), Widersprüche weglassen (`skip`), Hinweise (`notices`) bei veraltetem Spieltag. Liest für Sperren zusätzlich die Nominierungen (nur SELECT).
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 18 (SUPA-2026-009).
+- **Neuer Zustand:** Version 19, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** Nutzer am 08.12.2026: „Freigabe erteilt“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, neun Dateien (neu: `restore-discipline-plan.js`; `restore-apply-contract.ts` ist nur für Tests und wird nicht deployt).
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `5779052`. Geändert gegenüber Version 18: `restore-discipline-plan.js` (neu), `restore-row-plan.js`, `restore-planner.js` (gleiche Änderungen in `src/backup/`).
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 19, ezbr_sha256 `5e6d92e4645fcf35086c445aed73623fe12143a0bd85bff6a809121566a912cb`.
+- **Verifikation:** Per `get_edge_function` zurückgelesen: 9/9 Live-Dateien bytegleich mit `develop`. OPTIONS 200, POST ohne Anmeldung 401. Fachlicher Test über die App steht aus (Nutzer).
+- **Rollback/Wiederherstellung:** Bundle-Stand Commit `13ff65d` (Version 18, acht Dateien) erneut deployen; separat freizugeben. Bei Rollback der Migration V2S5 zwingend mit zurücksetzen.
+- **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-V2S5 (`20261208220000_…_discipline.sql`, Ledger `20261208200831`).
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** App-Tests der Schritte 2–5 durch den Nutzer.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

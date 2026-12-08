@@ -2075,3 +2075,21 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Folgeschritt:** Vorschau Version 18 (SUPA-2026-009). Reihenfolge eingehalten: zuerst Migration, dann Vorschau.
 - **Funktionstest in der App:** steht aus (Nutzer, zuerst Testmannschaft A).
 - **Rollback:** Rollback-Datei ausführen (nur nach Freigabe); danach Vorschau auf Version 17 (Commit `5162b16`) zurücksetzen, sonst enthalten neue Pläne Nominierungen, die die alte Funktion ablehnt.
+
+### DB-MIG-2026-APBR02-V2S5 – Restore V2 Schritt 5: Disziplin-Verbund (DEV, 08.12.2026)
+
+- **Status: In DEV ausgeführt am 08.12.2026, abends (Europe/Berlin).** PROD: nicht ausgeführt, nicht freigegeben. Freigabe des Nutzers: „Freigabe erteilt“ (auf: Migration in DEV, Vorschau Version 19, dokumentieren).
+- **Anlass:** Restore V2 Schritt 5 (`docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`, Punkt 5 und Abschnitt 7). Karten, Sterne und Sperren beeinflussen die Kaderempfehlung und wurden von Restore V1 nicht zurückgeschrieben.
+- **Entscheidungen des Nutzers („Vorschlag ok“):** neu verknüpfen + Fehlendes als ganze Kette ergänzen, nichts neu berechnen, nichts Vorhandenes ändern; Benutzer-Verweise bleiben, wenn das Konto existiert, sonst leer; Widersprüche weglassen und anzeigen; offene Sperren/Rücksetzungen mit fehlendem oder vergangenem Spieltag unverändert zurück, mit Hinweis. Spielarten-Einstellungen werden nicht geschrieben.
+- **Quelle:** `supabase/migrations/20261208220000_ap_br02_restore_apply_v1_discipline.sql` (Blob `81a7e2f0e7ad84fe88a15784c7a24e0d1a78b1e2`); Rollback `supabase/rollback/20261208220000_ap_br02_restore_apply_v1_discipline_rollback.sql` (Blob `3c0eec6299c81ed8f92a4627046c7e4adbee77d3`, stellt den Funktionskörper von DB-MIG-2026-APBR02-V2S4 wieder her und entfernt die Hilfsfunktion).
+- **Änderung:**
+  - `ap_br02_private.apply_restore_preview_receipt_v1` (`CREATE OR REPLACE`, gleiche Signatur, SECURITY DEFINER, search_path und Rechteentzug wie bisher): ruft nach den Nominierungen die neue Hilfsfunktion auf; Zähler `counts.relink`.
+  - Neu `ap_br02_private.apply_restore_discipline_rows_v1` (SECURITY INVOKER, EXECUTE für alle Rollen entzogen): Disziplin-Tabellen und vier Protokolltabellen. Einfügen nur nach Bestätigung (Prüfung von Mannschaft, Eltern, Zeitstempeln, Benutzer-Verweisen; unbekanntes Konto → leer). Einziges UPDATE: `player_id`, nur wo heute leer. `skip`/`keep` werden erneut geprüft; jede Abweichung seit der Vorschau bricht alles ab (`RESTORE_APPLY_TARGET_CHANGED`).
+  - Kein DELETE, keine Tabellen-, RLS-, Daten- oder Storage-Änderung; Wrapper und Grants unverändert. Ältere Pläne bleiben gültig.
+- **Tests vorab:** CI lokal 19 Schritte grün; lokaler Wegwerf-Postgres (`tools/ap-br02-local-sql/`): `run-discipline.ts` 16/16 PASS, `run.ts` 10/10 und `run-matchday.ts` 14/14 PASS gegen die neue Funktion; Browser-Tests `tests/backup/` PASS.
+- **Preflight (DEV, read-only):** Live-Funktionskörper md5 `f7d607a9b7ec5f3168460ba6d13d7779` (= Stand V2S4).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `ap_br02_restore_apply_v1_discipline`, Inhalt = Migrationsdatei ohne `BEGIN;`/`COMMIT;`. Ledger-Version `20261208200831` (weicht vom Dateinamen `20261208220000` ab).
+- **Postflight:** Apply-Funktion md5 `ea08167096697dd3f2215e32da739333`, Länge 38949, SECURITY DEFINER; Hilfsfunktion md5 `04ba8bca158f79329de4ebf98c818bda`, Länge 14864, SECURITY INVOKER; beide search_path `pg_catalog, public, ap_br02_private, auth`, EXECUTE nur `postgres` (kein `anon`, `authenticated`, `service_role` direkt). Beide Werte = lokal nachgerechnet.
+- **Folgeschritt:** Vorschau Version 19 (SUPA-2026-010). Reihenfolge eingehalten: zuerst Migration, dann Vorschau.
+- **Funktionstest in der App:** steht aus (Nutzer, zuerst Testmannschaft A).
+- **Rollback:** Rollback-Datei ausführen (nur nach Freigabe); danach Vorschau auf Version 18 (Commit `13ff65d`) zurücksetzen, sonst enthalten neue Pläne Disziplin-Zeilen, die die alte Funktion ablehnt.
