@@ -2035,3 +2035,23 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `ap_br02_restore_apply_v1_preserve_timestamps`, Inhalt = Migrationsdatei ohne `BEGIN;`/`COMMIT;` (das Werkzeug kapselt selbst in einer Transaktion). Ledger-Version `20261208041813` (weicht vom Dateinamen `20261208090000` ab, wie bereits bei 20261206190000 → 20261207065513).
 - **Postflight:** md5 `5499201e…`, SECURITY DEFINER, search_path `pg_catalog, public, ap_br02_private, auth`, Signatur unverändert, Rechte nur `postgres:EXECUTE`; Wrapper `public.ap_br02_apply_restore_preview_receipt_v1` unverändert `postgres`, `service_role`.
 - **Funktionstest (nach Preview V15, SUPA-2026-006) in Testmannschaft A:** Spieler `…00e3` und Training `…0102` per REST gelöscht (Datenverlust simuliert) → Vorschau insert 2 / keep 8 / blocked 2 (nur `teams`, `player_positions` außerhalb V1) → Teilbestätigung 409 `RESTORE_APPLY_ROW_NOT_CONFIRMED`, vollständig zurückgerollt → Restore 200 `succeeded`, insert 2 → Wiederholung `replayed=true` → neue Vorschau **keep 10, Konflikte 0, Beleg ausgestellt**. `created_at`/`updated_at` der beiden Zeilen = Backup-Wert `2026-12-07 17:03:19.081607+00`. Testmannschaft A danach: 3 Spieler, 2 Trainings, 2 Einträge in `restore_attempts`.
+
+
+### DB-MIG-2026-APBR02-V2S2 – Restore V2 Schritt 2: Anwesenheit und Zu-/Absagen (DEV, 08.12.2026)
+
+- **Status: In DEV ausgeführt am 08.12.2026, 18:22:55 (Europe/Berlin).** PROD: nicht ausgeführt, nicht freigegeben. Freigabe des Nutzers: „Freigabe erteilt“ (auf den angekündigten Ablauf: Funktion ersetzen, prüfen, Vorschau Version 17, dokumentieren).
+- **Anlass:** Restore V2 Schritt 2 (`docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`). Anwesenheit (`attendance`) und Zu-/Absagen (`training_responses`) sind die wichtigsten Daten der Kaderempfehlung und wurden von Restore V1 nicht zurückgeschrieben.
+- **Quelle:** `supabase/migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql` (Blob `199e6078ec2dea02e8821e6a4d20ab7385c2755a`); Rollback `supabase/rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql` (Blob `1754427ffef8bc606047317a4afccfe85ee94226`, stellt exakt den RS07-Funktionskörper wieder her).
+- **Änderung (nur `ap_br02_private.apply_restore_preview_receipt_v1`, `CREATE OR REPLACE`, gleiche Signatur, SECURITY DEFINER, search_path und Rechteentzug wie bisher):**
+  - Neue Zuordnungstabellen `attendance` und `training_responses`: nur Einfügen oder Behalten. Schlüssel `(training_id, player_id)`, Bestätigungsschlüssel `tabelle:training_id:player_id`.
+  - Vorhandener Eintrag mit anderem Wert bleibt unverändert (`LINK_CURRENT_VALUE_KEPT`), kein UPDATE, kein DELETE.
+  - Training und Spieler müssen nach dem Kern-Restore zur Zielmannschaft gehören, sonst `RESTORE_APPLY_LINK_SCOPE_INVALID` (gesamter Restore wird zurückgerollt).
+  - Ältere Pläne (diese Tabellen als `TABLE_NOT_IN_CORE_V1_WRITE_SCOPE` blockiert, Identität null) bleiben gültig.
+  - Keine Tabellen-, RLS-, Daten- oder Storage-Änderung; Wrapper und Grants unverändert.
+- **Tests vorab:** CI lokal 17 Schritte, 157 Tests grün; echter Lauf auf lokalem Wegwerf-Postgres (`tools/ap-br02-local-sql/`), 10/10 Szenarien PASS.
+- **Preflight (DEV, read-only):** Live-Funktionskörper md5 `5499201e79422f1d41efd9cd8ff03f11` (= RS07-Stand).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `ap_br02_restore_apply_v1_training_links`, Inhalt = Migrationsdatei ohne `BEGIN;`/`COMMIT;`. Ledger-Version `20261208172255` (weicht vom Dateinamen `20261208180000` ab).
+- **Postflight:** md5 `07fe6aa615f96d1f6d36f518494f5181` (= Migrationsdatei, Länge 29331), SECURITY DEFINER, search_path `pg_catalog, public, ap_br02_private, auth`, kein EXECUTE für `anon` und `authenticated`.
+- **Folgeschritt:** Vorschau Version 17 (SUPA-2026-008). Reihenfolge eingehalten: zuerst Migration, dann Vorschau.
+- **Funktionstest in der App:** steht aus (Nutzer, zuerst Testmannschaft A).
+- **Rollback:** Rollback-Datei ausführen (nur nach Freigabe); danach Vorschau auf Version 16 zurücksetzen, sonst enthalten neue Pläne Einfügungen, die die alte Funktion ablehnt.

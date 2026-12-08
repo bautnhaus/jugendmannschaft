@@ -192,6 +192,28 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Offene Punkte/Nachweisgrenzen:** Restore V1 schreibt Ereignisse weiterhin nicht zurück (Schritt 5). Wer später Ereignisse importiert, muss Historienverweise selbst erneut prüfen (z. B. dass eine `training_id` nicht auf ein Training einer fremden Mannschaft zeigt).
 
 
+### SUPA-2026-008 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 17 (Anwesenheit und Zu-/Absagen, Restore V2 Schritt 2)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 08.12.2026, ca. 18:50.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Kein zusätzliches SQL (zugehörige Migration: DB-MIG-2026-APBR02-V2S2).
+- **Anlass/Zweck:** Restore V2 Schritt 2. Die Vorschau plant jetzt fehlende Einträge in `attendance` und `training_responses` als Einfügung (bestätigungspflichtig). Abweichende aktuelle Werte bleiben (`LINK_CURRENT_VALUE_KEPT`, kein Konflikt).
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 16 (SUPA-2026-007).
+- **Neuer Zustand:** Version 17, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** Nutzer am 08.12.2026: „Freigabe erteilt“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, acht Dateien.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `5162b16`. Geändert gegenüber Version 16: `restore-row-plan.js`, `restore-planner.js` (gleiche Änderung in `src/backup/`).
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 17, ezbr_sha256 `125b18b0745ddca937e1c07e20d7f2b1ec5febd8cff0771b3a8dbc6d190e385c`.
+- **Verifikation:** Per `get_edge_function` zurückgelesen: 8/8 Live-Dateien bytegleich mit `develop`. OPTIONS 200, POST ohne Anmeldung 401. Fachlicher Test über die App steht aus (Nutzer).
+- **Rollback/Wiederherstellung:** Bundle-Stand Commit `2981d10` (Version 16) erneut deployen; separat freizugeben.
+- **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-V2S2 (`20261208180000_…_training_links.sql`, Ledger `20261208172255`).
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** Kadergröße, Nominierungen und Disziplin-Verbund folgen in den Schritten 3–5.
+
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

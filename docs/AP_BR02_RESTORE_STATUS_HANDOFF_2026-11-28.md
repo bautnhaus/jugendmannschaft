@@ -1850,7 +1850,7 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - Deployment DEV: `ap-br02-restore-preview` Version 16 (SUPA-2026-007), 8/8 Dateien nach dem Deployment bytegleich zurückgelesen; OPTIONS 200, POST ohne Anmeldung 401. Kein SQL, PROD unberührt.
 - Offen: fachlicher Test durch den Nutzer (Vorschau in der betroffenen Mannschaft erneut öffnen). Hinweis: V1 stellt nur das Training selbst wieder her, nicht Anwesenheit, Zu-/Absagen oder Ereignisse (Schritte 2 und 5).
 
-### Restore V2 Schritt 2 – Anwesenheit und Zu-/Absagen (vorbereitet 08.12.2026, NICHT ausgeführt)
+### Restore V2 Schritt 2 – Anwesenheit und Zu-/Absagen (in DEV umgesetzt 08.12.2026)
 - Anlass: Nutzer (Vorschau nach V16 laut Rückmeldung erfolgreich: „1 wird ergänzt“): kaderempfehlungsrelevante Daten wiederherstellen. Nebenbefund des Nutzers: im Kasten „Nicht Teil dieser Wiederherstellung“ standen technische Tabellennamen → behoben (nur Klartext, unbekannte Tabellen als „Weitere Daten“).
 - Schema-Lesung DEV (nur Struktur): `attendance(training_id, player_id, present boolean NOT NULL DEFAULT false)`, `training_responses(training_id, player_id, status text NOT NULL DEFAULT 'open' CHECK open/yes/no, created_at timestamptz NOT NULL DEFAULT now())`, je PK `(training_id, player_id)`, FKs CASCADE; keine Trigger.
 - Regeln: nur ergänzen. Fehlt ein Eintrag → Einfügung (bestätigungspflichtig, Schlüssel `tabelle:training_id:player_id`). Vorhandener Eintrag mit anderem Wert → **aktueller Wert bleibt** (`LINK_CURRENT_VALUE_KEPT`, kein Konflikt, weil kein Zeitstempel vorhanden). Training und Spieler müssen nach dem Kern-Restore zur Mannschaft gehören.
@@ -1858,4 +1858,5 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - SQL: `supabase/migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql`, Rollback unter `supabase/rollback/`. Ersetzt nur `ap_br02_private.apply_restore_preview_receipt_v1`; alte Pläne bleiben gültig.
 - Vorab-Prüfung DEV (read-only): Live-`prosrc` md5 `5499201e79422f1d41efd9cd8ff03f11` = RS07-Migration. Erwarteter md5 nach Migration: `07fe6aa615f96d1f6d36f518494f5181`.
 - Tests: CI lokal 17 Schritte, 157 Tests grün; zusätzlich echter Lauf der Funktion auf lokalem Wegwerf-Postgres (`tools/ap-br02-local-sql/`, 10/10 Szenarien PASS).
-- Offen (Freigabe nötig): Migration in DEV, danach Vorschau Version 17.
+- Ausgeführt nach Freigabe „Freigabe erteilt“: Migration in DEV (Ledger `20261208172255`, Postflight md5 `07fe6aa6…` wie erwartet, DB-MIG-2026-APBR02-V2S2), danach Vorschau Version 17 (SUPA-2026-008, 8/8 Dateien bytegleich, OPTIONS 200, POST ohne Anmeldung 401).
+- Offen: Test in der App durch den Nutzer (zuerst Testmannschaft A).
