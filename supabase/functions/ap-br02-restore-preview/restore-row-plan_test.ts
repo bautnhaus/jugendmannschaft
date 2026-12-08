@@ -179,7 +179,7 @@ Deno.test("RS07: a row restored with original timestamps is KEEP in the next pre
   const backup = { players: [player("p-1")] };
   const restoredWithOriginal = { players: [player("p-1")] };
   const keep = buildRestoreRowPlan({ backupData: backup, targetData: restoredWithOriginal, tableNames: ["players"], targetTeamId: team, now: NOW });
-  assertEquals(keep.counts, { insert: 0, update: 0, keep: 1, conflict: 0, blocked: 0, review: 0, skip: 0 });
+  assertEquals(keep.counts, { insert: 0, update: 0, keep: 1, conflict: 0, blocked: 0, review: 0, skip: 0, relink: 0 });
   const restoredOldWay = { players: [player("p-1", { created_at: "2026-12-07T18:18:11.885415+00:00", updated_at: "2026-12-07T18:18:11.885415+00:00" })] };
   const blocked = buildRestoreRowPlan({ backupData: backup, targetData: restoredOldWay, tableNames: ["players"], targetTeamId: team, now: NOW });
   assertEquals(blocked.rows[0].reason, "PROTECTED_FIELD");

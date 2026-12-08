@@ -210,3 +210,55 @@ Deno.test("V2-S4: rollback restores exactly the V2-S2 function body", () => {
   assertEquals(body(v2s4Rollback), body(v2s2));
   assertNotMatch(body(v2s4Rollback), /matchday_players/);
 });
+
+const v2s5 = await Deno.readTextFile(
+  new URL("../../migrations/20261208220000_ap_br02_restore_apply_v1_discipline.sql", import.meta.url),
+);
+const v2s5Rollback = await Deno.readTextFile(
+  new URL("../../rollback/20261208220000_ap_br02_restore_apply_v1_discipline_rollback.sql", import.meta.url),
+);
+
+Deno.test("V2-S5: migration is transactional, adds one private helper, no DELETE, no table/RLS/storage change", () => {
+  assertMatch(v2s5, /\nBEGIN;/);
+  assertMatch(v2s5, /COMMIT;\s*$/);
+  assertEquals((v2s5.match(/CREATE OR REPLACE FUNCTION/g) || []).length, 2);
+  assertMatch(v2s5, /CREATE OR REPLACE FUNCTION ap_br02_private\.apply_restore_discipline_rows_v1\(/);
+  assertNotMatch(v2s5, /\bDELETE\s+FROM\s+public\./i);
+  assertNotMatch(v2s5, /ALTER TABLE|DISABLE TRIGGER|session_replication_role|DROP |storage\.objects|GRANT /i);
+  assertMatch(v2s5, /REVOKE ALL ON FUNCTION ap_br02_private\.apply_restore_discipline_rows_v1\(jsonb, uuid, jsonb, timestamptz\)\s+FROM PUBLIC, anon, authenticated, service_role;/);
+  assertMatch(v2s5, /REVOKE ALL ON FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\([\s\S]*?FROM PUBLIC, anon, authenticated, service_role;/);
+  // Hilfsfunktion läuft mit den Rechten der Apply-Funktion (kein eigenes SECURITY DEFINER).
+  const helper = v2s5.slice(v2s5.indexOf("apply_restore_discipline_rows_v1("), v2s5.indexOf("$discipline$;"));
+  assertNotMatch(helper, /SECURITY DEFINER/);
+  assertMatch(v2s5, /RESTORE_APPLY_SERVICE_ROLE_REQUIRED/);
+});
+
+Deno.test("V2-S5: helper writes only fixed tables; relink fills only an empty player_id", () => {
+  const helper = v2s5.slice(v2s5.indexOf("apply_restore_discipline_rows_v1("), v2s5.indexOf("$discipline$;"));
+  assertMatch(helper, /v_all constant text\[\] := ARRAY\['training_behavior_events','training_suspensions','training_suspension_exceptions','matchday_early_suspension_resets','matchday_nomination_reminders','training_behavior_event_audit','training_suspension_audit','matchday_early_suspension_reset_audit','matchday_nomination_reminder_audit'\];/);
+  assertMatch(helper, /FOREACH v_table IN ARRAY v_all LOOP/);
+  // Das einzige UPDATE: Spieler-Zuordnung nur dort, wo sie heute leer ist.
+  assertEquals((helper.match(/UPDATE public\./g) || []).length, 1);
+  assertMatch(helper, /UPDATE public\.%I SET player_id = \$1 WHERE id = \$2 AND team_id = \$3 AND player_id IS NULL/);
+  assertMatch(helper, /SELECT 1 FROM public\.players p WHERE p\.id = v_player_id AND p\.team_id = p_team_id/);
+  assertMatch(helper, /SELECT 1 FROM auth\.users u WHERE u\.id = v_ref/);
+  assertMatch(helper, /RESTORE_APPLY_INSERT_TIMESTAMP_INVALID/);
+  assertMatch(helper, /RESTORE_APPLY_ROW_NOT_CONFIRMED/);
+  assertMatch(helper, /WHEN unique_violation THEN\s+RAISE EXCEPTION 'RESTORE_APPLY_TARGET_CHANGED'/);
+});
+
+Deno.test("V2-S5: apply calls the helper after the nominations and counts relinks as writes", () => {
+  const nominations = v2s5.indexOf("WHERE value->>'table' = 'matchday_players'\n       AND value->'identity'");
+  const call = v2s5.indexOf("v_discipline := ap_br02_private.apply_restore_discipline_rows_v1(v_plan, p_team_id, p_confirmed_row_keys, v_now);");
+  assert(nominations > 0 && call > nominations);
+  assertMatch(v2s5, /COALESCE\(\(v_plan->'counts'->>'relink'\)::integer, 0\) <> v_relink_count/);
+  assertMatch(v2s5, /'relink_count'/);
+});
+
+Deno.test("V2-S5: rollback restores exactly the V2-S4 function body and drops the helper", () => {
+  const body = (sql: string) => sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION"));
+  const drop = "DROP FUNCTION IF EXISTS ap_br02_private.apply_restore_discipline_rows_v1(jsonb, uuid, jsonb, timestamptz);\n\n";
+  assertMatch(v2s5Rollback, /\nBEGIN;/);
+  assertEquals(body(v2s5Rollback).replace(drop, ""), body(v2s4));
+  assertNotMatch(body(v2s5Rollback).replace(drop, ""), /discipline/);
+});

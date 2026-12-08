@@ -6,6 +6,7 @@
  * It does not authorize an actor and is not an executor.
  */
 import { decideRestoreOperation, OPERATION } from "./restore-operation-contract.js";
+import { planDisciplineRows, DISCIPLINE_WRITE_TABLES, RELINK_OPERATION } from "./restore-discipline-plan.js";
 
 export const ROW_PLAN_STATUS = Object.freeze({
   READY: "ready",
@@ -34,6 +35,8 @@ export const LINK_TABLES = Object.freeze({
 // Leseabhängigkeiten der Vorschau für die Prüfungen und Folgen bei Nominierungen.
 export const LINK_EXTRA_TARGET_TABLES = Object.freeze({
   matchday_players: ["training_suspensions", "training_suspension_exceptions", "matchday_nomination_reminders", "matchday_early_suspension_resets"],
+  // Schritt 5: Hinweis „gesperrter Spieler ist für den Spieltag nominiert“.
+  training_suspensions: ["matchday_players"],
 });
 export const SKIP_OPERATION = "skip";
 const RESPONSE_STATUSES = new Set(["open", "yes", "no"]);
@@ -257,6 +260,7 @@ export function buildRestoreRowPlan({
 
   const rows = [];
   const deferredLinks = [];
+  let disciplineSelected = false;
   for (const table of tableNames) {
     const incomingRows = backupData[table] || [];
     const currentRows = targetData[table] || [];
@@ -267,6 +271,11 @@ export function buildRestoreRowPlan({
     if (Object.hasOwn(LINK_TABLES, table)) {
       // Erst nach allen Kern-Tabellen planen, damit wiederhergestellte Trainings/Spieltage/Spieler zählen.
       deferredLinks.push({ table, incomingRows, currentRows });
+      continue;
+    }
+    if (DISCIPLINE_WRITE_TABLES.includes(table)) {
+      // Restore V2 Schritt 5: Disziplin-Verbund nach Kern-Tabellen und Nominierungen planen.
+      disciplineSelected = true;
       continue;
     }
     if (!CORE_TABLES.has(table)) {
@@ -386,8 +395,13 @@ export function buildRestoreRowPlan({
   }
 
   const coreRows = rows.slice();
+  const linkRows = [];
   for (const link of deferredLinks) {
-    rows.push(...planLinkTable(link.table, link.incomingRows, link.currentRows, coreRows, backupData, targetData, targetTeamId, now));
+    linkRows.push(...planLinkTable(link.table, link.incomingRows, link.currentRows, coreRows, backupData, targetData, targetTeamId, now));
+  }
+  rows.push(...linkRows);
+  if (disciplineSelected) {
+    rows.push(...planDisciplineRows({ backupData, targetData, tableNames, coreRows, linkRows, targetTeamId, now }));
   }
 
   const counts = {
@@ -397,7 +411,8 @@ export function buildRestoreRowPlan({
     conflict: rows.filter(row => row.operation === OPERATION.CONFLICT).length,
     blocked: rows.filter(row => row.status === ROW_PLAN_STATUS.BLOCKED).length,
     review: rows.filter(row => row.status === ROW_PLAN_STATUS.REVIEW).length,
-    skip: rows.filter(row => row.operation === SKIP_OPERATION).length
+    skip: rows.filter(row => row.operation === SKIP_OPERATION).length,
+    relink: rows.filter(row => row.operation === RELINK_OPERATION).length
   };
   return {
     status: counts.blocked ? ROW_PLAN_STATUS.BLOCKED : counts.review ? ROW_PLAN_STATUS.REVIEW : ROW_PLAN_STATUS.READY,

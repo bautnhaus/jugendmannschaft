@@ -14,6 +14,8 @@ on:
       - "supabase/rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql"
       - "supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql"
       - "supabase/rollback/20261208200000_ap_br02_restore_apply_v1_matchday_players_rollback.sql"
+      - "supabase/migrations/20261208220000_ap_br02_restore_apply_v1_discipline.sql"
+      - "supabase/rollback/20261208220000_ap_br02_restore_apply_v1_discipline_rollback.sql"
       - "supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql"
       - "supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql"
       - "supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql"
@@ -23,6 +25,7 @@ on:
       - "src/backup/restore-row-plan.js"
       - "src/backup/restore-season-guard.js"
       - "src/backup/restore-review-model.js"
+      - "src/backup/restore-discipline-plan.js"
       - "supabase/functions/ap-br02-restore-preview/receipt-rpc-snapshot-v17-migration_test.ts"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   pull_request:
@@ -36,6 +39,7 @@ on:
       - "src/backup/restore-row-plan.js"
       - "src/backup/restore-season-guard.js"
       - "src/backup/restore-review-model.js"
+      - "src/backup/restore-discipline-plan.js"
       - ".github/workflows/ap-br02-preview-handler-check.yml"
   workflow_dispatch:
 
@@ -74,7 +78,7 @@ jobs:
       - name: Type-check Restore Apply Edge Function (no deployment or request execution)
         run: deno check supabase/functions/ap-br02-restore-apply/index.ts
       - name: Test Restore Apply SQL contract (static source only)
-        run: deno test --allow-read=supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql,supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql,supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql,supabase/migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql,supabase/rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql,supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql,supabase/rollback/20261208200000_ap_br02_restore_apply_v1_matchday_players_rollback.sql supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts
+        run: deno test --allow-read=supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql,supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql,supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql,supabase/migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql,supabase/rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql,supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql,supabase/rollback/20261208200000_ap_br02_restore_apply_v1_matchday_players_rollback.sql,supabase/migrations/20261208220000_ap_br02_restore_apply_v1_discipline.sql,supabase/rollback/20261208220000_ap_br02_restore_apply_v1_discipline_rollback.sql supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts
       - name: Test Restore view model of the app (pure logic, no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-review-model_test.ts
       - name: Test historical preview references (F-RS08-02)
@@ -83,3 +87,5 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-training-links_test.ts
       - name: Test matchday players restore (Restore V2 step 4)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-matchday-players_test.ts
+      - name: Test discipline restore (Restore V2 step 5)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-discipline_test.ts

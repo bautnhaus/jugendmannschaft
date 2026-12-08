@@ -2,9 +2,23 @@
 // Keine Netzwerkzugriffe, kein DOM: wandelt die Antwort der Edge Function
 // ap-br02-restore-preview in ein Anzeige-Modell um, erzeugt die vollständige
 // Bestätigungsliste (alles oder nichts) und ordnet Apply-Fehler verständlichen
-// Fällen zu. Getestet mit tests/deno/restore-review-model_test.js.
+// Fällen zu. Getestet mit supabase/functions/ap-br02-restore-preview/restore-review-model_test.ts.
 
 export const CORE_TABLE_ORDER = Object.freeze(["players", "trainings", "attendance", "training_responses", "matchdays", "matchday_players", "training_series", "positions", "seasons"]);
+
+// Restore V2 Schritt 5: Sperren, Karten und zugehörige Protokolle. Die vier
+// Protokoll-Tabellen erscheinen gemeinsam als ein Bereich.
+export const DISCIPLINE_REVIEW_TABLES = Object.freeze(["training_behavior_events", "training_suspensions", "training_suspension_exceptions", "matchday_early_suspension_resets", "matchday_nomination_reminders"]);
+export const DISCIPLINE_AUDIT_AREA = "discipline_audit";
+const AREA_OF_TABLE = Object.freeze({
+  training_behavior_event_audit: DISCIPLINE_AUDIT_AREA,
+  training_suspension_audit: DISCIPLINE_AUDIT_AREA,
+  matchday_early_suspension_reset_audit: DISCIPLINE_AUDIT_AREA,
+  matchday_nomination_reminder_audit: DISCIPLINE_AUDIT_AREA,
+});
+/** Bereich (Kachel) der Vorschau, zu dem eine Tabelle gehört. */
+export const areaOfTable = table => AREA_OF_TABLE[table] || table;
+export const REVIEW_AREA_ORDER = Object.freeze([...CORE_TABLE_ORDER, ...DISCIPLINE_REVIEW_TABLES, DISCIPLINE_AUDIT_AREA]);
 
 export const TABLE_LABELS = Object.freeze({
   players: "Spieler",
@@ -36,6 +50,7 @@ export const TABLE_LABELS = Object.freeze({
   training_suspension_audit: "Änderungsprotokolle",
   matchday_early_suspension_reset_audit: "Änderungsprotokolle",
   matchday_nomination_reminder_audit: "Änderungsprotokolle",
+  [DISCIPLINE_AUDIT_AREA]: "Änderungsprotokolle (Sterne, Karten, Sperren)",
 });
 
 export const TABLE_ICONS = Object.freeze({
@@ -48,6 +63,12 @@ export const TABLE_ICONS = Object.freeze({
   attendance: "how_to_reg",
   training_responses: "thumbs_up_down",
   matchday_players: "assignment_ind",
+  training_behavior_events: "star",
+  training_suspensions: "block",
+  training_suspension_exceptions: "rule",
+  matchday_early_suspension_resets: "lock_open",
+  matchday_nomination_reminders: "bookmark_add",
+  [DISCIPLINE_AUDIT_AREA]: "history",
 });
 
 // Bereiche, die Restore V1 grundsätzlich nicht verändert (Klartext für die Ansicht).
@@ -110,6 +131,30 @@ export const REASON_LABELS = Object.freeze({
   MATCHDAY_PLAYER_SUSPENDED: "Spieler ist für diesen Spieltag gesperrt",
   LINK_VALUE_INVALID: "Wert im Backup ist ungültig",
   LINK_CURRENT_VALUE_KEPT: "aktueller Eintrag weicht ab und bleibt unverändert",
+  DISCIPLINE_PLAYER_RELINK: "Spieler wird wieder zugeordnet",
+  DISCIPLINE_IDENTICAL: "",
+  DISCIPLINE_CURRENT_KEPT: "aktueller Eintrag weicht ab und bleibt unverändert",
+  DISCIPLINE_PARENT_PRESENT: "gehört zu einem Eintrag, der heute schon vorhanden ist – der aktuelle Stand bleibt",
+  DISCIPLINE_PARENT_NOT_RESTORED: "der zugehörige Eintrag wird nicht wiederhergestellt",
+  DISCIPLINE_PLAYER_NOT_AVAILABLE: "Spieler ist nach der Wiederherstellung nicht vorhanden",
+  DISCIPLINE_REFERENCE_MISSING: "der zugehörige Spieltag ist nicht vorhanden",
+  DISCIPLINE_UNIQUE_CONFLICT: "widerspricht einem heutigen Eintrag (z. B. schon eine Karte im selben Training)",
+  DISCIPLINE_RELINK_CONFLICT: "die Zuordnung würde einem heutigen Eintrag widersprechen",
+  DISCIPLINE_VALUE_INVALID: "Eintrag im Backup ist unvollständig oder ungültig",
+});
+
+/** Hinweise zu ergänzten Einträgen (Schritt 5): Eintrag kommt unverändert zurück. */
+export const NOTICE_LABELS = Object.freeze({
+  OPEN_SUSPENSION_TARGET_OUTDATED: "Offene Sperre: der geplante Spieltag fehlt oder liegt in der Vergangenheit. Bitte danach in der App prüfen.",
+  SUSPENDED_PLAYER_NOMINATED: "Der Spieler ist für den Spieltag dieser Sperre bereits nominiert. Bitte danach in der App prüfen.",
+  PENDING_RESET_MATCHDAY_OUTDATED: "Offene vorzeitige Aufhebung: der Spieltag liegt in der Vergangenheit. Bitte danach in der App prüfen.",
+});
+
+const EVENT_LABELS = Object.freeze({ yellow_card: "Gelbe Karte", red_card: "Rote Karte", positive_star: "Stern" });
+const SUSPENSION_TYPE_LABELS = Object.freeze({ yellow: "Gelb-Sperre", red: "Rot-Sperre" });
+const DISCIPLINE_STATUS_LABELS = Object.freeze({
+  active: "", voided: "zurückgenommen", open: "offen", served: "abgesessen", expired: "verfallen",
+  pending: "offen", applied: "angewendet", fulfilled: "erledigt", cancelled: "storniert",
 });
 
 const own = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
@@ -142,6 +187,15 @@ export function fieldLabel(field) {
 
 function personName(row) {
   return String(row?.name || [row?.first_name, row?.last_name].filter(Boolean).join(" ") || "").trim();
+}
+
+function disciplineName(row, lookup) {
+  return personName(lookup("players", row?.player_id)) || String(row?.player_name_snapshot || "").trim() || "Spieler";
+}
+
+function matchText(prefix, date, opponent) {
+  const text = [date ? deDate(date) : "", opponent ? `gegen ${opponent}` : ""].filter(Boolean).join(" ");
+  return text ? `${prefix} ${text}` : "";
 }
 
 /** Klartext-Titel und Untertitel für einen Eintrag (ohne IDs).
@@ -192,6 +246,36 @@ export function describeEntry(table, row, lookup = () => null) {
       return { title: r.name || "Position", subtitle: "" };
     case "seasons":
       return { title: r.name || "Saison", subtitle: [deDate(r.start_date), deDate(r.end_date)].filter(Boolean).join(" – ") };
+    case "training_behavior_events":
+      return {
+        title: disciplineName(r, lookup),
+        subtitle: [EVENT_LABELS[r.event_type] || "", r.training_date_snapshot ? `Training ${deDate(r.training_date_snapshot)}` : "", DISCIPLINE_STATUS_LABELS[r.status] || ""].filter(Boolean).join(" · "),
+      };
+    case "training_suspensions":
+      return {
+        title: disciplineName(r, lookup),
+        subtitle: [SUSPENSION_TYPE_LABELS[r.suspension_type] || "Sperre", DISCIPLINE_STATUS_LABELS[r.status] || "", matchText("für", r.intended_matchday_date_snapshot, r.intended_matchday_opponent_snapshot)].filter(Boolean).join(" · "),
+      };
+    case "training_suspension_exceptions":
+      return {
+        title: disciplineName(r, lookup),
+        subtitle: ["Ausnahme von der Sperre", matchText("für", r.matchday_date_snapshot, r.matchday_opponent_snapshot), r.revoked_at ? "widerrufen" : ""].filter(Boolean).join(" · "),
+      };
+    case "matchday_early_suspension_resets":
+      return {
+        title: disciplineName(r, lookup),
+        subtitle: ["Vorzeitige Aufhebung", matchText("am", r.matchday_date_snapshot, r.matchday_opponent_snapshot), DISCIPLINE_STATUS_LABELS[r.status] || ""].filter(Boolean).join(" · "),
+      };
+    case "matchday_nomination_reminders":
+      return {
+        title: disciplineName(r, lookup),
+        subtitle: ["Vormerkung „später nominieren“", matchText("aus dem Spiel", r.source_matchday_date_snapshot, r.source_matchday_opponent_snapshot), DISCIPLINE_STATUS_LABELS[r.status] || ""].filter(Boolean).join(" · "),
+      };
+    case "training_behavior_event_audit":
+    case "training_suspension_audit":
+    case "matchday_early_suspension_reset_audit":
+    case "matchday_nomination_reminder_audit":
+      return { title: "Protokolleintrag", subtitle: [r.changed_at ? deDate(r.changed_at) : "", r.changed_by_snapshot || ""].filter(Boolean).join(" · ") };
     default:
       return { title: TABLE_LABELS[table] || table, subtitle: "" };
   }
@@ -219,11 +303,11 @@ export function describeSideEffect(effect) {
   return "Weitere automatische Anpassung";
 }
 
-/** Alle insert/update-Vorschläge – alles oder nichts. */
+/** Alle insert/update/relink-Vorschläge – alles oder nichts. */
 export function confirmedRowKeys(plan) {
   const rows = Array.isArray(plan?.rows) ? plan.rows : [];
   return rows
-    .filter(row => (row.operation === "insert" || row.operation === "update_newer") && hasIdentity(row))
+    .filter(row => (row.operation === "insert" || row.operation === "update_newer" || row.operation === "relink") && hasIdentity(row))
     .map(rowKey);
 }
 
@@ -273,7 +357,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     }
   }
 
-  const areas = new Map(CORE_TABLE_ORDER.map(table => [table, {
+  const areas = new Map(REVIEW_AREA_ORDER.map(table => [table, {
     table,
     label: TABLE_LABELS[table],
     icon: TABLE_ICONS[table],
@@ -295,7 +379,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
       excludedTables.add(row.table);
       continue;
     }
-    const area = areas.get(row?.table);
+    const area = areas.get(areaOfTable(row?.table));
     if (!area) {
       if (row?.table) excludedTables.add(row.table);
       continue;
@@ -311,7 +395,19 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
       coreBlocked.push(entry);
     } else if (row.operation === "insert") {
       if (Array.isArray(row.sideEffects) && row.sideEffects.length) entry.effects = row.sideEffects.map(describeSideEffect);
+      if (Array.isArray(row.notices) && row.notices.length) entry.notices = row.notices.map(code => NOTICE_LABELS[code] || "Bitte danach in der App prüfen.");
       area.inserts.push(entry);
+    } else if (row.operation === "relink") {
+      // Schritt 5: nur die heute leere Spieler-Zuordnung wird wieder gefüllt.
+      const player = lookup("players", row.relinkData?.player_id);
+      entry.relink = true;
+      entry.changes = [{
+        field: "player_id",
+        label: "Spieler",
+        current: "– (nicht zugeordnet)",
+        next: personName(player) || String(row.playerNameSnapshot || backupRow?.player_name_snapshot || "").trim() || "Spieler",
+      }];
+      area.updates.push(entry);
     } else if (row.operation === "skip") {
       area.skipped.push(entry);
     } else if (row.operation === "update_newer") {
@@ -356,6 +452,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     blocked: coreBlocked.length,
     skip: areaList.reduce((n, a) => n + a.skipped.length, 0),
     delete: Number(plan.deleteCount || 0),
+    relink: areaList.reduce((n, a) => n + a.updates.filter(e => e.relink).length, 0),
   };
   totals.changes = totals.insert + totals.update;
 
@@ -391,6 +488,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     blockedEntries: coreBlocked,
     skippedEntries: areaList.flatMap(a => a.skipped.map(e => ({ ...e, areaLabel: a.label }))),
     sideEffects: areaList.flatMap(a => a.inserts.flatMap(e => (e.effects || []).map(text => ({ text, title: e.title, subtitle: e.subtitle })))),
+    notices: areaList.flatMap(a => a.inserts.flatMap(e => (e.notices || []).map(text => ({ text, title: e.title, subtitle: e.subtitle, areaLabel: a.label })))),
     excludedLabels: [...excludedLabels, ...ALWAYS_EXCLUDED_LABELS],
     confirmedRowKeys: keys,
     receipt,

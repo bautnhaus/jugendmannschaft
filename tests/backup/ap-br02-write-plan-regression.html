@@ -35,14 +35,16 @@ function plan(backup, current, table) {
   return buildMergePreview(backup, current, [table]);
 }
 
-// Insert-only identity collision: keep target, surface conflict, never update/delete.
+// Insert-only identity collision: keep target, never update/delete.
+// Seit Restore V2 Schritt 4 (Nutzerentscheidung 08.12.2026): bei Nominierungen gewinnt
+// der aktuelle Wert; das ist kein Konflikt, sondern „bleibt“ (currentKept).
 const relation = plan(
   {matchday_players:[{matchday_id:matchday,player_id:playerA,team_number:2}]},
   {matchday_players:[{matchday_id:matchday,player_id:playerA,team_number:1}]},
   "matchday_players"
 );
-check("Insert-only relation collision is keep + conflict",
-  relation.updates===0 && relation.kept===1 && relation.conflicts===1 && relation.deletes===0,
+check("Insert-only relation collision keeps current value (no update, no conflict)",
+  relation.updates===0 && relation.kept===1 && relation.conflicts===0 && relation.tables[0].currentKept===1 && relation.deletes===0,
   JSON.stringify(relation));
 
 // Unique collision under a different primary key must not be treated as an add.

@@ -49,7 +49,7 @@ Deno.test("Planer: ergänzen, aktuellen Wert behalten, inaktiv/gesperrt weglasse
     ["202", "e1", "keep", "LINK_CURRENT_VALUE_KEPT"],
     ["202", "e2", "skip", "MATCHDAY_PLAYER_SUSPENDED"],
   ]);
-  assertEquals(plan.counts, { insert: 3, update: 0, keep: 5, conflict: 0, blocked: 0, review: 3, skip: 2 });
+  assertEquals(plan.counts, { insert: 3, update: 0, keep: 5, conflict: 0, blocked: 0, review: 3, skip: 2, relink: 0 });
   assertEquals(plan.status, "manual_review");
   const kept = nominations(plan).find((r: any) => r.operation === "keep");
   assertEquals(kept.expectedCurrent, { matchday_id: m2, player_id: p1, available: true, team_number: 1, goalkeeper: false, played: false });

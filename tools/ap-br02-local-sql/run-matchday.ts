@@ -6,7 +6,7 @@ const SOCK = Deno.env.get("APBR02_PG_SOCKET") || "/var/tmp/apbr02pg";
 const PORT = Deno.env.get("APBR02_PG_PORT") || "55432";
 const REPO = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
 const DIR = new URL("./", import.meta.url).pathname;
-const MIG = "supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql";
+const MIG = Deno.env.get("APBR02_MIG") ? "supabase/migrations/" + Deno.env.get("APBR02_MIG") : "supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql";
 function psql(db: string, sql: string, file?: string) {
   const args = ["-h", SOCK, "-p", PORT, "-U", "postgres", "-d", db, "-tAq", "-v", "ON_ERROR_STOP=1"];
   if (file) args.push("-f", file); else args.push("-c", sql);

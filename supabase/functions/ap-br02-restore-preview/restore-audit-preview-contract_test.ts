@@ -53,17 +53,25 @@ Deno.test("audit rows with an out-of-scope parent are rejected", () => {
   assertEquals(result.ok, false);
 });
 
-Deno.test("audit history remains blocked from restore writes", () => {
+Deno.test("Schritt 5: Protokoll ohne vorhandenen Eintrag wird nicht ergänzt, ungültiges Protokoll blockiert", () => {
+  const valid = { id: audit, suspension_id: suspension, exception_id: null, action: "created", old_values: null, new_values: {}, reason: null, changed_by: null, changed_at: "2026-11-01T10:00:00Z", changed_by_snapshot: null };
   const plan = buildRestoreRowPlan({
-    backupData: { training_suspension_audit: [{ id: audit, suspension_id: suspension, exception_id: null }] },
+    backupData: { training_suspension_audit: [valid] },
+    targetData: { training_suspension_audit: [], training_suspensions: [] },
+    tableNames: ["training_suspension_audit"],
+    targetTeamId: team,
+  });
+  assertEquals(plan.rows[0].operation, "skip");
+  assertEquals(plan.rows[0].reason, "DISCIPLINE_PARENT_NOT_RESTORED");
+  assertEquals(plan.deleteCount, 0);
+  const invalid = buildRestoreRowPlan({
+    backupData: { training_suspension_audit: [{ id: audit, suspension_id: suspension, exception_id: exception }] },
     targetData: { training_suspension_audit: [] },
     tableNames: ["training_suspension_audit"],
     targetTeamId: team,
   });
-  assertEquals(plan.counts.blocked, 1);
-  assertEquals(plan.rows[0].reason, "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE");
-  assertEquals(plan.rows[0].operation, "blocked");
-  assertEquals(plan.deleteCount, 0);
+  assertEquals(invalid.counts.blocked, 1);
+  assertEquals(invalid.rows[0].reason, "DISCIPLINE_VALUE_INVALID");
 });
 
 Deno.test("all four audit tables reject foreign parent ancestry", () => {
@@ -108,7 +116,7 @@ Deno.test("all four audit tables reject foreign parent ancestry", () => {
   }
 });
 
-Deno.test("all four audit tables remain blocked and execution stays disabled", () => {
+Deno.test("Schritt 5: unvollständige Protokollzeilen bleiben blockiert, Ausführung bleibt im Planer aus", () => {
   const tables = [
     "training_behavior_event_audit",
     "training_suspension_audit",
@@ -130,7 +138,7 @@ Deno.test("all four audit tables remain blocked and execution stays disabled", (
   assertEquals(plan.deleteCount, 0);
   assertEquals(plan.executionEnabled, false);
   assertEquals(plan.rows.every(row => row.operation === "blocked"), true);
-  assertEquals(plan.rows.every(row => row.reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE"), true);
+  assertEquals(plan.rows.every(row => row.reason === "DISCIPLINE_VALUE_INVALID"), true);
 });
 
 Deno.test("preview envelope always reports zero writes", () => {

@@ -4,6 +4,8 @@
  * Pure fail-closed validator for the server-derived row plan.
  * This module performs no database access or writes.
  */
+import { DISCIPLINE_COLUMNS, DISCIPLINE_SKIP_REASONS, DISCIPLINE_TABLES, DISCIPLINE_WRITE_TABLES } from "./restore-discipline-plan.js";
+
 export const RESTORE_APPLY_TABLES = Object.freeze([
   "positions", "players", "seasons", "training_series", "trainings", "matchdays",
 ]);
@@ -73,7 +75,7 @@ export function validateRestoreApplyPlan(options: any = {}): any {
   const seen = new Set<string>();
   const requiredConfirmations = new Set<string>();
   const operations: any[] = [];
-  const counts = { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0, skip: 0 };
+  const counts = { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0, skip: 0, relink: 0 };
 
   for (const row of plan.rows) {
     if (!row || typeof row !== "object" || Array.isArray(row)) return fail("PLAN_ROW_INVALID");
@@ -114,6 +116,55 @@ export function validateRestoreApplyPlan(options: any = {}): any {
         counts.review++;
         requiredConfirmations.add(key);
         operations.push({ table, key, operation: "insert", data, reason, sideEffects: row.sideEffects || [] });
+        continue;
+      }
+      if (operation === "blocked" && status === "blocked") return fail("CORE_ROW_BLOCKED");
+      return fail("ROW_OPERATION_NOT_APPLYABLE");
+    }
+
+    // Restore V2 Schritt 5: Disziplin-Verbund (Spiegel von apply_restore_discipline_rows_v1).
+    // Alte Pläne mit Scope-Ausschluss (identity null) laufen weiter über den Zweig unten.
+    if ((DISCIPLINE_WRITE_TABLES as readonly string[]).includes(table) && identity !== null) {
+      if (!identity || typeof identity !== "object" || !exactKeys(identity, ["id"]) || !UUID.test(String(identity.id || ""))) {
+        return fail("ROW_IDENTITY_INVALID");
+      }
+      const key = table + ":" + identity.id;
+      if (seen.has(key)) return fail("DUPLICATE_ROW_OPERATION");
+      seen.add(key);
+      const columns: string[] = (DISCIPLINE_COLUMNS as any)[table];
+      if (operation === "keep" && status === "ready") {
+        if (own(row, "insertData") || own(row, "relinkData")) return fail("KEEP_HAS_WRITE_PAYLOAD");
+        counts.keep++;
+        operations.push({ table, id: identity.id, operation: "keep", reason });
+        continue;
+      }
+      if (operation === "skip" && status === "ready") {
+        if (!(DISCIPLINE_SKIP_REASONS as readonly string[]).includes(reason) || own(row, "insertData") || own(row, "relinkData")) {
+          return fail("ROW_OPERATION_NOT_APPLYABLE");
+        }
+        counts.skip++;
+        operations.push({ table, id: identity.id, operation: "skip", reason });
+        continue;
+      }
+      if (operation === "relink" && status === "manual_review") {
+        if (!(DISCIPLINE_TABLES as readonly string[]).includes(table) || own(row, "insertData") ||
+            !exactKeys(row.relinkData, ["player_id"]) || !UUID.test(String(row.relinkData.player_id || ""))) {
+          return fail("ROW_OPERATION_NOT_APPLYABLE");
+        }
+        counts.relink++;
+        counts.review++;
+        requiredConfirmations.add(key);
+        operations.push({ table, id: identity.id, operation: "relink", data: row.relinkData, reason });
+        continue;
+      }
+      if (operation === "insert" && status === "manual_review") {
+        const data = row.insertData;
+        if (!exactKeys(data, columns) || columns.some((field) => !own(data, field))) return fail("INSERT_FIELD_NOT_ALLOWED");
+        if (data.id !== identity.id || (columns.includes("team_id") && data.team_id !== targetTeamId)) return fail("INSERT_SCOPE_OR_ID_MISMATCH");
+        counts.insert++;
+        counts.review++;
+        requiredConfirmations.add(key);
+        operations.push({ table, id: identity.id, operation: "insert", data, reason, notices: row.notices || [] });
         continue;
       }
       if (operation === "blocked" && status === "blocked") return fail("CORE_ROW_BLOCKED");
@@ -217,7 +268,7 @@ export function validateRestoreApplyPlan(options: any = {}): any {
     targetTeamId,
     operations,
     counts,
-    writeCount: counts.insert + counts.update,
+    writeCount: counts.insert + counts.update + counts.relink,
     deleteCount: 0,
     policy: "same-team-merge-never-delete-v1",
   };

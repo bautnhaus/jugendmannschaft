@@ -45,7 +45,7 @@ Berechnung im Browser (`recommendationScore`, `top16Ranking`):
 2. **Anwesenheit (`attendance`) wiederherstellen:** größter Hebel (70 %), einfache Zuordnungstabelle; nur ergänzen, nie löschen. Behebt R1. SQL-Erweiterung der Apply-RPC. **Erledigt 08.12.2026** zusammen mit Zu-/Absagen (`training_responses`): DB-MIG-2026-APBR02-V2S2, Vorschau Version 17 (SUPA-2026-008). Abweichende aktuelle Werte bleiben erhalten.
 3. **Kadergröße** (`teams.recommended_squad_size`) als einzelnes, erlaubtes Feld. **Entschieden 08.12.2026: „Nur anzeigen“.** Ein Backup ist immer älter als der aktuelle Stand, die Kadergröße hat immer einen Wert, und wegen „alles oder nichts“ wäre ein Zurücksetzen nicht abwählbar. Die Vorschau zeigt daher bei Abweichung „Kadergröße: aktuell X, im Backup Y – bleibt X“; es wird nichts geschrieben. Nur App-Änderung (`src/backup/restore-review-model.js`, `index.html`), kein SQL, keine neue Vorschau-Version.
 4. **Nominierung/Einsatz (`matchday_players`):** INSERT-Trigger (Sperren/Vormerkungen) vorher live prüfen; eigener Importpfad. **Vorbereitet 08.12.2026** (Schema-Lesung mit Freigabe „Ja“, siehe Abschnitt 6). Entscheidungen des Nutzers: (a) heute inaktive Spieler → weglassen mit Hinweis; (b) für den Spieltag gesperrte Spieler (offene Sperre ohne Ausnahme) → weglassen mit Hinweis; (c) automatische Folgen der Trigger (offene Vormerkung erledigt, offene vorzeitige Sperr-Aufhebung storniert) → zulassen und in der Vorschau vorher anzeigen. Abweichender aktueller Eintrag bleibt (wie Schritt 2). **Erledigt 08.12.2026:** DB-MIG-2026-APBR02-V2S4, Vorschau Version 18 (SUPA-2026-009).
-5. **Disziplin-Verbund** (Ereignisse, Sperren, Ausnahmen, Rücksetzungen, Vormerkungen, Audit) als zusammenhängender Import ohne Neuberechnung; inklusive Wiederverknüpfung von Ereignissen mit wiederhergestellten Spielern (R3). Größter und riskantester Schritt.
+5. **Disziplin-Verbund** (Ereignisse, Sperren, Ausnahmen, Rücksetzungen, Vormerkungen, Audit) als zusammenhängender Import ohne Neuberechnung; inklusive Wiederverknüpfung von Ereignissen mit wiederhergestellten Spielern (R3). Größter und riskantester Schritt. **Vorbereitet 08.12.2026, NICHT ausgeführt** (Schema-Lesung Abschnitt 7; Umsetzung siehe `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, „Restore V2 Schritt 5“).
 
 Vor 2.–5.: Schema in DEV live lesen (nur Struktur: Fremdschlüssel, Kaskaden, Trigger), keine Inhalte.
 
@@ -83,3 +83,29 @@ Gelesen: Fremdschlüssel (`pg_constraint`) und Trigger (`pg_trigger`) der betrof
 - Trigger: BEFORE INSERT `require_active_player_for_new_assignment` (nur aktive Spieler, 23514) und `prevent_suspended_matchday_nomination` (offene Sperre für genau diesen Spieltag ohne nicht widerrufene Ausnahme, 23514); AFTER INSERT `epic23_fulfill_nomination_reminder` (offene Vormerkungen desselben Spielers/derselben Mannschaft mit früherem Quell-Spieltag → `fulfilled` + Audit) und `e05_cancel_early_reset_on_nomination` (offene vorzeitige Rücksetzung für Spieltag+Spieler → `cancelled` über `e05_transition_early_reset` + Audit). Beide AFTER-Trigger nutzen `auth.uid()`; Audit-Spalten `changed_by`/`cancelled_by` sind nullable.
 - Audit-Tabellen sind gegen UPDATE/DELETE gesperrt (Statement-Trigger).
 - Die vier Trigger-Funktionen sind wörtlich in `tools/ap-br02-local-sql/schema-matchday.sql` für den lokalen Test übernommen.
+
+## 7. Schema-Lesung DEV für Schritt 5 (08.12.2026, nur Struktur, Freigabe „Vorschlag ok, Struktur lesen ja“)
+
+Gelesen: Spalten, Constraints, Indizes und Trigger der 11 Disziplin-/Protokolltabellen in `pzazqvvoruqnqhcorbwx`. Keine Inhalte, keine Änderung.
+
+**Entscheidungen des Nutzers (Vorschlag ok):** (1) neu verknüpfen + Fehlendes als ganze Kette ergänzen, nichts neu berechnen, nichts Vorhandenes ändern; (2) Benutzer-Verweise bleiben, wenn das Konto noch existiert, sonst leer (Name-Snapshot bleibt); (3) Widersprüche zum heutigen Stand werden weggelassen und angezeigt; (4) offene Sperren mit fehlendem/vergangenem Spieltag kommen unverändert zurück, mit Hinweis.
+
+**Trigger:** Nur Schreibschutz der vier Protokolltabellen (UPDATE/DELETE/TRUNCATE blockiert). Auf `training_behavior_events`, `training_suspensions`, `training_suspension_exceptions`, `matchday_early_suspension_resets`, `matchday_nomination_reminders` und den beiden Spielarten-Tabellen gibt es **keine** Trigger. Einfügen oder das Füllen eines leeren `player_id` löst dort keine Neuberechnung aus.
+
+**Eindeutigkeitsregeln (für „Widerspruch → weglassen“):**
+- Ereignisse: höchstens eine aktive Karte (gelb/rot) und ein aktiver Stern je Training und Spieler (nur bei gesetztem `player_id`).
+- Sperren: höchstens eine je auslösendem Ereignis (`source_event_id`).
+- Ausnahmen: höchstens eine nicht widerrufene je Sperre und Spieltag.
+- Vorzeitige Rücksetzungen: höchstens eine `pending`/`applied` je Spieltag und Spieler.
+- Vormerkungen: höchstens eine `pending` je Mannschaft und Spieler.
+
+**Fremdschlüssel:** `player_id` überall `SET NULL`; Sperre→Ereignis, Ausnahme→Sperre und alle Protokolle→Eltern `RESTRICT`; Vormerkung→Spieltag (Quelle/Erfüllung) `SET NULL`, Vormerkung→Mannschaft `CASCADE`; Benutzer-Verweise auf `auth.users` `SET NULL`; Spielarten-Typen→Einstellung `CASCADE`. Ereignis→Training/Saison, Sperre/Ausnahme/Rücksetzung→Spieltag/Saison ohne Fremdschlüssel (Historienverweise).
+
+**Prüfregeln (CHECK):** Status und Begleitfelder müssen zusammenpassen (z. B. `served` braucht Spieltag und Zeitpunkt, `fulfilled` braucht Erfüllungs-Spieltag, Storno/Widerruf braucht Begründung); Namens-Snapshots und Begründungen nicht leer; Protokoll-Aktionen aus fester Liste; Sperr-Protokoll nennt genau eine Sperre **oder** eine Ausnahme.
+
+**Folgen für den Entwurf:**
+- Ergänzen nur als Kette: Ereignis → Sperre → Ausnahmen; Protokolle nur, wenn ihr Eintrag nach dem Restore existiert.
+- Eine fehlende Sperre/Ausnahme, deren Eltern heute noch existieren, wird nicht ergänzt (Widerspruch, Hinweis). Ereignisse und Protokolle werden im normalen Betrieb nie gelöscht; der Hauptfall ist das Neu-Verknüpfen nach Löschen und Wiederherstellen eines Spielers.
+- Vormerkungen brauchen ihren Quell- bzw. Erfüllungs-Spieltag (Erfüllt erfordert ihn zwingend), sonst weglassen.
+- Disziplin-Schritte laufen in der Apply-Funktion **nach** den Nominierungen (Schritt 4), damit die angezeigten automatischen Folgen der Nominierungen gleich bleiben.
+- Spielarten-Einstellungen der Mannschaft verändern die künftige Sperrzuordnung; sie werden wie die Kadergröße (Schritt 3) nicht geschrieben. Die Vorschau führt sie unter „Nicht Teil dieser Wiederherstellung“.
