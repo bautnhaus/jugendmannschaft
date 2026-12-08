@@ -181,6 +181,26 @@ export function formatFieldValue(field, value) {
   return String(value);
 }
 
+// Restore V2: Einträge, die heute vom Backup abweichen und unverändert bleiben
+// („aktueller Stand gewinnt“). Sie werden in der Vorschau eigens angezeigt.
+export const CURRENT_KEPT_REASONS = Object.freeze(["LINK_CURRENT_VALUE_KEPT", "DISCIPLINE_CURRENT_KEPT"]);
+const KEPT_VALUE_FIELDS = Object.freeze({
+  attendance: ["present"],
+  training_responses: ["status"],
+  matchday_players: ["available", "team_number", "goalkeeper", "played"],
+});
+const KEPT_FIELD_LABELS = Object.freeze({
+  present: "Anwesend", status: "Rückmeldung", available: "Verfügbar",
+  team_number: "Team", goalkeeper: "Torwart", played: "Gespielt",
+});
+export function formatKeptValue(table, field, value) {
+  if (value === null || value === undefined) return "–";
+  if (table === "training_responses" && field === "status") return RESPONSE_LABELS[value] || String(value);
+  if (field === "present") return value === true ? "anwesend" : value === false ? "nicht anwesend" : String(value);
+  if (typeof value === "boolean") return value ? "ja" : "nein";
+  return String(value);
+}
+
 export function fieldLabel(field) {
   return FIELD_LABELS[field] || field;
 }
@@ -368,6 +388,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     skipped: [],
     keepCount: 0,
     keepEntries: [],
+    currentKept: [],
   }]));
   const excludedTables = new Set();
   const coreBlocked = [];
@@ -432,6 +453,19 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
         hasCurrent: !!detail && own(detail.current_values, field),
       }));
       area.conflicts.push(entry);
+    } else if (row.operation === "keep" && CURRENT_KEPT_REASONS.includes(row.reason)) {
+      const fields = KEPT_VALUE_FIELDS[row.table] || [];
+      const current = row.expectedCurrent || {};
+      entry.changes = fields
+        .filter(field => Object.prototype.hasOwnProperty.call(current, field) &&
+          JSON.stringify(current[field] ?? null) !== JSON.stringify(backupRow?.[field] ?? null))
+        .map(field => ({
+          field,
+          label: KEPT_FIELD_LABELS[field] || fieldLabel(field),
+          current: formatKeptValue(row.table, field, current[field]),
+          backup: formatKeptValue(row.table, field, backupRow?.[field]),
+        }));
+      area.currentKept.push(entry);
     } else if (row.operation === "keep") {
       area.keepCount += 1;
       area.keepEntries.push(entry);
@@ -441,8 +475,8 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
   const areaList = [...areas.values()].map(area => ({
     ...area,
     changeCount: area.inserts.length + area.updates.length,
-    hasDetails: area.inserts.length + area.updates.length + area.conflicts.length + area.blocked.length + area.skipped.length > 0,
-  })).filter(area => area.changeCount + area.conflicts.length + area.blocked.length + area.skipped.length + area.keepCount > 0);
+    hasDetails: area.inserts.length + area.updates.length + area.conflicts.length + area.blocked.length + area.skipped.length + area.currentKept.length > 0,
+  })).filter(area => area.changeCount + area.conflicts.length + area.blocked.length + area.skipped.length + area.keepCount + area.currentKept.length > 0);
 
   const totals = {
     insert: areaList.reduce((n, a) => n + a.inserts.length, 0),
@@ -453,6 +487,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     skip: areaList.reduce((n, a) => n + a.skipped.length, 0),
     delete: Number(plan.deleteCount || 0),
     relink: areaList.reduce((n, a) => n + a.updates.filter(e => e.relink).length, 0),
+    currentKept: areaList.reduce((n, a) => n + a.currentKept.length, 0),
   };
   totals.changes = totals.insert + totals.update;
 
@@ -486,6 +521,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     areas: areaList,
     conflicts: areaList.flatMap(a => a.conflicts.map(c => ({ ...c, areaLabel: a.label }))),
     blockedEntries: coreBlocked,
+    currentKeptEntries: areaList.flatMap(a => a.currentKept.map(e => ({ ...e, areaLabel: a.label }))),
     skippedEntries: areaList.flatMap(a => a.skipped.map(e => ({ ...e, areaLabel: a.label }))),
     sideEffects: areaList.flatMap(a => a.inserts.flatMap(e => (e.effects || []).map(text => ({ text, title: e.title, subtitle: e.subtitle })))),
     notices: areaList.flatMap(a => a.inserts.flatMap(e => (e.notices || []).map(text => ({ text, title: e.title, subtitle: e.subtitle, areaLabel: a.label })))),

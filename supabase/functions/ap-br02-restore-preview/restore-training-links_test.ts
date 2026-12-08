@@ -124,3 +124,24 @@ Deno.test("Anzeige: Anwesenheit und Zu-/Absagen als eigene Bereiche mit Namen; k
   assertEquals(m.excludedLabels, ["Nominierungen und Einsätze", "Sterne und Karten", "Bilder und Dateien"]);
   assert(!m.excludedLabels.some((l: string) => l.includes("_")));
 });
+
+Deno.test("Anzeige: abweichender heutiger Wert erscheint als „bleibt wie heute“, nicht als „bereits aktuell“", () => {
+  const backupData: any = { players: [player(p1, "Lena")], trainings: [training(t2)], attendance: [{ training_id: t2, player_id: p1, present: true }] };
+  const targetData: any = { players: [player(p1, "Lena")], trainings: [training(t2)], attendance: [{ training_id: t2, player_id: p1, present: false }] };
+  const plan: any = buildRestoreRowPlan({ backupData, targetData, tableNames: ["players", "trainings", "attendance"], targetTeamId: A, now });
+  const preview: any = {
+    status: "read_only_ready", complete: true, write_count: 0, restore_plan: plan, tables: [],
+    receipt: { preview_id: "7f3c0000-0000-4000-8000-0000000091a3", expires_at: "2026-12-08T12:15:00Z" },
+    receipt_binding: { package_fingerprint: "a".repeat(64), preview_fingerprint: "b".repeat(64), target_fingerprint: "c".repeat(64) },
+  };
+  const m: any = buildRestoreReviewModel({ preview, manifest: { created_at: ts, snapshot: { data: backupData } }, now });
+  assertEquals(m.state, "nothing_to_do");
+  assertEquals(m.totals.currentKept, 1);
+  const att = m.areas.find((a: any) => a.table === "attendance");
+  assertEquals(att.keepCount, 0);
+  assertEquals(att.currentKept.length, 1);
+  assert(att.hasDetails);
+  assertEquals(att.currentKept[0].title, "Lena");
+  assertEquals(att.currentKept[0].changes, [{ field: "present", label: "Anwesend", current: "nicht anwesend", backup: "anwesend" }]);
+  assertEquals(m.currentKeptEntries[0].areaLabel, "Anwesenheit");
+});
