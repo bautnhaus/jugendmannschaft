@@ -1,0 +1,77 @@
+# AP-BR02 Backup & Restore – Kontext-Übergabe für einen neuen Chat (Stand 08.12.2026)
+
+Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Historie: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` (Abschnitte RS01–RS07).
+
+## 1. Verbindliche Projektregeln
+- Gearbeitet wird nur auf `develop`, immer zuerst DEV. Keine eigenständigen Commits oder Force-Push auf `main`.
+- **Ohne gesonderte, ausdrückliche Freigabe des Nutzers:** keine SQL-/Schema-Änderung, kein Eingriff in PROD, kein Restore/Apply, kein Löschen von Testdaten.
+- Keine Geheimnisse (Passwörter, Tokens, Service-Keys) in Chat, Git oder Logs.
+- Nicht anfassen: DEV-Testdaten „TEST G1–G5“ / Marker „KADAssist E05 TESTDATEN“, den echten Verein TuS Hoberge. Verwaiste Storage-Dateien nie löschen.
+- Jede Supabase-Änderung dokumentieren: Edge Functions/Konfiguration in `SUPABASE_CHANGELOG.md`, SQL und Daten in `DB_MIGRATION_LOG.md`.
+- Der Nutzer ist kein Programmierer: auf Deutsch, per „Du“, in einfacher Sprache erklären. Tests, die der Nutzer selbst gemacht hat, als „laut Deiner Rückmeldung“ kennzeichnen.
+- UI-Arbeit in der Reihenfolge Anforderungen → Wireframe → High-Fidelity → Umsetzung. High-Fidelity darf nur mit Zustimmung des Nutzers entfallen.
+- Push: `git -c push.negotiate=true push -u origin develop`.
+
+## 2. Umgebungen
+| | DEV | PROD |
+|---|---|---|
+| App | dev.kadassist.de | kadassist.de |
+| Supabase-Projekt | `pzazqvvoruqnqhcorbwx` | `qdugtpzgefpswnnqbusd` |
+| Branch | `develop` | `main` |
+
+- Cloud-Umgebung „jugendmannschaft“: Netzwerkfreigabe nur für `pzazqvvoruqnqhcorbwx.supabase.co` (DEV). PROD ist von dort nicht erreichbar.
+- Lokale Tests: Deno 2 (z. B. `npm i -g deno`). Alle Schritte des Workflows `.github/workflows/ap-br02-preview-handler-check.yml` lokal ausführen; Stand 08.12.: 134 bestanden, 0 fehlgeschlagen.
+
+## 3. Was Restore V1 ist (Kurzfassung)
+- Wiederherstellung **pro einzelner Mannschaft**, Zusammenführen in dieselbe Mannschaft, es wird **nie gelöscht**.
+- Geschrieben werden nur 6 Kern-Tabellen: `positions`, `players`, `seasons`, `training_series`, `trainings`, `matchdays`.
+- Ablauf: Backup wählen → Edge Function `ap-br02-restore-preview` (nur lesen, stellt einen Beleg aus, 15 Min. gültig, gebunden an Person, Mannschaft und 3 Fingerprints) → Nutzer bestätigt → Edge Function `ap-br02-restore-apply` → service_role-RPC `ap_br02_apply_restore_preview_receipt_v1` (eine Transaktion, Replay-sicher).
+- **Alles oder nichts:** Alle insert/update-Vorschläge müssen bestätigt werden (`confirmed_row_keys` im Format `tabelle:uuid`).
+- Pakete mit mehr als einer Mannschaft sind gesperrt (`TEAM_SET_MISMATCH`).
+
+## 4. Stand in DEV
+- `ap-br02-restore-preview` **Version 14**, `ap-br02-restore-apply` **Version 1**, beide ACTIVE, Quelltext mit `develop` abgeglichen (SUPA-2026-003/004).
+- Apply-SQL: Migration `20261206190000_ap_br02_restore_apply_v1.sql` ist in DEV ausgeführt. **Die neue Migration `20261208090000` ist noch nicht ausgeführt.**
+- RS07-Negativtests: alle 13 Fälle PASS. Echter Restore-Test in Testmannschaft A: bestanden (fehlende Daten zurück, kein Duplikat bei doppeltem Absenden, Teilbestätigung vollständig zurückgerollt).
+- Die App-Oberfläche für den neuen Restore fehlt noch. Die alte, destruktive Funktion „JSON wiederherstellen“ ist auf `develop` deaktiviert.
+
+## 5. Testumgebung in DEV (Details: `DB_MIGRATION_LOG.md`, DB-DATA-2026-APBR02-RS07)
+- Testverein „AP-BR02 Restore-Test“ (`a9b20000-0000-4000-8000-000000000001`), Mannschaft A `…0000000000a1` (mit Testinhalt), Mannschaft B `…0000000000b1`.
+- Konten: `apbr02-admin-a`, `apbr02-trainer-a`, `apbr02-admin-b`, `apbr02-club-admin` (jeweils `@example.com`).
+- **Passwörter:** Sie lagen nur im Scratchpad der alten Sitzung und sind dort verloren. Für neue Tests müssen sie nach Freigabe neu gesetzt werden (z. B. Passwort-Hash per SQL in DEV ändern und in einer geschützten Datei der neuen Sitzung ablegen). Niemals ins Repo oder in den Chat schreiben.
+- Testskripte: `tools/ap-br02-dev-tests/` (README beachten; `s5b.js` führt einen echten Restore aus).
+- Seiteneffekte bisher: mehrere ungenutzte Belege, 1 `restore_attempts`-Eintrag, 1 `user_club_context`-Zeile für das Test-Vereinsadmin-Konto. Rückbau-Verfahren im DB_MIGRATION_LOG; Ausführung nur nach Freigabe.
+
+## 6. Befunde
+- **F-RS07-01 (Vereinsadmin bekommt ohne gewählten Vereinskontext keinen Beleg):** entschieden. Die App setzt den Vereinskontext automatisch, wenn ein Vereinsadmin eine Mannschaft für den Restore wählt. Die SQL-Regel bleibt streng. Umsetzung mit dem Schritt „Mannschaft aus Vereins-Backup wählen“.
+- **F-RS07-02 (wiederhergestellte Einträge erscheinen später als „blockiert“):** Entwurf fertig (Commit `9f3957d`), **noch nicht in DEV**. Beim Einfügen werden `created_at` und `updated_at` aus dem Backup übernommen, mit Plausibilitätsprüfung (nicht in der Zukunft, `updated_at` ≥ `created_at`).
+  - Dateien: `supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql`, Rollback unter `supabase/rollback/`, Row-Plan in `supabase/functions/ap-br02-restore-preview/restore-row-plan.js` (Kopie in `src/backup/`), `restore-apply-contract.ts`, neue Tests.
+  - Eintrag DB-MIG-2026-APBR02-RS07 im `DB_MIGRATION_LOG.md`.
+
+## 7. Entscheidungen des Nutzers zur Restore-Ansicht
+1. Einzelne Einträge sind **nicht** abwählbar – alles oder nichts.
+2. Technische Details (IDs, Prüfcodes) sieht nur der Superadmin.
+3. Restore immer einzeln pro Mannschaft. Aus Vereins-/Plattform-Backups wählt der Nutzer eine Mannschaft (eigener Schritt). Für Vereinsadmins setzt die App den Vereinskontext automatisch.
+
+Wireframe-Skizze (5 Bildschirme, Fragen als „Entschieden“ markiert): Claude-Artifact „KADAssist – Skizze Restore-Bestätigung“, https://claude.ai/artifact/HathsLn65iDvkegFosphBY
+
+## 8. Nächste Schritte (jeweils mit Freigabe)
+1. **F-RS07-02 nach DEV** (Freigabe ausstehend):
+   1. Probelauf der Migration in DEV in einer Transaktion mit ROLLBACK.
+   2. Migration ausführen.
+   3. Prüfen: Funktionskörper, Rechte, Migrations-Ledger.
+   4. Preview Version 15 deployen und im `SUPABASE_CHANGELOG.md` dokumentieren.
+   5. Restore-Test in Testmannschaft A wiederholen. Erwartet: Nach dem Restore meldet die Vorschau „alles aktuell“.
+2. **App-Oberfläche nach Skizze:** Vorschau, Bestätigung, Ergebnis und Abbruch in `index.html`. High-Fidelity-Entwurf vorher, außer der Nutzer verzichtet darauf.
+3. **„Mannschaft aus Vereins-/Plattform-Backup wählen“** inklusive automatischem Vereinskontext (löst F-RS07-01).
+4. Abnahme über die App in DEV durch den Nutzer.
+5. Danach separat zu klären:
+   - Rückbau der Testdaten.
+   - PROD-Themen:
+     - Die alte Restore-Funktion ist in PROD noch aktiv.
+     - `main` enthält den Commit `80b0e3c`, der nicht auf `develop` liegt.
+     - In PROD fehlen die AP-BR02-Migrationen.
+   - Der Wrapper `public.ap_br02_issue_restore_preview_receipt_v1` ist noch für `authenticated` ausführbar.
+
+## 9. Startnachricht für den neuen Chat (zum Kopieren)
+> Wir arbeiten am Projekt bautnhaus/jugendmannschaft, Branch develop, am Feature AP-BR02 Backup & Restore. Lies zuerst `docs/AP_BR02_KONTEXT_UEBERGABE_2026-12-08.md` und halte Dich an die Regeln darin. Danach die Abschnitte RS07 in `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`. Fasse mir kurz zusammen, wo wir stehen, und schlage den nächsten Schritt vor. Führe nichts in Supabase aus, bevor ich es freigebe.

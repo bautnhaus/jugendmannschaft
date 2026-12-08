@@ -1785,9 +1785,11 @@ Definition of Done (Server-Ebene): fehlende Daten wiederhergestellt ✔, Wiederh
 - Beobachtung: Nach dem Restore meldet die Vorschau mit demselben Backup die beiden wiederhergestellten Zeilen als `blocked` / `PROTECTED_FIELD`.
 - Ursache: Die Insert-Projektion (`INSERT_FIELDS` in `restore-row-plan.js` und Allowlist in der Apply-RPC) übernimmt `created_at`/`updated_at` nicht; die DB setzt den Restore-Zeitpunkt. `decideRestoreOperation` zählt `created_at` zu `PROTECTED_FIELDS` und blockiert bei Abweichung.
 - Folgen: Kein Datenschaden, keine Duplikate. Aber: (a) der Nutzer sähe „2 blockiert“ ohne verständlichen Grund, (b) mit diesem Backup ist kein weiterer Beleg/Restore möglich, (c) das ursprüngliche Anlagedatum geht verloren.
-- Lösungsoptionen (Entscheidung offen): (1) `created_at` beim Insert aus dem Backup übernehmen (Row-Plan + SQL-Allowlist, also neue Migration) – bewahrt das Original; (2) `created_at` beim Keep-Vergleich ignorieren – kleiner, verliert aber das Originaldatum. Empfehlung: Option 1.
+- Stand 08.12.2026: Option 1 umgesetzt als Entwurf (Commit `9f3957d`, Migration `20261208090000`, `created_at` **und** `updated_at`), **in DEV noch nicht ausgeführt**; siehe DB-MIG-2026-APBR02-RS07.
+- Lösungsoptionen (ursprünglich): (1) `created_at` beim Insert aus dem Backup übernehmen (Row-Plan + SQL-Allowlist, also neue Migration) – bewahrt das Original; (2) `created_at` beim Keep-Vergleich ignorieren – kleiner, verliert aber das Originaldatum. Empfehlung: Option 1.
 
 ### Nächste Schritte
 1. Negativtests in DEV gegen die deployten Funktionen: fremde Mannschaft, Trainer ohne Adminrecht, abgelaufenes Receipt, Replay mit gleichem Receipt (benötigt Testkonten; separate Freigabe).
 2. Skizze/Wireframe der Restore-Bestätigungsansicht mit dem Nutzer abstimmen (Summen je Datenbereich und Entscheidung, Konflikte hervorgehoben, technische Details nur auf Aufklappen, rollenabhängige Detailtiefe).
 3. ~~Echter Restore-Test in DEV~~ – auf Server-Ebene erledigt (siehe oben); offen: F-RS07-02 beheben, App-Oberfläche nach Skizze, danach „Mannschaft aus Vereins-Backup wählen“.
+4. Kontext-Übergabe für neue Chats: `docs/AP_BR02_KONTEXT_UEBERGABE_2026-12-08.md` (Stand 08.12.2026, inkl. Startnachricht).
