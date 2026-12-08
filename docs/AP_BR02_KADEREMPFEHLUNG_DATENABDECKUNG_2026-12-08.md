@@ -48,3 +48,31 @@ Berechnung im Browser (`recommendationScore`, `top16Ranking`):
 5. **Disziplin-Verbund** (Ereignisse, Sperren, Ausnahmen, Rücksetzungen, Vormerkungen, Audit) als zusammenhängender Import ohne Neuberechnung; inklusive Wiederverknüpfung von Ereignissen mit wiederhergestellten Spielern (R3). Größter und riskantester Schritt.
 
 Vor 2.–5.: Schema in DEV live lesen (nur Struktur: Fremdschlüssel, Kaskaden, Trigger), keine Inhalte.
+
+## 5. Schema-Lesung DEV (08.12.2026, nur Struktur, Freigabe „Ja“)
+
+Gelesen: Fremdschlüssel (`pg_constraint`) und Trigger (`pg_trigger`) der betroffenen Tabellen in `pzazqvvoruqnqhcorbwx`. Keine Inhalte, keine Änderung.
+
+**Löschen eines Trainings** (`trainings.id`):
+- `attendance`, `training_responses`, `training_players`, `training_trainers` → `ON DELETE CASCADE` (werden mitgelöscht).
+- `training_behavior_events.training_id` → **kein Fremdschlüssel** (bleibt stehen, zeigt ins Leere).
+- **R1 bestätigt:** Anwesenheiten und Zu-/Absagen gehen beim Löschen verloren; Restore V1 holt nur das Training zurück.
+
+**Löschen eines Spieltags** (`matchdays.id`):
+- `matchday_players` (Nominierung, `played`), `matchday_attendance`, `matchday_trainers`, `matchday_recommendation_runs` → `CASCADE`.
+- `matchday_nomination_reminders.source/fulfilled_matchday_id` → `SET NULL`.
+- `training_suspensions.intended_/served_matchday_id`, `training_suspension_exceptions.matchday_id`, `matchday_early_suspension_resets.matchday_id` → **kein Fremdschlüssel**. Die Vorschau prüft diese als harte Referenz (`PREVIEW_PARENT_REFS`) → **dieselbe Blockade wie F-RS08-02** ist auch nach dem Löschen eines Spieltags mit Sperrbezug zu erwarten.
+
+**Löschen eines Spielers** (`players.id`):
+- `attendance`, `training_responses`, `training_players`, `matchday_players`, `matchday_attendance`, `matchday_recommendation_players`, `player_positions` → `CASCADE`.
+- `training_behavior_events`, `training_suspensions`, `training_suspension_exceptions`, `matchday_early_suspension_resets`, `matchday_nomination_reminders` → `SET NULL` (**R3 bestätigt**).
+
+**Weitere Regeln:** `training_suspensions.source_event_id` → `RESTRICT` (Ereignis mit Sperre nicht löschbar); `training_suspension_exceptions.suspension_id` → `RESTRICT`.
+
+**Trigger:**
+- `attendance`, `training_responses`: **keine** → Wiederherstellung (nur ergänzen) technisch einfach (Schritt 2).
+- `matchday_players`: BEFORE INSERT/UPDATE `prevent_suspended_matchday_nomination`, `require_active_player_for_new_assignment`; AFTER INSERT/UPDATE `e05_cancel_early_reset_on_nomination`, `epic23_fulfill_nomination_reminder`; AFTER DELETE `epic23_reopen_nomination_reminder_on_delete` → Import würde Sperr-/Vormerkungslogik auslösen (Schritt 4 braucht eigenen Pfad).
+- `training_behavior_events`, `training_suspensions`, Ausnahmen, Rücksetzungen, Vormerkungen: keine Tabellen-Trigger; die Geschäftslogik liegt in den RPCs (RS05.48). Direkter Import technisch möglich, fachliche Konsistenz muss der Importvertrag sichern (Schritt 5).
+- `players`: BEFORE DELETE `cleanup_matchday_recommendations_before_player_delete`; `matchdays`: AFTER UPDATE `e05_reconcile_early_resets_on_matchday_status`.
+
+**Folge für Schritt 1 (Vorschau-Korrektur):** Alle Verweise ohne Fremdschlüssel als Historienreferenz behandeln: `training_behavior_events.training_id/season_id`, `training_suspensions.intended_matchday_id/served_matchday_id/season_id`, `training_suspension_exceptions.matchday_id`, `matchday_early_suspension_resets.matchday_id/season_id`. Für `season_id` noch zu prüfen, ob ein Fremdschlüssel besteht (nicht in dieser Abfrage enthalten: Tabelle `seasons` nicht abgefragt; bei den Disziplin-Tabellen kein `season_id`-FK gelistet → ebenfalls ohne FK).
