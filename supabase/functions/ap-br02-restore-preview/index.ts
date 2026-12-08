@@ -22,7 +22,7 @@ const reply = (req: Request, body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: headers(req) });
 const fail = (code: string, status = 400) => ({ code, status });
 
-const REFS: Record<string, { field: string; parent: string; parentKey?: string }[]> = PREVIEW_PARENT_REFS;
+const REFS: Record<string, { field: string; parent: string; parentKey?: string; historical?: boolean }[]> = PREVIEW_PARENT_REFS;
 
 const RESTORE_V1_WRITE_TABLES = new Set(["positions", "players", "seasons", "training_series", "trainings", "matchdays"]);
 const AUDIT_TABLES = new Set([
@@ -177,7 +177,9 @@ Deno.serve(async (req: Request) => {
           const value = row[ref.field];
           if (value == null) continue;
           const allowedIds = new Set((current[ref.parent] || []).map(parent => String(parent[ref.parentKey || "id"])));
-          if (!allowedIds.has(String(value))) {
+          // History references without a DB foreign key (F-RS08-02): the parent may
+          // have been deleted on purpose. The row itself is already team-scoped.
+          if (!allowedIds.has(String(value)) && !ref.historical) {
             return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors: [{ code: "TARGET_FOREIGN_KEY_SCOPE_INVALID" }] }), 200);
           }
         }

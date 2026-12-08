@@ -73,3 +73,5 @@ jobs:
         run: deno test --allow-read=supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql,supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql,supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts
       - name: Test Restore view model of the app (pure logic, no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-review-model_test.ts
+      - name: Test historical preview references (F-RS08-02)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-historical-refs_test.ts

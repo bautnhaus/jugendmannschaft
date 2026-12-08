@@ -62,6 +62,11 @@ const INSERT_ONLY_TABLES = new Set([
   "team_suspension_game_type_settings", "team_suspension_game_types", "team_season_closure_audit"
 ]);
 
+// History references without a database foreign key (training_id, season_id and
+// matchday ids of the discipline tables, F-RS08-02) are deliberately not listed:
+// their parent may have been deleted before the backup was created. Team ancestry
+// of a parent that IS present is still checked by the server preview
+// (PREVIEW_PARENT_REFS with historical:true).
 const TABLE_REFS = Object.freeze({
   positions: [["team_id", "teams"]],
   players: [["team_id", "teams"]],
@@ -79,10 +84,10 @@ const TABLE_REFS = Object.freeze({
   matchday_trainers: [["matchday_id", "matchdays"]],
   matchday_recommendation_runs: [["matchday_id", "matchdays"]],
   matchday_recommendation_players: [["recommendation_id", "matchday_recommendation_runs"], ["player_id", "players"]],
-  training_behavior_events: [["team_id", "teams"], ["season_id", "seasons"], ["training_id", "trainings"], ["player_id", "players"]],
-  training_suspensions: [["team_id", "teams"], ["season_id", "seasons"], ["player_id", "players"], ["source_event_id", "training_behavior_events"], ["intended_matchday_id", "matchdays"], ["served_matchday_id", "matchdays"]],
-  training_suspension_exceptions: [["team_id", "teams"], ["suspension_id", "training_suspensions"], ["player_id", "players"], ["matchday_id", "matchdays"]],
-  matchday_early_suspension_resets: [["team_id", "teams"], ["season_id", "seasons"], ["player_id", "players"], ["matchday_id", "matchdays"]],
+  training_behavior_events: [["team_id", "teams"], ["player_id", "players"]],
+  training_suspensions: [["team_id", "teams"], ["player_id", "players"], ["source_event_id", "training_behavior_events"]],
+  training_suspension_exceptions: [["team_id", "teams"], ["suspension_id", "training_suspensions"], ["player_id", "players"]],
+  matchday_early_suspension_resets: [["team_id", "teams"], ["player_id", "players"]],
   matchday_nomination_reminders: [["team_id", "teams"], ["player_id", "players"], ["source_matchday_id", "matchdays"], ["fulfilled_matchday_id", "matchdays"]],
   team_suspension_game_type_settings: [["team_id", "teams"]],
   team_suspension_game_types: [["team_id", "team_suspension_game_type_settings", "team_id"]],

@@ -103,7 +103,7 @@ export function makePreviewEnvelope({ scope, rowsByTable, readErrors = [], sourc
 
 /** Resolves the complete transitive parent set needed for safe target reads.
  * @param {string[]} selectedTables
- * @param {Record<string, Array<{field: string, parent: string, parentKey?: string}>>} [parentRefs]
+ * @param {Record<string, Array<{field: string, parent: string, parentKey?: string, historical?: boolean}>>} [parentRefs]
  * @returns {Set<string>}
  */
 export function resolvePreviewReadClosure(selectedTables, parentRefs = PREVIEW_PARENT_REFS) {
@@ -122,6 +122,10 @@ export function resolvePreviewReadClosure(selectedTables, parentRefs = PREVIEW_P
 }
 
 // Fixed FK/parent map for server preview reads; never supplied by the client.
+// historical:true marks references that are intentionally stored WITHOUT a database
+// foreign key (history/snapshot references, RS05.48; schema read DEV 08.12.2026,
+// F-RS08-02). Their parent may legitimately be deleted. A missing parent is
+// therefore tolerated; a parent that IS present must still pass the team scope check.
 export const PREVIEW_PARENT_REFS = Object.freeze( {
   positions: [{field:"team_id",parent:"teams"}], players: [{field:"team_id",parent:"teams"}],
   seasons: [{field:"team_id",parent:"teams"}], training_series: [{field:"team_id",parent:"teams"}],
@@ -137,10 +141,10 @@ export const PREVIEW_PARENT_REFS = Object.freeze( {
   matchday_trainers: [{field:"matchday_id",parent:"matchdays"}],
   matchday_recommendation_runs: [{field:"matchday_id",parent:"matchdays"}],
   matchday_recommendation_players: [{field:"recommendation_id",parent:"matchday_recommendation_runs"},{field:"player_id",parent:"players"}],
-  training_behavior_events: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons"},{field:"training_id",parent:"trainings"},{field:"player_id",parent:"players"}],
-  training_suspensions: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons"},{field:"player_id",parent:"players"},{field:"source_event_id",parent:"training_behavior_events"},{field:"intended_matchday_id",parent:"matchdays"},{field:"served_matchday_id",parent:"matchdays"}],
-  training_suspension_exceptions: [{field:"team_id",parent:"teams"},{field:"suspension_id",parent:"training_suspensions"},{field:"player_id",parent:"players"},{field:"matchday_id",parent:"matchdays"}],
-  matchday_early_suspension_resets: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons"},{field:"player_id",parent:"players"},{field:"matchday_id",parent:"matchdays"}],
+  training_behavior_events: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons",historical:true},{field:"training_id",parent:"trainings",historical:true},{field:"player_id",parent:"players"}],
+  training_suspensions: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons",historical:true},{field:"player_id",parent:"players"},{field:"source_event_id",parent:"training_behavior_events"},{field:"intended_matchday_id",parent:"matchdays",historical:true},{field:"served_matchday_id",parent:"matchdays",historical:true}],
+  training_suspension_exceptions: [{field:"team_id",parent:"teams"},{field:"suspension_id",parent:"training_suspensions"},{field:"player_id",parent:"players"},{field:"matchday_id",parent:"matchdays",historical:true}],
+  matchday_early_suspension_resets: [{field:"team_id",parent:"teams"},{field:"season_id",parent:"seasons",historical:true},{field:"player_id",parent:"players"},{field:"matchday_id",parent:"matchdays",historical:true}],
   matchday_nomination_reminders: [{field:"team_id",parent:"teams"},{field:"player_id",parent:"players"},{field:"source_matchday_id",parent:"matchdays"},{field:"fulfilled_matchday_id",parent:"matchdays"}],
   team_suspension_game_type_settings: [{field:"team_id",parent:"teams"}],
   team_suspension_game_types: [{field:"team_id",parent:"teams"}],
@@ -158,7 +162,7 @@ export const PREVIEW_PARENT_REFS = Object.freeze( {
  * already scope-filtered target read. Does not mutate data.
  */
 /**
- * @param {{backupData: Record<string, any[]>, selectedTables: string[], teamId: string, targetRows: Record<string, any[]>, parentRefs?: Record<string, Array<{field: string, parent: string, parentKey?: string}>>}} options
+ * @param {{backupData: Record<string, any[]>, selectedTables: string[], teamId: string, targetRows: Record<string, any[]>, parentRefs?: Record<string, Array<{field: string, parent: string, parentKey?: string, historical?: boolean}>>}} options
  */
 export function validateBackupTeamClosure({ backupData, selectedTables, teamId, targetRows, parentRefs = PREVIEW_PARENT_REFS }) {
   const selected = new Set(selectedTables || []);
@@ -207,7 +211,7 @@ export function validateBackupTeamClosure({ backupData, selectedTables, teamId, 
           checked.set(token, false);
           return false;
         }
-      } else if (!targetParents.length) {
+      } else if (!targetParents.length && !ref.historical) {
         visiting.delete(token);
         checked.set(token, false);
         return false;
