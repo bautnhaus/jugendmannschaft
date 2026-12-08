@@ -100,8 +100,9 @@ const TABLE_REFS = Object.freeze({
 
 // Restore V2 Schritt 2: Bei Anwesenheit und Zu-/Absagen gewinnt ein abweichender
 // aktueller Wert (kein Zeitstempel). Das ist kein Konflikt, sondern „bleibt“.
-const CURRENT_WINS_TABLES = new Set(["attendance", "training_responses"]);
-const CURRENT_WINS_VALUE = Object.freeze({ attendance: "present", training_responses: "status" });
+// Schritt 4: ebenso Nominierungen/Einsätze (matchday_players, alle Wertfelder).
+const CURRENT_WINS_TABLES = new Set(["attendance", "training_responses", "matchday_players"]);
+const CURRENT_WINS_VALUE = Object.freeze({ attendance: ["present"], training_responses: ["status"], matchday_players: ["available", "team_number", "goalkeeper", "played"] });
 
 const fail = (code, detail) => { throw new Error("RESTORE_PREFLIGHT_" + code + (detail ? ":" + detail : "")); };
 const safePath = value => typeof value === "string" && value.length > 0 &&
@@ -271,7 +272,7 @@ export function buildMergePreview(backupData, currentData, tableNames = Object.k
       if (JSON.stringify(old) === JSON.stringify(row)) { detail.keep++; kept++; continue; }
       if (CURRENT_WINS_TABLES.has(table)) {
         detail.keep++; kept++;
-        if (JSON.stringify(old[CURRENT_WINS_VALUE[table]]) !== JSON.stringify(row[CURRENT_WINS_VALUE[table]])) detail.currentKept = (detail.currentKept || 0) + 1;
+        if (CURRENT_WINS_VALUE[table].some(field => JSON.stringify(old[field] ?? null) !== JSON.stringify(row[field] ?? null))) detail.currentKept = (detail.currentKept || 0) + 1;
         continue;
       }
       const allowed = UPDATE_FIELDS[table] || [];

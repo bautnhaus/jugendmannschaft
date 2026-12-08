@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { authorizePreviewTeam } from "./restore-preview-auth.ts";
 import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
-import { buildRestoreRowPlan } from "./restore-row-plan.js";
+import { buildRestoreRowPlan, LINK_EXTRA_TARGET_TABLES } from "./restore-row-plan.js";
 import { canIssuePreviewReceipt, collectRestoreV1ActorIds, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
@@ -94,7 +94,10 @@ Deno.serve(async (req: Request) => {
     // Read dependency closure in topological order. All direct rows are team-filtered;
     // child tables are constrained by IDs obtained from already scoped target parents.
     const order = ["teams","positions","players","seasons","training_series","trainings","matchdays","matchday_recommendation_runs","player_positions","attendance","training_players","training_trainers","training_responses","matchday_players","matchday_attendance","matchday_trainers","matchday_recommendation_players","team_season_closure_audit","training_behavior_events","training_suspensions","training_suspension_exceptions","matchday_early_suspension_resets","matchday_nomination_reminders","team_suspension_game_type_settings","team_suspension_game_types","training_behavior_event_audit","training_suspension_audit","matchday_early_suspension_reset_audit","matchday_nomination_reminder_audit"];
-    const required = resolvePreviewReadClosure(selectedTables, REFS);
+    // Restore V2 Schritt 4: Nominierungen brauchen Sperren, Ausnahmen, Vormerkungen und
+    // vorzeitige Rücksetzungen der Mannschaft (nur lesen, für Prüfung und Folgen-Anzeige).
+    const extraTables: string[] = selectedTables.flatMap(table => (LINK_EXTRA_TARGET_TABLES as Record<string, string[]>)[table] || []);
+    const required = resolvePreviewReadClosure([...selectedTables, ...extraTables], REFS);
     const current: Record<string, any[]> = {};
     const readErrors: { code: string }[] = [];
     for (const table of order) {

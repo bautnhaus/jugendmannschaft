@@ -4,7 +4,7 @@
 // Bestätigungsliste (alles oder nichts) und ordnet Apply-Fehler verständlichen
 // Fällen zu. Getestet mit tests/deno/restore-review-model_test.js.
 
-export const CORE_TABLE_ORDER = Object.freeze(["players", "trainings", "attendance", "training_responses", "matchdays", "training_series", "positions", "seasons"]);
+export const CORE_TABLE_ORDER = Object.freeze(["players", "trainings", "attendance", "training_responses", "matchdays", "matchday_players", "training_series", "positions", "seasons"]);
 
 export const TABLE_LABELS = Object.freeze({
   players: "Spieler",
@@ -47,6 +47,7 @@ export const TABLE_ICONS = Object.freeze({
   seasons: "calendar_month",
   attendance: "how_to_reg",
   training_responses: "thumbs_up_down",
+  matchday_players: "assignment_ind",
 });
 
 // Bereiche, die Restore V1 grundsätzlich nicht verändert (Klartext für die Ansicht).
@@ -104,7 +105,9 @@ export const REASON_LABELS = Object.freeze({
   BACKUP_TIMESTAMP_INVALID: "Zeitstempel im Backup ist ungültig oder liegt in der Zukunft",
   KEEP_TARGET_MISSING: "aktueller Eintrag nicht gefunden",
   UPDATE_FIELD_PROJECTION_EMPTY: "keine übernehmbaren Felder",
-  LINK_PARENT_NOT_AVAILABLE: "Training oder Spieler ist nach der Wiederherstellung nicht vorhanden",
+  LINK_PARENT_NOT_AVAILABLE: "Training, Spieltag oder Spieler ist nach der Wiederherstellung nicht vorhanden",
+  MATCHDAY_PLAYER_INACTIVE: "Spieler ist heute inaktiv",
+  MATCHDAY_PLAYER_SUSPENDED: "Spieler ist für diesen Spieltag gesperrt",
   LINK_VALUE_INVALID: "Wert im Backup ist ungültig",
   LINK_CURRENT_VALUE_KEPT: "aktueller Eintrag weicht ab und bleibt unverändert",
 });
@@ -158,6 +161,19 @@ export function describeEntry(table, row, lookup = () => null) {
         subtitle: [training ? deDate(training.training_date) : "", value].filter(Boolean).join(" · "),
       };
     }
+    case "matchday_players": {
+      const player = lookup("players", r.player_id);
+      const matchday = lookup("matchdays", r.matchday_id);
+      const value = [
+        r.played === true ? "eingesetzt" : r.played === false ? "nicht eingesetzt" : "nominiert",
+        r.goalkeeper === true ? "Torwart" : "",
+        r.team_number ? `Team ${r.team_number}` : "",
+      ].filter(Boolean).join(", ");
+      return {
+        title: personName(player) || "Spieler",
+        subtitle: [matchday ? [deDate(matchday.match_date), matchday.opponent ? `gegen ${matchday.opponent}` : ""].filter(Boolean).join(" ") : "", value].filter(Boolean).join(" · "),
+      };
+    }
     case "players":
       return { title: personName(r) || "Spieler ohne Namen", subtitle: r.birth_year ? `Jahrgang ${r.birth_year}` : "" };
     case "trainings":
@@ -186,11 +202,22 @@ export function describeEntry(table, row, lookup = () => null) {
 export function rowKey(row) {
   const identity = row?.identity || {};
   if (identity.id) return `${row.table}:${identity.id}`;
-  if (identity.training_id && identity.player_id) return `${row.table}:${identity.training_id}:${identity.player_id}`;
+  const parent = identity.training_id || identity.matchday_id;
+  if (parent && identity.player_id) return `${row.table}:${parent}:${identity.player_id}`;
   return `${row?.table}:?`;
 }
 
-const hasIdentity = row => !!(row?.identity?.id || (row?.identity?.training_id && row?.identity?.player_id));
+const hasIdentity = row => !!(row?.identity?.id || ((row?.identity?.training_id || row?.identity?.matchday_id) && row?.identity?.player_id));
+
+/** Klartext für automatische Folgen einer ergänzten Nominierung (Schritt 4). */
+export function describeSideEffect(effect) {
+  if (effect?.type === "reminder_fulfilled") {
+    const from = [effect.source_matchday_date ? deDate(effect.source_matchday_date) : "", effect.source_matchday_opponent ? `gegen ${effect.source_matchday_opponent}` : ""].filter(Boolean).join(" ");
+    return `Offene Vormerkung „später nominieren“${from ? ` (aus dem Spiel ${from})` : ""} wird als erledigt markiert`;
+  }
+  if (effect?.type === "early_reset_cancelled") return "Offene vorzeitige Sperr-Aufhebung für diesen Spieltag wird storniert";
+  return "Weitere automatische Anpassung";
+}
 
 /** Alle insert/update-Vorschläge – alles oder nichts. */
 export function confirmedRowKeys(plan) {
@@ -234,7 +261,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     if (!Array.isArray(data[table])) continue;
     for (const row of data[table]) {
       if (row && row.id) backupRowsById.set(`${table}:${row.id}`, row);
-      else if (row && row.training_id && row.player_id) backupRowsById.set(`${table}:${row.training_id}:${row.player_id}`, row);
+      else if (row && (row.training_id || row.matchday_id) && row.player_id) backupRowsById.set(`${table}:${row.training_id || row.matchday_id}:${row.player_id}`, row);
     }
   }
   const lookup = (table, id) => (id ? backupRowsById.get(`${table}:${id}`) || null : null);
@@ -254,6 +281,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     updates: [],
     conflicts: [],
     blocked: [],
+    skipped: [],
     keepCount: 0,
     keepEntries: [],
   }]));
@@ -282,7 +310,10 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
       area.blocked.push(entry);
       coreBlocked.push(entry);
     } else if (row.operation === "insert") {
+      if (Array.isArray(row.sideEffects) && row.sideEffects.length) entry.effects = row.sideEffects.map(describeSideEffect);
       area.inserts.push(entry);
+    } else if (row.operation === "skip") {
+      area.skipped.push(entry);
     } else if (row.operation === "update_newer") {
       const fields = Array.isArray(row.updateFields) ? row.updateFields : Object.keys(row.updateData || {});
       entry.changes = fields.map(field => ({
@@ -314,8 +345,8 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
   const areaList = [...areas.values()].map(area => ({
     ...area,
     changeCount: area.inserts.length + area.updates.length,
-    hasDetails: area.inserts.length + area.updates.length + area.conflicts.length + area.blocked.length > 0,
-  })).filter(area => area.changeCount + area.conflicts.length + area.blocked.length + area.keepCount > 0);
+    hasDetails: area.inserts.length + area.updates.length + area.conflicts.length + area.blocked.length + area.skipped.length > 0,
+  })).filter(area => area.changeCount + area.conflicts.length + area.blocked.length + area.skipped.length + area.keepCount > 0);
 
   const totals = {
     insert: areaList.reduce((n, a) => n + a.inserts.length, 0),
@@ -323,6 +354,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     keep: areaList.reduce((n, a) => n + a.keepCount, 0),
     conflict: areaList.reduce((n, a) => n + a.conflicts.length, 0),
     blocked: coreBlocked.length,
+    skip: areaList.reduce((n, a) => n + a.skipped.length, 0),
     delete: Number(plan.deleteCount || 0),
   };
   totals.changes = totals.insert + totals.update;
@@ -345,7 +377,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
 
   const technical = rows
     .filter(row => row?.operation !== "keep")
-    .map(row => [row.table, shortId(row?.identity?.id || row?.identity?.training_id), row.operation, row.reason, ...(row.updateFields?.length ? [row.updateFields.join(", ")] : [])]
+    .map(row => [row.table, shortId(row?.identity?.id || row?.identity?.training_id || row?.identity?.matchday_id), row.operation, row.reason, ...(row.updateFields?.length ? [row.updateFields.join(", ")] : [])]
       .filter(Boolean).join(" · "));
   if (receipt) technical.push(`Beleg ${shortId(receipt.preview_id)}${receipt.expires_at ? ` · gültig bis ${receipt.expires_at}` : ""}`);
   else if (preview?.receipt_error) technical.push(`Kein Beleg · ${preview.receipt_error}`);
@@ -357,6 +389,8 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     areas: areaList,
     conflicts: areaList.flatMap(a => a.conflicts.map(c => ({ ...c, areaLabel: a.label }))),
     blockedEntries: coreBlocked,
+    skippedEntries: areaList.flatMap(a => a.skipped.map(e => ({ ...e, areaLabel: a.label }))),
+    sideEffects: areaList.flatMap(a => a.inserts.flatMap(e => (e.effects || []).map(text => ({ text, title: e.title, subtitle: e.subtitle })))),
     excludedLabels: [...excludedLabels, ...ALWAYS_EXCLUDED_LABELS],
     confirmedRowKeys: keys,
     receipt,

@@ -53,10 +53,11 @@ insert into attendance values ('${t2}','${p1}',false);
 insert into training_responses(training_id,player_id,status) values ('${t2}','${p2}','no');`;
 const fp = (c: string) => c.repeat(64);
 let dbn = 0;
-function scenario(name: string, mutatePlan: (plan: any) => void, keys: (plan: any) => string[], between = "", migration = "20261208180000_ap_br02_restore_apply_v1_training_links.sql", afterMigration = "") {
+function scenario(name: string, mutatePlan: (plan: any) => void, keys: (plan: any) => string[], between = "", migration = "20261208200000_ap_br02_restore_apply_v1_matchday_players.sql", afterMigration = "") {
   const db = "s" + (++dbn);
   psql("postgres", `drop database if exists ${db}`); psql("postgres", `create database ${db}`);
   let r = psql(db, "", SCHEMA); if (!r.ok) throw new Error(r.err);
+  r = psql(db, "", SCHEMA.replace("schema.sql", "schema-matchday.sql")); if (!r.ok) throw new Error(r.err);
   r = psql(db, "", REPO + "/supabase/migrations/" + migration); if (!r.ok) throw new Error(r.err);
   if (afterMigration) { r = psql(db, "", REPO + "/" + afterMigration); if (!r.ok) throw new Error(r.err); }
   r = psql(db, seed); if (!r.ok) throw new Error(r.err);

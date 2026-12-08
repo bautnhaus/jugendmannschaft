@@ -90,11 +90,16 @@ Deno.test("Apply plan rejects deletes, conflicts, blocked core rows and non-core
   if (conflictResult.ok) assertEquals(conflictResult.writeCount, 0);
 
   const otherTable = plan({
-    rows: [{ table: "matchday_players", identity: { id: player }, operation: "insert", status: "manual_review" }],
+    rows: [{ table: "training_players", identity: { id: player }, operation: "insert", status: "manual_review" }],
   });
   assertEquals(validateRestoreApplyPlan({
-    plan: otherTable, targetTeamId: team, confirmedRowKeys: ["matchday_players:" + player],
+    plan: otherTable, targetTeamId: team, confirmedRowKeys: ["training_players:" + player],
   }).code, "TABLE_OUTSIDE_V1_WRITE_SCOPE");
+  // Schritt 4: Nominierungen brauchen die Identität (matchday_id, player_id).
+  assertEquals(validateRestoreApplyPlan({
+    plan: plan({ rows: [{ table: "matchday_players", identity: { id: player }, operation: "insert", status: "manual_review" }] }),
+    targetTeamId: team, confirmedRowKeys: ["matchday_players:" + player],
+  }).code, "ROW_IDENTITY_INVALID");
 
   // Restore V2 Schritt 2: Anwesenheit braucht die Identität (training_id, player_id).
   const attendanceWithId = plan({

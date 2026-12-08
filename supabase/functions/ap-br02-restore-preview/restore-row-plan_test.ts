@@ -26,7 +26,7 @@ Deno.test("newer training update contains only explicitly allowed mutable fields
   assertEquals((plan.rows[0] as any).expectedCurrent, { id: "training-1", team_id: team, updated_at: "2026-02-01T10:00:00Z", training_date: "2026-01-01", name: null, start_time: null, duration_minutes: null, location: null, status: "planned", note: null, series_id: null, overrides: null, season_id: null });
 });
 
-Deno.test("insert-only matchday player collision is conflict and skip, never update", () => {
+Deno.test("matchday player with invalid identity is blocked, never update (Schritt 4)", () => {
   const row = { matchday_id: "md-1", player_id: "player-1", team_number: null };
   const plan = buildRestoreRowPlan({
     backupData: { matchday_players: [row] },
@@ -34,7 +34,7 @@ Deno.test("insert-only matchday player collision is conflict and skip, never upd
     tableNames: ["matchday_players"], targetTeamId: team
   });
   assertEquals(plan.counts.blocked, 1);
-  assertEquals(plan.rows[0].reason, "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE");
+  assertEquals(plan.rows[0].reason, "BACKUP_IDENTITY_INVALID");
   assertEquals(plan.counts.update, 0);
 });
 
@@ -179,7 +179,7 @@ Deno.test("RS07: a row restored with original timestamps is KEEP in the next pre
   const backup = { players: [player("p-1")] };
   const restoredWithOriginal = { players: [player("p-1")] };
   const keep = buildRestoreRowPlan({ backupData: backup, targetData: restoredWithOriginal, tableNames: ["players"], targetTeamId: team, now: NOW });
-  assertEquals(keep.counts, { insert: 0, update: 0, keep: 1, conflict: 0, blocked: 0, review: 0 });
+  assertEquals(keep.counts, { insert: 0, update: 0, keep: 1, conflict: 0, blocked: 0, review: 0, skip: 0 });
   const restoredOldWay = { players: [player("p-1", { created_at: "2026-12-07T18:18:11.885415+00:00", updated_at: "2026-12-07T18:18:11.885415+00:00" })] };
   const blocked = buildRestoreRowPlan({ backupData: backup, targetData: restoredOldWay, tableNames: ["players"], targetTeamId: team, now: NOW });
   assertEquals(blocked.rows[0].reason, "PROTECTED_FIELD");

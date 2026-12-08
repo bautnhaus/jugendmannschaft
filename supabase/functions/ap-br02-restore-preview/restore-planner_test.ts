@@ -3,14 +3,15 @@ import { buildMergePreview, validatePackageManifest, SNAPSHOT_VERSION } from "./
 Deno.test("AP-BR02 conflict preview exposes row identity and field differences", () => {
   const id = "11111111-1111-4111-8111-111111111111";
   const player = "22222222-2222-4222-8222-222222222222";
-  const backup = { matchdays: [{ id, team_id: "33333333-3333-4333-8333-333333333333" }], matchday_players: [{ matchday_id: id, player_id: player, team_number: 2, goalkeeper: false, played: false }] };
-  const current = { matchdays: backup.matchdays, matchday_players: [{ matchday_id: id, player_id: player, team_number: 1, goalkeeper: false, played: false }] };
-  const plan = buildMergePreview(backup, current, ["matchday_players"]);
+  // Schritt 4: matchday_players ist „aktueller Wert bleibt“; Konfliktprüfung daher an training_players.
+  const backup = { trainings: [{ id, team_id: "33333333-3333-4333-8333-333333333333" }], training_players: [{ training_id: id, player_id: player, team_number: 2, goalkeeper: false }] };
+  const current = { trainings: backup.trainings, training_players: [{ training_id: id, player_id: player, team_number: 1, goalkeeper: false }] };
+  const plan = buildMergePreview(backup, current, ["training_players"]);
   if (plan.conflicts !== 1) throw new Error("Expected one conflict");
   const conflict = (plan.tables[0] as any).conflictDetails?.[0];
   if (conflict?.reason !== "INSERT_ONLY_ID_COLLISION") throw new Error("Wrong conflict reason");
   if (conflict?.resolution !== "KEEP_CURRENT_SKIP_BACKUP") throw new Error("Restore V1 conflict resolution missing");
-  if (conflict?.identity?.matchday_id !== id || conflict?.identity?.player_id !== player) throw new Error("Conflict identity missing");
+  if (conflict?.identity?.training_id !== id || conflict?.identity?.player_id !== player) throw new Error("Conflict identity missing");
   const teamNumber = conflict?.differences?.find((x: any) => x.field === "team_number");
   if (teamNumber?.backup_value !== 2 || teamNumber?.current_value !== 1) throw new Error("Field-level values missing");
 });

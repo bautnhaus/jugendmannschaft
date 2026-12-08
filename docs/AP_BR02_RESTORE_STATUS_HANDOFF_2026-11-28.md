@@ -1866,3 +1866,14 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - Umsetzung nur in der App: `squadSizeNotice()` in `src/backup/restore-review-model.js` vergleicht den Backup-Wert der gewählten Mannschaft mit dem frisch gelesenen aktuellen Wert (`teams.recommended_squad_size`, über die normale Anmeldung/RLS). Bei Abweichung zeigt die Übersicht einen neutralen Hinweis; die Bestätigungsseite nennt „Die Kadergröße bleibt X“. Kein SQL, keine Edge-Function-Änderung, keine Bestätigungsschlüssel.
 - Tests: 2 neue Tests in `restore-review-model_test.ts`; alle 17 CI-Schritte lokal grün (159 Tests).
 - Offen: Sichtprüfung durch den Nutzer in DEV (Kadergröße unter „Kaderplanung“ ändern, danach Vorschau öffnen).
+
+### Restore V2 Schritt 4 – Nominierungen und Einsätze (vorbereitet 08.12.2026, NICHT ausgeführt)
+- Schema-Lesung DEV (nur Struktur, Freigabe „Ja“): siehe `docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`, Abschnitt 6.
+- Entscheidungen des Nutzers: inaktive und gesperrte Spieler weglassen (mit Hinweis); automatische Folgen zulassen und vorher anzeigen.
+- Planer (`restore-row-plan.js`): `matchday_players` als Zuordnungstabelle mit Schlüssel `(matchday_id, player_id)`. Neue Operation `skip` (Status `ready`, Gründe `MATCHDAY_PLAYER_INACTIVE`, `MATCHDAY_PLAYER_SUSPENDED`), Zähler `counts.skip`. Einfügungen tragen `sideEffects` (`reminder_fulfilled`, `early_reset_cancelled`), berechnet wie die Trigger in der Einfügereihenfolge der RPC. `restore-planner.js`: abweichende Nominierung ist kein Konflikt.
+- Vorschau (`index.ts`): liest bei Nominierungen zusätzlich Sperren, Ausnahmen, Vormerkungen und vorzeitige Rücksetzungen der Mannschaft (nur SELECT, über die bestehende Eltern-Hülle). Wird Version 18.
+- SQL: `supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql` (Blob `fd5ac091…`), Rollback `supabase/rollback/20261208200000_…_rollback.sql` (Blob `f92f6757…`, = Funktionskörper Schritt 2). Ersetzt nur `ap_br02_private.apply_restore_preview_receipt_v1`; Trigger laufen normal (keine Umgehung); `skip` wird beim Ausführen erneut geprüft; `auth.uid()` wird transaktionslokal auf den wiederherstellenden Benutzer gesetzt, damit die Audit-Einträge der Trigger ihn nennen. Alte Pläne bleiben gültig.
+- Erwarteter md5 des Funktionskörpers: vorher `07fe6aa615f96d1f6d36f518494f5181` (lokal nachgerechnet = DEV-Stand), nachher `f7d607a9b7ec5f3168460ba6d13d7779` (Länge 36270).
+- App: Bereich „Nominierungen und Einsätze“, Abschnitt „Wird nicht ergänzt“, Hinweis „Dadurch passiert automatisch“ in Übersicht, Bereich und Bestätigung. Sichtprüfung mit simulierter Vorschau (Playwright, lokal).
+- Tests: alle 18 CI-Schritte lokal grün (169 Tests; neu `restore-matchday-players_test.ts` mit 8 Tests, 3 statische SQL-Tests). Lokaler Postgres mit den echten Triggern: `run-matchday.ts` 14/14 PASS, `run.ts` (Schritt 2 gegen neue Funktion) 10/10 PASS.
+- Offen (Freigabe nötig): Migration in DEV, danach Vorschau Version 18.

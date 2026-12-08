@@ -171,3 +171,42 @@ Deno.test("V2-S2: rollback restores exactly the RS07 function body", () => {
   assertEquals(body(v2s2Rollback), body(rs07));
   assertNotMatch(v2s2Rollback, /RESTORE_APPLY_LINK_SCOPE_INVALID/);
 });
+
+const v2s4 = await Deno.readTextFile(
+  new URL("../../migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql", import.meta.url),
+);
+const v2s4Rollback = await Deno.readTextFile(
+  new URL("../../rollback/20261208200000_ap_br02_restore_apply_v1_matchday_players_rollback.sql", import.meta.url),
+);
+
+Deno.test("V2-S4: migration is transactional, replaces only the private apply function, no DELETE/UPDATE on nominations", () => {
+  assertMatch(v2s4, /\nBEGIN;/);
+  assertMatch(v2s4, /COMMIT;\s*$/);
+  assertEquals((v2s4.match(/CREATE OR REPLACE FUNCTION/g) || []).length, 1);
+  assertNotMatch(v2s4, /\bDELETE\s+FROM\s+public\./i);
+  assertNotMatch(v2s4, /UPDATE\s+public\.(matchday_players|matchday_nomination_reminders|matchday_early_suspension_resets)/i);
+  assertNotMatch(v2s4, /ALTER TABLE|DISABLE TRIGGER|session_replication_role|DROP |storage\.objects|GRANT EXECUTE[\s\S]*?TO (anon|authenticated)/i);
+  assertMatch(v2s4, /REVOKE ALL ON FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\([\s\S]*?FROM PUBLIC, anon, authenticated, service_role;/);
+  assertMatch(v2s4, /SECURITY DEFINER/);
+  assertMatch(v2s4, /RESTORE_APPLY_SERVICE_ROLE_REQUIRED/);
+});
+
+Deno.test("V2-S4: nominations run after the link tables with team scope, skip re-check and fixed columns", () => {
+  const links = v2s4.indexOf("FOREACH v_table IN ARRAY ARRAY['attendance','training_responses']");
+  const nominations = v2s4.indexOf("WHERE value->>'table' = 'matchday_players'\n       AND value->'identity'");
+  assert(links > 0 && nominations > links);
+  assertMatch(v2s4, /m\.id = v_matchday_id AND m\.team_id = p_team_id/);
+  assertMatch(v2s4, /INSERT INTO public\.matchday_players \(matchday_id, player_id, available, team_number, goalkeeper, played\)/);
+  assertMatch(v2s4, /v_key := 'matchday_players:' \|\| v_matchday_id::text \|\| ':' \|\| v_player_id::text;/);
+  assertMatch(v2s4, /'MATCHDAY_PLAYER_INACTIVE','MATCHDAY_PLAYER_SUSPENDED'/);
+  assertMatch(v2s4, /p\.active IS TRUE/);
+  assertMatch(v2s4, /s\.intended_matchday_id = v_matchday_id/);
+  assertMatch(v2s4, /set_config\('request\.jwt\.claim\.sub', p_actor_user_id::text, true\)/);
+  assertMatch(v2s4, /COALESCE\(\(v_plan->'counts'->>'skip'\)::integer, 0\) <> v_skip_count/);
+});
+
+Deno.test("V2-S4: rollback restores exactly the V2-S2 function body", () => {
+  const body = (sql: string) => sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION"));
+  assertEquals(body(v2s4Rollback), body(v2s2));
+  assertNotMatch(body(v2s4Rollback), /matchday_players/);
+});

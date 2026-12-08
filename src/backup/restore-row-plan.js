@@ -21,10 +21,21 @@ const CORE_TABLES = new Set([
 // bleibt erhalten (kein Zeitstempel vorhanden, daher keine sichere „neuer“-Regel).
 // Schlüssel ist (training_id, player_id); Training und Spieler müssen nach dem
 // Kern-Restore zur Zielmannschaft gehören (Prüfung zusätzlich in der Apply-RPC).
+// Restore V2 Schritt 4: Nominierungen/Einsätze (matchday_players), Schlüssel
+// (matchday_id, player_id). Entscheidungen des Nutzers 08.12.2026: heute inaktive
+// oder für den Spieltag gesperrte Spieler werden weggelassen (skip, mit Hinweis);
+// automatische Folgen der Datenbank (Vormerkung erledigt, vorzeitige
+// Sperr-Rücksetzung storniert) sind erlaubt und werden vorab angezeigt.
 export const LINK_TABLES = Object.freeze({
-  attendance: Object.freeze({ valueField: "present", insertFields: ["training_id", "player_id", "present"] }),
-  training_responses: Object.freeze({ valueField: "status", insertFields: ["training_id", "player_id", "status", "created_at"] }),
+  attendance: Object.freeze({ parentField: "training_id", parentTable: "trainings", valueFields: ["present"], insertFields: ["training_id", "player_id", "present"] }),
+  training_responses: Object.freeze({ parentField: "training_id", parentTable: "trainings", valueFields: ["status"], insertFields: ["training_id", "player_id", "status", "created_at"] }),
+  matchday_players: Object.freeze({ parentField: "matchday_id", parentTable: "matchdays", valueFields: ["available", "team_number", "goalkeeper", "played"], insertFields: ["matchday_id", "player_id", "available", "team_number", "goalkeeper", "played"] }),
 });
+// Leseabhängigkeiten der Vorschau für die Prüfungen und Folgen bei Nominierungen.
+export const LINK_EXTRA_TARGET_TABLES = Object.freeze({
+  matchday_players: ["training_suspensions", "training_suspension_exceptions", "matchday_nomination_reminders", "matchday_early_suspension_resets"],
+});
+export const SKIP_OPERATION = "skip";
 const RESPONSE_STATUSES = new Set(["open", "yes", "no"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TRAINING_STATUSES = new Set(["planned", "done", "cancelled"]);
@@ -83,14 +94,27 @@ function result(table, row, operation, status, reason, extra = {}) {
   return { table, identity: rowIdentity(table, row), operation, status, reason, ...extra };
 }
 
-function linkValueValid(table, value) {
-  if (table === "attendance") return typeof value === "boolean";
-  return typeof value === "string" && RESPONSE_STATUSES.has(value);
+function linkValueValid(table, row) {
+  if (table === "attendance") return typeof row.present === "boolean";
+  if (table === "training_responses") return typeof row.status === "string" && RESPONSE_STATUSES.has(row.status);
+  return typeof row.available === "boolean" && typeof row.goalkeeper === "boolean" &&
+    own(row, "team_number") && (row.team_number === null || (Number.isInteger(row.team_number) && row.team_number >= 1 && row.team_number <= 4)) &&
+    own(row, "played") && (row.played === null || typeof row.played === "boolean");
 }
 
-/** Plant Anwesenheit bzw. Zu-/Absagen eines Trainings (nur ergänzen). */
+/** Spiegelt prevent_suspended_matchday_nomination (DEV, Schema-Lesung 08.12.2026). */
+function openSuspensionBlocks(targetData, targetTeamId, matchdayId, playerId) {
+  const exceptions = targetData.training_suspension_exceptions || [];
+  return (targetData.training_suspensions || []).some(s =>
+    s?.team_id === targetTeamId && s?.player_id === playerId && s?.status === "open" &&
+    s?.intended_matchday_id === matchdayId &&
+    !exceptions.some(e => e?.suspension_id === s.id && e?.matchday_id === matchdayId && e?.revoked_at == null));
+}
+
+/** Plant Anwesenheit, Zu-/Absagen bzw. Nominierungen (nur ergänzen, nie überschreiben). */
 function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, targetData, targetTeamId, now) {
   const spec = LINK_TABLES[table];
+  const pf = spec.parentField;
   const rows = [];
   const linkResult = (identity, operation, status, reason, extra = {}) =>
     ({ table, identity, operation, status, reason, ...extra });
@@ -105,36 +129,56 @@ function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, t
     }
     return ids;
   };
-  const trainingIds = available("trainings");
+  const parentIds = available(spec.parentTable);
   const playerIds = available("players");
+  // Aktiv-Status nach dem Kern-Restore: vorhandener Spieler behält seinen Wert,
+  // ein eingefügter Spieler erhält den Backup-Wert (active wird nie aktualisiert).
+  const playerActive = id => {
+    const current = (targetData.players || []).find(r => r?.id === id && r?.team_id === targetTeamId);
+    if (current) return current.active === true;
+    const inserted = coreRows.find(r => r.table === "players" && r.operation === OPERATION.INSERT && r.identity?.id === id);
+    return inserted?.insertData?.active === true;
+  };
   const currentByKey = new Map();
-  for (const row of currentRows) currentByKey.set(String(row?.training_id) + ":" + String(row?.player_id), row);
+  for (const row of currentRows) currentByKey.set(String(row?.[pf]) + ":" + String(row?.player_id), row);
   const seen = new Set();
   for (const backupRow of incomingRows) {
-    const identity = { training_id: backupRow?.training_id ?? null, player_id: backupRow?.player_id ?? null };
-    const key = String(identity.training_id) + ":" + String(identity.player_id);
-    if (!UUID.test(String(identity.training_id || "")) || !UUID.test(String(identity.player_id || "")) || seen.has(key)) {
+    const identity = { [pf]: backupRow?.[pf] ?? null, player_id: backupRow?.player_id ?? null };
+    const key = String(identity[pf]) + ":" + String(identity.player_id);
+    if (!UUID.test(String(identity[pf] || "")) || !UUID.test(String(identity.player_id || "")) || seen.has(key)) {
       rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "BACKUP_IDENTITY_INVALID"));
       continue;
     }
     seen.add(key);
-    if (!trainingIds.has(String(identity.training_id)) || !playerIds.has(String(identity.player_id))) {
+    if (!parentIds.has(String(identity[pf])) || !playerIds.has(String(identity.player_id))) {
       rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "LINK_PARENT_NOT_AVAILABLE"));
       continue;
     }
-    const value = backupRow[spec.valueField];
-    if (!linkValueValid(table, value)) {
+    if (!linkValueValid(table, backupRow)) {
       rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "LINK_VALUE_INVALID"));
       continue;
     }
     const current = currentByKey.get(key);
     if (current) {
-      const expectedCurrent = { training_id: identity.training_id, player_id: identity.player_id, [spec.valueField]: current[spec.valueField] };
+      const expectedCurrent = { [pf]: identity[pf], player_id: identity.player_id };
+      for (const field of spec.valueFields) expectedCurrent[field] = current[field] ?? null;
+      const identical = spec.valueFields.every(field => (current[field] ?? null) === (backupRow[field] ?? null));
       rows.push(linkResult(identity, OPERATION.KEEP, ROW_PLAN_STATUS.READY,
-        current[spec.valueField] === value ? "LINK_IDENTICAL" : "LINK_CURRENT_VALUE_KEPT", { expectedCurrent }));
+        identical ? "LINK_IDENTICAL" : "LINK_CURRENT_VALUE_KEPT", { expectedCurrent }));
       continue;
     }
-    const insertData = { training_id: identity.training_id, player_id: identity.player_id, [spec.valueField]: value };
+    if (table === "matchday_players") {
+      if (!playerActive(identity.player_id)) {
+        rows.push(linkResult(identity, SKIP_OPERATION, ROW_PLAN_STATUS.READY, "MATCHDAY_PLAYER_INACTIVE"));
+        continue;
+      }
+      if (openSuspensionBlocks(targetData, targetTeamId, identity[pf], identity.player_id)) {
+        rows.push(linkResult(identity, SKIP_OPERATION, ROW_PLAN_STATUS.READY, "MATCHDAY_PLAYER_SUSPENDED"));
+        continue;
+      }
+    }
+    const insertData = { [pf]: identity[pf], player_id: identity.player_id };
+    for (const field of spec.valueFields) insertData[field] = backupRow[field] ?? null;
     if (table === "training_responses" && own(backupRow, "created_at") && backupRow.created_at != null) {
       const ms = typeof backupRow.created_at === "string" ? Date.parse(backupRow.created_at) : NaN;
       if (!Number.isFinite(ms) || ms > now) {
@@ -145,7 +189,47 @@ function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, t
     }
     rows.push(linkResult(identity, OPERATION.INSERT, ROW_PLAN_STATUS.REVIEW, "MISSING_ALLOWED_ROW", { insertData }));
   }
+  if (table === "matchday_players") attachNominationSideEffects(rows, backupData, targetData, targetTeamId, coreRows, now);
   return rows;
+}
+
+/**
+ * Spiegelt die AFTER-INSERT-Trigger von matchday_players (DEV, 08.12.2026):
+ * epic23_fulfill_nomination_reminder und e05_cancel_early_reset_on_nomination.
+ * Die Apply-RPC fügt in der Reihenfolge (matchday_id, player_id) ein; die erste
+ * passende Einfügung erledigt eine offene Vormerkung.
+ */
+function attachNominationSideEffects(rows, backupData, targetData, targetTeamId, coreRows, now) {
+  const matchDate = id => {
+    const current = (targetData.matchdays || []).find(m => m?.id === id && m?.team_id === targetTeamId);
+    if (current) return current.match_date;
+    const inserted = coreRows.find(r => r.table === "matchdays" && r.operation === OPERATION.INSERT && r.identity?.id === id);
+    return inserted?.insertData?.match_date ?? null;
+  };
+  const pending = (targetData.matchday_nomination_reminders || [])
+    .filter(r => r?.team_id === targetTeamId && r?.status === "pending" && r?.player_id && Date.parse(r.created_at) <= now);
+  const fulfilled = new Set();
+  const inserts = rows.filter(r => r.operation === OPERATION.INSERT)
+    .sort((a, b) => (a.identity.matchday_id < b.identity.matchday_id ? -1 : a.identity.matchday_id > b.identity.matchday_id ? 1 :
+      a.identity.player_id < b.identity.player_id ? -1 : a.identity.player_id > b.identity.player_id ? 1 : 0));
+  for (const row of inserts) {
+    const effects = [];
+    const date = matchDate(row.identity.matchday_id);
+    for (const reminder of pending) {
+      if (fulfilled.has(reminder.id) || reminder.player_id !== row.identity.player_id) continue;
+      if (date && String(date) > String(reminder.source_matchday_date_snapshot)) {
+        fulfilled.add(reminder.id);
+        effects.push({ type: "reminder_fulfilled", id: reminder.id, source_matchday_date: reminder.source_matchday_date_snapshot ?? null, source_matchday_opponent: reminder.source_matchday_opponent_snapshot ?? null });
+      }
+    }
+    for (const reset of targetData.matchday_early_suspension_resets || []) {
+      if (reset?.team_id === targetTeamId && reset?.status === "pending" &&
+          reset?.matchday_id === row.identity.matchday_id && reset?.player_id === row.identity.player_id) {
+        effects.push({ type: "early_reset_cancelled", id: reset.id });
+      }
+    }
+    if (effects.length) row.sideEffects = effects;
+  }
 }
 
 /**
@@ -181,7 +265,7 @@ export function buildRestoreRowPlan({
       continue;
     }
     if (Object.hasOwn(LINK_TABLES, table)) {
-      // Erst nach allen Kern-Tabellen planen, damit wiederhergestellte Trainings/Spieler zählen.
+      // Erst nach allen Kern-Tabellen planen, damit wiederhergestellte Trainings/Spieltage/Spieler zählen.
       deferredLinks.push({ table, incomingRows, currentRows });
       continue;
     }
@@ -312,7 +396,8 @@ export function buildRestoreRowPlan({
     keep: rows.filter(row => row.operation === OPERATION.KEEP).length,
     conflict: rows.filter(row => row.operation === OPERATION.CONFLICT).length,
     blocked: rows.filter(row => row.status === ROW_PLAN_STATUS.BLOCKED).length,
-    review: rows.filter(row => row.status === ROW_PLAN_STATUS.REVIEW).length
+    review: rows.filter(row => row.status === ROW_PLAN_STATUS.REVIEW).length,
+    skip: rows.filter(row => row.operation === SKIP_OPERATION).length
   };
   return {
     status: counts.blocked ? ROW_PLAN_STATUS.BLOCKED : counts.review ? ROW_PLAN_STATUS.REVIEW : ROW_PLAN_STATUS.READY,

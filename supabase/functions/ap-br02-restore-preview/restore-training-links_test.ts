@@ -46,7 +46,7 @@ Deno.test("Planer: fehlende Anwesenheit/Zusagen werden ergänzt, abweichender ak
   assertEquals(kept.expectedCurrent, { training_id: t2, player_id: p1, present: false });
   const resp = rowsOf(plan, "training_responses")[0];
   assertEquals(resp.insertData, { training_id: t1, player_id: p1, status: "yes", created_at: "2026-11-18T08:00:00Z" });
-  assertEquals(plan.counts, { insert: 5, update: 0, keep: 4, conflict: 0, blocked: 0, review: 5 });
+  assertEquals(plan.counts, { insert: 5, update: 0, keep: 4, conflict: 0, blocked: 0, review: 5, skip: 0 });
   assertEquals(plan.status, "manual_review");
   // Zuordnungen kommen nach den Kern-Tabellen.
   const lastCore = plan.rows.findLastIndex((r: any) => r.table === "trainings");
