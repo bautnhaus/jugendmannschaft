@@ -1805,3 +1805,30 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 | Restore-Test Testmannschaft A wiederholt | insert 2, Teilbestätigung vollständig zurückgerollt, Wiederholung `replayed=true`, **neue Vorschau keep 10, Konflikte 0, Beleg ausgestellt**; Zeitstempel = Backup |
 
 **Befund F-RS07-02: behoben in DEV.** Verbleibende „blockiert“-Zeilen (`teams`, `player_positions`) sind bewusst außerhalb des V1-Schreibumfangs und verhindern den Beleg nicht.
+
+## RS08 – Restore-Ansicht in der App (08.12.2026)
+
+**Status: auf `develop` umgesetzt, lokal und im Browser (mit simuliertem Server) geprüft. Keine Supabase-Änderung, kein SQL, kein PROD, kein Restore ausgeführt.**
+
+### Ablauf
+- High-Fidelity-Entwurf vom Nutzer freigegeben („Ok. Weiter“): Claude-Artifact „KADAssist – Restore-Ansicht (High-Fidelity)“, https://claude.ai/artifact/C2ymjpxaLyYUbE2ALiotch (5 Bildschirme, Grundlage: Wireframe „KADAssist – Skizze Restore-Bestätigung“).
+- Einstieg unverändert: Daten & Sicherung → „Backup prüfen“ → Paket entschlüsseln/prüfen → Knopf „Wiederherstellung prüfen (Vorschau)“. Die bisherige Text-Vorschau ist ersetzt.
+- Bildschirme im bestehenden Dialog: Übersicht (Summen ergänzt/aktualisiert/gelöscht, Datenbereiche, „Nicht Teil dieser Wiederherstellung“, Restlaufzeit des Belegs) → Datenbereich (Einträge im Klartext, Feldvergleich „Aktuell/Danach“) → Bestätigen (ein Häkchen für alle Änderungen, Knopf erst danach aktiv) → Ergebnis bzw. „Nicht wiederhergestellt“ mit genau dem zutreffenden Grund und „Neue Vorschau erstellen“.
+- Nach erfolgreichem Restore lädt die App die Daten neu (`loadApp`).
+- Technische Details (Tabellen, gekürzte IDs, Prüfcodes, Fehlercodes) nur für Superadmin, zugeklappt.
+
+### Umsetzung
+- `src/backup/restore-review-model.js` (neu, reine Logik ohne DOM/Netzwerk): Anzeige-Modell aus Preview-Antwort und Paket, vollständige Bestätigungsliste (`confirmed_row_keys` = alle insert/update-Vorschläge, Format `tabelle:uuid`), Apply-Request, Zuordnung der Apply-Antworten zu den Fällen „abgelaufen / geändert / keine Berechtigung / Anmeldung / technischer Fehler“.
+- `index.html`: `openRestoreReview(preview, manifest)` und Styles `#ap-br02-restore-review` (inkl. dunklem Modus). Schreibt ausschließlich über `ap-br02-restore-apply`.
+- Test: `supabase/functions/ap-br02-restore-preview/restore-review-model_test.ts` (7 Fälle, Pläne aus dem echten `buildRestoreRowPlan`), im Workflow `ap-br02-preview-handler-check.yml` ergänzt.
+
+### Prüfung
+- Alle 15 Workflow-Schritte lokal mit Deno 2: 141 Tests bestanden, 0 fehlgeschlagen (vorher 134).
+- Browser-Test (Playwright) mit dem Original-Code aus `index.html` und simulierten Edge-Function-Antworten: Knopf vor dem Häkchen gesperrt, danach aktiv; gesendete Bestätigungsliste vollständig; Erfolg → Daten neu geladen; 409 → Abbruchansicht → neue Vorschau; Konflikt → kein Bestätigungsknopf; keine JavaScript-Fehler; heller und dunkler Modus.
+- Offen: Abnahme durch den Nutzer in DEV über die App (braucht Testkonten mit neu gesetzten Passwörtern → eigene Freigabe).
+
+### Befund F-RS08-01 – Konflikte: Entwurf und Server weichen ab
+- Entwurf/Skizze zeigen einen Restore, bei dem ein Konflikt-Eintrag übersprungen wird („aktueller Stand bleibt“).
+- Der Server erlaubt das in V1 nicht: Bei mindestens einem Konflikt stellt die Vorschau keinen Beleg aus (`canIssuePreviewReceipt`: `counts.conflict === 0`, `tableConflicts === 0`), und die Apply-RPC lehnt Pläne mit Konflikten ab.
+- Umsetzung in der App: Bei Konflikten zeigt die Übersicht die betroffenen Einträge mit „aktuell / im Backup“ und erklärt, dass mit diesem Backup derzeit nicht wiederhergestellt werden kann; es gibt keinen Bestätigungsknopf. Kein Sicherheitsrisiko (strenger, nicht lockerer).
+- Entscheidung offen: so lassen, oder später „Konflikte überspringen“ serverseitig erlauben (Änderung an Preview, Beleg-RPC und Apply-RPC → SQL-Migration, nur mit Freigabe).

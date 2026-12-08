@@ -1,6 +1,6 @@
 # AP-BR02 Backup & Restore – Kontext-Übergabe für einen neuen Chat (Stand 08.12.2026)
 
-Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Historie: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` (Abschnitte RS01–RS07).
+Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Historie: `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` (Abschnitte RS01–RS08).
 
 ## 1. Verbindliche Projektregeln
 - Gearbeitet wird nur auf `develop`, immer zuerst DEV. Keine eigenständigen Commits oder Force-Push auf `main`.
@@ -20,7 +20,7 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
 | Branch | `develop` | `main` |
 
 - Cloud-Umgebung „jugendmannschaft“: Netzwerkfreigabe nur für `pzazqvvoruqnqhcorbwx.supabase.co` (DEV). PROD ist von dort nicht erreichbar.
-- Lokale Tests: Deno 2 (z. B. `npm i -g deno`). Alle Schritte des Workflows `.github/workflows/ap-br02-preview-handler-check.yml` lokal ausführen; Stand 08.12.: 134 bestanden, 0 fehlgeschlagen.
+- Lokale Tests: Deno 2 (z. B. `npm i -g deno`). Alle Schritte des Workflows `.github/workflows/ap-br02-preview-handler-check.yml` lokal ausführen; Stand 08.12. (nach RS08): 141 bestanden, 0 fehlgeschlagen.
 
 ## 3. Was Restore V1 ist (Kurzfassung)
 - Wiederherstellung **pro einzelner Mannschaft**, Zusammenführen in dieselbe Mannschaft, es wird **nie gelöscht**.
@@ -34,7 +34,7 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
 - `ap-br02-restore-preview` ist inzwischen auf **Version 15** (SUPA-2026-006).
 - Apply-SQL: Migrationen `20261206190000_ap_br02_restore_apply_v1.sql` (Ledger `20261207065513`) und `20261208090000_…_preserve_timestamps.sql` (Ledger `20261208041813`) sind in DEV ausgeführt.
 - RS07-Negativtests: alle 13 Fälle PASS. Echter Restore-Test in Testmannschaft A: bestanden (fehlende Daten zurück, kein Duplikat bei doppeltem Absenden, Teilbestätigung vollständig zurückgerollt).
-- Die App-Oberfläche für den neuen Restore fehlt noch. Die alte, destruktive Funktion „JSON wiederherstellen“ ist auf `develop` deaktiviert.
+- Die App-Oberfläche für den neuen Restore ist seit 08.12.2026 auf `develop` umgesetzt (RS08, nach High-Fidelity-Entwurf https://claude.ai/artifact/C2ymjpxaLyYUbE2ALiotch); Abnahme durch den Nutzer in DEV steht aus. Die alte, destruktive Funktion „JSON wiederherstellen“ ist auf `develop` deaktiviert.
 
 ## 5. Testumgebung in DEV (Details: `DB_MIGRATION_LOG.md`, DB-DATA-2026-APBR02-RS07)
 - Testverein „AP-BR02 Restore-Test“ (`a9b20000-0000-4000-8000-000000000001`), Mannschaft A `…0000000000a1` (mit Testinhalt), Mannschaft B `…0000000000b1`.
@@ -58,7 +58,7 @@ Wireframe-Skizze (5 Bildschirme, Fragen als „Entschieden“ markiert): Claude-
 
 ## 8. Nächste Schritte (jeweils mit Freigabe)
 1. ~~F-RS07-02 nach DEV~~ – erledigt am 08.12.2026.
-2. **App-Oberfläche nach Skizze:** Vorschau, Bestätigung, Ergebnis und Abbruch in `index.html`. High-Fidelity-Entwurf vorher, außer der Nutzer verzichtet darauf.
+2. ~~App-Oberfläche nach Skizze~~ – auf `develop` umgesetzt am 08.12.2026 (RS08). Offen: Befund F-RS08-01 (Konflikte werden nicht übersprungen, sondern sperren den Restore – Entscheidung des Nutzers).
 3. **„Mannschaft aus Vereins-/Plattform-Backup wählen“** inklusive automatischem Vereinskontext (löst F-RS07-01).
 4. Abnahme über die App in DEV durch den Nutzer.
 5. Danach separat zu klären:
