@@ -214,6 +214,28 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Offene Punkte/Nachweisgrenzen:** Kadergröße, Nominierungen und Disziplin-Verbund folgen in den Schritten 3–5.
 
 
+### SUPA-2026-009 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 18 (Nominierungen und Einsätze, Restore V2 Schritt 4)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 08.12.2026, ca. 20:30.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Kein zusätzliches SQL (zugehörige Migration: DB-MIG-2026-APBR02-V2S4).
+- **Anlass/Zweck:** Restore V2 Schritt 4. Die Vorschau plant fehlende Nominierungen (`matchday_players`) als Einfügung (bestätigungspflichtig), lässt heute inaktive oder für den Spieltag gesperrte Spieler bewusst weg (`skip` mit Hinweis) und zeigt die automatischen Folgen (Vormerkung erledigt, vorzeitige Sperr-Aufhebung storniert) vorher an. Dafür liest sie zusätzlich Sperren, Ausnahmen, Vormerkungen und vorzeitige Rücksetzungen der Mannschaft (nur SELECT).
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 17 (SUPA-2026-008).
+- **Neuer Zustand:** Version 18, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** Nutzer am 08.12.2026: „Freigabe erteilt“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, acht Dateien.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `13ff65d`. Geändert gegenüber Version 17: `index.ts`, `restore-row-plan.js`, `restore-planner.js` (gleiche Änderung in `src/backup/`).
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 18, ezbr_sha256 `dbdb58015a9d9b3d0a3fdce69aa706255b333433789abbefd9dee65315fa01e1`.
+- **Verifikation:** Per `get_edge_function` zurückgelesen: 8/8 Live-Dateien bytegleich mit `develop`. OPTIONS 200, POST ohne Anmeldung 401. Fachlicher Test über die App steht aus (Nutzer).
+- **Rollback/Wiederherstellung:** Bundle-Stand Commit `5162b16` (Version 17) erneut deployen; separat freizugeben. Bei Rollback der Migration V2S4 zwingend mit zurücksetzen.
+- **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-V2S4 (`20261208200000_…_matchday_players.sql`, Ledger `20261208191844`).
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** Disziplin-Verbund folgt in Schritt 5.
+
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

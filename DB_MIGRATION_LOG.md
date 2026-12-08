@@ -2055,3 +2055,23 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Folgeschritt:** Vorschau Version 17 (SUPA-2026-008). Reihenfolge eingehalten: zuerst Migration, dann Vorschau.
 - **Funktionstest in der App:** steht aus (Nutzer, zuerst Testmannschaft A).
 - **Rollback:** Rollback-Datei ausführen (nur nach Freigabe); danach Vorschau auf Version 16 zurücksetzen, sonst enthalten neue Pläne Einfügungen, die die alte Funktion ablehnt.
+
+### DB-MIG-2026-APBR02-V2S4 – Restore V2 Schritt 4: Nominierungen und Einsätze (DEV, 08.12.2026)
+
+- **Status: In DEV ausgeführt am 08.12.2026, ca. 20:18 (Europe/Berlin).** PROD: nicht ausgeführt, nicht freigegeben. Freigabe des Nutzers: „Freigabe erteilt“ (auf den angekündigten Ablauf: Funktion ersetzen, vorher/nachher prüfen, Vorschau Version 18, dokumentieren).
+- **Anlass:** Restore V2 Schritt 4 (`docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`, Abschnitte 4 und 6). Nominierungen und tatsächliche Einsätze (`matchday_players`, u. a. `played`) bestimmen die Fairness bei Gleichstand und wurden von Restore V1 nicht zurückgeschrieben.
+- **Entscheidungen des Nutzers:** heute inaktive Spieler und für den Spieltag gesperrte Spieler werden weggelassen (mit Hinweis); automatische Folgen der Trigger (offene Vormerkung erledigt, offene vorzeitige Sperr-Aufhebung storniert) sind erlaubt und werden in der Vorschau vorher angezeigt.
+- **Quelle:** `supabase/migrations/20261208200000_ap_br02_restore_apply_v1_matchday_players.sql` (Blob `fd5ac09103c870e969bde522fea53f0864bd0e2b`); Rollback `supabase/rollback/20261208200000_ap_br02_restore_apply_v1_matchday_players_rollback.sql` (Blob `f92f6757bde9a42385da70a9d0f41e93e1f2fc58`, stellt exakt den Funktionskörper von DB-MIG-2026-APBR02-V2S2 wieder her).
+- **Änderung (nur `ap_br02_private.apply_restore_preview_receipt_v1`, `CREATE OR REPLACE`, gleiche Signatur, SECURITY DEFINER, search_path und Rechteentzug wie bisher):**
+  - Neue Zuordnungstabelle `matchday_players`: nur Einfügen, Behalten oder bewusst Weglassen (`skip`). Schlüssel `(matchday_id, player_id)`, Bestätigungsschlüssel `matchday_players:matchday_id:player_id`. Kein UPDATE, kein DELETE.
+  - `skip` (Gründe `MATCHDAY_PLAYER_INACTIVE`, `MATCHDAY_PLAYER_SUSPENDED`) wird beim Ausführen erneut geprüft; Zähler `counts.skip` muss stimmen.
+  - Trigger laufen normal (keine Umgehung). `request.jwt.claim.sub` wird transaktionslokal auf den wiederherstellenden Benutzer gesetzt, damit die Audit-Einträge der Trigger ihn nennen.
+  - Spieltag und Spieler müssen nach dem Kern-Restore zur Zielmannschaft gehören, sonst `RESTORE_APPLY_LINK_SCOPE_INVALID`. Ältere Pläne bleiben gültig.
+  - Keine Tabellen-, RLS-, Daten- oder Storage-Änderung; Wrapper und Grants unverändert.
+- **Tests vorab:** CI lokal 18 Schritte, 169 Tests grün; lokaler Wegwerf-Postgres mit den wörtlich übernommenen DEV-Triggern (`tools/ap-br02-local-sql/`): `run-matchday.ts` 14/14 PASS, `run.ts` 10/10 PASS.
+- **Preflight (DEV, read-only):** Live-Funktionskörper md5 `07fe6aa615f96d1f6d36f518494f5181`, Länge 29331 (= Stand V2S2).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `ap_br02_restore_apply_v1_matchday_players`, Inhalt = Migrationsdatei ohne `BEGIN;`/`COMMIT;`. Ledger-Version `20261208191844` (weicht vom Dateinamen `20261208200000` ab).
+- **Postflight:** md5 `f7d607a9b7ec5f3168460ba6d13d7779`, Länge 36270 (= Migrationsdatei, lokal nachgerechnet), SECURITY DEFINER, search_path `pg_catalog, public, ap_br02_private, auth`, kein EXECUTE für `anon` und `authenticated`.
+- **Folgeschritt:** Vorschau Version 18 (SUPA-2026-009). Reihenfolge eingehalten: zuerst Migration, dann Vorschau.
+- **Funktionstest in der App:** steht aus (Nutzer, zuerst Testmannschaft A).
+- **Rollback:** Rollback-Datei ausführen (nur nach Freigabe); danach Vorschau auf Version 17 (Commit `5162b16`) zurücksetzen, sonst enthalten neue Pläne Nominierungen, die die alte Funktion ablehnt.
