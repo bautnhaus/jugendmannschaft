@@ -1,0 +1,50 @@
+# AP-BR02 – Datenabdeckung der Kaderempfehlung in Backup und Restore (08.12.2026)
+
+**Art:** Read-only-Analyse von Code und Doku (`index.html`, `supabase/functions/create-backup-package/index.ts`, Restore-V1-Planer, Handoff RS05.48 ff.). Keine Supabase-Abfrage, keine Änderung.
+**Anlass:** Nutzer: „Da die Ereignisse einen relevanten Einfluss auf die Kaderempfehlung haben, ist es notwendig, dass diese bei einem Backup auch wiederhergestellt werden können.“
+
+## 1. Eingaben der Kaderempfehlung (Code `index.html`)
+
+Berechnung im Browser (`recommendationScore`, `top16Ranking`):
+- Score = 70 % Anwesenheit + 30 % positive Sterne (gewichtet nach besuchten Einheiten) − Gelbkartenabzug; Zeitraum 56 Tage.
+- Gleichwertige Spieler (≤ 2 Punkte): weniger tatsächliche Einsätze (`played`), dann Nominierungshistorie, dann Trainings-Aktualität, dann Zufall.
+- Offene Sperre schließt aus, gültige Ausnahme hebt das für einen Spieltag auf; Vormerkungen werden vorgezogen; Kadergröße begrenzt die Empfehlung.
+
+## 2. Abgleich
+
+| # | Daten (Tabelle) | Wirkung auf die Empfehlung | Im Backup | Restore V1 schreibt zurück |
+|---|---|---|---|---|
+| 1 | Spieler inkl. Eintrittsdatum (`players.created_at`) | wer ab wann zählt | ja (Mannschaft & Stammdaten) | **ja** (seit F-RS07-02 mit Originaldatum) |
+| 2 | Trainings (Datum, Uhrzeit, Status) | Basis der 70 % | ja (Training) | **ja** |
+| 3 | Anwesenheit (`attendance`) | **70 % des Scores** | ja (Training) | **nein** |
+| 4 | Ereignisse: Sterne, gelbe/rote Karten inkl. Storno-Status (`training_behavior_events`) | 30 % + Abzug | ja, nur wenn „Sperren & Disziplin“ gewählt | **nein** |
+| 5 | Saisons | Ereignisse zählen nur in der aktiven Saison | ja | **ja** |
+| 6 | Spieltage | Zeitraum für Fairness | ja | **ja** |
+| 7 | Nominierung und Einsatz (`matchday_players`: Auswahl, `played`) | Fairness bei Gleichstand | ja (Spieltage) | **nein** |
+| 8 | Sperren, Ausnahmen, vorzeitige Rücksetzungen | Ausschluss / Freigabe | ja (Sperren & Disziplin) | **nein** |
+| 9 | Nominierungs-Vormerkungen | Vorrang | ja (Sperren & Disziplin) | **nein** |
+| 10 | Kadergröße (`teams.recommended_squad_size`) | Anzahl empfohlener Spieler | ja | **nein** (`teams` außerhalb V1) |
+| 11 | Spielarten-Einstellungen der Mannschaft | indirekt: Zuordnung von Sperren | ja (Sperren & Disziplin) | **nein** |
+| 12 | Vereinsvorgabe Spielarten (`club_suspension_settings`) | indirekt: Fallback für Sperrzuordnung | **nein** (vereinsweit, bewusst, RS05.54) | nein |
+| 13 | Gespeicherte Empfehlungen (`matchday_recommendation_runs/players`) | nur gespeicherte Reihenfolge, neu berechenbar | ja | nein |
+
+**Ergebnis:**
+- **Backup:** vollständig für die Kaderempfehlung, sofern die Kategorien „Training“, „Spieltage & Kader“ und **„Sperren & Disziplin“** gewählt werden. Einzige Lücke: die vereinsweite Spielarten-Vorgabe (indirekt, nur Sperrzuordnung).
+- **Restore V1:** stellt nur das Gerüst wieder her (Spieler, Trainings, Spieltage, Saisons, Serien, Positionen). Die Daten, aus denen der Score tatsächlich berechnet wird (Nr. 3, 4, 7, 8, 9, 10), werden **nicht** zurückgeschrieben.
+
+## 3. Risiken und Befunde
+
+- **R1 – Wiederhergestelltes Training ohne Anwesenheit verfälscht die Empfehlung.** Wird ein vergangenes, durchgeführtes Training gelöscht und per V1 zurückgeholt, zählt es wieder als relevante Einheit, aber ohne Anwesenheiten (die V1 nicht zurückschreibt). Für alle Spieler sinkt dann die Anwesenheitsquote. Ob Anwesenheiten beim Löschen eines Trainings mitgelöscht werden (Fremdschlüssel mit Kaskade), ist noch per Schema-Lesung zu bestätigen; `deleteTraining` in der App löscht ausdrücklich nur `training_players` und das Training.
+- **R2 – Ursache F-RS08-02 eingegrenzt.** `training_behavior_events.training_id` ist laut Paket-01-DDL absichtlich **ohne** Fremdschlüssel (Historien-/Snapshot-Referenz, RS05.48). Ereignisse bleiben beim Löschen eines Trainings daher bewusst erhalten und zählen über `training_date_snapshot` weiter für die Empfehlung. Die Restore-Vorschau behandelt `training_id` jedoch als harte Referenz (`PREVIEW_PARENT_REFS`) und bricht mit `TARGET_FOREIGN_KEY_SCOPE_INVALID` ab. Widerspruch zwischen Datenmodell und Vorschau-Vertrag; Korrektur gehört in die Vorschau (Edge Function), nicht in die Daten.
+- **R3 – Gelöschter Spieler verliert seine Ereignisse.** `training_behavior_events.player_id` hat `ON DELETE SET NULL`. Wird ein Spieler gelöscht und per V1 zurückgeholt, bleiben seine Sterne/Karten ohne Spielerbezug (nur Namens-Snapshot) und zählen nicht mehr für ihn.
+- Ereignisse dürfen nicht über die Vergabe-RPC und nicht als Einzeltabelle importiert werden (Sperren würden neu ausgelöst bzw. inkonsistent, RS05.48–RS05.52). Sie brauchen einen eigenen, serverseitigen Importvertrag für den gesamten Disziplin-Verbund.
+
+## 4. Vorschlag „Restore V2 – Kaderempfehlung“ (jeweils nur mit Freigabe)
+
+1. **Vorschau korrigieren (F-RS08-02):** `training_id` der Ereignisse als Historienreferenz behandeln (fehlendes Training erlaubt). Edge-Function-Änderung, kein SQL.
+2. **Anwesenheit (`attendance`) wiederherstellen:** größter Hebel (70 %), einfache Zuordnungstabelle; nur ergänzen, nie löschen. Behebt R1. SQL-Erweiterung der Apply-RPC.
+3. **Kadergröße** (`teams.recommended_squad_size`) als einzelnes, erlaubtes Feld.
+4. **Nominierung/Einsatz (`matchday_players`):** INSERT-Trigger (Sperren/Vormerkungen) vorher live prüfen; eigener Importpfad.
+5. **Disziplin-Verbund** (Ereignisse, Sperren, Ausnahmen, Rücksetzungen, Vormerkungen, Audit) als zusammenhängender Import ohne Neuberechnung; inklusive Wiederverknüpfung von Ereignissen mit wiederhergestellten Spielern (R3). Größter und riskantester Schritt.
+
+Vor 2.–5.: Schema in DEV live lesen (nur Struktur: Fremdschlüssel, Kaskaden, Trigger), keine Inhalte.

@@ -1836,3 +1836,8 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 ### RS08 – Testkonten für die App-Abnahme (08.12.2026)
 - Passwörter der 4 Testkonten in DEV neu gesetzt (Freigabe „Passwörter setzen“), Login und Rollen verifiziert. Details: `DB_MIGRATION_LOG.md`, Nachtrag DB-DATA-2026-APBR02-RS07 vom 08.12.2026.
 - Sitzung dafür auf die Cloud-Umgebung „jugendmannschaft“ umgestellt (Netzwerk nur DEV).
+
+### Befund F-RS08-02 – Training mit Ereignissen gelöscht: Vorschau blockiert (08.12.2026)
+- Beobachtung (laut Rückmeldung des Nutzers): Nach dem Löschen eines Trainings meldet die Vorschau `TARGET_FOREIGN_KEY_SCOPE_INVALID`. Read-only-Prüfung in DEV: in genau einer Mannschaft (nicht Testmannschaft A) zeigt 1 Verhaltensereignis auf ein nicht mehr vorhandenes Training.
+- Ursache (Code/Doku): `training_behavior_events.training_id` ist absichtlich ohne Fremdschlüssel (Historienreferenz), die Vorschau prüft sie aber als harte Referenz. Details und Folgen für die Kaderempfehlung: `docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`.
+- Status: offen; Korrektur in der Vorschau-Edge-Function nur mit Freigabe.
