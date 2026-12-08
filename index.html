@@ -4133,7 +4133,7 @@ async function exportJSON(){
       if(sessionError||!sessionData?.session?.access_token)throw new Error('Deine Anmeldung ist nicht mehr gültig. Bitte erneut anmelden.');
       const scopeType=$('apbr02Scope').value;
       let scopeId=scopeType==='team'?team:currentClubId,requestScopeType=scopeType,selectedTeamIds=[];
-      if(canManageClub&&!isSuperAdmin&&scopeType==='teams'){requestScopeType='club';selectedTeamIds=[...content.querySelectorAll('.apbr02SelectedTeam:checked')].map(x=>x.value);if(!selectedTeamIds.length){progress.textContent='Bitte mindestens eine Mannschaft auswählen.';create.disabled=false;return;}}
+      if(canManageClub&&scopeType==='teams'){requestScopeType='club';selectedTeamIds=[...content.querySelectorAll('.apbr02SelectedTeam:checked')].map(x=>x.value);if(!selectedTeamIds.length){progress.textContent='Bitte mindestens eine Mannschaft auswählen.';create.disabled=false;return;}}
       if(isSuperAdmin&&clubOnlyMode){if(scopeType==='platform')scopeId='platform';else if(scopeType==='club')scopeId=clubSelect?.value||'';else if(scopeType==='team')scopeId=teamSelect?.value||'';}
       if(!scopeId){progress.textContent=scopeType==='team'?'Bitte eine Mannschaft auswählen.':'Bitte den ausgewählten Verein oder die Mannschaft festlegen.';create.disabled=false;return;}
       const response=await fetch(SUPABASE_URL+'/functions/v1/create-backup-package',{
