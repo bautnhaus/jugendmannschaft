@@ -8,6 +8,12 @@ export const RESTORE_APPLY_TABLES = Object.freeze([
   "positions", "players", "seasons", "training_series", "trainings", "matchdays",
 ]);
 
+// Restore V2 Schritt 2: Zuordnungstabellen der Trainings, nur insert/keep.
+export const RESTORE_APPLY_LINK_TABLES = Object.freeze({
+  attendance: { value: "present", insert: ["training_id", "player_id", "present"] },
+  training_responses: { value: "status", insert: ["training_id", "player_id", "status", "created_at"] },
+});
+
 const INSERT_FIELDS = Object.freeze({
   positions: ["id", "name", "sort_order", "color", "created_at"],
   players: ["id", "name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes", "active", "created_at", "updated_at"],
@@ -58,6 +64,41 @@ export function validateRestoreApplyPlan(options: any = {}): any {
     if (!row || typeof row !== "object" || Array.isArray(row)) return fail("PLAN_ROW_INVALID");
     const table = typeof row.table === "string" ? row.table : "";
     const { identity, operation, status, reason } = row;
+
+    const link = (RESTORE_APPLY_LINK_TABLES as Record<string, { value: string; insert: string[] }>)[table];
+    if (link && identity !== null) {
+      if (!identity || typeof identity !== "object" || !exactKeys(identity, ["training_id", "player_id"]) ||
+          !UUID.test(String(identity.training_id || "")) || !UUID.test(String(identity.player_id || ""))) {
+        return fail("ROW_IDENTITY_INVALID");
+      }
+      const key = table + ":" + identity.training_id + ":" + identity.player_id;
+      if (seen.has(key)) return fail("DUPLICATE_ROW_OPERATION");
+      seen.add(key);
+      if (operation === "keep" && status === "ready") {
+        const expected = row.expectedCurrent;
+        if (own(row, "insertData") || !exactKeys(expected, ["training_id", "player_id", link.value]) ||
+            expected.training_id !== identity.training_id || expected.player_id !== identity.player_id ||
+            !own(expected, link.value)) return fail("KEEP_EXPECTED_STATE_INVALID");
+        counts.keep++;
+        operations.push({ table, key, operation: "keep", expectedCurrent: expected, reason });
+        continue;
+      }
+      if (operation === "insert" && status === "manual_review") {
+        const data = row.insertData;
+        if (!exactKeys(data, link.insert) || data.training_id !== identity.training_id ||
+            data.player_id !== identity.player_id) return fail("INSERT_FIELD_NOT_ALLOWED");
+        if (table === "attendance" ? typeof data.present !== "boolean" : !["open", "yes", "no"].includes(data.status)) {
+          return fail("INSERT_VALUE_INVALID");
+        }
+        counts.insert++;
+        counts.review++;
+        requiredConfirmations.add(key);
+        operations.push({ table, key, operation: "insert", data, reason });
+        continue;
+      }
+      if (operation === "blocked" && status === "blocked") return fail("CORE_ROW_BLOCKED");
+      return fail("ROW_OPERATION_NOT_APPLYABLE");
+    }
 
     if (!RESTORE_APPLY_TABLES.includes(table)) {
       if (operation === "blocked" && status === "blocked" &&

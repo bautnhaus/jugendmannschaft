@@ -90,11 +90,19 @@ Deno.test("Apply plan rejects deletes, conflicts, blocked core rows and non-core
   if (conflictResult.ok) assertEquals(conflictResult.writeCount, 0);
 
   const otherTable = plan({
+    rows: [{ table: "matchday_players", identity: { id: player }, operation: "insert", status: "manual_review" }],
+  });
+  assertEquals(validateRestoreApplyPlan({
+    plan: otherTable, targetTeamId: team, confirmedRowKeys: ["matchday_players:" + player],
+  }).code, "TABLE_OUTSIDE_V1_WRITE_SCOPE");
+
+  // Restore V2 Schritt 2: Anwesenheit braucht die Identität (training_id, player_id).
+  const attendanceWithId = plan({
     rows: [{ table: "attendance", identity: { id: player }, operation: "insert", status: "manual_review" }],
   });
   assertEquals(validateRestoreApplyPlan({
-    plan: otherTable, targetTeamId: team, confirmedRowKeys: ["attendance:" + player],
-  }).code, "TABLE_OUTSIDE_V1_WRITE_SCOPE");
+    plan: attendanceWithId, targetTeamId: team, confirmedRowKeys: ["attendance:" + player],
+  }).code, "ROW_IDENTITY_INVALID");
 });
 
 Deno.test("Apply plan accepts only explicit non-core exclusions and never counts them as writes", () => {

@@ -16,6 +16,17 @@ export const ROW_PLAN_STATUS = Object.freeze({
 const CORE_TABLES = new Set([
   "positions", "players", "seasons", "training_series", "trainings", "matchdays"
 ]);
+// Restore V2 Schritt 2 (Kaderempfehlung): Zuordnungstabellen der Trainings.
+// Nur ergänzen, nie überschreiben, nie löschen. Ein abweichender aktueller Wert
+// bleibt erhalten (kein Zeitstempel vorhanden, daher keine sichere „neuer“-Regel).
+// Schlüssel ist (training_id, player_id); Training und Spieler müssen nach dem
+// Kern-Restore zur Zielmannschaft gehören (Prüfung zusätzlich in der Apply-RPC).
+export const LINK_TABLES = Object.freeze({
+  attendance: Object.freeze({ valueField: "present", insertFields: ["training_id", "player_id", "present"] }),
+  training_responses: Object.freeze({ valueField: "status", insertFields: ["training_id", "player_id", "status", "created_at"] }),
+});
+const RESPONSE_STATUSES = new Set(["open", "yes", "no"]);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TRAINING_STATUSES = new Set(["planned", "done", "cancelled"]);
 const MATCHDAY_STATUSES = new Set(["planned", "done", "cancelled"]);
 
@@ -72,6 +83,71 @@ function result(table, row, operation, status, reason, extra = {}) {
   return { table, identity: rowIdentity(table, row), operation, status, reason, ...extra };
 }
 
+function linkValueValid(table, value) {
+  if (table === "attendance") return typeof value === "boolean";
+  return typeof value === "string" && RESPONSE_STATUSES.has(value);
+}
+
+/** Plant Anwesenheit bzw. Zu-/Absagen eines Trainings (nur ergänzen). */
+function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, targetData, targetTeamId, now) {
+  const spec = LINK_TABLES[table];
+  const rows = [];
+  const linkResult = (identity, operation, status, reason, extra = {}) =>
+    ({ table, identity, operation, status, reason, ...extra });
+  // Eltern, die nach dem Restore sicher zur Mannschaft gehören: aktuell vorhanden
+  // oder in diesem Plan als Einfügung / unverändert vorgesehen.
+  const available = parent => {
+    const ids = new Set((targetData[parent] || []).filter(r => r?.team_id === targetTeamId).map(r => String(r.id)));
+    for (const r of coreRows) {
+      if (r.table === parent && (r.operation === OPERATION.INSERT || r.operation === OPERATION.KEEP || r.operation === OPERATION.UPDATE_NEWER)) {
+        ids.add(String(r.identity?.id));
+      }
+    }
+    return ids;
+  };
+  const trainingIds = available("trainings");
+  const playerIds = available("players");
+  const currentByKey = new Map();
+  for (const row of currentRows) currentByKey.set(String(row?.training_id) + ":" + String(row?.player_id), row);
+  const seen = new Set();
+  for (const backupRow of incomingRows) {
+    const identity = { training_id: backupRow?.training_id ?? null, player_id: backupRow?.player_id ?? null };
+    const key = String(identity.training_id) + ":" + String(identity.player_id);
+    if (!UUID.test(String(identity.training_id || "")) || !UUID.test(String(identity.player_id || "")) || seen.has(key)) {
+      rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "BACKUP_IDENTITY_INVALID"));
+      continue;
+    }
+    seen.add(key);
+    if (!trainingIds.has(String(identity.training_id)) || !playerIds.has(String(identity.player_id))) {
+      rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "LINK_PARENT_NOT_AVAILABLE"));
+      continue;
+    }
+    const value = backupRow[spec.valueField];
+    if (!linkValueValid(table, value)) {
+      rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "LINK_VALUE_INVALID"));
+      continue;
+    }
+    const current = currentByKey.get(key);
+    if (current) {
+      const expectedCurrent = { training_id: identity.training_id, player_id: identity.player_id, [spec.valueField]: current[spec.valueField] };
+      rows.push(linkResult(identity, OPERATION.KEEP, ROW_PLAN_STATUS.READY,
+        current[spec.valueField] === value ? "LINK_IDENTICAL" : "LINK_CURRENT_VALUE_KEPT", { expectedCurrent }));
+      continue;
+    }
+    const insertData = { training_id: identity.training_id, player_id: identity.player_id, [spec.valueField]: value };
+    if (table === "training_responses" && own(backupRow, "created_at") && backupRow.created_at != null) {
+      const ms = typeof backupRow.created_at === "string" ? Date.parse(backupRow.created_at) : NaN;
+      if (!Number.isFinite(ms) || ms > now) {
+        rows.push(linkResult(identity, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, "BACKUP_TIMESTAMP_INVALID"));
+        continue;
+      }
+      insertData.created_at = backupRow.created_at;
+    }
+    rows.push(linkResult(identity, OPERATION.INSERT, ROW_PLAN_STATUS.REVIEW, "MISSING_ALLOWED_ROW", { insertData }));
+  }
+  return rows;
+}
+
 /**
  * Builds a row-level proposal for the six reviewed core tables only.
  * seasonDecisions must come from the server-side season guard; without it,
@@ -96,11 +172,17 @@ export function buildRestoreRowPlan({
   }
 
   const rows = [];
+  const deferredLinks = [];
   for (const table of tableNames) {
     const incomingRows = backupData[table] || [];
     const currentRows = targetData[table] || [];
     if (!Array.isArray(incomingRows) || !Array.isArray(currentRows)) {
       rows.push({ table, operation: OPERATION.BLOCKED, status: ROW_PLAN_STATUS.BLOCKED, reason: "TABLE_ROWS_INVALID" });
+      continue;
+    }
+    if (Object.hasOwn(LINK_TABLES, table)) {
+      // Erst nach allen Kern-Tabellen planen, damit wiederhergestellte Trainings/Spieler zählen.
+      deferredLinks.push({ table, incomingRows, currentRows });
       continue;
     }
     if (!CORE_TABLES.has(table)) {
@@ -217,6 +299,11 @@ export function buildRestoreRowPlan({
         rows.push(result(table, backupRow, OPERATION.BLOCKED, ROW_PLAN_STATUS.BLOCKED, decision.reason));
       }
     }
+  }
+
+  const coreRows = rows.slice();
+  for (const link of deferredLinks) {
+    rows.push(...planLinkTable(link.table, link.incomingRows, link.currentRows, coreRows, backupData, targetData, targetTeamId, now));
   }
 
   const counts = {

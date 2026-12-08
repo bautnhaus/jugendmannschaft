@@ -1,6 +1,6 @@
 // AP-BR02 RS06 static SQL contract checks.
 // These inspect source only. They do not execute SQL or replace DEV integration tests.
-import { assertMatch, assertNotMatch } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertMatch, assertNotMatch } from "jsr:@std/assert@1";
 
 const sql = await Deno.readTextFile(
   new URL("../../migrations/20261206190000_ap_br02_restore_apply_v1.sql", import.meta.url),
@@ -130,4 +130,44 @@ Deno.test("RS07: rollback restores the previous allowlists without timestamps", 
   assertMatch(rs07Rollback, /CREATE OR REPLACE FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\(/);
   assertNotMatch(rs07Rollback, /RESTORE_APPLY_INSERT_TIMESTAMP_INVALID/);
   assertMatch(rs07Rollback, /WHEN 'positions' THEN v_allowed := ARRAY\['id','team_id','name','sort_order','color'\];/);
+});
+
+// Restore V2 Schritt 2 – Anwesenheit und Zu-/Absagen (20261208180000).
+const v2s2 = await Deno.readTextFile(
+  new URL("../../migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql", import.meta.url),
+);
+const v2s2Rollback = await Deno.readTextFile(
+  new URL("../../rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql", import.meta.url),
+);
+
+Deno.test("V2-S2: migration is transactional, replaces only the private apply function, no DELETE/UPDATE on link tables", () => {
+  assertMatch(v2s2, /\nBEGIN;/);
+  assertMatch(v2s2, /COMMIT;\s*$/);
+  assertEquals((v2s2.match(/CREATE OR REPLACE FUNCTION/g) || []).length, 1);
+  assertMatch(v2s2, /CREATE OR REPLACE FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\(/);
+  assertNotMatch(v2s2, /\bDELETE\s+FROM\s+public\./i);
+  assertNotMatch(v2s2, /UPDATE\s+public\.(attendance|training_responses)/i);
+  assertNotMatch(v2s2, /ALTER TABLE|DROP |storage\.objects|GRANT EXECUTE[\s\S]*?TO (anon|authenticated)/i);
+  assertMatch(v2s2, /REVOKE ALL ON FUNCTION ap_br02_private\.apply_restore_preview_receipt_v1\([\s\S]*?FROM PUBLIC, anon, authenticated, service_role;/);
+  assertMatch(v2s2, /SECURITY DEFINER/);
+  assertMatch(v2s2, /RESTORE_APPLY_SERVICE_ROLE_REQUIRED/);
+});
+
+Deno.test("V2-S2: link rows run after the six core tables with team scope and fixed column lists", () => {
+  const core = v2s2.indexOf("FOREACH v_table IN ARRAY ARRAY['positions','players','seasons','training_series','trainings','matchdays']");
+  const links = v2s2.indexOf("FOREACH v_table IN ARRAY ARRAY['attendance','training_responses']");
+  assert(core > 0 && links > core);
+  assertMatch(v2s2, /RESTORE_APPLY_LINK_SCOPE_INVALID/);
+  assertMatch(v2s2, /t\.id = v_training_id AND t\.team_id = p_team_id/);
+  assertMatch(v2s2, /p\.id = v_player_id AND p\.team_id = p_team_id/);
+  assertMatch(v2s2, /INSERT INTO public\.attendance \(training_id, player_id, present\)/);
+  assertMatch(v2s2, /INSERT INTO public\.training_responses \(training_id, player_id, status, created_at\)/);
+  assertMatch(v2s2, /v_key := v_table \|\| ':' \|\| v_training_id::text \|\| ':' \|\| v_player_id::text;/);
+  assertMatch(v2s2, /IF v_current IS NOT NULL THEN\s*RAISE EXCEPTION 'RESTORE_APPLY_TARGET_CHANGED'/);
+});
+
+Deno.test("V2-S2: rollback restores exactly the RS07 function body", () => {
+  const body = (sql: string) => sql.slice(sql.indexOf("CREATE OR REPLACE FUNCTION"));
+  assertEquals(body(v2s2Rollback), body(rs07));
+  assertNotMatch(v2s2Rollback, /RESTORE_APPLY_LINK_SCOPE_INVALID/);
 });

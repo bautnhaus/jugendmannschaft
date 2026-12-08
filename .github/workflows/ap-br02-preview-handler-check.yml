@@ -10,6 +10,8 @@ on:
       - "supabase/rollback/20261206190000_ap_br02_restore_apply_v1_rollback.sql"
       - "supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql"
       - "supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql"
+      - "supabase/migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql"
+      - "supabase/rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql"
       - "supabase/migrations/20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql"
       - "supabase/migrations/20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql"
       - "supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql"
@@ -70,8 +72,10 @@ jobs:
       - name: Type-check Restore Apply Edge Function (no deployment or request execution)
         run: deno check supabase/functions/ap-br02-restore-apply/index.ts
       - name: Test Restore Apply SQL contract (static source only)
-        run: deno test --allow-read=supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql,supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql,supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts
+        run: deno test --allow-read=supabase/migrations/20261206190000_ap_br02_restore_apply_v1.sql,supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql,supabase/rollback/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps_rollback.sql,supabase/migrations/20261208180000_ap_br02_restore_apply_v1_training_links.sql,supabase/rollback/20261208180000_ap_br02_restore_apply_v1_training_links_rollback.sql supabase/functions/ap-br02-restore-apply/restore-apply-sql-contract_test.ts
       - name: Test Restore view model of the app (pure logic, no network or Supabase)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-review-model_test.ts
       - name: Test historical preview references (F-RS08-02)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-preview-historical-refs_test.ts
+      - name: Test training links restore (Restore V2 step 2)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-training-links_test.ts

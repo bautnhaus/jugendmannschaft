@@ -4,7 +4,7 @@
 // Bestätigungsliste (alles oder nichts) und ordnet Apply-Fehler verständlichen
 // Fällen zu. Getestet mit tests/deno/restore-review-model_test.js.
 
-export const CORE_TABLE_ORDER = Object.freeze(["players", "trainings", "matchdays", "training_series", "positions", "seasons"]);
+export const CORE_TABLE_ORDER = Object.freeze(["players", "trainings", "attendance", "training_responses", "matchdays", "training_series", "positions", "seasons"]);
 
 export const TABLE_LABELS = Object.freeze({
   players: "Spieler",
@@ -13,8 +13,29 @@ export const TABLE_LABELS = Object.freeze({
   training_series: "Trainingsserien",
   positions: "Positionen",
   seasons: "Saisons",
+  attendance: "Anwesenheit",
+  training_responses: "Zu- und Absagen",
   teams: "Mannschaftsdaten",
   player_positions: "Positionen der Spieler",
+  training_players: "Trainingsteams",
+  training_trainers: "Trainer beim Training",
+  matchday_players: "Nominierungen und Einsätze",
+  matchday_attendance: "Anwesenheit am Spieltag",
+  matchday_trainers: "Trainer am Spieltag",
+  matchday_recommendation_runs: "Gespeicherte Kaderempfehlungen",
+  matchday_recommendation_players: "Gespeicherte Kaderempfehlungen",
+  training_behavior_events: "Sterne und Karten",
+  training_suspensions: "Sperren",
+  training_suspension_exceptions: "Ausnahmen von Sperren",
+  matchday_early_suspension_resets: "Vorzeitige Sperr-Aufhebungen",
+  matchday_nomination_reminders: "Nominierungs-Vormerkungen",
+  team_suspension_game_type_settings: "Spielarten für Sperren",
+  team_suspension_game_types: "Spielarten für Sperren",
+  team_season_closure_audit: "Saisonabschlüsse",
+  training_behavior_event_audit: "Änderungsprotokolle",
+  training_suspension_audit: "Änderungsprotokolle",
+  matchday_early_suspension_reset_audit: "Änderungsprotokolle",
+  matchday_nomination_reminder_audit: "Änderungsprotokolle",
 });
 
 export const TABLE_ICONS = Object.freeze({
@@ -24,15 +45,15 @@ export const TABLE_ICONS = Object.freeze({
   training_series: "event_repeat",
   positions: "sports_soccer",
   seasons: "calendar_month",
+  attendance: "how_to_reg",
+  training_responses: "thumbs_up_down",
 });
 
 // Bereiche, die Restore V1 grundsätzlich nicht verändert (Klartext für die Ansicht).
 export const ALWAYS_EXCLUDED_LABELS = Object.freeze([
-  "Anwesenheiten",
-  "Nominierungen",
-  "Verwarnungen und Sperren",
   "Bilder und Dateien",
 ]);
+const RESPONSE_LABELS = Object.freeze({ yes: "Zusage", no: "Absage", open: "offen" });
 
 const FIELD_LABELS = Object.freeze({
   name: "Name",
@@ -83,6 +104,9 @@ export const REASON_LABELS = Object.freeze({
   BACKUP_TIMESTAMP_INVALID: "Zeitstempel im Backup ist ungültig oder liegt in der Zukunft",
   KEEP_TARGET_MISSING: "aktueller Eintrag nicht gefunden",
   UPDATE_FIELD_PROJECTION_EMPTY: "keine übernehmbaren Felder",
+  LINK_PARENT_NOT_AVAILABLE: "Training oder Spieler ist nach der Wiederherstellung nicht vorhanden",
+  LINK_VALUE_INVALID: "Wert im Backup ist ungültig",
+  LINK_CURRENT_VALUE_KEPT: "aktueller Eintrag weicht ab und bleibt unverändert",
 });
 
 const own = (obj, key) => obj != null && Object.prototype.hasOwnProperty.call(obj, key);
@@ -117,10 +141,23 @@ function personName(row) {
   return String(row?.name || [row?.first_name, row?.last_name].filter(Boolean).join(" ") || "").trim();
 }
 
-/** Klartext-Titel und Untertitel für einen Eintrag (ohne IDs). */
-export function describeEntry(table, row) {
+/** Klartext-Titel und Untertitel für einen Eintrag (ohne IDs).
+ * lookup(table, id) liefert für Anwesenheit/Zu-/Absagen Spieler und Training. */
+export function describeEntry(table, row, lookup = () => null) {
   const r = row || {};
   switch (table) {
+    case "attendance":
+    case "training_responses": {
+      const player = lookup("players", r.training_id ? r.player_id : null);
+      const training = lookup("trainings", r.training_id);
+      const value = table === "attendance"
+        ? (r.present === true ? "anwesend" : r.present === false ? "nicht anwesend" : "")
+        : (RESPONSE_LABELS[r.status] || "");
+      return {
+        title: personName(player) || "Spieler",
+        subtitle: [training ? deDate(training.training_date) : "", value].filter(Boolean).join(" · "),
+      };
+    }
     case "players":
       return { title: personName(r) || "Spieler ohne Namen", subtitle: r.birth_year ? `Jahrgang ${r.birth_year}` : "" };
     case "trainings":
@@ -144,16 +181,22 @@ export function describeEntry(table, row) {
   }
 }
 
-/** Zeilenschlüssel im Format, das die Apply-RPC erwartet: tabelle:uuid */
+/** Zeilenschlüssel im Format, das die Apply-RPC erwartet:
+ * tabelle:uuid bzw. für Anwesenheit/Zu-/Absagen tabelle:training_id:player_id */
 export function rowKey(row) {
-  return `${row.table}:${row?.identity?.id}`;
+  const identity = row?.identity || {};
+  if (identity.id) return `${row.table}:${identity.id}`;
+  if (identity.training_id && identity.player_id) return `${row.table}:${identity.training_id}:${identity.player_id}`;
+  return `${row?.table}:?`;
 }
+
+const hasIdentity = row => !!(row?.identity?.id || (row?.identity?.training_id && row?.identity?.player_id));
 
 /** Alle insert/update-Vorschläge – alles oder nichts. */
 export function confirmedRowKeys(plan) {
   const rows = Array.isArray(plan?.rows) ? plan.rows : [];
   return rows
-    .filter(row => (row.operation === "insert" || row.operation === "update_newer") && row?.identity?.id)
+    .filter(row => (row.operation === "insert" || row.operation === "update_newer") && hasIdentity(row))
     .map(rowKey);
 }
 
@@ -174,8 +217,12 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now() })
   const backupRowsById = new Map();
   for (const table of Object.keys(data)) {
     if (!Array.isArray(data[table])) continue;
-    for (const row of data[table]) if (row && row.id) backupRowsById.set(`${table}:${row.id}`, row);
+    for (const row of data[table]) {
+      if (row && row.id) backupRowsById.set(`${table}:${row.id}`, row);
+      else if (row && row.training_id && row.player_id) backupRowsById.set(`${table}:${row.training_id}:${row.player_id}`, row);
+    }
   }
+  const lookup = (table, id) => (id ? backupRowsById.get(`${table}:${id}`) || null : null);
   const conflictDetailsById = new Map();
   for (const t of Array.isArray(preview?.tables) ? preview.tables : []) {
     for (const c of Array.isArray(t?.conflictDetails) ? t.conflictDetails : []) {
@@ -199,7 +246,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now() })
   const coreBlocked = [];
 
   for (const row of rows) {
-    const key = row?.identity?.id ? rowKey(row) : `${row?.table}:?`;
+    const key = rowKey(row);
     const backupRow = backupRowsById.get(key) || row?.insertData || null;
     if (row?.status === "blocked" && row?.reason === "TABLE_NOT_IN_CORE_V1_WRITE_SCOPE") {
       excludedTables.add(row.table);
@@ -212,7 +259,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now() })
     }
     const entry = {
       key,
-      ...describeEntry(row.table, backupRow),
+      ...describeEntry(row.table, backupRow, lookup),
       reason: row.reason || "",
       reasonText: REASON_LABELS[row.reason] || "",
     };
@@ -278,11 +325,12 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now() })
   else if (Number.isFinite(expiresAtMs) && expiresAtMs <= now) state = "expired";
   else state = "ready";
 
-  const excludedLabels = [...excludedTables].map(table => TABLE_LABELS[table] || table);
+  // Nur Klartext; unbekannte Tabellen erscheinen nicht mit technischem Namen.
+  const excludedLabels = [...new Set([...excludedTables].map(table => TABLE_LABELS[table] || "Weitere Daten"))];
 
   const technical = rows
     .filter(row => row?.operation !== "keep")
-    .map(row => [row.table, shortId(row?.identity?.id), row.operation, row.reason, ...(row.updateFields?.length ? [row.updateFields.join(", ")] : [])]
+    .map(row => [row.table, shortId(row?.identity?.id || row?.identity?.training_id), row.operation, row.reason, ...(row.updateFields?.length ? [row.updateFields.join(", ")] : [])]
       .filter(Boolean).join(" · "));
   if (receipt) technical.push(`Beleg ${shortId(receipt.preview_id)}${receipt.expires_at ? ` · gültig bis ${receipt.expires_at}` : ""}`);
   else if (preview?.receipt_error) technical.push(`Kein Beleg · ${preview.receipt_error}`);
