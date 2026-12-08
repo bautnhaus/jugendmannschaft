@@ -1831,4 +1831,8 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - Entwurf/Skizze zeigen einen Restore, bei dem ein Konflikt-Eintrag übersprungen wird („aktueller Stand bleibt“).
 - Der Server erlaubt das in V1 nicht: Bei mindestens einem Konflikt stellt die Vorschau keinen Beleg aus (`canIssuePreviewReceipt`: `counts.conflict === 0`, `tableConflicts === 0`), und die Apply-RPC lehnt Pläne mit Konflikten ab.
 - Umsetzung in der App: Bei Konflikten zeigt die Übersicht die betroffenen Einträge mit „aktuell / im Backup“ und erklärt, dass mit diesem Backup derzeit nicht wiederhergestellt werden kann; es gibt keinen Bestätigungsknopf. Kein Sicherheitsrisiko (strenger, nicht lockerer).
-- Entscheidung offen: so lassen, oder später „Konflikte überspringen“ serverseitig erlauben (Änderung an Preview, Beleg-RPC und Apply-RPC → SQL-Migration, nur mit Freigabe).
+- **Entscheidung des Nutzers (08.12.2026): Variante A – so lassen.** Konflikte sperren den Restore; kein serverseitiges „Konflikte überspringen“. Die Abbildung im High-Fidelity-Entwurf (Konflikt wird übersprungen) gilt damit nicht.
+
+### RS08 – Testkonten für die App-Abnahme (08.12.2026)
+- Passwörter der 4 Testkonten in DEV neu gesetzt (Freigabe „Passwörter setzen“), Login und Rollen verifiziert. Details: `DB_MIGRATION_LOG.md`, Nachtrag DB-DATA-2026-APBR02-RS07 vom 08.12.2026.
+- Sitzung dafür auf die Cloud-Umgebung „jugendmannschaft“ umgestellt (Netzwerk nur DEV).

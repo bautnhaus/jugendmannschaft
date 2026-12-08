@@ -2008,6 +2008,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 
 **Nachtrag DB-DATA-2026-APBR02-RS07 (07.12.2026, Schritt 5 – echter Restore-Test):** Ausschließlich Testmannschaft A (`a9b20000-0000-4000-8000-0000000000a1`). Admin A löschte per REST `players` `…00e3` und `trainings` `…0102`; ein gezielt unvollständiger Apply wurde vollständig zurückgerollt; der anschließende Apply V1 stellte beide Zeilen wieder her (insert 2, delete 0). Folge-Einträge: 1 `restore_attempts`-Zeile, 1 verbrauchter Beleg, weitere ausgestellte Belege für Mannschaft A. Keine anderen Mannschaften berührt, kein Storage, kein PROD. Details: Handoff RS07, Befund F-RS07-02.
 
+**Nachtrag DB-DATA-2026-APBR02-RS07 (08.12.2026, Passwörter der Testkonten neu gesetzt):**
+- **Freigabe:** Nutzer am 08.12.2026 („Passwörter setzen“), für die App-Abnahme der Restore-Ansicht (RS08).
+- **Anlass:** Die Klartext-Passwörter vom 07.12.2026 existierten nur in der damaligen Arbeitssitzung.
+- **Ausführung (DEV `pzazqvvoruqnqhcorbwx`, Supabase-MCP `execute_sql`, ein einzelnes UPDATE):** `auth.users.encrypted_password` und `updated_at` für genau die 4 Testkonten `apbr02-{admin-a,trainer-a,admin-b,club-admin}@example.com`; Bedingung ID **und** E-Mail **und** `raw_user_meta_data.apbr02_test = 'true'`. Ergebnis: 4 Zeilen. Passwörter lokal zufällig erzeugt (26 Zeichen), nur als bcrypt-Hash (`$2a$10$…`) übertragen; Klartext ausschließlich in einer zugriffsgeschützten Datei (Rechte 600) der Arbeitssitzung, nicht im Repo, nicht im Chat.
+- **Preflight (nur lesen):** 4 Konten vorhanden, E-Mail bestätigt, Test-Markierung gesetzt.
+- **Verifikation:** Passwort-Login aller 4 Konten HTTP 200 mit korrekter Benutzer-ID; Rollenprüfung per RPC unverändert (`is_team_admin` A nur Admin A, B nur Admin B, `can_manage_club_context` nur Vereinsadmin, Trainer A überall false). Nebeneffekt: neue Anmelde-Sitzungen (Refresh-Tokens) der Testkonten.
+- **Nicht berührt:** alle anderen Konten, Fachdaten, Schema, Storage, PROD.
+
 ### DB-MIG-2026-APBR02-RS07 – Restore Apply V1: Original-Zeitstempel beim Wiederherstellen (Entwurf, 08.12.2026)
 
 - **Status: In DEV ausgeführt am 08.12.2026, 05:18:13 (Europe/Berlin).** PROD: nicht ausgeführt, nicht freigegeben. Freigabe des Nutzers: „Freigabe erteilt.“

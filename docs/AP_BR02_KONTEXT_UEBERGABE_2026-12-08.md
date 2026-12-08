@@ -39,7 +39,7 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
 ## 5. Testumgebung in DEV (Details: `DB_MIGRATION_LOG.md`, DB-DATA-2026-APBR02-RS07)
 - Testverein „AP-BR02 Restore-Test“ (`a9b20000-0000-4000-8000-000000000001`), Mannschaft A `…0000000000a1` (mit Testinhalt), Mannschaft B `…0000000000b1`.
 - Konten: `apbr02-admin-a`, `apbr02-trainer-a`, `apbr02-admin-b`, `apbr02-club-admin` (jeweils `@example.com`).
-- **Passwörter:** Sie liegen nur im Scratchpad der alten Sitzung und sind für einen neuen Chat nicht verfügbar. Für neue Tests müssen sie nach Freigabe neu gesetzt werden (z. B. Passwort-Hash per SQL in DEV ändern und in einer geschützten Datei der neuen Sitzung ablegen). Niemals ins Repo oder in den Chat schreiben.
+- **Passwörter:** Am 08.12.2026 neu gesetzt (Nachtrag DB-DATA-2026-APBR02-RS07); sie liegen nur im Scratchpad der Sitzung vom 08.12. und sind für einen neuen Chat nicht verfügbar. Für neue Tests müssen sie nach Freigabe neu gesetzt werden (z. B. Passwort-Hash per SQL in DEV ändern und in einer geschützten Datei der neuen Sitzung ablegen). Niemals ins Repo oder in den Chat schreiben.
 - Testskripte: `tools/ap-br02-dev-tests/` (README beachten; `s5b.js` führt einen echten Restore aus).
 - Seiteneffekte bisher: mehrere ungenutzte Belege, 2 `restore_attempts`-Einträge, 1 `user_club_context`-Zeile für das Test-Vereinsadmin-Konto. Rückbau-Verfahren im DB_MIGRATION_LOG; Ausführung nur nach Freigabe.
 
@@ -58,7 +58,7 @@ Wireframe-Skizze (5 Bildschirme, Fragen als „Entschieden“ markiert): Claude-
 
 ## 8. Nächste Schritte (jeweils mit Freigabe)
 1. ~~F-RS07-02 nach DEV~~ – erledigt am 08.12.2026.
-2. ~~App-Oberfläche nach Skizze~~ – auf `develop` umgesetzt am 08.12.2026 (RS08). Offen: Befund F-RS08-01 (Konflikte werden nicht übersprungen, sondern sperren den Restore – Entscheidung des Nutzers).
+2. ~~App-Oberfläche nach Skizze~~ – auf `develop` umgesetzt am 08.12.2026 (RS08). Befund F-RS08-01 entschieden (Variante A): Konflikte sperren den Restore, kein Überspringen.
 3. **„Mannschaft aus Vereins-/Plattform-Backup wählen“** inklusive automatischem Vereinskontext (löst F-RS07-01).
 4. Abnahme über die App in DEV durch den Nutzer.
 5. Danach separat zu klären:
