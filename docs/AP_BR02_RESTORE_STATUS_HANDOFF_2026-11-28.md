@@ -1860,3 +1860,9 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - Tests: CI lokal 17 Schritte, 157 Tests grün; zusätzlich echter Lauf der Funktion auf lokalem Wegwerf-Postgres (`tools/ap-br02-local-sql/`, 10/10 Szenarien PASS).
 - Ausgeführt nach Freigabe „Freigabe erteilt“: Migration in DEV (Ledger `20261208172255`, Postflight md5 `07fe6aa6…` wie erwartet, DB-MIG-2026-APBR02-V2S2), danach Vorschau Version 17 (SUPA-2026-008, 8/8 Dateien bytegleich, OPTIONS 200, POST ohne Anmeldung 401).
 - Offen: Test in der App durch den Nutzer (zuerst Testmannschaft A).
+
+### Restore V2 Schritt 3 – Kadergröße (08.12.2026, nur Anzeige)
+- Entscheidung des Nutzers: „Nur anzeigen“. Die Wiederherstellung überschreibt `teams.recommended_squad_size` nie.
+- Umsetzung nur in der App: `squadSizeNotice()` in `src/backup/restore-review-model.js` vergleicht den Backup-Wert der gewählten Mannschaft mit dem frisch gelesenen aktuellen Wert (`teams.recommended_squad_size`, über die normale Anmeldung/RLS). Bei Abweichung zeigt die Übersicht einen neutralen Hinweis; die Bestätigungsseite nennt „Die Kadergröße bleibt X“. Kein SQL, keine Edge-Function-Änderung, keine Bestätigungsschlüssel.
+- Tests: 2 neue Tests in `restore-review-model_test.ts`; alle 17 CI-Schritte lokal grün (159 Tests).
+- Offen: Sichtprüfung durch den Nutzer in DEV (Kadergröße unter „Kaderplanung“ ändern, danach Vorschau öffnen).

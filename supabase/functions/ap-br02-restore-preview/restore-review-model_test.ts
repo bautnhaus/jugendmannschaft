@@ -155,3 +155,22 @@ Deno.test("Apply-Ergebnisse werden verständlichen Fällen zugeordnet", () => {
   assertEquals(tech, { kind: "technical", code: "RESTORE_APPLY_ROW_NOT_CONFIRMED" });
   assertEquals(classifyApplyOutcome(500, null).code, "HTTP_500");
 });
+
+// Restore V2 Schritt 3 – Kadergröße wird nur angezeigt, nie überschrieben.
+Deno.test("Kadergröße: abweichender Backup-Wert wird nur angezeigt", () => {
+  const manifest = { snapshot: { data: { teams: [{ id: team, recommended_squad_size: 16 }] } } };
+  const plan = buildRestoreRowPlan({ backupData: manifest.snapshot.data, targetData: {}, tableNames: ["teams"], targetTeamId: team, now });
+  const model = buildRestoreReviewModel({ preview: { restore_plan: plan }, manifest, teamId: team, currentSquadSize: 14, now });
+  assertEquals(model.squadSize, { backup: 16, current: 14, differs: true });
+  assertEquals(model.totals.changes, 0);
+  assertEquals(model.confirmedRowKeys.length, 0);
+});
+
+Deno.test("Kadergröße: gleicher Wert, fremde Mannschaft oder unbekannter Wert", () => {
+  const manifest = { snapshot: { data: { teams: [{ id: team, recommended_squad_size: 16 }] } } };
+  const preview = { restore_plan: { rows: [] } };
+  assertEquals(buildRestoreReviewModel({ preview, manifest, teamId: team, currentSquadSize: 16 }).squadSize?.differs, false);
+  assertEquals(buildRestoreReviewModel({ preview, manifest, teamId: p1, currentSquadSize: 14 }).squadSize, null);
+  assertEquals(buildRestoreReviewModel({ preview, manifest, teamId: team, currentSquadSize: null }).squadSize, null);
+  assertEquals(buildRestoreReviewModel({ preview, manifest: { snapshot: { data: {} } }, teamId: team, currentSquadSize: 14 }).squadSize, null);
+});

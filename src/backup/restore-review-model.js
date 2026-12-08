@@ -206,11 +206,26 @@ function shortId(value) {
 }
 
 /**
+ * Restore V2 Schritt 3 (Entscheidung Nutzer 08.12.2026: „Nur anzeigen“):
+ * Die Kadergröße wird nie überschrieben. Weicht der Backup-Wert vom aktuellen
+ * Wert ab, zeigt die Vorschau beide Werte; der aktuelle bleibt.
+ */
+export function squadSizeNotice(manifest, teamId, currentSquadSize) {
+  const teams = manifest?.snapshot?.data?.teams;
+  if (!Array.isArray(teams)) return null;
+  const backupTeam = teams.find(row => row && String(row.id) === String(teamId));
+  const backup = Number(backupTeam?.recommended_squad_size);
+  const current = Number(currentSquadSize);
+  if (!Number.isInteger(backup) || backup < 1 || !Number.isInteger(current) || current < 1) return null;
+  return { backup, current, differs: backup !== current };
+}
+
+/**
  * Baut das Anzeige-Modell aus der Preview-Antwort und dem geprüften Paket.
- * @param {{preview: any, manifest: any, now?: number}} input
+ * @param {{preview: any, manifest: any, now?: number, teamId?: string | null, currentSquadSize?: number | null}} input
  * @returns {any}
  */
-export function buildRestoreReviewModel({ preview, manifest, now = Date.now() }) {
+export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), teamId = null, currentSquadSize = null }) {
   const plan = preview?.restore_plan || {};
   const rows = Array.isArray(plan.rows) ? plan.rows : [];
   const data = manifest?.snapshot?.data || {};
@@ -349,6 +364,7 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now() })
     receiptError: preview?.receipt_error || null,
     expiresAtMs: Number.isFinite(expiresAtMs) ? expiresAtMs : null,
     backupCreatedAt: manifest?.created_at || null,
+    squadSize: squadSizeNotice(manifest, teamId ?? preview?.scope?.scope_id, currentSquadSize),
     technical,
   };
 }

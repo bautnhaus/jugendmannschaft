@@ -4314,7 +4314,12 @@ async function openRestoreReview(initialPreview,manifest){
   const M=await import('./src/backup/restore-review-model.js');
   const teamId=team,teamLabel=currentWelcomeTeamName||'Diese Mannschaft',showTech=isSuperAdmin===true;
   const content=$('modalContent');
-  let preview=initialPreview,model=M.buildRestoreReviewModel({preview,manifest}),timer=null,consent=false,busy=false;
+  // Kadergröße frisch lesen (nur Anzeige, Restore V2 Schritt 3); bei Fehler ohne Hinweis weiter.
+  let currentSquadSize=null;
+  const readSquadSize=async()=>{try{const {data,error}=await supabase.from('teams').select('recommended_squad_size').eq('id',teamId).single();currentSquadSize=error?null:data?.recommended_squad_size??null;}catch(_ignored){currentSquadSize=null;}};
+  await readSquadSize();
+  const buildModel=()=>M.buildRestoreReviewModel({preview,manifest,teamId,currentSquadSize});
+  let preview=initialPreview,model=buildModel(),timer=null,consent=false,busy=false;
   const ic=(n,style='')=>'<span class="material-symbols-outlined" aria-hidden="true"'+(style?' style="'+style+'"':'')+'>'+n+'</span>';
   const backupLabel=()=>model.backupCreatedAt?new Date(model.backupCreatedAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr':'unbekanntem Datum';
   const plural=(n,one,many)=>n+' '+(n===1?one:many);
@@ -4323,6 +4328,7 @@ async function openRestoreReview(initialPreview,manifest){
   const timerHtml=()=>model.expiresAtMs?'<div class="rrTimer" role="timer">'+ic('timer')+'<span class="rrCountdown"></span></div>':'';
   const identityCard=inner=>'<section class="rrCard"><div class="rrIdentity"><div class="rrAvatar">'+ic('settings_backup_restore')+'</div><div><b>Mannschaft '+esc(teamLabel)+'</b><div class="rrMuted">Backup vom '+esc(backupLabel())+'</div></div></div>'+inner+'</section>';
   const areaSummary=a=>[a.inserts.length?a.inserts.length+' ergänzen':'',a.updates.length?a.updates.length+' aktualisieren':'',a.conflicts.length?'<span style="color:#c2410c;font-weight:600">'+plural(a.conflicts.length,'Konflikt','Konflikte')+'</span>':'',a.blocked.length?'<span style="color:#c2410c;font-weight:600">'+a.blocked.length+' gesperrt</span>':'',a.keepCount?a.keepCount+' aktuell':''].filter(Boolean).join(' · ');
+  const squadBox=()=>model.squadSize&&model.squadSize.differs?'<div class="rrBox rrNeutral">'+ic('groups')+'<div><b>Kadergröße: aktuell '+model.squadSize.current+', im Backup '+model.squadSize.backup+' – bleibt '+model.squadSize.current+'</b><div>Die Wiederherstellung ändert die Kadergröße nicht. Du kannst sie bei Bedarf selbst unter „Kaderplanung“ anpassen.</div></div></div>':'';
   const excludedBox=()=>'<div class="rrBox rrNeutral">'+ic('lock')+'<div><b>Nicht Teil dieser Wiederherstellung</b><div>'+esc(model.excludedLabels.join(', '))+' bleiben genau so, wie sie jetzt sind.</div></div></div>';
   function render(html,after){
     const root=document.createElement('div');root.className='rrView';root.innerHTML=html;
@@ -4359,6 +4365,7 @@ async function openRestoreReview(initialPreview,manifest){
         (t.keep?'<div class="rrMuted">'+plural(t.keep,'Eintrag ist','Einträge sind')+' bereits aktuell und '+(t.keep===1?'bleibt':'bleiben')+', wie '+(t.keep===1?'er ist':'sie sind')+'.</div>':''))+
       state+
       (areas?'<h3 class="rrSection" style="color:var(--text);font-size:17px">Nach Datenbereich</h3><div class="rrList">'+areas+'</div>':'')+
+      squadBox()+
       excludedBox()+
       (model.canApply?timerHtml():'')+
       '<div class="rrActions">'+(model.canApply?'<button type="button" class="primary" data-rr="confirm" data-rr-valid>Weiter zur Bestätigung '+ic('arrow_forward')+'</button>':'')+
@@ -4387,7 +4394,7 @@ async function openRestoreReview(initialPreview,manifest){
       (model.totals.insert?'<div style="display:flex;gap:10px">'+ic('add_circle','color:#15803d')+'<div><b>'+plural(model.totals.insert,'Eintrag','Einträge')+' ergänzt</b><div class="rrMuted">'+esc(ins.join(', '))+'</div></div></div>':'')+
       (model.totals.update?'<div style="display:flex;gap:10px">'+ic('sync','color:#1d4ed8')+'<div><b>'+plural(model.totals.update,'Eintrag','Einträge')+' aktualisiert</b><div class="rrMuted">'+esc(upd.slice(0,4).join(', ')+(upd.length>4?' und '+(upd.length-4)+' weitere':''))+'</div></div></div>':'')+
       '</section>'+
-      '<div class="rrBox rrOk">'+ic('verified_user')+'<div class="rrBullets"><b>Das bleibt sicher unverändert</b><div>'+ic('check')+'<span>Es wird <b>nichts gelöscht</b>.</span></div><div>'+ic('check')+'<span>'+esc(model.excludedLabels.join(', '))+' bleiben, wie sie sind.</span></div></div></div>'+
+      '<div class="rrBox rrOk">'+ic('verified_user')+'<div class="rrBullets"><b>Das bleibt sicher unverändert</b><div>'+ic('check')+'<span>Es wird <b>nichts gelöscht</b>.</span></div><div>'+ic('check')+'<span>'+esc(model.excludedLabels.join(', '))+' bleiben, wie sie sind.</span></div>'+(model.squadSize?'<div>'+ic('check')+'<span>Die Kadergröße bleibt '+model.squadSize.current+'.</span></div>':'')+'</div></div>'+
       '<div class="rrBox rrInfo">'+ic('all_inclusive')+'<span><b>Alles oder nichts:</b> Falls sich während der Wiederherstellung etwas an den Daten ändert oder ein Fehler auftritt, wird gar nichts übernommen.</span></div>'+
       '<label class="rrConsent" id="rrConsentBox"><input type="checkbox" id="rrConsent"><span>Ich habe die Vorschau geprüft und möchte <b>'+(n===1?'diese Änderung':'alle '+n+' Änderungen')+'</b> übernehmen.</span></label>'+
       timerHtml()+
@@ -4435,7 +4442,7 @@ async function openRestoreReview(initialPreview,manifest){
       const {data,error}=await supabase.functions.invoke('ap-br02-restore-preview',{body:{manifest,selected_team_id:teamId}});
       if(error){const body=await responseBody(error);abortedView(M.classifyApplyOutcome(Number(error?.context?.status)||0,body).kind,body?.error_code||'PREVIEW_FAILED');return;}
       if(!data||data.status!=='read_only_ready'||data.complete!==true||data.write_count!==0){abortedView('technical',data?.error_code||'PREVIEW_NOT_READY');return;}
-      preview=data;model=M.buildRestoreReviewModel({preview,manifest});overview();
+      preview=data;await readSquadSize();model=buildModel();overview();
     }catch(e){abortedView('technical',String(e?.message||e));}
   }
   async function apply(btn){
