@@ -1840,4 +1840,12 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 ### Befund F-RS08-02 – Training mit Ereignissen gelöscht: Vorschau blockiert (08.12.2026)
 - Beobachtung (laut Rückmeldung des Nutzers): Nach dem Löschen eines Trainings meldet die Vorschau `TARGET_FOREIGN_KEY_SCOPE_INVALID`. Read-only-Prüfung in DEV: in genau einer Mannschaft (nicht Testmannschaft A) zeigt 1 Verhaltensereignis auf ein nicht mehr vorhandenes Training.
 - Ursache (Code/Doku): `training_behavior_events.training_id` ist absichtlich ohne Fremdschlüssel (Historienreferenz), die Vorschau prüft sie aber als harte Referenz. Details und Folgen für die Kaderempfehlung: `docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`.
-- Status: offen; Korrektur in der Vorschau-Edge-Function nur mit Freigabe.
+- Status: **behoben in DEV (08.12.2026)**, siehe nächster Abschnitt.
+
+### F-RS08-02 behoben – Vorschau Version 16 (08.12.2026)
+- Freigabe des Nutzers: „Ja“ (Schritt 1 des Plans Restore V2).
+- Schema-Lesung (nur Struktur) bestätigte: ohne Fremdschlüssel sind `training_behavior_events.training_id/season_id`, `training_suspensions.season_id/intended_matchday_id/served_matchday_id`, `training_suspension_exceptions.matchday_id`, `matchday_early_suspension_resets.matchday_id/season_id`. Dieselbe Blockade wäre also auch nach dem Löschen eines Spieltags mit Sperrbezug aufgetreten.
+- Änderung (Commit `2981d10`): diese Verweise in `PREVIEW_PARENT_REFS` als `historical:true` markiert. Zielprüfung in `index.ts` und `validateBackupTeamClosure` dulden einen fehlenden Elterneintrag; ein vorhandener muss weiter zur Mannschaft gehören (Test „Vorhandenes Training einer fremden Mannschaft bleibt verboten“). `validatePackageManifest` prüft diese Verweise nicht mehr innerhalb des Pakets (sonst scheitern Backups, die nach dem Löschen erstellt wurden). Alle übrigen Verweise bleiben hart.
+- Tests: neue Datei `restore-preview-historical-refs_test.ts` (7 Tests), CI-Schritt ergänzt; lokal alle 16 Workflow-Schritte grün, 148 Tests.
+- Deployment DEV: `ap-br02-restore-preview` Version 16 (SUPA-2026-007), 8/8 Dateien nach dem Deployment bytegleich zurückgelesen; OPTIONS 200, POST ohne Anmeldung 401. Kein SQL, PROD unberührt.
+- Offen: fachlicher Test durch den Nutzer (Vorschau in der betroffenen Mannschaft erneut öffnen). Hinweis: V1 stellt nur das Training selbst wieder her, nicht Anwesenheit, Zu-/Absagen oder Ereignisse (Schritte 2 und 5).

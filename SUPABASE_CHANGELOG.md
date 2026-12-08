@@ -170,6 +170,28 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Offene Punkte/Nachweisgrenzen:** Noch keine Prüfung über die App-Oberfläche (die Restore-Ansicht ist noch nicht gebaut).
 
 
+### SUPA-2026-007 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 16 (Historienverweise, F-RS08-02)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 08.12.2026, 17:08:56.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Kein SQL, keine Datenänderung.
+- **Anlass/Zweck:** Befund F-RS08-02. Nach dem Löschen eines Trainings brach die Vorschau mit `TARGET_FOREIGN_KEY_SCOPE_INVALID` ab, weil ein Ereignis weiter auf das gelöschte Training zeigt. Diese Verweise sind in der Datenbank absichtlich ohne Fremdschlüssel angelegt (Schema-Lesung DEV 08.12.2026). Betroffen: `training_behavior_events.training_id/season_id`, `training_suspensions.season_id/intended_matchday_id/served_matchday_id`, `training_suspension_exceptions.matchday_id`, `matchday_early_suspension_resets.matchday_id/season_id`. Sie sind jetzt als Historienverweis (`historical:true`) markiert: Ein fehlender Elterneintrag ist erlaubt; ein vorhandener muss weiterhin zur Mannschaft gehören. Die Paketprüfung (`validatePackageManifest`) prüft diese Verweise nicht mehr innerhalb des Pakets, damit auch Backups gültig sind, die nach dem Löschen erstellt wurden. Alle übrigen Verweise bleiben harte Prüfungen.
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 15, ACTIVE, `verify_jwt=true` (SUPA-2026-006); vor dem Deployment per `get_edge_function` zurückgelesen: 8/8 Dateien identisch mit `develop` (Commit `b77e8a2`).
+- **Neuer Zustand:** Version 16, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** Nutzer am 08.12.2026: „Ja“ auf die Frage „Darf ich Schritt 1 so umsetzen und in DEV hochladen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, acht Dateien wie SUPA-2026-006.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `2981d10`. Geändert gegenüber Version 15: `index.ts`, `restore-preview-contract.js`, `restore-planner.js` (gleiche Änderung in `src/backup/`).
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 16, ezbr_sha256 `d7ed8c7ef5cc0842c96a6564b7d33901f262ee1975a2f3c0f90d18cf9a823c59`.
+- **Verifikation:** Lokal alle 16 Deno-Schritte des Workflows grün (148 Tests, davon 7 neu in `restore-preview-historical-refs_test.ts`). Nach dem Deployment per `get_edge_function` zurückgelesen: 8/8 Live-Dateien bytegleich mit dem Commit. Erreichbarkeit: OPTIONS 200, POST ohne Anmeldung 401. Fachlicher Test über die App steht aus (Nutzer).
+- **Rollback/Wiederherstellung:** Bundle-Stand Commit `b77e8a2` (Version 15) erneut deployen; separat freizugeben. Keine Datenbankabhängigkeit, Apply-Funktion unverändert.
+- **Zugehörige DB-Migrationen:** keine.
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** Restore V1 schreibt Ereignisse weiterhin nicht zurück (Schritt 5). Wer später Ereignisse importiert, muss Historienverweise selbst erneut prüfen (z. B. dass eine `training_id` nicht auf ein Training einer fremden Mannschaft zeigt).
+
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

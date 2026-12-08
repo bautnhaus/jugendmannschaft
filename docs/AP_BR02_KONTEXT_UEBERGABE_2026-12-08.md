@@ -20,7 +20,7 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
 | Branch | `develop` | `main` |
 
 - Cloud-Umgebung „jugendmannschaft“: Netzwerkfreigabe nur für `pzazqvvoruqnqhcorbwx.supabase.co` (DEV). PROD ist von dort nicht erreichbar.
-- Lokale Tests: Deno 2 (z. B. `npm i -g deno`). Alle Schritte des Workflows `.github/workflows/ap-br02-preview-handler-check.yml` lokal ausführen; Stand 08.12. (nach RS08): 141 bestanden, 0 fehlgeschlagen.
+- Lokale Tests: Deno 2 (z. B. `npm i -g deno`). Alle Schritte des Workflows `.github/workflows/ap-br02-preview-handler-check.yml` lokal ausführen; Stand 08.12. (nach F-RS08-02-Korrektur): 148 bestanden, 0 fehlgeschlagen.
 
 ## 3. Was Restore V1 ist (Kurzfassung)
 - Wiederherstellung **pro einzelner Mannschaft**, Zusammenführen in dieselbe Mannschaft, es wird **nie gelöscht**.
@@ -31,7 +31,7 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
 
 ## 4. Stand in DEV
 - `ap-br02-restore-apply` **Version 1**, ACTIVE, Quelltext mit `develop` abgeglichen (SUPA-2026-003).
-- `ap-br02-restore-preview` ist inzwischen auf **Version 15** (SUPA-2026-006).
+- `ap-br02-restore-preview` ist inzwischen auf **Version 16** (SUPA-2026-007, Historienverweise F-RS08-02; davor Version 15, SUPA-2026-006).
 - Apply-SQL: Migrationen `20261206190000_ap_br02_restore_apply_v1.sql` (Ledger `20261207065513`) und `20261208090000_…_preserve_timestamps.sql` (Ledger `20261208041813`) sind in DEV ausgeführt.
 - RS07-Negativtests: alle 13 Fälle PASS. Echter Restore-Test in Testmannschaft A: bestanden (fehlende Daten zurück, kein Duplikat bei doppeltem Absenden, Teilbestätigung vollständig zurückgerollt).
 - Die App-Oberfläche für den neuen Restore ist seit 08.12.2026 auf `develop` umgesetzt (RS08, nach High-Fidelity-Entwurf https://claude.ai/artifact/C2ymjpxaLyYUbE2ALiotch); Abnahme durch den Nutzer in DEV steht aus. Die alte, destruktive Funktion „JSON wiederherstellen“ ist auf `develop` deaktiviert.
@@ -49,6 +49,9 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
   - Dateien: `supabase/migrations/20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql`, Rollback unter `supabase/rollback/`, Row-Plan in `supabase/functions/ap-br02-restore-preview/restore-row-plan.js` (Kopie in `src/backup/`), `restore-apply-contract.ts`, neue Tests.
   - Eintrag DB-MIG-2026-APBR02-RS07 im `DB_MIGRATION_LOG.md`.
 
+- **F-RS08-02 (Vorschau bricht nach Löschen eines Trainings mit Ereignissen ab):** **behoben und in DEV umgesetzt (08.12.2026, Version 16)**. Verweise ohne Datenbank-Fremdschlüssel (Ereignis→Training/Saison, Sperre/Ausnahme/Rücksetzung→Spieltag/Saison) gelten als Historienverweis; fehlende Eltern sind erlaubt, vorhandene müssen zur Mannschaft gehören. Fachlicher Test durch den Nutzer steht aus.
+- **Kaderempfehlung:** Restore V1 schreibt Anwesenheit, Ereignisse, Nominierungen, Sperren und Kadergröße nicht zurück. Analyse und Plan „Restore V2“ (Schritte 1–5): `docs/AP_BR02_KADEREMPFEHLUNG_DATENABDECKUNG_2026-12-08.md`. Schritt 1 erledigt.
+
 ## 7. Entscheidungen des Nutzers zur Restore-Ansicht
 1. Einzelne Einträge sind **nicht** abwählbar – alles oder nichts.
 2. Technische Details (IDs, Prüfcodes) sieht nur der Superadmin.
@@ -61,7 +64,8 @@ Wireframe-Skizze (5 Bildschirme, Fragen als „Entschieden“ markiert): Claude-
 2. ~~App-Oberfläche nach Skizze~~ – auf `develop` umgesetzt am 08.12.2026 (RS08). Befund F-RS08-01 entschieden (Variante A): Konflikte sperren den Restore, kein Überspringen.
 3. **„Mannschaft aus Vereins-/Plattform-Backup wählen“** inklusive automatischem Vereinskontext (löst F-RS07-01).
 4. Abnahme über die App in DEV durch den Nutzer.
-5. Danach separat zu klären:
+5. **Restore V2 – Kaderempfehlung** (Freigabe je Schritt): 2. Anwesenheit (und Zu-/Absagen) wiederherstellen, 3. Kadergröße, 4. Nominierung/Einsatz, 5. Disziplin-Verbund.
+6. Danach separat zu klären:
    - Rückbau der Testdaten.
    - PROD-Themen:
      - Die alte Restore-Funktion ist in PROD noch aktiv.

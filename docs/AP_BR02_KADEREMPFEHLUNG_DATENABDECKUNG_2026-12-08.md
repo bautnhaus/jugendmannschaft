@@ -41,7 +41,7 @@ Berechnung im Browser (`recommendationScore`, `top16Ranking`):
 
 ## 4. Vorschlag „Restore V2 – Kaderempfehlung“ (jeweils nur mit Freigabe)
 
-1. **Vorschau korrigieren (F-RS08-02):** `training_id` der Ereignisse als Historienreferenz behandeln (fehlendes Training erlaubt). Edge-Function-Änderung, kein SQL.
+1. **Vorschau korrigieren (F-RS08-02):** `training_id` der Ereignisse als Historienreferenz behandeln (fehlendes Training erlaubt). Edge-Function-Änderung, kein SQL. **Erledigt 08.12.2026** (Version 16, SUPA-2026-007, Commit `2981d10`; alle Verweise ohne Fremdschlüssel aus Abschnitt 5 einbezogen).
 2. **Anwesenheit (`attendance`) wiederherstellen:** größter Hebel (70 %), einfache Zuordnungstabelle; nur ergänzen, nie löschen. Behebt R1. SQL-Erweiterung der Apply-RPC.
 3. **Kadergröße** (`teams.recommended_squad_size`) als einzelnes, erlaubtes Feld.
 4. **Nominierung/Einsatz (`matchday_players`):** INSERT-Trigger (Sperren/Vormerkungen) vorher live prüfen; eigener Importpfad.
