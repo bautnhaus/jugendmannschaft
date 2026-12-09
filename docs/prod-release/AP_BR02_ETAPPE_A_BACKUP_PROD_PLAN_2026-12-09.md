@@ -1,6 +1,6 @@
 # AP-BR02 Etappe A – neues Backup nach PROD (Plan, 09.12.2026)
 
-**Status:** A0 im Code umgesetzt (09.12.2026, siehe Abschnitt 5); Deploy der Funktion in DEV und Kurztest stehen aus. Sonst noch nichts ausgeführt. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
+**Status:** A0 abgeschlossen (09.12.2026, siehe Abschnitt 5; Kurztest in DEV laut Rückmeldung des Nutzers ok). A1 bis A6 offen. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
 
 **Ziel:** Die eine PROD-Mannschaft kann mit dem **neuen Backup** gesichert werden: serverseitig erstellt, vollständig (Kern, Training, Spieltage, Saison, Karten/Sperren, Protokolle, Bilder), im Browser verschlüsselt. Die **Wiederherstellung** kommt erst in Etappe B und bleibt in PROD bis dahin ausgeblendet.
 
@@ -95,3 +95,4 @@ Weicht etwas ab, stoppe ich und melde mich, bevor es weitergeht.
 - `create-backup-package`: CORS um `https://kadassist.de` ergänzt.
 - Tests: CI lokal grün, Browser-Tests grün, Start der App mit DEV- und simulierter PROD-Konfiguration geprüft (Schalter DEV an, PROD aus; alter Knopf nicht mehr vorhanden; keine Startfehler außer durch die Test-Attrappe).
 - `create-backup-package` in DEV als Version 7 deployt (SUPA-2026-013), CORS geprüft: kadassist.de und dev.kadassist.de erlaubt, fremde Herkunft nicht; ohne Anmeldung 401.
+- Kurztest in DEV (09.12.2026, laut Rückmeldung des Nutzers **ok**): nur noch „JSON sichern“ und „Backup prüfen“, Backup erstellen und prüfen funktioniert, Vorschau in DEV weiterhin angeboten.
