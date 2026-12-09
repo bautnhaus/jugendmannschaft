@@ -189,6 +189,15 @@ const KEPT_VALUE_FIELDS = Object.freeze({
   training_responses: ["status"],
   matchday_players: ["available", "team_number", "goalkeeper", "played"],
 });
+// Kern-Tabellen: bei „keep“ werden diese Felder heute gegen das Backup verglichen.
+// Unterschiede bleiben wie heute (aktiv/inaktiv wird nie zurückgeschrieben; ältere
+// Backup-Werte überschreiben keinen neueren heutigen Stand).
+const CORE_KEPT_FIELDS = Object.freeze({
+  players: ["active", "name", "first_name", "last_name", "birth_year", "preferred_foot", "level", "notes"],
+  training_series: ["start_date", "end_date", "start_time", "duration_minutes", "weekdays", "location", "name"],
+  trainings: ["training_date", "name", "start_time", "duration_minutes", "location", "status", "note"],
+  matchdays: ["match_date", "name", "opponent", "location", "notes", "kickoff_time", "duration_minutes", "game_type", "status"],
+});
 const KEPT_FIELD_LABELS = Object.freeze({
   present: "Anwesend", status: "Rückmeldung", available: "Verfügbar",
   team_number: "Team", goalkeeper: "Torwart", played: "Gespielt",
@@ -198,7 +207,7 @@ export function formatKeptValue(table, field, value) {
   if (table === "training_responses" && field === "status") return RESPONSE_LABELS[value] || String(value);
   if (field === "present") return value === true ? "anwesend" : value === false ? "nicht anwesend" : String(value);
   if (typeof value === "boolean") return value ? "ja" : "nein";
-  return String(value);
+  return formatFieldValue(field, value);
 }
 
 export function fieldLabel(field) {
@@ -453,6 +462,20 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
         hasCurrent: !!detail && own(detail.current_values, field),
       }));
       area.conflicts.push(entry);
+    } else if (row.operation === "keep" && !CURRENT_KEPT_REASONS.includes(row.reason) &&
+               CORE_KEPT_FIELDS[row.table] && row.expectedCurrent && backupRow &&
+               CORE_KEPT_FIELDS[row.table].some(field => own(backupRow, field) &&
+                 JSON.stringify(row.expectedCurrent[field] ?? null) !== JSON.stringify(backupRow[field] ?? null))) {
+      const current = row.expectedCurrent;
+      entry.changes = CORE_KEPT_FIELDS[row.table]
+        .filter(field => own(backupRow, field) && JSON.stringify(current[field] ?? null) !== JSON.stringify(backupRow[field] ?? null))
+        .map(field => ({
+          field,
+          label: field === "active" ? "Aktiv" : fieldLabel(field),
+          current: formatKeptValue(row.table, field, current[field]),
+          backup: formatKeptValue(row.table, field, backupRow[field]),
+        }));
+      area.currentKept.push(entry);
     } else if (row.operation === "keep" && CURRENT_KEPT_REASONS.includes(row.reason)) {
       const fields = KEPT_VALUE_FIELDS[row.table] || [];
       const current = row.expectedCurrent || {};

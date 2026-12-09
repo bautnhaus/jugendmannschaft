@@ -24,7 +24,9 @@ const player = (id: string, active = true) => ({ id, team_id: A, name: "Spieler 
 const matchday = (id: string, date: string) => ({ id, team_id: A, match_date: date, name: "Spiel", opponent: "Gegner " + id.slice(-1), location: "Platz", notes: null, kickoff_time: "10:00:00", duration_minutes: 60, game_type: "league", status: "done", season_id: null, created_at: ts, updated_at: ts });
 const mp = (m: string, p: string, extra: Record<string, unknown> = {}) => ({ matchday_id: m, player_id: p, available: true, team_number: 1, goalkeeper: false, played: true, ...extra });
 const backupData: any = {
-  players: [player(p1), player(p2), player(p3, false)],
+  // p3 war im Backup aktiv und wurde danach inaktiv gesetzt (App-Test 4.2, 09.12.2026):
+  // die Spieler-Zeile bleibt wie heute (keep), seine Nominierung wird weggelassen.
+  players: [player(p1), player(p2), player(p3, true)],
   matchdays: [matchday(m1, "2026-11-22"), matchday(m2, "2026-11-29")],
   matchday_players: [mp(m1, p1), mp(m1, p2, { goalkeeper: true }), mp(m1, p3), mp(m2, p1, { played: true }), mp(m2, p2)],
 };
@@ -82,7 +84,8 @@ function scenario(name: string, mutatePlan: (plan: any) => void, keys: (plan: an
     'reminder_audit',(select json_agg(json_build_object('a',action,'by',changed_by,'snap',changed_by_snapshot)) from matchday_nomination_reminder_audit),
     'reset',(select json_build_object('s',status,'by',cancelled_by,'snap',cancelled_by_snapshot) from matchday_early_suspension_resets),
     'reset_audit',(select count(*) from matchday_early_suspension_reset_audit),
-    'attempts',(select count(*) from ap_br02_private.restore_attempts))::text`).out);
+    'attempts',(select count(*) from ap_br02_private.restore_attempts),
+    'p3_active',(select active from players where id='${p3}'))::text`).out);
   const code = (call.err.match(/RESTORE_[A-Z0-9_]+/) || [call.ok ? "" : call.err.split("\n")[0]])[0];
   console.log(`\n## ${name}\n  plan.counts=${JSON.stringify(plan.counts)} status=${plan.status}\n  result=${call.ok ? call.out : "ERROR " + code}\n  state=${JSON.stringify(state)}`);
   return { ok: call.ok, code, result: call.ok ? JSON.parse(call.out) : null, state, plan };
@@ -102,7 +105,8 @@ check("1", s.ok && s.result.insert_count === 3 && s.result.skip_count === 2 && s
   JSON.stringify(s.state.mp) === JSON.stringify(["201-e1:true:false", "201-e2:true:true", "202-e1:false:false"]) &&
   s.state.reminder.s === "fulfilled" && s.state.reminder.f === "201" &&
   s.state.reminder_audit[0].by === actor && s.state.reminder_audit[0].snap === "Admin A" &&
-  s.state.reset.s === "cancelled" && s.state.reset.by === actor && s.state.reset_audit === 1 && s.state.attempts === 1);
+  s.state.reset.s === "cancelled" && s.state.reset.by === actor && s.state.reset_audit === 1 && s.state.attempts === 1 && s.state.p3_active === false &&
+  s.plan.rows.some((r: any) => r.table === "players" && r.identity.id === p3 && r.operation === "keep" && r.expectedCurrent.active === false));
 s = scenario("2a Inaktiver Spieler inzwischen wieder aktiv → Abbruch (Spieler-Zeile geändert), nichts geändert", () => {}, all, `update players set active=true where id='${p3}';`);
 check("2a", !s.ok && s.code === "RESTORE_APPLY_KEEP_TARGET_CHANGED" && unchanged(s.state));
 s = scenario("2b Wie 2a, Plan ohne Spieler-Zeilen → Weglass-Prüfung greift", (p) => {

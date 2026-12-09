@@ -134,3 +134,44 @@ Deno.test("Anzeige: Bereich Nominierungen, weggelassene Einträge und Folgen im 
   assertEquals(model.state, "ready");
   assert(!model.excludedLabels.includes("Nominierungen und Einsätze"));
 });
+
+// Test 4.2 in der App (09.12.2026): Spieler war im Backup aktiv und wurde danach inaktiv gesetzt.
+// Erwartung: kein Konflikt, nicht gesperrt – der Spieler bleibt inaktiv, seine Nominierung
+// wird weggelassen, der Rest kommt zurück und der Beleg ist ausstellbar.
+Deno.test("Spieler nach dem Backup inaktiv gesetzt: bleibt wie heute, Nominierung weggelassen, kein Konflikt", async () => {
+  const { canIssuePreviewReceipt } = await import("./restore-preview-fingerprint.ts");
+  const backupData: any = {
+    players: [player(p1, "Lena"), player(p3, "Ida", true)],
+    matchdays: [matchday(m1, "2026-11-22", "FC Nord")],
+    matchday_players: [mp(m1, p1), mp(m1, p3)],
+  };
+  const targetData: any = {
+    players: [player(p1, "Lena"), { ...player(p3, "Ida", false), updated_at: "2026-12-08T09:00:00Z" }],
+    matchdays: [], matchday_players: [], training_suspensions: [], training_suspension_exceptions: [],
+    matchday_nomination_reminders: [], matchday_early_suspension_resets: [],
+  };
+  const tableNames = ["players", "matchdays", "matchday_players"];
+  const plan: any = buildRestoreRowPlan({ backupData, targetData, tableNames, targetTeamId: A, now });
+  const ida = plan.rows.find((r: any) => r.table === "players" && r.identity.id === p3);
+  assertEquals([ida.operation, ida.status], ["keep", "ready"]);
+  assertEquals(ida.expectedCurrent.active, false);
+  assertEquals(nominations(plan).map((r: any) => [r.identity.player_id.slice(-2), r.operation, r.reason]), [
+    ["e1", "insert", "MISSING_ALLOWED_ROW"], ["e3", "skip", "MATCHDAY_PLAYER_INACTIVE"],
+  ]);
+  assertEquals(plan.counts.blocked, 0);
+  assertEquals(plan.counts.conflict, 0);
+  const merge: any = buildMergePreview(backupData, targetData, tableNames);
+  assertEquals(merge.conflicts, 0);
+  assert(canIssuePreviewReceipt({ previewStatus: "read_only_ready", complete: true, rowPlan: plan, tableConflicts: merge.conflicts, actorGate: "not_applicable", assetsGate: "not_selected" }));
+  const preview: any = {
+    status: "read_only_ready", complete: true, write_count: 0, restore_plan: plan, tables: merge.tables,
+    receipt: { preview_id: "7f3c0000-0000-4000-8000-0000000091a4", expires_at: "2026-12-08T12:15:00Z" },
+    receipt_binding: { package_fingerprint: "a".repeat(64), preview_fingerprint: "b".repeat(64), target_fingerprint: "c".repeat(64) },
+  };
+  const m: any = buildRestoreReviewModel({ preview, manifest: { created_at: ts, snapshot: { data: backupData } }, now });
+  assertEquals(m.state, "ready");
+  assertEquals(m.totals.conflict, 0);
+  const players = m.areas.find((a: any) => a.table === "players");
+  assertEquals(players.currentKept.length, 1);
+  assertEquals(players.currentKept[0].changes, [{ field: "active", label: "Aktiv", current: "nein", backup: "ja" }]);
+});

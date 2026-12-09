@@ -56,6 +56,11 @@ const PROTECTED_FIELDS = new Set([
   "active","played","team_number","goalkeeper"
 ]);
 
+// Felder, die die Wiederherstellung nie schreibt und bei denen der heutige Wert
+// gewinnt (z. B. Spieler nach dem Backup inaktiv gesetzt). Eine Abweichung ist
+// weder gesperrt noch ein Konflikt; der heutige Stand bleibt (Test 4.2, 09.12.2026).
+const CURRENT_WINS_FIELDS = Object.freeze({ players:["active"] });
+
 function stableKey(table,row) {
   const fields=KEY_FIELDS[table];
   if(!fields) return null;
@@ -101,7 +106,9 @@ export function decideRestoreOperation({table,backupRow,targetRows=[],allowedTab
       ? {operation:OPERATION.KEEP,reason:"IDENTICAL_APPEND_ONLY_ROW"}
       : {operation:OPERATION.CONFLICT,reason:"INSERT_ONLY_IDENTITY_COLLISION"};
   }
+  const currentWins=CURRENT_WINS_FIELDS[table]||[];
   const protectedChanged=[...PROTECTED_FIELDS].filter(field=>
+    !currentWins.includes(field) &&
     Object.prototype.hasOwnProperty.call(backupRow,field) &&
     JSON.stringify(target[field])!==JSON.stringify(backupRow[field])
   );

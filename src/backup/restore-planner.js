@@ -303,8 +303,10 @@ export function buildMergePreview(backupData, currentData, tableNames = Object.k
         detail.update++; detail.newerBackup++; updates++;
       } else {
         detail.keep++; kept++;
-        // Same identity but differing content in an append-only or non-versioned table is a review conflict.
-        if (INSERT_ONLY_TABLES.has(table) || !mutableDifference || backupTime === null || currentTime === null) {
+        // Same identity but differing content in an append-only table, or a restorable
+        // difference whose age cannot be compared, is a review conflict. Differences only in
+        // fields the restore never writes (e.g. players.active, photo) keep the current row.
+        if (INSERT_ONLY_TABLES.has(table) || (mutableDifference && (backupTime === null || currentTime === null))) {
           detail.conflict++; conflicts++; detail.conflictDetails ||= []; detail.conflictDetails.push({
             reason: INSERT_ONLY_TABLES.has(table) ? "INSERT_ONLY_ID_COLLISION" : "NO_VALID_NEWER_MUTABLE_FIELDS",
             resolution: INSERT_ONLY_TABLES.has(table) ? "KEEP_CURRENT_SKIP_BACKUP" : "MANUAL_REVIEW",
