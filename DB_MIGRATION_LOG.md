@@ -2093,3 +2093,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Folgeschritt:** Vorschau Version 19 (SUPA-2026-010). Reihenfolge eingehalten: zuerst Migration, dann Vorschau.
 - **Funktionstest in der App:** steht aus (Nutzer, zuerst Testmannschaft A).
 - **Rollback:** Rollback-Datei ausführen (nur nach Freigabe); danach Vorschau auf Version 18 (Commit `13ff65d`) zurücksetzen, sonst enthalten neue Pläne Disziplin-Zeilen, die die alte Funktion ablehnt.
+
+### DB-MIG-2026-IMGSEC03-SA – Superadmin sieht Vereinswappen aller Vereine (DEV, 09.12.2026)
+
+- **Status: In DEV ausgeführt am 09.12.2026, abends (Europe/Berlin).** PROD: nicht ausgeführt, nicht freigegeben. Freigabe des Nutzers: „Wappen Variante a, Freigabe erteilt“.
+- **Anlass:** Befund während der App-Tests Restore V2: In der Plattform-Vereinsübersicht fehlten für den Superadmin die Vereinswappen. Ursache: `private.can_view_club_asset(uuid)` (genutzt von der Storage-SELECT-Policy `club_assets_select_scoped`) erlaubte nur Vereinsmitglieder und `is_club_admin`; `is_club_admin` gilt für den Superadmin nur für den gerade geöffneten Verein (`user_club_context`).
+- **Quelle:** `supabase/migrations/20261209210000_img_sec_03_superadmin_view_club_assets_dev.sql` (md5 `458c1aa087921458a6d548573d3a51ed`); Rollback `supabase/rollback/20261209210000_img_sec_03_superadmin_view_club_assets_dev_rollback.sql` (stellt den vorherigen Funktionskörper wieder her).
+- **Änderung:** `private.can_view_club_asset` (`CREATE OR REPLACE`, gleiche Signatur, SECURITY DEFINER, search_path `pg_catalog, public`) um `or public.is_super_admin()` ergänzt. Nur Lesen; Schreib-Policies (insert/update/delete), Bucket, Tabellen, RLS und Daten unverändert.
+- **Preflight (DEV, read-only):** Funktion, `is_super_admin()` und die SELECT-Policy mit privatem Helper vorhanden; Rechte: EXECUTE `authenticated` ja, `anon` nein.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `img_sec_03_superadmin_view_club_assets_dev`. Ledger-Version `20261209202247` (weicht vom Dateinamen ab). Pre-/Postchecks in der Migration erfolgreich.
+- **Postflight:** Funktionsdefinition md5 `df9d62f79a00060a03cd22b96f074047`, SECURITY DEFINER, ACL `{postgres=X, authenticated=X, service_role=X}` (unverändert, kein `anon`).
+- **Funktionstest in der App:** steht aus (Nutzer: als Superadmin Plattform-Vereinsübersicht öffnen, Wappen sichtbar).
+- **Rollback:** Rollback-Datei ausführen (nur nach Freigabe).

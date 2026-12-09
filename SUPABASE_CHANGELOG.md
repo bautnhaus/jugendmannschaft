@@ -278,6 +278,21 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
 - **Offene Punkte/Nachweisgrenzen:** keine zusätzlichen.
 
+### SUPA-2026-012 – IMG-SEC-03: Superadmin darf Vereinswappen aller Vereine sehen
+
+- **Datum/Uhrzeit (Europe/Berlin):** 09.12.2026, abends.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** SQL (Funktion `private.can_view_club_asset`, Lesezugriff Storage `club-assets`).
+- **Anlass/Zweck:** In der Plattform-Vereinsübersicht fehlten für den Superadmin die Wappen (Befund während der App-Tests Restore V2).
+- **Vorheriger Zustand:** Lesen nur für Vereinsmitglieder und `is_club_admin` (Superadmin nur im geöffneten Verein).
+- **Neuer Zustand:** zusätzlich `public.is_super_admin()`. Schreibrechte unverändert.
+- **Freigabe:** Nutzer am 09.12.2026: „Wappen Variante a, Freigabe erteilt“.
+- **Ausführungsweg:** Supabase-MCP `apply_migration`; Details in `DB_MIGRATION_LOG.md`, DB-MIG-2026-IMGSEC03-SA.
+- **Verifikation:** Postcheck in der Migration, Definition md5 `df9d62f79a00060a03cd22b96f074047`, Rechte unverändert (kein `anon`). App-Test durch den Nutzer steht aus.
+- **Rollback/Wiederherstellung:** `supabase/rollback/20261209210000_img_sec_03_superadmin_view_club_assets_dev_rollback.sql`; separat freizugeben.
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
