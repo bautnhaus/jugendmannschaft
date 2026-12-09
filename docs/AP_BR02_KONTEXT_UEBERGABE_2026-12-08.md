@@ -31,7 +31,7 @@ Dieses Dokument ist der Einstieg für eine neue Arbeitssitzung. Ausführliche Hi
 
 ## 4. Stand in DEV
 - `ap-br02-restore-apply` **Version 1**, ACTIVE, Quelltext mit `develop` abgeglichen (SUPA-2026-003).
-- `ap-br02-restore-preview` ist inzwischen auf **Version 19** (SUPA-2026-010, Disziplin-Verbund; davor Version 18, SUPA-2026-009, Nominierungen und Einsätze; davor Version 17, SUPA-2026-008, Anwesenheit und Zu-/Absagen; davor Version 16, SUPA-2026-007, Historienverweise F-RS08-02).
+- `ap-br02-restore-preview` ist inzwischen auf **Version 20** (SUPA-2026-011, Spieler nach dem Backup inaktiv; davor Version 19, SUPA-2026-010, Disziplin-Verbund; davor Version 18, SUPA-2026-009, Nominierungen und Einsätze; davor Version 17, SUPA-2026-008, Anwesenheit und Zu-/Absagen; davor Version 16, SUPA-2026-007, Historienverweise F-RS08-02).
 - Apply-SQL: Migrationen `20261206190000_ap_br02_restore_apply_v1.sql` (Ledger `20261207065513`) und `20261208090000_…_preserve_timestamps.sql` (Ledger `20261208041813`) und `20261208180000_…_training_links.sql` (Ledger `20261208172255`, Restore V2 Schritt 2), `…_matchday_players.sql` (Ledger `20261208191844`, Schritt 4) und `20261208220000_…_discipline.sql` (Ledger `20261208200831`, Schritt 5) sind in DEV ausgeführt.
 - RS07-Negativtests: alle 13 Fälle PASS. Echter Restore-Test in Testmannschaft A: bestanden (fehlende Daten zurück, kein Duplikat bei doppeltem Absenden, Teilbestätigung vollständig zurückgerollt).
 - Die App-Oberfläche für den neuen Restore ist seit 08.12.2026 auf `develop` umgesetzt (RS08, nach High-Fidelity-Entwurf https://claude.ai/artifact/C2ymjpxaLyYUbE2ALiotch); Abnahme durch den Nutzer in DEV steht aus. Die alte, destruktive Funktion „JSON wiederherstellen“ ist auf `develop` deaktiviert.

@@ -257,6 +257,27 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
 - **Offene Punkte/Nachweisgrenzen:** App-Tests der Schritte 2–5 durch den Nutzer.
 
+### SUPA-2026-011 – AP-BR02: Edge Function `ap-br02-restore-preview` auf Version 20 (Spieler nach dem Backup inaktiv, Befund App-Test 4.2)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 09.12.2026, abends.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Kein SQL.
+- **Anlass/Zweck:** App-Test 4.2 des Nutzers: Ein Spieler war im Backup aktiv und wurde danach inaktiv gesetzt. Die Vorschau sperrte die Spieler-Zeile (`PROTECTED_FIELD`) und meldete einen Tabellen-Konflikt (`NO_VALID_NEWER_MUTABLE_FIELDS`); die Wiederherstellung war nicht möglich. Korrektur: `players.active` wird nie geschrieben, der heutige Wert gewinnt (`keep`); Unterschiede nur in nie geschriebenen Feldern sind kein Tabellen-Konflikt mehr.
+- **Betroffene Funktion:** ap-br02-restore-preview.
+- **Vorheriger Zustand:** Version 19 (SUPA-2026-010).
+- **Neuer Zustand:** Version 20, ACTIVE, `verify_jwt=true`, Funktions-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`.
+- **Freigabe:** Nutzer am 09.12.2026: „Freigabe erteilt“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Entry point `index.ts`, neun Dateien.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `4f473ed`. Geändert gegenüber Version 19: `restore-operation-contract.js`, `restore-planner.js` (gleiche Änderungen in `src/backup/`).
+- **Deployment-/Änderungsergebnis:** erfolgreich.
+- **Aktive Version / Deployment-SHA:** Version 20, ezbr_sha256 `6d78bdb83a83c650263396d3bdd50889d910e7692067fb667e7ddc4b47dc515b`.
+- **Verifikation:** Per `get_edge_function` zurückgelesen: 9/9 Live-Dateien bytegleich mit `develop`. OPTIONS 200, POST ohne Anmeldung 401. Vorab: CI 19/19, neuer Deno-Test, lokaler Postgres `run-matchday.ts` 14/14 (Spieler im Backup aktiv, heute inaktiv → bleibt inaktiv), `run.ts` 10/10, `run-discipline.ts` 16/16. Fachlicher Test über die App steht aus (Nutzer, Test 4.2).
+- **Rollback/Wiederherstellung:** Bundle-Stand Commit `5779052` (Version 19) erneut deployen; separat freizugeben.
+- **Zugehörige DB-Migrationen:** keine.
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
+- **Offene Punkte/Nachweisgrenzen:** keine zusätzlichen.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
