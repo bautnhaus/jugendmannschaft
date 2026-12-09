@@ -1,6 +1,6 @@
 # AP-BR02 Etappe A – neues Backup nach PROD (Plan, 09.12.2026)
 
-**Status:** A0 abgeschlossen (09.12.2026, siehe Abschnitt 5; Kurztest in DEV laut Rückmeldung des Nutzers ok). A1 abgeschlossen (PROD nur gelesen, keine Abweichung, `AP_BR02_ETAPPE_A1_PROD_READONLY_2026-12-09.md`). A2 bis A6 offen. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
+**Status:** A0 abgeschlossen (09.12.2026, siehe Abschnitt 5; Kurztest in DEV laut Rückmeldung des Nutzers ok). A1 abgeschlossen (PROD nur gelesen, keine Abweichung, `AP_BR02_ETAPPE_A1_PROD_READONLY_2026-12-09.md`). A2 erledigt (altes PROD-Backup vom Nutzer gesichert). A3 erledigt (`create-backup-package` PROD Version 1, SUPA-2026-014). A4 bis A6 offen. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
 
 **Ziel:** Die eine PROD-Mannschaft kann mit dem **neuen Backup** gesichert werden: serverseitig erstellt, vollständig (Kern, Training, Spieltage, Saison, Karten/Sperren, Protokolle, Bilder), im Browser verschlüsselt. Die **Wiederherstellung** kommt erst in Etappe B und bleibt in PROD bis dahin ausgeblendet.
 

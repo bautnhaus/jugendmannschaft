@@ -311,6 +311,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** keine.
 - **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben (Etappe A, Schritt A3).
 
+### SUPA-2026-014 – AP-BR02 Etappe A3: Edge Function `create-backup-package` in PROD neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 09.12.2026, abends.
+- **Umgebung:** **PROD**.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Function (Neuanlage). Kein SQL, keine Daten-, Tabellen-, RLS- oder Storage-Änderung.
+- **Anlass/Zweck:** Etappe A (neues Backup nach PROD), Schritt A3. Voraussetzungen in A1 read-only geprüft (`docs/prod-release/AP_BR02_ETAPPE_A1_PROD_READONLY_2026-12-09.md`).
+- **Betroffene Funktion:** create-backup-package (ID `08b43c73-3760-41fc-b9a8-a83673cd3864`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, `verify_jwt=true`, ezbr_sha256 `d33dda34d0f3eade053d084c0f24e208bf6fae6211f9170e226d1ed54ca48ca8` (identisch mit DEV Version 7, SUPA-2026-013).
+- **Freigabe:** Nutzer am 09.12.2026: „Backup gesichert, Freigabe erteilt“ (altes PROD-Backup vorher vom Nutzer gezogen, A2).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Dateien `index.ts` und `audit-export-contract.ts`.
+- **Quellpfad und Commit-SHA:** `supabase/functions/create-backup-package/` auf `develop`, Commit `3d533cd`.
+- **Verifikation:** Per `get_edge_function` zurückgelesen: beide Dateien gleich mit `develop`, ezbr-Prüfsumme gleich DEV. HTTP-Prüfung (OPTIONS/401) aus dieser Arbeitsumgebung nicht möglich (Netzwerkfreigabe erlaubt den PROD-Host nicht); Funktionsnachweis über A5 (Backup in der PROD-App durch den Nutzer). Die heutige PROD-App ruft die Funktion noch nicht auf.
+- **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf die heutige App.
+- **Zugehörige DB-Migrationen:** keine.
+- **Offene Punkte/Nachweisgrenzen:** HTTP-Nachweis folgt mit A5.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
