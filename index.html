@@ -4363,6 +4363,10 @@ async function openRestoreReview(initialPreview,manifest){
       state='<div class="rrBox rrWarn">'+ic('error')+'<div><b>Die Wiederherstellung kann gerade nicht freigegeben werden</b><div>Die Vorschau ist vollständig, aber der Server hat keinen Prüfnachweis ausgestellt. Es wurde nichts geändert. Bitte versuche es später erneut.</div></div></div>';
     }else if(model.state==='nothing_to_do'){
       state='<div class="rrBox rrOk">'+ic('check_circle')+'<div><b>'+(t.currentKept?'Nichts zu ergänzen':'Alles ist bereits aktuell')+'</b><div>'+(t.currentKept?'Mit diesem Backup gibt es nichts wiederherzustellen. Abweichende Einträge bleiben, wie sie heute sind (siehe unten).':'Mit diesem Backup gibt es nichts wiederherzustellen.')+'</div></div></div>';
+    }else if(model.state==='expired'){
+      state='<div class="rrBox rrWarn">'+ic('timer_off')+'<div><b>Vorschau abgelaufen</b><div>Eine Vorschau ist aus Sicherheitsgründen nur 15 Minuten gültig. Bitte schließe sie und erstelle eine neue Vorschau. Es wurde nichts geändert.</div></div></div>';
+    }else if(!model.canApply){
+      state='<div class="rrBox rrWarn">'+ic('error')+'<div><b>Die Wiederherstellung kann gerade nicht gestartet werden</b><div>Bitte schließe die Vorschau und erstelle eine neue. Es wurde nichts geändert.</div></div></div>';
     }
     const areas=model.areas.map(a=>a.hasDetails
       ?'<button type="button" class="rrRow" data-rr="area" data-table="'+esc(a.table)+'">'+ic(a.icon,'color:#475569')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span><span class="rrRowSub">'+areaSummary(a)+'</span></span>'+ic('chevron_right','color:#94a3b8')+'</button>'
