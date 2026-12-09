@@ -1815,7 +1815,7 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - Einstieg unverändert: Daten & Sicherung → „Backup prüfen“ → Paket entschlüsseln/prüfen → Knopf „Wiederherstellung prüfen (Vorschau)“. Die bisherige Text-Vorschau ist ersetzt.
 - Bildschirme im bestehenden Dialog: Übersicht (Summen ergänzt/aktualisiert/gelöscht, Datenbereiche, „Nicht Teil dieser Wiederherstellung“, Restlaufzeit des Belegs) → Datenbereich (Einträge im Klartext, Feldvergleich „Aktuell/Danach“) → Bestätigen (ein Häkchen für alle Änderungen, Knopf erst danach aktiv) → Ergebnis bzw. „Nicht wiederhergestellt“ mit genau dem zutreffenden Grund und „Neue Vorschau erstellen“.
 - 5.5 (09.12.2026, laut Rückmeldung des Nutzers **ok**): 2.1 (Training) und 4.1 (Spieltag) erneut erfolgreich.
-- **Ergebnis App-Tests Restore V2 in DEV:** 2.1–2.3, 3.1, 4.1–4.5, 5.3–5.5 bestanden laut Rückmeldung des Nutzers. 5.1 und 5.2 sind in der App nicht nachstellbar und lokal abgedeckt. Befund Vereinswappen: Variante a (Superadmin darf Wappen lesen) nach Freigabe in DEV umgesetzt (DB-MIG-2026-IMGSEC03-SA, SUPA-2026-012), App-Test steht aus. Weiter offen: Wiederherstellung einzelner Mannschaften/Vereine aus Plattform- bzw. Vereinsbackups (Stufen 1–3), PROD-Übernahme (nur mit Freigabe).
+- **Ergebnis App-Tests Restore V2 in DEV:** 2.1–2.3, 3.1, 4.1–4.5, 5.3–5.5 bestanden laut Rückmeldung des Nutzers. 5.1 und 5.2 sind in der App nicht nachstellbar und lokal abgedeckt. Befund Vereinswappen: Variante a (Superadmin darf Wappen lesen) nach Freigabe in DEV umgesetzt (DB-MIG-2026-IMGSEC03-SA, SUPA-2026-012), App-Test laut Rückmeldung des Nutzers ok (Wappen sichtbar). Weiter offen: Wiederherstellung einzelner Mannschaften/Vereine aus Plattform- bzw. Vereinsbackups (Stufen 1–3), PROD-Übernahme (nur mit Freigabe).
 - Nach erfolgreichem Restore lädt die App die Daten neu (`loadApp`).
 - Technische Details (Tabellen, gekürzte IDs, Prüfcodes, Fehlercodes) nur für Superadmin, zugeklappt.
 
@@ -1906,3 +1906,10 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - 5.3 (09.12.2026, laut Rückmeldung des Nutzers **ok**): Backup ohne Änderung sofort in der Vorschau, nichts zu ergänzen oder zu aktualisieren.
 - 5.4 (09.12.2026, laut Rückmeldung des Nutzers mit Screenshot **ok**): Vorschau und Bestätigung offen, im zweiten Tab Zwei wieder in den Kader gesetzt, dann ausgeführt → „Nicht wiederhergestellt – Es wurde nichts geändert“ mit „Die Daten haben sich inzwischen geändert“ und „Neue Vorschau erstellen“.
 - Offener Befund (nicht Restore): Vereinswappen fehlen in der Plattformübersicht für Superadmins ohne geöffneten Verein (Speicherregel `can_view_club_asset` verlangt Vereinsmitgliedschaft oder Vereinskontext; aus Migrationsdateien abgeleitet, DEV nicht gelesen).
+
+
+## Vorgemerkt (nicht vergessen): Wiederherstellung aus großen Backups
+
+- **Wunsch des Nutzers (09.12.2026):** Als Superadmin regelmäßig Plattform-Backups erstellen und daraus bei Bedarf einzelne Mannschaften, ganze Vereine oder die ganze Plattform wiederherstellen. Heute wird nur aus einem Backup derselben Mannschaft wiederhergestellt (Vereinsbackups mit mehreren Mannschaften: `TEAM_SET_MISMATCH`).
+- **Entscheidung des Nutzers (09.12.2026):** zuerst Restore V2 für die eine PROD-Mannschaft absichern; die Erweiterung auf große Backups folgt danach und ist ausdrücklich vorgemerkt.
+- **Vorschlag (noch nicht gebaut):** Stufe 1 eine Mannschaft aus einem Vereins- oder Plattform-Backup auswählen und wie bisher wiederherstellen; Stufe 2 mehrere Mannschaften bzw. ein ganzer Verein nacheinander; Stufe 3 Plattform. Supabase-Änderungen nur mit Freigabe.
