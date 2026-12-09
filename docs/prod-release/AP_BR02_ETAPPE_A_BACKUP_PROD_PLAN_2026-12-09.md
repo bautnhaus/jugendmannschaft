@@ -94,3 +94,4 @@ Weicht etwas ab, stoppe ich und melde mich, bevor es weitergeht.
 - `index.html`: alter Knopf „JSON wiederherstellen“, die alte Funktion `importJSON` (war in `develop` bereits gesperrt, in PROD heute noch aktiv und ersetzend) und die Karte „Backup-Diagnose“ entfernt. Kartentext: „Backup der Mannschaftsdaten erstellen, prüfen und daraus wiederherstellen.“
 - `create-backup-package`: CORS um `https://kadassist.de` ergänzt.
 - Tests: CI lokal grün, Browser-Tests grün, Start der App mit DEV- und simulierter PROD-Konfiguration geprüft (Schalter DEV an, PROD aus; alter Knopf nicht mehr vorhanden; keine Startfehler außer durch die Test-Attrappe).
+- `create-backup-package` in DEV als Version 7 deployt (SUPA-2026-013), CORS geprüft: kadassist.de und dev.kadassist.de erlaubt, fremde Herkunft nicht; ohne Anmeldung 401.

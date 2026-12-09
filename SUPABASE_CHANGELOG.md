@@ -293,6 +293,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rollback/Wiederherstellung:** `supabase/rollback/20261209210000_img_sec_03_superadmin_view_club_assets_dev_rollback.sql`; separat freizugeben.
 - **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben.
 
+### SUPA-2026-013 – AP-BR02 Etappe A0: Edge Function `create-backup-package` auf Version 7 (CORS kadassist.de)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 09.12.2026, abends.
+- **Umgebung:** ausschließlich DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Kein SQL.
+- **Anlass/Zweck:** Vorbereitung Etappe A (neues Backup nach PROD, `docs/prod-release/AP_BR02_ETAPPE_A_BACKUP_PROD_PLAN_2026-12-09.md`): gleicher Code in DEV und PROD. Einzige Änderung: CORS erlaubt zusätzlich `https://kadassist.de`.
+- **Betroffene Funktion:** create-backup-package (ID `06b1e275-cb56-4dd5-83c1-17d19183a75f`).
+- **Vorheriger Zustand:** Version 6, ezbr_sha256 `213fd1bebb78999ba6c05f232e07e161d3c70fa1b698193d535aab3ee30725b1`; Inhalt vor dem Deploy gelesen und gegen `develop` geprüft (nur die CORS-Zeile weicht ab).
+- **Neuer Zustand:** Version 7, ACTIVE, `verify_jwt=true`, ezbr_sha256 `d33dda34d0f3eade053d084c0f24e208bf6fae6211f9170e226d1ed54ca48ca8`.
+- **Freigabe:** Nutzer am 09.12.2026: „Freigabe erteilt“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Dateien `index.ts` und `audit-export-contract.ts` (ohne Testdatei).
+- **Quellpfad und Commit-SHA:** `supabase/functions/create-backup-package/` auf `develop`, Commit `3d533cd`.
+- **Verifikation:** OPTIONS mit Origin `https://kadassist.de` und `https://dev.kadassist.de` → 200 mit passendem `Access-Control-Allow-Origin`; fremder Origin → kein CORS-Kopf; POST ohne Anmeldung → 401. App-Kurztest durch den Nutzer steht aus.
+- **Rollback/Wiederherstellung:** Stand von Commit `f1ce3be` (Version 6) erneut deployen; separat freizugeben.
+- **Zugehörige DB-Migrationen:** keine.
+- **PROD-Gegenstück:** Nicht ausgeführt, nicht freigegeben (Etappe A, Schritt A3).
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
