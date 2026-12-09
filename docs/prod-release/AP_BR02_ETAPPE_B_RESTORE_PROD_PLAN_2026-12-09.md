@@ -1,0 +1,75 @@
+# AP-BR02 Etappe B – Wiederherstellung nach PROD (Plan, 09.12.2026)
+
+**Status:** Plan. Noch nichts ausgeführt. Jeder Schritt mit Supabase (DEV oder PROD), GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
+
+**Ziel:** In PROD kann aus einem neuen Backup (Etappe A) über „Backup prüfen“ → Vorschau → Bestätigung wiederhergestellt werden, genau wie in DEV getestet (App-Tests 2.1–5.5).
+
+**Voraussetzung:** Etappe A abgeschlossen (`AP_BR02_ETAPPE_A_BACKUP_PROD_PLAN_2026-12-09.md`).
+
+## 1. Was nach PROD muss
+
+### 1.1 Datenbank (8 Migrationen, Reihenfolge wie in DEV)
+
+| Nr. | Datei | Inhalt |
+|---|---|---|
+| 1 | `20261204063000_ap_br02_restore_receipt_attempt_foundation_dev.sql` | Schema `ap_br02_private`, Tabellen `restore_receipts`, `restore_attempts` (Belege und Ausführungsprotokoll) |
+| 2 | `20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql` | Beleg-Ausgabe V1 + schmale öffentliche Hülle |
+| 3 | `20261205182000_ap_br02_restore_receipt_snapshot_v17_dev.sql` | Beleg-Ausgabe an Backup-Format 17 angepasst |
+| 4 | `20261206190000_ap_br02_restore_apply_v1.sql` | Ausführung (atomar, belegsgebunden), Beleg V2, Ergebnisabfrage |
+| 5 | `20261208090000_ap_br02_restore_apply_v1_preserve_timestamps.sql` | Original-Zeitstempel |
+| 6 | `20261208180000_ap_br02_restore_apply_v1_training_links.sql` | Anwesenheit, Zu-/Absagen |
+| 7 | `20261208200000_ap_br02_restore_apply_v1_matchday_players.sql` | Nominierungen, Einsätze |
+| 8 | `20261208220000_ap_br02_restore_apply_v1_discipline.sql` | Karten, Sperren, Vormerkungen, Protokolle |
+
+- Keine Datenänderung an Mannschaftsdaten, kein DELETE, keine Änderung an bestehenden Tabellen oder RLS. Neu sind nur das eigene Schema `ap_br02_private` mit zwei Protokoll-Tabellen, Funktionen und Rechte.
+- Für jede Datei gibt es eine Rückbau-Datei in `supabase/rollback/`.
+- **Optional (eigene Freigabe):** Wappen-Leseregel für den Superadmin (`20261209210000_img_sec_03_superadmin_view_club_assets_dev.sql`, DB-MIG-2026-IMGSEC03-SA).
+
+### 1.2 Edge Functions
+
+- `ap-br02-restore-preview`: Stand Version 20 aus DEV (9 Dateien, ohne Testdateien und ohne `restore-apply-contract.ts`).
+- `ap-br02-restore-apply`: Stand aus DEV (`index.ts`).
+- Beide erlauben heute nur `https://dev.kadassist.de` (CORS) → `https://kadassist.de` ergänzen.
+
+### 1.3 App
+
+- Schalter `RESTORE_ENABLED` in PROD einschalten (Zeile entfernen bzw. auf `true`), danach „Deploy PROD“.
+
+## 2. Schritte
+
+| Nr. | Schritt | Wo | Freigabe |
+|---|---|---|---|
+| B0 | Code: CORS in beiden Restore-Funktionen um kadassist.de ergänzen; Tests; beide Funktionen in DEV neu deployen (nur CORS) | `develop`, DEV | **ja** (DEV-Deploy) |
+| B1 | DEV nur lesen: Ist der DEV-Stand genau das Ergebnis der 8 Dateien? (Ledger, md5 aller `ap_br02`-Funktionen, Tabellen, Rechte; Abgleich mit lokalem Wegwerf-Postgres) | DEV, read-only | **ja** |
+| B2 | PROD nur lesen: Voraussetzungen der Migrationen (Tabellen/Spalten, Trigger an `matchday_players` u. a., Hilfsfunktionen, keine Namenskonflikte); Trigger-Funktionen mit DEV vergleichen | PROD, read-only | **ja** |
+| B3 | Nutzer: frisches neues Backup in PROD (wie A5), Datei + Passwort sichern | Nutzer | – |
+| B4 | PROD: 8 Migrationen nacheinander, je mit Vor-/Nachprüfung (md5 = DEV) | PROD | **ja** |
+| B5 | PROD: beide Edge Functions deployen, zurücklesen (bytegleich mit `develop`) | PROD | **ja** |
+| B6 | App: Schalter einschalten, Tests, „Deploy PROD“ | `develop` → PROD | **ja** |
+| B7 | Test in PROD (Nutzer): Backup aus B3 prüfen → Vorschau → erwartet „Alles ist bereits aktuell“, **nicht ausführen** | Nutzer | – |
+| B8 | Dokumentation (`DB_MIGRATION_LOG.md`, `SUPABASE_CHANGELOG.md`, Handoff) | `develop` | nein |
+
+**Abbruchregel:** Weicht in B1 oder B2 etwas ab, oder schlägt eine Nachprüfung in B4/B5 fehl, wird angehalten und erst nach Rücksprache weitergemacht.
+
+## 3. Test in PROD
+
+- Sicherer Test (B7): nur Vorschau mit einem Backup von eben. Erwartung: nichts zu ergänzen; „Weiter zur Bestätigung“ erscheint nicht. Dabei wird nichts geschrieben (die Vorschau stellt höchstens einen Beleg aus).
+- Eine echte Wiederherstellung an der echten Mannschaft wird **nicht** als Test gemacht. Die Ausführung ist in DEV mit App-Tests 2.1–5.5 und lokalen Datenbank-Tests geprüft.
+- Optional, nur auf Wunsch: eine eigene PROD-Testmannschaft für einen echten Durchlauf (das wäre eine Datenänderung in PROD, eigene Freigabe).
+
+## 4. Rückbau
+
+| Teil | Rückbau |
+|---|---|
+| App | Schalter wieder aus, „Deploy PROD“ |
+| Edge Functions | in PROD löschen |
+| Datenbank | Rückbau-Dateien in umgekehrter Reihenfolge (8 → 1); entfernt Funktionen und zuletzt das Schema `ap_br02_private` samt Protokoll-Tabellen. Nach einer echten Wiederherstellung gehen damit deren Protokolle verloren → vorher sichern. |
+
+## 5. Risiken
+
+| Risiko | Gegenmaßnahme |
+|---|---|
+| DEV-Stand weicht von den Dateien ab (Entwicklung in Teilschritten) | B1: Abgleich DEV ↔ Dateien vor jeder PROD-Ausführung |
+| PROD-Trigger/Hilfsfunktionen weichen von DEV ab | B2: md5-Vergleich; bei Abweichung Halt |
+| Falsche Wiederherstellung in PROD | Vorschau mit Beleg, nur Ergänzen, nichts Neueres überschreiben, Abbruch bei gleichzeitiger Änderung (in DEV getestet) |
+| App in PROD zeigt Restore, bevor Server bereit ist | Reihenfolge B4 → B5 → B6; Schalter erst zuletzt |
