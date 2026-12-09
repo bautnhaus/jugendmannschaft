@@ -7,7 +7,7 @@ import { buildRestoreRowPlan, LINK_EXTRA_TARGET_TABLES } from "./restore-row-pla
 import { canIssuePreviewReceipt, collectRestoreV1ActorIds, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
-const ORIGINS = new Set(["https://dev.kadassist.de"]);
+const ORIGINS = new Set(["https://dev.kadassist.de", "https://kadassist.de"]);
 const PAGE = 250;
 const MAX_BODY = 32 * 1024 * 1024;
 const headers = (req: Request) => ({

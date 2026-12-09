@@ -4,7 +4,7 @@
 // atomic SQL RPC. No Storage writes; database-only six-table scope.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const ORIGINS = new Set(["https://dev.kadassist.de"]);
+const ORIGINS = new Set(["https://dev.kadassist.de", "https://kadassist.de"]);
 const MAX_BODY = 32 * 1024 * 1024;
 const HASH = /^[0-9a-f]{64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
