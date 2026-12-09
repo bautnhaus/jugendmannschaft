@@ -1,6 +1,6 @@
 # AP-BR02 Etappe A – neues Backup nach PROD (Plan, 09.12.2026)
 
-**Status:** Plan. Noch nichts ausgeführt. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
+**Status:** A0 im Code umgesetzt (09.12.2026, siehe Abschnitt 5); Deploy der Funktion in DEV und Kurztest stehen aus. Sonst noch nichts ausgeführt. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
 
 **Ziel:** Die eine PROD-Mannschaft kann mit dem **neuen Backup** gesichert werden: serverseitig erstellt, vollständig (Kern, Training, Spieltage, Saison, Karten/Sperren, Protokolle, Bilder), im Browser verschlüsselt. Die **Wiederherstellung** kommt erst in Etappe B und bleibt in PROD bis dahin ausgeblendet.
 
@@ -86,3 +86,11 @@ Weicht etwas ab, stoppe ich und melde mich, bevor es weitergeht.
 | PROD-Datenbank weicht von DEV ab (fehlende Spalte) | A1 vor jedem Deploy; Abbruch bei Abweichung |
 | Backup bricht in PROD ab (CORS, Rechte, Größe) | CORS-Anpassung in A0; Test A5; App bleibt sonst voll nutzbar |
 | Passwort geht verloren | Hinweis im Dialog; Nutzer bewahrt Passwort getrennt auf |
+
+## 5. Stand A0 (09.12.2026)
+
+- `origin/main` in `develop` zusammengeführt (Merge-Commit; Konflikt in `20261204160000_ap_br02_restore_receipt_issue_rpc_v1.sql` nach `develop`-Fassung gelöst, `index.html` ohne Unterschied, `deploy-main.yml` übernommen). Geprüft: `main` ist jetzt Vorfahr von `develop`, „Deploy PROD“ kann vorspulen.
+- `index.html`: Schalter `RESTORE_ENABLED` (aus, wenn die App mit der PROD-Projektkennung läuft). In PROD zeigt „Backup prüfen“ statt der Vorschau den Hinweis „Die Wiederherstellung wird in Kürze freigeschaltet“; `openRestoreReview` bricht ab. In DEV unverändert.
+- `index.html`: alter Knopf „JSON wiederherstellen“, die alte Funktion `importJSON` (war in `develop` bereits gesperrt, in PROD heute noch aktiv und ersetzend) und die Karte „Backup-Diagnose“ entfernt. Kartentext: „Backup der Mannschaftsdaten erstellen, prüfen und daraus wiederherstellen.“
+- `create-backup-package`: CORS um `https://kadassist.de` ergänzt.
+- Tests: CI lokal grün, Browser-Tests grün, Start der App mit DEV- und simulierter PROD-Konfiguration geprüft (Schalter DEV an, PROD aus; alter Knopf nicht mehr vorhanden; keine Startfehler außer durch die Test-Attrappe).

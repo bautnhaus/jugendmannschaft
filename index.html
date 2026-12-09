@@ -2065,8 +2065,7 @@ html[data-theme="dark"] .rrInfo{background:#1b2a4e;border-color:#426bd2;color:#d
     <div class="card" id="teamSquadSettingsCard"><h3>Kaderplanung</h3><p class="muted">Lege fest, wie viele Spieler standardmäßig in der Kaderempfehlung berücksichtigt werden. Die Einstellung gilt für die Empfehlungsdarstellung in der Spielerliste und für neu berechnete Spieltagsempfehlungen. Bereits gespeicherte Spieltagsempfehlungen bleiben unverändert.</p><div class="formrow"><label>Kader-Zielgröße (1-60)<input id="recommendedSquadSizeInput" type="number" min="1" max="60" value="16" inputmode="numeric"></label><div style="display:flex;align-items:end"><button type="button" class="primary" style="width:100%" onclick="saveRecommendedSquadSize()">Kader-Zielgröße speichern</button></div></div></div>
     <div class="card" id="teamPositionSettingsCard"><h3>Positionen</h3><div id="positionSettings"></div></div>
     <div class="card" id="teamTrainerSettingsCard"><div class="toolbar trainingPageHeader"><h3 id="teamMembersHeading" style="margin:0;flex:1">Mitglieder und Rollen</h3><button type="button" class="primary iconAddButton" onclick="openTeamMemberInvite()" aria-label="Mitglied einladen" title="Mitglied einladen">+</button></div><p class="muted small">Mitglieder der Mannschaft anzeigen und ihre Rollen verwalten.</p><div id="teamMemberRoleFilters" class="playerFilterChips"></div><div id="trainerList" class="playerListRows"></div><div id="teamMemberListFooter" class="playerListFooter"></div><div id="legacyTrainerInviteForm" class="hidden"><div class="formrow"><label>Persönlicher Name<input id="trainerLabelAdd" type="text" autocomplete="off"></label><label>E-Mail des Trainers<input id="trainerEmailAdd" type="email"></label></div><label>Rolle<select id="trainerRoleAdd"><option value="trainer">Trainer</option><option value="admin">Admin</option></select></label><button onclick="addTrainerToTeam()">Trainer hinzufügen</button></div></div>
-    <div class="card" id="dataBackupCard"><h3>Daten</h3><p class="muted">Backup der Mannschaftsdaten sichern oder wiederherstellen.</p><div class="toolbar"><button class="jsonButton" onclick="exportJSON()">JSON sichern</button><button type="button" class="jsonButton" onclick="openBackupVerification()">Backup prüfen</button><label class="btn jsonButton" for="importFile">JSON wiederherstellen</label><input id="importFile" type="file" accept="application/json,.json" onchange="importJSON(event)" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;"></div></div>
-    <div class="card" id="backupDiagnosticCard"><h3>Backup-Diagnose</h3><p class="muted small">Diese Anzeige bleibt auch ohne Fehler sichtbar. Sie zeigt den letzten Status eines Backup-Imports auf diesem Gerät.</p><div id="backupDiagnosticStatus" role="status" class="notice small">Diagnose aktiv – bisher wurde kein Importversuch protokolliert.</div><div id="backupDiagnosticDetails" class="small muted" style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">Noch keine Fehlerdetails vorhanden.</div><div class="toolbar" style="margin-top:10px"><button type="button" onclick="clearBackupDiagnostic()">Diagnose zurücksetzen</button></div></div>
+    <div class="card" id="dataBackupCard"><h3>Daten</h3><p class="muted">Backup der Mannschaftsdaten erstellen, prüfen und daraus wiederherstellen.</p><div class="toolbar"><button class="jsonButton" onclick="exportJSON()">JSON sichern</button><button type="button" class="jsonButton" onclick="openBackupVerification()">Backup prüfen</button></div></div>
   </div>
   </div>
 </section>
@@ -2330,6 +2329,8 @@ function restoreActiveFormModal(){if(!activeFormModal)return;const {form,parent,
 function closeModal(){playerSubViewStack=[];$('modal').classList.remove('show');$('photoSheet')?.classList.remove('show');restoreActiveFormModal();}
 window.closeModal=closeModal;
 const SUPABASE_URL='https://pzazqvvoruqnqhcorbwx.supabase.co';
+// AP-BR02 Etappe A: Wiederherstellung in PROD aus, bis Etappe B freigegeben ist. Die PROD-Projektkennung wird beim Deploy nicht ersetzt.
+const RESTORE_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_hNQoCezONeov2Zfv_Sg7GA_ns2poaJq';
 function config(){return {url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}}
 function initConfigFields(){}
@@ -4240,7 +4241,10 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
       const previewNote=document.createElement('p');previewNote.className='backupVerifyDetails';
       const exactTeamPackage=scope.type==='team'&&String(scope.id)===String(team||'')&&Array.isArray(scope.team_ids)&&scope.team_ids.length===1&&String(scope.team_ids[0])===String(team||'');
       const exactSingleTeamClubPackage=scope.type==='club'&&String(scope.club_id||'')===String(scope.id||'')&&Array.isArray(scope.team_ids)&&scope.team_ids.length===1&&String(scope.team_ids[0])===String(team||'');
-      if((exactTeamPackage||exactSingleTeamClubPackage)&&supabase){
+      if(!RESTORE_ENABLED){
+        previewNote.textContent='Das Backup ist geprüft. Die Wiederherstellung wird in Kürze freigeschaltet. Bewahre Datei und Passwort sicher auf. Es wurde nichts geändert.';
+        previewWrap.append(previewHeading,previewNote);
+      }else if((exactTeamPackage||exactSingleTeamClubPackage)&&supabase){
         previewNote.textContent=exactSingleTeamClubPackage?'Vereinsbackup mit genau dieser einen Mannschaft. Die Vorschau bleibt strikt auf diese Mannschaft und ihren Vereinsbezug begrenzt; es wird nichts wiederhergestellt.':'Vergleicht das geprüfte Backup mit dem aktuellen Stand genau dieser Mannschaft. Die Vorschau ändert nichts; wiederhergestellt wird erst nach Deiner ausdrücklichen Bestätigung.';
         const previewButton=document.createElement('button');previewButton.type='button';previewButton.className='primary';previewButton.textContent='Wiederherstellung prüfen (Vorschau)';
         const previewResult=document.createElement('div');previewResult.className='backupVerifyDetails';previewResult.setAttribute('role','status');
@@ -4311,6 +4315,7 @@ window.openBackupVerification=openBackupVerification;
 // Schreibt ausschließlich über die Edge Function ap-br02-restore-apply; die Logik
 // (Summen, Bestätigungsliste, Fehlerfälle) liegt testbar in src/backup/restore-review-model.js.
 async function openRestoreReview(initialPreview,manifest){
+  if(!RESTORE_ENABLED)return;
   const M=await import('./src/backup/restore-review-model.js');
   const teamId=team,teamLabel=currentWelcomeTeamName||'Diese Mannschaft',showTech=isSuperAdmin===true;
   const content=$('modalContent');
@@ -4601,71 +4606,6 @@ function validateBackup(parsed){
   return true;
 }
 
-window.importJSON=async event=>{
-  showStatus('Restore bleibt gesperrt, bis Merge / Never-delete / Newer-wins sicher umgesetzt und freigegeben ist.','error');if(event?.target)event.target.value='';return;
-  if(!adminGuard())return;
-  const file=event.target.files?.[0];if(!file)return;
-  const r=new FileReader();
-  r.onload=async()=>{
-    let safety=null, started=false, phase='Datei lesen und prüfen';
-    backupRestoreCurrentPhase=phase;
-    try{
-      const parsed=JSON.parse(r.result);
-      validateBackup(parsed);
-      const legacyWarning=parsed.version<12?'\n\nWichtig: Dieses ältere Backup enthält keine Trainingsserien und keine persistenten Trainingsrückmeldungen. Beim Wiederherstellen werden diese aktuellen Datenbereiche daher geleert.':'';
-      const ok=confirm('⚠️ Backup wiederherstellen?\n\nDer aktuelle Datenstand wird durch den Stand aus der Backup-Datei ersetzt.\n\nÄnderungen, die nach Erstellung des Backups vorgenommen wurden, gehen dabei verloren.'+legacyWarning+'\n\nVorher wird automatisch ein Sicherheits-Backup des aktuellen Datenstands heruntergeladen.');
-      if(!ok){saveBackupDiagnostic({status:'Import abgebrochen',phase:'Bestätigung',message:'Der Import wurde vor Änderungen abgebrochen.'});return;}
-
-      phase='Sicherheits-Backup erstellen';
-      setBackupRestorePhase(phase);
-      showStatus('Sicherheits-Backup wird erstellt …');
-      safety=await buildBackupSnapshot();
-      downloadBackup(safety,'jugendmannschaft-sicherheitsbackup');
-      started=true;
-
-      phase='Backup-Daten schreiben';
-      setBackupRestorePhase(phase);
-      showStatus('Backup wird wiederhergestellt …');
-      const c=getClient();
-      await replaceTeamDataWithBackup(c,parsed);
-      phase='App-Daten neu laden';
-      setBackupRestorePhase(phase);
-      await loadApp();
-      saveBackupDiagnostic({status:'Letzter Import erfolgreich',phase,message:'Backup wurde wiederhergestellt und die App neu geladen.'});
-      showStatus('Backup erfolgreich wiederhergestellt.','ok');
-    }catch(e){
-      console.error('Backup restore:',e);
-      const errorInfo=backupRestoreErrorInfo(e);
-      const message=errorInfo.message;
-      const code=errorInfo.code;
-      const details=[errorInfo.name?'Typ: '+errorInfo.name:'',errorInfo.details,backupRestoreCurrentPhase?'Letzter Arbeitsschritt: '+backupRestoreCurrentPhase:''].filter(Boolean).join(' | ');
-      phase=backupRestoreCurrentPhase||phase;
-      if(started&&safety){
-        try{
-          phase='Sicherheits-Backup zurückspielen';
-          setBackupRestorePhase(phase);
-          saveBackupDiagnostic({status:'Import fehlgeschlagen – Zurückspielen läuft',error:true,phase,message,code,details});
-          showStatus('Fehler erkannt – ursprünglicher Datenstand wird wiederhergestellt …');
-          await replaceTeamDataWithBackup(getClient(),safety);
-          await loadApp();
-          saveBackupDiagnostic({status:'Import fehlgeschlagen – ursprünglicher Datenstand zurückgespielt',error:true,phase:'Importfehler',message,code,details,rollback:'erfolgreich abgeschlossen'});
-          showStatus('Wiederherstellung fehlgeschlagen. Der ursprüngliche Datenstand wurde automatisch zurückgespielt.','error');
-        }catch(rollbackError){
-          console.error('Backup rollback:',rollbackError);
-          const rollbackInfo=backupRestoreErrorInfo(rollbackError);
-          const rollbackMessage=[rollbackInfo.name?'Typ: '+rollbackInfo.name:'',rollbackInfo.message,rollbackInfo.code?'Code: '+rollbackInfo.code:'',rollbackInfo.details].filter(Boolean).join(' | ');
-          saveBackupDiagnostic({status:'KRITISCH: Import und Zurückspielen fehlgeschlagen',error:true,phase:'Sicherheits-Backup zurückspielen',message,code,details,rollback:rollbackMessage});
-          showStatus('Wiederherstellung fehlgeschlagen. Auch das automatische Zurückspielen konnte nicht abgeschlossen werden. Das zuvor heruntergeladene Sicherheits-Backup ist verfügbar.','error');
-        }
-      }else{
-        saveBackupDiagnostic({status:'Import fehlgeschlagen',error:true,phase:backupRestoreCurrentPhase||phase,message,code,details});
-        showStatus('Backup konnte nicht wiederhergestellt werden: '+message,'error');
-      }
-    }finally{event.target.value='';}
-  };
-  r.onerror=()=>{saveBackupDiagnostic({status:'Import fehlgeschlagen',error:true,phase:'Datei lesen',message:'Die ausgewählte Datei konnte nicht gelesen werden.'});showStatus('Die ausgewählte Backup-Datei konnte nicht gelesen werden.','error');event.target.value='';};
-  r.readAsText(file);
-};
 
 function dashboardGreeting(){const label=String(currentProfileDisplayName||'').trim();return label?'Hallo, '+label+'!':'Hallo!';}
 function dashboardTrainingStart(t){return new Date(`${t.date}T${fmtTime(t.startTime)||'23:59'}:00`);}

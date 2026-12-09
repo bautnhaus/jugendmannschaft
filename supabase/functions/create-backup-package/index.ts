@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { zipSync, strToU8 } from "npm:fflate@0.8.2";
 import { mergeAuditRowsById, isAuditParentScopeValid, isSuspensionAuditScopeValid, normalizeBackupCategories } from "./audit-export-contract.ts";
 
-const corsOrigins = new Set(["https://dev.kadassist.de"]);
+const corsOrigins = new Set(["https://dev.kadassist.de", "https://kadassist.de"]);
 function headers(req: Request) {
   const origin = req.headers.get("Origin") || "";
   return {
