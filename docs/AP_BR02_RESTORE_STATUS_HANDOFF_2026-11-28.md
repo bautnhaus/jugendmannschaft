@@ -1913,3 +1913,10 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - **Wunsch des Nutzers (09.12.2026):** Als Superadmin regelmäßig Plattform-Backups erstellen und daraus bei Bedarf einzelne Mannschaften, ganze Vereine oder die ganze Plattform wiederherstellen. Heute wird nur aus einem Backup derselben Mannschaft wiederhergestellt (Vereinsbackups mit mehreren Mannschaften: `TEAM_SET_MISMATCH`).
 - **Entscheidung des Nutzers (09.12.2026):** zuerst Restore V2 für die eine PROD-Mannschaft absichern; die Erweiterung auf große Backups folgt danach und ist ausdrücklich vorgemerkt.
 - **Vorschlag (noch nicht gebaut):** Stufe 1 eine Mannschaft aus einem Vereins- oder Plattform-Backup auswählen und wie bisher wiederherstellen; Stufe 2 mehrere Mannschaften bzw. ein ganzer Verein nacheinander; Stufe 3 Plattform. Supabase-Änderungen nur mit Freigabe.
+
+## Etappe A: neues Backup in PROD (09.12.2026, abgeschlossen)
+
+- Plan und Verlauf: `docs/prod-release/AP_BR02_ETAPPE_A_BACKUP_PROD_PLAN_2026-12-09.md`, read-only Abgleich `docs/prod-release/AP_BR02_ETAPPE_A1_PROD_READONLY_2026-12-09.md`.
+- PROD: `create-backup-package` Version 1 (SUPA-2026-014), App-Stand `7380704` (Deploy PROD Run 48403618824). Wiederherstellung in PROD per `RESTORE_ENABLED` ausgeblendet; alter Import „JSON wiederherstellen“ entfernt.
+- Laut Rückmeldung des Nutzers: App in PROD ok, neues Backup erstellt und geprüft.
+- Nächstes: Etappe B (Wiederherstellung in PROD), danach Erweiterung auf große Backups (siehe „Vorgemerkt“).

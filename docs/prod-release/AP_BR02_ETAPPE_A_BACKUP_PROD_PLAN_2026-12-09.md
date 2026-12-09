@@ -1,6 +1,6 @@
 # AP-BR02 Etappe A – neues Backup nach PROD (Plan, 09.12.2026)
 
-**Status:** A0 abgeschlossen (09.12.2026, siehe Abschnitt 5; Kurztest in DEV laut Rückmeldung des Nutzers ok). A1 abgeschlossen (PROD nur gelesen, keine Abweichung, `AP_BR02_ETAPPE_A1_PROD_READONLY_2026-12-09.md`). A2 erledigt (altes PROD-Backup vom Nutzer gesichert). A3 erledigt (`create-backup-package` PROD Version 1, SUPA-2026-014). A4 ausgeführt (Workflow „Deploy PROD“, Run 48403618824, success; `main` = `7380704`); Sichtprüfung durch den Nutzer und A5/A6 offen. Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
+**Status:** A0 abgeschlossen (09.12.2026, siehe Abschnitt 5; Kurztest in DEV laut Rückmeldung des Nutzers ok). A1 abgeschlossen (PROD nur gelesen, keine Abweichung, `AP_BR02_ETAPPE_A1_PROD_READONLY_2026-12-09.md`). A2 erledigt (altes PROD-Backup vom Nutzer gesichert). A3 erledigt (`create-backup-package` PROD Version 1, SUPA-2026-014). A4 ausgeführt und laut Rückmeldung des Nutzers ok. A5 laut Rückmeldung des Nutzers ok (neues Backup in PROD erstellt und geprüft). A6 erledigt. **Etappe A abgeschlossen.** Jeder Schritt mit Supabase, GitHub-Workflow oder PROD nur nach ausdrücklicher Freigabe des Nutzers.
 
 **Ziel:** Die eine PROD-Mannschaft kann mit dem **neuen Backup** gesichert werden: serverseitig erstellt, vollständig (Kern, Training, Spieltage, Saison, Karten/Sperren, Protokolle, Bilder), im Browser verschlüsselt. Die **Wiederherstellung** kommt erst in Etappe B und bleibt in PROD bis dahin ausgeblendet.
 
@@ -103,3 +103,9 @@ Weicht etwas ab, stoppe ich und melde mich, bevor es weitergeht.
 - Workflow „Deploy PROD“ manuell auf `develop` gestartet: Run `48403618824`, Job `deploy-prod` erfolgreich (19 s). PROD-URL und -Schlüssel per Workflow eingesetzt, `main` per Fast-Forward von `80b0e3c` auf `7380704` (= `develop`), GitHub Pages veröffentlicht.
 - Prüfung der Live-Seite aus dieser Arbeitsumgebung nicht möglich (Netzwerkfreigabe erlaubt kadassist.de nicht); Sichtprüfung durch den Nutzer.
 - Rückbau: Revert-Commit auf `develop` und erneut „Deploy PROD“.
+
+## 7. Abschluss (09.12.2026)
+
+- A4 Sichtprüfung laut Rückmeldung des Nutzers **ok** (App lädt, Daten unverändert, nur „JSON sichern“ und „Backup prüfen“).
+- A5 laut Rückmeldung des Nutzers **ok**: neues Backup in PROD erstellt und mit „Backup prüfen“ geprüft. Damit ist auch `create-backup-package` in PROD praktisch nachgewiesen (SUPA-2026-014, offener HTTP-Nachweis erledigt).
+- Offen für Etappe B (Wiederherstellung in PROD): Restore-Migrationen ab `20261204063000`, Funktionen `ap-br02-restore-preview` (V20) und `ap-br02-restore-apply`, Entfernen des Schalters `RESTORE_ENABLED`; optional Wappen-Leseregel (DB-MIG-2026-IMGSEC03-SA). Jeweils nur mit Freigabe.

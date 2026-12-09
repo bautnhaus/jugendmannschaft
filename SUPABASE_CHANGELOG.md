@@ -327,7 +327,7 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Verifikation:** Per `get_edge_function` zurückgelesen: beide Dateien gleich mit `develop`, ezbr-Prüfsumme gleich DEV. HTTP-Prüfung (OPTIONS/401) aus dieser Arbeitsumgebung nicht möglich (Netzwerkfreigabe erlaubt den PROD-Host nicht); Funktionsnachweis über A5 (Backup in der PROD-App durch den Nutzer). Die heutige PROD-App ruft die Funktion noch nicht auf.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf die heutige App.
 - **Zugehörige DB-Migrationen:** keine.
-- **Offene Punkte/Nachweisgrenzen:** HTTP-Nachweis folgt mit A5.
+- **Offene Punkte/Nachweisgrenzen:** Erledigt: Nutzer hat am 09.12.2026 in der PROD-App ein neues Backup erstellt und geprüft (A5).
 
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
