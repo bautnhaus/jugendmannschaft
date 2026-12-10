@@ -29,7 +29,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
 | E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟢 Entschieden (05.12.2026) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
-| E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟢 Entschieden (06.12.2026) | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
+| E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
@@ -294,7 +294,9 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 - **E-05 Chips:** aktive Chips = `var(--accent-fill)` / `var(--on-accent)`.
 - Außerdem auf die Tokens umstellen: `.choiceButton .choiceCheck`, Serien-Schalter `.seriesSwitch input:checked + span`, `.appBottomNav button.active` (prüfen, nutzt heute teils `#1e3a5f`).
 
-**Umsetzung:** `vorschlaege/E-06_dark-akzent_option2.css`. Bei der Umsetzung von E-03 bis E-05 die Tokens direkt verwenden, nicht als nachträgliche Überschreibung.
+**Umgesetzt in DEV (10.12.2026):** 24 Regeln in `index.html` nutzen jetzt `var(--accent-fill)` / `var(--on-accent)` statt fester Blautöne (`#2563eb`, `#3b82f6`, `#3569e8`, `var(--primary)`) und Weiß: Primär-Button und „+“, alle aktiven Tab-Leisten (Aktiver Kader, Anwesenheit, Alle/Geplant/Vergangen, Termin-Segmente, Team-Tabs), aktive Filter-Chips, Häkchen der Positionsauswahl, Serien-Schalter, „Ereignis hinzufügen“, Häkchen der Ereignis-Auswahl. Gemessen im Browser: hell überall unverändert `#2563eb` + weiß; dunkel überall `#60a5fa` + `#0b1220`. Noch nicht umgestellt (gehört zu E-04/E-05): helle „tonal“-Knöpfe im Spieltag („Alle eingesetzt markieren“), Wochentage, Torwart-Badge, aktive Navigation (bleibt tonal).
+
+**Umsetzung (Vorschlag):** `vorschlaege/E-06_dark-akzent_option2.css`. Bei der Umsetzung von E-03 bis E-05 die Tokens direkt verwenden, nicht als nachträgliche Überschreibung.
 
 **Prüfkriterien:**
 - [ ] Im Dark Mode alle aktiven/primären Flächen `rgb(96,165,250)` mit Text `rgb(11,18,32)` (im Mockup bestätigt)
