@@ -1928,6 +1928,6 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - PROD Edge Functions: `ap-br02-restore-preview` V1 (= DEV V21) und `ap-br02-restore-apply` V1 (= DEV V2), Dateien bytegleich zurückgelesen. SUPA-2026-017.
 - App: `RESTORE_ENABLED=true` (Commit `2a6758b`, Deploy PROD Run 48530712487).
 - Laut Rückmeldung des Nutzers: frisches PROD-Backup vor dem Einspielen erstellt (B3); Vorschau in PROD ok, „Sieht gut aus“ (B7, nicht ausgeführt).
-- Der frühere offene Befund „Vereinswappen fehlen in der Plattformübersicht für Superadmins“ ist mit der Wappenregel jetzt auch in PROD behoben (DB-Teil); eine Sichtprüfung in PROD steht noch aus.
+- Der frühere offene Befund „Vereinswappen fehlen in der Plattformübersicht für Superadmins“ ist mit der Wappenregel jetzt auch in PROD behoben (DB-Teil). Sichtprüfung in PROD derzeit nicht möglich: laut Rückmeldung des Nutzers (10.12.2026) gibt es in PROD nur einen Verein, daher erscheint die Plattformübersicht dort nicht. In DEV geprüft; in PROD prüfen, sobald ein zweiter Verein angelegt ist.
 - Rückbau bei Bedarf: Dateien unter `supabase/rollback/` (je Migration, Wappenregel mit eigener `_prod`-Datei); nur mit Freigabe.
 - Nächstes möglich: „Vorgemerkt“ – Wiederherstellung aus großen Backups (Stufen 1–3). Noch nicht begonnen.
