@@ -319,8 +319,8 @@ html[data-theme="dark"] .rosterViewTabs button:not(.active){color:var(--text-sof
 /* AP04: Profil wie Spielercard in einem gemeinsamen Bearbeitungsdialog */
 .personalProfileSummary{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:16px}.personalProfileSummary .personalProfileAvatar{width:76px;height:76px}.personalProfileSummaryText{display:flex;flex-direction:column;gap:4px;min-width:0}.personalProfilePhotoButton{grid-column:1/-1;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;color:var(--accent);background:var(--card)}.profileEditPhotoBlock{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 18px}.profileEditPhotoBlock .profileAvatarPreview{width:112px;height:112px}.profileEditPhotoBlock .photoActionButton{width:100%}
 .photoImageFrame,.profilePhotoImageFrame{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:0}
-.photoRemoveButton{position:absolute;top:-3px;right:-3px;z-index:2;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;box-shadow:0 1px 4px #0004}
-.photoRemoveButton .material-symbols-outlined{font-size:18px;color:#fff}
+.photoRemoveButton,html[data-theme="dark"] .photoRemoveButton{position:absolute;top:-3px;right:-3px;z-index:2;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;box-shadow:0 1px 4px #0004}
+.photoRemoveButton .material-symbols-outlined,html[data-theme="dark"] .photoRemoveButton .material-symbols-outlined{font-size:18px;color:#fff}
 .photoRemoveButton.hidden{display:none!important}
 
 /* AP-BR02: theming and clear feedback for the local manifest check */

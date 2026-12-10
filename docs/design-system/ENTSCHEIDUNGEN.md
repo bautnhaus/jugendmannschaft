@@ -307,6 +307,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ## E-07 · Icon-Buttons: 3 Varianten, 2 Größen
 **Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Nutzt `--accent-fill` / `--on-accent` aus E-06.
 
+**Vorgezogen (10.12.2026, zusammen mit E-02):** Variante *overlay-danger* für das ✕ zum Foto-Löschen am Avatar (`.photoRemoveButton`) ist im Dunkelmodus jetzt ebenfalls rot mit weißem Ring (vorher grau, weil die allgemeine Dunkel-Regel für Knöpfe griff). Geprüft im Browser: hell und dunkel `rgb(220,38,38)`, Ring weiß 2px. Größe bleibt vorerst 30px; 28px kommt mit der übrigen E-07-Umsetzung. In DEV, Prüfung durch den Nutzer offen.
+
 **Problem (im Browser gemessen):**
 
 | Funktion | Heute | Abweichung |
