@@ -17,14 +17,15 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | 🟡 Vorschlag | gerendert, wartet auf Entscheidung |
 | 🟢 Entschieden | freigegeben, noch nicht umgesetzt |
 | 🔵 Vorbereitet | entschieden **und** Code-Änderung liegt als Patch bereit |
+| 🟣 In DEV | in `develop` gemergt und nach DEV ausgeliefert, Prüfung durch den Nutzer offen |
 | ✅ Umgesetzt | in `develop` gemergt und auf DEV geprüft |
 
 ## Übersicht
 
 | ID | Thema | Typ | Status | Artefakte |
 |---|---|---|---|---|
-| E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | 🔵 Vorbereitet | Patch, `RUNDE1_VORHER_NACHHER.html` |
-| E-02 | Danger-Buttons immer rot | Fehler | 🔵 Vorbereitet | Patch, `RUNDE1_VORHER_NACHHER.html` |
+| E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | Patch, `RUNDE1_VORHER_NACHHER.html` |
+| E-02 | Danger-Buttons immer rot | Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
 | E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟢 Entschieden (05.12.2026) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
@@ -70,6 +71,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 **Folgearbeiten (später, eigene Entscheidung):** Die ~361 Regeln in `@media (prefers-color-scheme: dark)` sind danach Duplikate der `html[data-theme="dark"]`-Regeln und können entfallen. Die Regeln mit `html:not([data-theme])` sind wirkungslos und können gelöscht werden. Außerdem das Theme-Script in den `<head>` verschieben, damit beim Laden nichts aufflackert.
 
 **Umsetzung:** `patches/E-01_E-02_theme-system_danger-rot.patch` (gemeinsam mit E-02), anwenden mit `git apply`.
+
+**Umgesetzt am 10.12.2026 (develop):** Patch angewendet. Zusätzlich die 10 Selektoren `html:not([data-theme="light"]):not([data-theme="dark"])` der neuen Wiederherstellungs-Ansicht (`.rr*`) auf `html[data-theme="dark"]` umgestellt; danach kommt das Muster nirgends mehr vor. Automatisch geprüft für Einstellung Hell/Dunkel/System × Gerät hell/dunkel: `data-theme` immer aufgelöst, Systemwechsel live übernommen, `button.danger` überall `rgb(220,38,38)`, keine Skriptfehler, Inline-Skripte syntaktisch ok.
 
 **Prüfkriterien:**
 - [ ] „System“ + Gerät hell sieht pixelgleich aus wie „Hell“ (im Mockup bestätigt)
