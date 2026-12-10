@@ -197,7 +197,28 @@ Beides ist bisher im Design System nicht beschrieben.
 
 Alles andere kommt mit den vorhandenen Tokens aus: Töne, Radien, Schriftstufen, Höhen.
 
-## 5 · Weiteres Vorgehen
+## 5 · Gerenderte Vorschläge (Vorher/Nachher, 10.12.2026)
+
+Gerendert bei 390px in Hell und Dunkel. **Vorher** ist das echte `index.html` mit Beispieldaten aus dem Server-Planer, **Nachher** zeigt die Vorschläge mit `tokens/tokens.css` + `vorschlaege/E-12-25_vorschlag.css`. Wie die Bilder entstehen, steht in `mockup/README.md`.
+
+| Bild (`bilder/E-12-25_…_hell/_dunkel.png`) | zeigt |
+|---|---|
+| `01_uebersicht` | E-12 Hinweis, E-13 Kacheln, E-15 Listengruppe, E-16 Titel, E-20 Kopf/Fuß, E-21 Details |
+| `02_bereich` | E-15, E-16 Statusgruppen, E-17 Vergleich „Danach“ und „bleibt wie heute“, E-21 Aufklappen |
+| `03_bestaetigen` / `04_bestaetigen_angehakt` | E-18 Zustimmung, E-23 deaktiviert mit Grund, E-20 Fuß |
+| `05_ergebnis` / `07_abbruch` | E-14 Ergebnis-Ansicht |
+| `06_konflikt` | E-12 `warning` statt Orange |
+| `08_backup_erstellen` | E-08 Kopf mit ✕, E-10 Label, E-18 Checkbox-Gruppe, E-24 Fortschritt, E-23 beschäftigt, E-25 Text |
+| `09_backup_pruefen` | E-19 Datei-Auswahl, E-22 Schlüssel/Wert, E-25 Text |
+| `10_bausteine` | E-12 alle fünf Töne, E-23 Button-Zustände, E-24 Toast |
+
+**Beim Rendern aufgefallen und in die Vorschläge übernommen:**
+1. **E-20:** „Jetzt wiederherstellen (5 Änderungen)“ bricht mit Icon bei 390px in zwei Zeilen um. Vorschlag: Der Button heißt nur „Jetzt wiederherstellen“. Die Anzahl steht schon im Zustimmungstext („alle 5 Änderungen“). Grundregel: **Button-Beschriftungen bleiben einzeilig**, Zahlen gehören in den Text darüber.
+2. **E-19:** Lange Dateinamen werden im Feld mit „…“ gekürzt statt umgebrochen.
+3. **E-24:** Ein Toast mit `--header-bg` hebt sich im Dark Mode kaum vom Hintergrund ab. Deshalb ist er dunkel `--surface-3` mit Rand `--line-strong`.
+4. **E-06 bestätigt:** Im Dark Mode haben Primär-Buttons dunklen Text auf `#60a5fa`. Heute ist er weiß, weil globale Dark-Regeln mit `!important` greifen. Das muss bei der Umsetzung mit E-04 entfallen.
+
+## 6 · Weiteres Vorgehen
 
 1. **Entscheidungen** zu E-12 bis E-25. Davor rendere ich die Vorschläge mit dem echten App-CSS in Hell und Dunkel bei 390px (Vorher/Nachher), wie in den Runden E-03 bis E-11.
 2. `ENTSCHEIDUNGEN.md` und `tokens/` aktualisieren (T-02), veraltete Zeilenangaben durch Selektoren ersetzen, E-08-Tabelle korrigieren.
