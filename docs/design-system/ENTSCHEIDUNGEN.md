@@ -26,31 +26,31 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 |---|---|---|---|---|
 | E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-02 | Danger-Buttons immer rot | Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
-| E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
-| E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
-| E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
-| E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
-| E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
+| E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
+| E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
+| E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
+| E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
+| E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
-| E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | 🟢 Entschieden (06.12.2026) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
+| E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
-| T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
+| T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
 | E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟢 Entschieden (10.12.2026) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
 | E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-15 | Listengruppe als zweite Listenform | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-16 | Abschnittstitel und Statusgruppen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-19 | Datei-Auswahl | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-19 | Datei-Auswahl | Lücke | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-22 | Schlüssel/Wert-Liste | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `tokens/tokens.css`, `tokens/TOKENS.md` |
+| T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
 
@@ -103,7 +103,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-03 · Eine Segmented Control für alle Tab-Leisten
-**Status:** 🟢 Entschieden am 05.12.2026, Umsetzung offen
+**Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 05.12.2026.
 
 **Problem:** Sieben Tab-Leisten erfüllen denselben Zweck mit abweichender Optik, verteilt auf **51 CSS-Regeln**:
 
@@ -154,7 +154,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-04 · Button-System: 4 Varianten, 2 Größen
-**Status:** 🟢 Entschieden am 05.12.2026, Umsetzung offen. Abhängig von E-02 (Danger rot).
+**Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 05.12.2026. Abhängig von E-02 (Danger rot).
 
 **Problem:** Text-Buttons mit gleichem Zweck sehen unterschiedlich aus:
 - 8 Höhen (46 · 42 · 40 · 36 · 34 · 32 · 30 · 29) und 4 Schriftgewichte (400 · 600 · 750).
@@ -223,7 +223,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-05 · Chips & Badges: 5 Tönungen, eine Form
-**Status:** 🟢 Entschieden am 05.12.2026, Umsetzung offen. Hängt mit E-03 (Aktiv-Optik) und E-04 (Info = Akzent-Werte) zusammen.
+**Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 05.12.2026. Hängt mit E-03 (Aktiv-Optik) und E-04 (Info = Akzent-Werte) zusammen.
 
 **Problem:**
 - 14+ Klassen für Chips und Badges, Formen r6, r7 und 999 gemischt, Schriftgrößen 10–14px, Gewichte 400–750.
@@ -292,7 +292,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-06 · Kontrast: aktive Flächen im Dark Mode
-**Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Ändert die Dark-Werte aus E-03, E-04 und E-05.
+**Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 06.12.2026. Ändert die Dark-Werte aus E-03, E-04 und E-05.
 
 **Problem:** Im Dark Mode ist `--accent` `#3b82f6`. Weißer Text darauf erreicht nur **3,7:1**, nötig sind 4,5:1 (WCAG AA). Das betrifft Primär-Button, aktive Tabs und aktive Chips. Der Wert stammt aus dem heutigen Stand der App und nicht erst aus den Vorschlägen.
 
@@ -333,7 +333,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-07 · Icon-Buttons: 3 Varianten, 2 Größen
-**Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Nutzt `--accent-fill` / `--on-accent` aus E-06.
+**Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 06.12.2026. Nutzt `--accent-fill` / `--on-accent` aus E-06.
 
 **Vorgezogen (10.12.2026, zusammen mit E-02):** Variante *overlay-danger* für das ✕ zum Foto-Löschen am Avatar (`.photoRemoveButton`) ist im Dunkelmodus jetzt ebenfalls rot mit weißem Ring (vorher grau, weil die allgemeine Dunkel-Regel für Knöpfe griff). Geprüft im Browser: hell und dunkel `rgb(220,38,38)`, Ring weiß 2px. Größe bleibt vorerst 30px; 28px kommt mit der übrigen E-07-Umsetzung. Auf DEV geprüft laut Deiner Rückmeldung (10.12.2026).
 
@@ -532,7 +532,7 @@ Radius-Logik: Karten haben 14, alles Innere (Boxen, Buttons nach E-04, Icon-Butt
 ---
 
 ## E-10 · Formularfelder: 2 Größen, immer 16px, ein Fokus
-**Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Nutzt E-04 (Höhe 44), E-05 (Töne) und E-06 (Akzent dunkel).
+**Status:** 🟣 In DEV (10.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026. Nutzt E-04 (Höhe 44), E-05 (Töne) und E-06 (Akzent dunkel).
 
 **Problem (17 Feldtypen, gerendert bei 390px, hell und dunkel):**
 - 🐞 **`input[type=time]` ungestaltet:** Die Grundregel (Z. 24) listet `text, date, email, password, number` und `select`, aber nicht `time`. „Startzeit“ (Training anlegen/bearbeiten, Spieltag) ist 28px hoch, eckig und hat einen grauen 2px-Browserrand. Im Dark Mode setzt Z. 1669 nur die Farben.
@@ -564,6 +564,18 @@ Grundsatz: **Kein Eingabefeld unter 16px.** Dadurch bleibt der Viewport unangeta
 4. Such-/Sortierfeld (Z. 151–155, 201, 348/349) auf Feld-Tokens umstellen.
 5. Labels in Dialogen auf 14px/600 setzen (zentrale Regel für `.modalbox label` ohne Chip-/Choice-Labels).
 6. Auf dem iPhone prüfen: Antippen jedes Felds darf nicht zoomen.
+
+**Umgesetzt in DEV (10.12.2026, zusammen mit E-18 und E-19):**
+- Komponentenblöcke „Field“, „Checkbox“ und „Datei-Auswahl“ am Ende des letzten Style-Blocks, nur Tokens, ohne `!important`. Einzige feste Farbe: der Pfeil im Auswahlfeld (SVG-Bild, `#64748b`), weil ein Bild keine CSS-Variablen lesen kann.
+- Feld md: alle Text-, E-Mail-, Passwort-, Zahl-, Datum-, Zeit- und Suchfelder, Auswahlfelder und Textbereiche: 44px, r10, 16px/400, Rand `--field-border`, Fläche `--field-bg`, Fokus = Rand + Ring. Textbereich mindestens 88px. Datum und Startzeit sehen gleich aus.
+- Feld sm in Listen: `.trainingStatusSelect` (Zu-/Absage, Anwesenheit) und `.trainingTeamMoveSelect`: 36px, 16px/600, Töne `success`/`danger`/`neutral`. „→ Team 2“ und „Keine Rückmeldung“ werden jetzt ganz angezeigt (vorher „→ Tea“ und „Keine Rückm“). Auf sehr schmalen Handys (340px) wird dafür ein langer Spielername früher mit „…“ gekürzt.
+- Abweichung: „Team verschieben“ ist jetzt ein neutrales Feld (vorher hellblau), weil Blau für aktive Auswahl steht.
+- Such- und Sortierfeld: 44px, r10, Rand `--field-border`, Fokus über `:focus-within`.
+- Labels in Dialogen 14px/600 (ohne Checkbox-, Auswahl- und Chip-Beschriftungen).
+- Alte Regeln: in zwei Durchgängen rund 34 gestrippt, 28 gelöscht, 5 aufgeteilt; Inline-Styles am Notizfeld und an Checkboxen entfernt.
+- Gemessen (61 Eingabefelder, 6 Auswahlfelder, 3 Textbereiche in den Dialogen, dazu Listenfelder, hell und dunkel): alle 44px (Listen 36px), r10, 16px; hell `#fff`/`#cbd5e1`, dunkel `#111c2d`/`#475569`; 0 Seitenfehler.
+- Vorher/Nachher: `bilder/E-10_umsetzung_vorher-nachher_{hell,dunkel}.png`.
+- Offen: Prüfung am iPhone, dass Antippen nicht zoomt.
 
 **Prüfkriterien:**
 - [ ] Alle Felder md 44px bzw. sm 36px, Radius 10 (Messskript)
@@ -642,8 +654,8 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | E-15 | Listengruppe: Karte r14 mit Zeilen ≥ 44px, Padding 12, Trennlinie `--line`. Icon 24 links, Titel 16/600, Untertitel 13 `--muted`, rechts `chevron_right` in `--chev` oder Status. Für Zusammenfassungen innerhalb von Abläufen; fachliche Objekte bleiben Kartenlisten (E-09). Icon-Farben über Klassen, nie inline. |
 | E-16 | Abschnittstitel 18/700 `--text`. Statusgruppen in Abläufen 16/600 mit Icon 20 und „(Anzahl)“ in `--tone-*-fg`. |
 | E-17 | Vergleich: Box gefüllt, Kopf 13/600 `--muted`, Werte 14. Der Wert, der am Ende gilt, ist 600 (`--accent` bei Änderung, `--text` bei „bleibt“). Der andere Wert ist 400 `--muted`. Spalten „Feld · Heute · Danach“ bzw. „Feld · Heute (bleibt) · Im Backup“. |
-| E-18 | Checkbox 22px, `accent-color: --accent-fill`, ganze Zeile ≥ 44px antippbar, Label 16. Gruppe als Box mit Trennlinien, „Alle auswählen“ oben (600). Zustimmungs-Karte (2px `--line-strong`, angehakt `--accent`) nur vor kritischen Datenvorgängen. |
-| E-19 | Datei-Auswahl: Button accent · md „Datei auswählen“, darunter der Dateiname als schreibgeschütztes Feld md (44, r10). Lange Namen werden mit „…“ gekürzt. |
+| E-18 | **In DEV 10.12.2026:** Checkbox 22px mit `--accent-fill`, Zeilen in Dialogen ≥ 44px, Zustimmungs-Karte mit 2px-Rand (angehakt `--accent`). Noch nicht: Gruppe als Box mit Trennlinien und „Alle auswählen“ (kommt mit dem Backup-Dialog in E-08/E-20). Festlegung: Checkbox 22px, `accent-color: --accent-fill`, ganze Zeile ≥ 44px antippbar, Label 16. Gruppe als Box mit Trennlinien, „Alle auswählen“ oben (600). Zustimmungs-Karte (2px `--line-strong`, angehakt `--accent`) nur vor kritischen Datenvorgängen. |
+| E-19 | **In DEV 10.12.2026:** Dateiname als schreibgeschütztes Feld (44, r10, 16px, „…“ bei langen Namen), Knopf „Datei auswählen“ accent · md. Festlegung: Datei-Auswahl: Button accent · md „Datei auswählen“, darunter der Dateiname als schreibgeschütztes Feld md (44, r10). Lange Namen werden mit „…“ gekürzt. |
 | E-20 | Dialogtyp **Ablauf**: Titel 18, Zurück-Pfeil in Unterschritten, ✕ immer rechts. Fuß gestapelt: Hauptaktion oben (44, volle Breite), darunter höchstens eine neutrale Navigation („Zurück zur Vorschau“), nie „Abbrechen“/„Schließen“. `arrow_forward` rechts vom Text, andere Icons links. Abschluss mit E-14 und „Fertig“. **Button-Beschriftungen bleiben einzeilig**, Zahlen stehen im Text darüber. |
 | E-21 | `details` als Box: Kopf ≥ 44, `expand_more` rechts, beim Öffnen gedreht. Technische Details nur für Superadmins, Monospace `--font-mono` 12px, Kennzeichen „nur Superadmin“ als Badge `neutral`. Lila entfällt. |
 | E-22 | Schlüssel/Wert (`dl`): Schlüssel 13/600 `--muted`, Wert 14 `--text`. Untereinander bis 479px, ab 480px zweispaltig (140px). Abstand 8. |
@@ -665,7 +677,8 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Z. 6443: wörtliches `\n` macht Selektoren wirkungslos (`n.matchdaySuspensionBadge`, `n .playerListRow…isSuspended`).
 - Tote Regeln: `body.dark` (Z. 169–173), `.matchdayPlayedToggle`.
 - Nicht definierte Variablen: `--primary`, `--surface`, `--card-bg`, `--progress`. `--surface-2/3` und `--text-soft` fehlen im Light Mode.
-- 4× `.iconBack` ohne `aria-label` (Z. 3100, 3113, 3178, 3191).
+- 4× `.iconBack` ohne `aria-label` (Z. 3100, 3113, 3178, 3191). (erledigt mit E-07)
+- Auswahlpunkte (Radio) bei „Mitglied einladen“ (Rolle Admin/Trainer) sind noch 13px im Browser-Stil; E-18 regelt nur Checkboxen. Vorschlag: gleiche Größe 22px und `--accent-fill` wie Checkboxen.
 
 ## Umsetzung T-01 + T-02 (Tokens in der App) · 10.12.2026
 
