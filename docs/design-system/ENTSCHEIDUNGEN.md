@@ -30,7 +30,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
-| E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
+| E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | 🟢 Entschieden (06.12.2026) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
@@ -384,6 +384,14 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 3. Markup anpassen: Klassen setzen, die 3 Inline-Styles entfernen, „+“ durch das Icon ersetzen, die 4 fehlenden `aria-label` ergänzen.
 4. Alte Regeln entfernen: Z. 88, 153, 205/206, 216, 322/323, 340, 1806–1812 sowie die zugehörigen Dark-Regeln.
 5. Pixelvergleich, dann DEV-Prüfung.
+
+**Umgesetzt in DEV (10.12.2026):**
+- Komponentenblock „Component: Icon Button“ am Ende des letzten Style-Blocks, nur Tokens (neu `--overlay-shadow`), ohne `!important`. Abweichung zu Schritt 2: keine neue Basisklasse `.iconBtn`; der Block greift auf die vorhandenen Klassen (`.iconBack`, `.iconMore`, `.iconAddButton`, `.iconButton`, `.playerSearchClear`, `.matchdayPlayerOptionsButton`, `.photoRemoveButton`). Die globale Dunkel-Regel für Knöpfe erfasst sie nicht mehr.
+- Markup: „+“ in den 5 Hinzufügen-Knöpfen ist jetzt das Icon `add`; die 3 Optionen-Knöpfe mit Inline-Style sind jetzt `.iconMore` ohne Inline-Style; 4 Zurück-Pfeile haben ein `aria-label`.
+- Alte Regeln: 4 gelöscht, 7 auf Layout reduziert (Position bleibt).
+- Gemessen (8 Fälle, hell und dunkel): ghost transparent, Icon hell `#475569` / dunkel `#cbd5e1`; md 40×40 / Icon 24, sm 32×32 / Icon 20, Radius 10; Hinzufügen gefüllt `--accent-fill`; Foto-✕ 28px rund, rot, weißer Ring, in beiden Themes. Gedrückt/geöffnet: Fläche `--icbtn-hover`.
+- Nicht umgestellt: das Textzeichen „×“ im Backup-Dialog (kommt mit E-08/E-20).
+- Vorher/Nachher: `bilder/E-07_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 
 **Prüfkriterien:**
 - [ ] Alle Icon-Buttons md 40×40 / Icon 24 bzw. sm 32×32 / Icon 20, Radius 10 (im Mockup bestätigt)

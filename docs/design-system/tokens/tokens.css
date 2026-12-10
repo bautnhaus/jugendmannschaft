@@ -121,6 +121,7 @@
   --icbtn-fg: var(--text-soft);
   --icbtn-hover: var(--surface-3);
   --icbtn-overlay-size: 28px;  /* rund, rot, weißer 2px-Ring */
+  --overlay-shadow: 0 1px 4px rgba(0,0,0,.27);
 
   /* Segmented Control (E-03) */
   --seg-bg: #eef2f7;  --seg-border: transparent;
