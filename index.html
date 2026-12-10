@@ -141,6 +141,7 @@
   --seg-h:  var(--size-seg);  --seg-r: var(--radius-pill);
   --seg-fg: var(--text-soft); --seg-fs: var(--fs-body-s); --seg-fs-4: var(--fs-micro);
   --seg-active-bg: var(--accent-fill); --seg-active-fg: var(--on-accent);
+  --seg-pad: 3px; --seg-gap: 2px; --seg-active-shadow: 0 1px 2px rgba(0,0,0,.13);
 
   /* Chip (auswählbar) & Badge (Status) (E-05) */
   --chip-h: var(--size-xs);  --chip-fs: var(--fs-caption);
@@ -457,7 +458,7 @@ body.dark .playerListRow.hasYellowWarning .playerEventMarker.warning{background:
 
 /* E07 training UI */
 .iconAddButton{width:42px;min-width:42px;height:42px;min-height:42px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:24px;line-height:1;border-radius:11px}.iconAddButton:hover{filter:brightness(.98)}
-.trainingPageCard{padding:12px 10px 14px}.trainingPageHeader{padding:2px 4px 4px}.trainingPageHeader h2{font-size:22px}.trainingOverviewTabs,.trainingSegmented{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#eef2f7;border-radius:999px;padding:2px;margin:4px 0 16px}.trainingOverviewTabs button,.trainingSegmented button{border:0;background:transparent;border-radius:999px;min-height:38px;padding:7px 8px;font-size:14px;color:#475569}.trainingOverviewTabs button.active,.trainingSegmented button.active{background:var(--accent-fill);color:var(--on-accent);box-shadow:0 1px 2px #0002}.trainingSegmented{grid-template-columns:1fr 1fr;margin:10px 0 10px}.trainingOverviewSection{margin:0 2px 16px}.trainingOverviewSection h3{font-size:17px;margin:12px 0 8px}.trainingNextCard,.trainingCompactCard{position:relative;width:100%;display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px 38px 13px 13px;min-height:44px}.trainingNextCard{background:#eef6ff;border-color:#bfdbfe}.trainingCardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.trainingCardTop strong,.trainingCompactCard strong{font-size:17px;color:#1d4ed8}.trainingCardTime{font-size:16px;margin-top:2px}.trainingCardName{font-size:14px;font-weight:700;color:#334155;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingStatus{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:600;white-space:nowrap}.trainingStatus.planned{background:#fef3c7;color:#a16207;border:1px solid #fde68a}.trainingStatus.done{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}.trainingStatus.cancelled{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}.trainingInfoLine{display:flex;align-items:center;gap:6px;margin-top:7px;color:#475569;font-size:13px;min-width:0}.trainingInfoLine>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingInfoLine .material-symbols-outlined{font-size:18px;flex:0 0 auto}.trainingResponseCard{margin-top:10px;border:1px solid #dbe5f1;border-radius:12px;background:#fff;padding:9px 10px}.trainingResponseHeader{display:flex;justify-content:space-between;gap:8px;font-size:13px}.trainingResponseHeader span{color:var(--muted)}.trainingResponseCounts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}.trainingResponseCounts>div{text-align:center;border-right:1px solid #e5e7eb}.trainingResponseCounts>div:last-child{border-right:0}.trainingResponseCounts strong{display:block;font-size:23px;line-height:1.1}.trainingResponseCounts span{display:block;font-size:12px;margin-top:2px}.yesText{color:#15803d}.noText{color:#dc2626}.openText{color:#64748b}.trainingCardArrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:28px;color:#2563eb}.trainingCompactCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0;padding-right:36px}.trainingCompactCard.past{background:#fff}.trainingCompactCard.cancelled{background:#f8fafc}.trainingCompactSide{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}.trainingCompactSide b{font-size:13px}.trainingDetail{margin:0 0 8px}.trainingDetailHeader{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;align-items:center}.trainingDetailTitle{min-width:0}.trainingTitleLine{display:flex;align-items:center;gap:8px}.trainingTitleLine h2{margin:0;font-size:20px}.iconMore{border:0;background:transparent;padding:0;min-height:38px;width:38px;color:#2563eb}.trainingDetailInfo{padding:4px 4px 3px 46px}.trainingDetailInfo .trainingInfoLine{font-size:13px}.trainingNoteLine{display:flex;align-items:flex-start;gap:6px;width:100%;border:0;background:transparent;padding:6px 0;text-align:left;color:#475569;font-size:13px}.trainingNoteLine span:last-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.trainingTrainerRow{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;color:#475569}.trainingTrainerRow>.material-symbols-outlined{font-size:20px;flex:0 0 auto;margin-top:4px}.trainingTrainerRow>div{display:flex;flex-wrap:wrap;gap:5px}.trainingTrainerChip{min-height:32px!important;padding:5px 9px!important;border-radius:999px!important;font-size:12px;background:#f8fafc;border:1px solid #cbd5e1}.trainingTrainerChip.mine{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.trainingSummary{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 36px 9px 10px;margin:0 0 9px}.trainingSummary>div{text-align:center;border-right:1px solid #e5e7eb}.trainingSummary>div:last-of-type{border-right:0}.trainingSummary strong{display:block;font-size:24px;line-height:1.05}.trainingSummary span{font-size:12px;color:#475569}.trainingSummary small{position:absolute;right:10px;top:10px;color:var(--muted);font-size:12px}.trainingNextCard .trainingResponseCounts span{color:#111827!important}.trainingBulkAction{width:100%;min-height:40px;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:10px;font-size:13px;margin-bottom:9px}.trainingBulkAction .material-symbols-outlined{vertical-align:middle;font-size:18px;margin-right:4px}
+.trainingPageCard{padding:12px 10px 14px}.trainingPageHeader{padding:2px 4px 4px}.trainingPageHeader h2{font-size:22px}.trainingOverviewTabs,.trainingSegmented{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 16px}.trainingSegmented{grid-template-columns:1fr 1fr;margin:10px 0 10px}.trainingOverviewSection{margin:0 2px 16px}.trainingOverviewSection h3{font-size:17px;margin:12px 0 8px}.trainingNextCard,.trainingCompactCard{position:relative;width:100%;display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px 38px 13px 13px;min-height:44px}.trainingNextCard{background:#eef6ff;border-color:#bfdbfe}.trainingCardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.trainingCardTop strong,.trainingCompactCard strong{font-size:17px;color:#1d4ed8}.trainingCardTime{font-size:16px;margin-top:2px}.trainingCardName{font-size:14px;font-weight:700;color:#334155;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingStatus{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:600;white-space:nowrap}.trainingStatus.planned{background:#fef3c7;color:#a16207;border:1px solid #fde68a}.trainingStatus.done{background:#f0fdf4;color:#15803d;border:1px solid #bbf7d0}.trainingStatus.cancelled{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}.trainingInfoLine{display:flex;align-items:center;gap:6px;margin-top:7px;color:#475569;font-size:13px;min-width:0}.trainingInfoLine>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingInfoLine .material-symbols-outlined{font-size:18px;flex:0 0 auto}.trainingResponseCard{margin-top:10px;border:1px solid #dbe5f1;border-radius:12px;background:#fff;padding:9px 10px}.trainingResponseHeader{display:flex;justify-content:space-between;gap:8px;font-size:13px}.trainingResponseHeader span{color:var(--muted)}.trainingResponseCounts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}.trainingResponseCounts>div{text-align:center;border-right:1px solid #e5e7eb}.trainingResponseCounts>div:last-child{border-right:0}.trainingResponseCounts strong{display:block;font-size:23px;line-height:1.1}.trainingResponseCounts span{display:block;font-size:12px;margin-top:2px}.yesText{color:#15803d}.noText{color:#dc2626}.openText{color:#64748b}.trainingCardArrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:28px;color:#2563eb}.trainingCompactCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0;padding-right:36px}.trainingCompactCard.past{background:#fff}.trainingCompactCard.cancelled{background:#f8fafc}.trainingCompactSide{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}.trainingCompactSide b{font-size:13px}.trainingDetail{margin:0 0 8px}.trainingDetailHeader{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;align-items:center}.trainingDetailTitle{min-width:0}.trainingTitleLine{display:flex;align-items:center;gap:8px}.trainingTitleLine h2{margin:0;font-size:20px}.iconMore{border:0;background:transparent;padding:0;min-height:38px;width:38px;color:#2563eb}.trainingDetailInfo{padding:4px 4px 3px 46px}.trainingDetailInfo .trainingInfoLine{font-size:13px}.trainingNoteLine{display:flex;align-items:flex-start;gap:6px;width:100%;border:0;background:transparent;padding:6px 0;text-align:left;color:#475569;font-size:13px}.trainingNoteLine span:last-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.trainingTrainerRow{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;color:#475569}.trainingTrainerRow>.material-symbols-outlined{font-size:20px;flex:0 0 auto;margin-top:4px}.trainingTrainerRow>div{display:flex;flex-wrap:wrap;gap:5px}.trainingTrainerChip{min-height:32px!important;padding:5px 9px!important;border-radius:999px!important;font-size:12px;background:#f8fafc;border:1px solid #cbd5e1}.trainingTrainerChip.mine{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}.trainingSummary{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 36px 9px 10px;margin:0 0 9px}.trainingSummary>div{text-align:center;border-right:1px solid #e5e7eb}.trainingSummary>div:last-of-type{border-right:0}.trainingSummary strong{display:block;font-size:24px;line-height:1.05}.trainingSummary span{font-size:12px;color:#475569}.trainingSummary small{position:absolute;right:10px;top:10px;color:var(--muted);font-size:12px}.trainingNextCard .trainingResponseCounts span{color:#111827!important}.trainingBulkAction{width:100%;min-height:40px;border:1px solid #bfdbfe;background:#eff6ff;color:#2563eb;border-radius:10px;font-size:13px;margin-bottom:9px}.trainingBulkAction .material-symbols-outlined{vertical-align:middle;font-size:18px;margin-right:4px}
 .matchdayBulkSelect button{display:flex;align-items:center;justify-content:center;gap:7px}.matchdayBulkSelect button .material-symbols-outlined{font-size:18px;line-height:1;flex:0 0 auto}.trainingSearchWrap{display:none}.trainingFilterChips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 6px;margin-bottom:3px;scrollbar-width:none}.trainingFilterChips::-webkit-scrollbar{display:none}.trainingFilterChip{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;border-radius:999px;min-height:34px;padding:6px 11px;font-size:12px;color:#475569}.trainingFilterChip.active{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}.trainingPlayerList{border-top:1px solid #eef2f7}.trainingPlayerRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f7;min-width:0}.trainingPlayerIdentity{display:flex;align-items:center;gap:9px;min-width:0}.trainingPlayerIdentity .playerPhoto,.trainingPlayerIdentity .playerAvatar{width:44px;height:44px;flex:0 0 44px}.trainingPlayerIdentity .playerAvatar .material-symbols-outlined{font-size:29px}.trainingPlayerMeta{min-width:0}.trainingPlayerName{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trainingPlayerTags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}.trainingPosition{font-size:10px;padding:2px 6px;border-radius:999px;background:#f1f5f9;color:#475569}.trainingLevel{font-size:10px;color:#d69e26;white-space:nowrap;letter-spacing:.3px}.trainingLevel .emptyStar{color:#d69e26}.trainingPlayerAction{flex:0 0 auto}.trainingStatusSelect{width:auto;min-width:122px;max-width:145px;min-height:38px!important;border-radius:11px!important;padding:7px 28px 7px 9px!important;font-size:12px!important;font-weight:600}.trainingStatusSelect.yes{background:#f0fdf4;border-color:#bbf7d0;color:#15803d!important}.trainingStatusSelect.no{background:#fef2f2;border-color:#fecaca;color:#dc2626!important}.trainingStatusSelect.open{background:#f8fafc;border-color:#cbd5e1;color:#475569!important}.trainingStatusSelect option[value="yes"]{color:#15803d}.trainingStatusSelect option[value="no"]{color:#dc2626}.trainingStatusSelect option[value="open"]{color:#475569}.trainingTeamActions{margin-top:12px}.trainingTeamActions>button{width:100%}.trainingDetailActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.trainingDetailActions button{min-height:36px;padding:7px 10px;font-size:12px}.trainingCancelledSection{margin-top:18px}.trainingNoteLine .material-symbols-outlined{font-size:18px;flex:0 0 auto}.trainingOverviewSection .muted .material-symbols-outlined{font-size:16px;vertical-align:middle}
 textarea{font:inherit;width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px;background:#fff;resize:vertical;min-height:70px}
 @media(max-width:600px){.trainingPageCard{padding:10px 8px}.trainingPageHeader{padding:2px}.trainingPageHeader h2{font-size:21px}.trainingNextCard{padding:12px 34px 12px 11px}.trainingCompactCard{padding:10px 34px 10px 11px}.trainingCompactSide{font-size:12px}.trainingDetailInfo{padding-left:46px}.trainingPlayerRow{padding:8px 0}.trainingPlayerIdentity .playerPhoto,.trainingPlayerIdentity .playerAvatar{width:42px;height:42px;flex-basis:42px}.trainingStatusSelect{min-width:116px;max-width:132px}.trainingSummary{padding-right:10px}.trainingSummary small{position:static;grid-column:1/-1;text-align:right;margin-top:5px}.trainingFilterChip{min-height:32px}.trainingDetailActions button{flex:1 1 auto}}
@@ -562,10 +563,10 @@ html[data-theme="dark"] .dashboardPage .trainingNextCard .trainingResponseCard {
 .inactivePlayerRow .playerListName{display:block}
 .inactiveStatusChip{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;margin:2px 5px 2px 0;background:#ffedd5!important;border:1px solid #fdba74;color:#9a3412!important;font-size:12px;font-weight:700;white-space:nowrap}
 
-html:not([data-theme="light"]) .rosterViewTabs{background:var(--surface-2);border:1px solid var(--line)}
-html:not([data-theme="light"]) .rosterViewTabs button:not(.active){color:var(--text-soft)}
-html[data-theme="dark"] .rosterViewTabs{background:var(--surface-2);border:1px solid var(--line)}
-html[data-theme="dark"] .rosterViewTabs button:not(.active){color:var(--text-soft)}
+
+
+
+
 
 /* AP04: Profilbearbeitung an die mobile Spielercard anlehnen */
 .personalProfileEditor{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}.personalProfilePhotoBlock{display:flex;flex-direction:column;align-items:center;gap:10px}.personalProfileAvatar{width:104px;height:104px;border-radius:50%;flex:0 0 auto}.personalProfileAvatar img{width:100%;height:100%;object-fit:cover}.personalProfilePhotoButton{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;color:var(--accent);background:var(--card)}.personalProfileSaveButton{width:100%}@media(max-width:520px){.personalProfileAvatar{width:88px;height:88px}}
@@ -645,10 +646,10 @@ html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426
 .trainingBuildTeamsButton{width:100%!important}
 .trainingBuildTeamsButton.trainingBulkAction{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 12px;margin:0 0 9px;font-size:16px;line-height:1.25;text-align:center;white-space:normal}.trainingBuildTeamsButton.trainingBulkAction .material-symbols-outlined{font-size:21px;line-height:1;margin:0;flex:0 0 auto}
 .trainingTeamChangeNotice{margin:0 0 9px}
-.trainingTeamTabs{display:flex;gap:4px;background:#eef2f7;border-radius:999px;padding:2px;margin:10px 0;overflow-x:auto;scrollbar-width:none}
+.trainingTeamTabs{display:flex;margin:10px 0;overflow-x:auto;scrollbar-width:none}
 .trainingTeamTabs::-webkit-scrollbar{display:none}
-.trainingTeamTab{flex:1 1 0;min-width:76px;border:0;background:transparent;border-radius:999px;min-height:38px;padding:7px 9px;font-size:14px;color:#475569;white-space:nowrap}
-.trainingTeamTab.active{background:var(--accent-fill);color:var(--on-accent);box-shadow:0 1px 2px #0002}
+.trainingTeamTab{flex:1 1 0;min-width:76px;white-space:nowrap}
+
 .trainingTeamPanel{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
 .trainingGoalkeeperRow{padding:11px;border-bottom:1px solid #eef2f7}
 .trainingGoalkeeperLabel{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#475569;margin-bottom:6px}
@@ -661,7 +662,7 @@ html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426
 .trainingGoalkeeperBadge .material-symbols-outlined{font-size:17px}
 .trainingTeamMoveSelect{width:auto;min-width:86px;max-width:92px;min-height:36px!important;border-radius:10px!important;padding:6px 25px 6px 8px!important;font-size:12px!important;color:#1d4ed8!important;background:#eff6ff!important;border-color:#bfdbfe!important}
 @media(max-width:600px){
-  .trainingTeamTab{font-size:13px;min-width:72px}
+  .trainingTeamTab{min-width:72px}
   .trainingTeamPlayerList{padding:0 8px}
   .trainingTeamMoveSelect{min-width:82px;max-width:88px;font-size:11px!important}
   .trainingGoalkeeperBadge{width:26px;height:26px;flex-basis:26px}
@@ -697,8 +698,8 @@ html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426
 .matchdayCreateTimeRow #matchdayKickoff,.matchdayCreateTimeRow #editMatchdayKickoff{width:132px!important;max-width:132px!important}
 
 /* E08 visual alignment: matchdays reuse the compact training detail design system */
-.matchdayDetail{padding-top:2px}.matchdayDetail .trainingDetailHeader{margin-bottom:4px}.matchdayDetail .trainingDetailTitle h2{font-size:20px;line-height:1.2}.matchdayDetail .trainingDetailInfo{padding-top:6px}.matchdayDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px!important;margin:12px 0 12px!important}.matchdayDetailTabs button{padding:7px 3px!important;font-size:12px!important;white-space:nowrap}.matchdayDetailBody{min-width:0}.matchdaySectionIntro{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 12px}.matchdaySectionIcon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#eef2ff;color:#2563eb}.matchdaySectionIcon .material-symbols-outlined{font-size:21px}.matchdaySectionIntro h3{font-size:16px;margin:0 0 3px}.matchdaySectionIntro p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}.matchdayActionStack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.matchdayActionStack button.trainingBulkAction{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;padding:7px 4px;margin:0;font-size:12px;line-height:1.2;text-align:center;white-space:normal}.matchdayActionStack button.trainingBulkAction .material-symbols-outlined{font-size:19px;flex:0 0 auto;margin:0;line-height:1}.matchdayActionStack button:disabled{opacity:.5}.matchdayActionStack .material-symbols-outlined,.matchdayActionRow .material-symbols-outlined{font-size:18px}.matchdaySnapshotNote{display:flex;align-items:flex-start;gap:5px;margin:10px 2px}.matchdaySnapshotNote .material-symbols-outlined{font-size:17px;flex:0 0 auto}.matchdayActionRow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}.matchdayActionRow button{min-height:40px;padding:8px;font-size:13px}.matchdayDetail .playerRecordMeta{flex:1;min-width:0}.matchdayChoiceButtons{display:flex;gap:5px;align-items:center;flex:0 0 auto}.matchdayChoiceButtons button{min-height:36px;padding:6px 10px;font-size:12px}.matchdayPlayedChoices button{padding:6px 8px}.matchdayNoteBlock{margin:8px 0 3px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.matchdayNoteLabel{display:flex;align-items:center;gap:5px;font-weight:700;color:#475569;margin-bottom:5px}.matchdayNoteLabel .material-symbols-outlined{font-size:17px}.matchdayDetail .trainingDetailActions button{display:inline-flex;align-items:center;gap:5px}.matchdayDetail .trainingDetailActions .material-symbols-outlined{font-size:17px}
-@media(max-width:600px){.matchdayDetailTabs button{font-size:11px!important}.matchdayDetail .playerRecordRow{gap:8px}.matchdayDetail .playerRecordAvatar,.matchdayDetail .playerRecordAvatar .playerPhoto,.matchdayDetail .playerRecordAvatar .playerAvatar{width:40px!important;height:40px!important;flex-basis:40px}.matchdayChoiceButtons button{min-height:34px;padding:5px 8px}.matchdayPlayedChoices{max-width:55%;flex-wrap:wrap;justify-content:flex-end}.matchdayPlayedChoices button{font-size:11px}}
+.matchdayDetail{padding-top:2px}.matchdayDetail .trainingDetailHeader{margin-bottom:4px}.matchdayDetail .trainingDetailTitle h2{font-size:20px;line-height:1.2}.matchdayDetail .trainingDetailInfo{padding-top:6px}.matchdayDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin:12px 0 12px!important}.matchdayDetailTabs button{white-space:nowrap}.matchdayDetailBody{min-width:0}.matchdaySectionIntro{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 12px}.matchdaySectionIcon{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:0 0 36px;border-radius:11px;background:#eef2ff;color:#2563eb}.matchdaySectionIcon .material-symbols-outlined{font-size:21px}.matchdaySectionIntro h3{font-size:16px;margin:0 0 3px}.matchdaySectionIntro p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}.matchdayActionStack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.matchdayActionStack button.trainingBulkAction{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:58px;padding:7px 4px;margin:0;font-size:12px;line-height:1.2;text-align:center;white-space:normal}.matchdayActionStack button.trainingBulkAction .material-symbols-outlined{font-size:19px;flex:0 0 auto;margin:0;line-height:1}.matchdayActionStack button:disabled{opacity:.5}.matchdayActionStack .material-symbols-outlined,.matchdayActionRow .material-symbols-outlined{font-size:18px}.matchdaySnapshotNote{display:flex;align-items:flex-start;gap:5px;margin:10px 2px}.matchdaySnapshotNote .material-symbols-outlined{font-size:17px;flex:0 0 auto}.matchdayActionRow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}.matchdayActionRow button{min-height:40px;padding:8px;font-size:13px}.matchdayDetail .playerRecordMeta{flex:1;min-width:0}.matchdayChoiceButtons{display:flex;gap:5px;align-items:center;flex:0 0 auto}.matchdayChoiceButtons button{min-height:36px;padding:6px 10px;font-size:12px}.matchdayPlayedChoices button{padding:6px 8px}.matchdayNoteBlock{margin:8px 0 3px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#f8fafc;font-size:13px;line-height:1.5;overflow-wrap:anywhere}.matchdayNoteLabel{display:flex;align-items:center;gap:5px;font-weight:700;color:#475569;margin-bottom:5px}.matchdayNoteLabel .material-symbols-outlined{font-size:17px}.matchdayDetail .trainingDetailActions button{display:inline-flex;align-items:center;gap:5px}.matchdayDetail .trainingDetailActions .material-symbols-outlined{font-size:17px}
+@media(max-width:600px){.matchdayDetail .playerRecordRow{gap:8px}.matchdayDetail .playerRecordAvatar,.matchdayDetail .playerRecordAvatar .playerPhoto,.matchdayDetail .playerRecordAvatar .playerAvatar{width:40px!important;height:40px!important;flex-basis:40px}.matchdayChoiceButtons button{min-height:34px;padding:5px 8px}.matchdayPlayedChoices{max-width:55%;flex-wrap:wrap;justify-content:flex-end}.matchdayPlayedChoices button{font-size:11px}}
 </style>
 <style>
 /* E09 Darkmode-Harmonisierung: zentrale Farben und komponentenweise Oberflächen */
@@ -779,9 +780,6 @@ html:not([data-theme="light"]) button,
 html:not([data-theme="light"]) .btn,
 html:not([data-theme="light"]) .chip,
 html:not([data-theme="light"]) .tabs button,
-html:not([data-theme="light"]) .trainingDetailTabs button,
-html:not([data-theme="light"]) .matchdayDetailTabs button,
-html:not([data-theme="light"]) .trainingOverviewTabs button,
 html:not([data-theme="light"]) .choiceButton,
 html:not([data-theme="light"]) .photoSheet button,
 html:not([data-theme="light"]) .matchdayMoves button,
@@ -798,9 +796,6 @@ html:not([data-theme="light"]) .appBottomNav button.active,
 html:not([data-theme="light"]) .tabs button.active,
 html:not([data-theme="light"]) .trainingFilterChip.active,
 html:not([data-theme="light"]) .playerFilterChip.active,
-html:not([data-theme="light"]) .trainingOverviewTabs button.active,
-html:not([data-theme="light"]) .trainingDetailTabs button.active,
-html:not([data-theme="light"]) .matchdayDetailTabs button.active,
 html:not([data-theme="light"]) .choiceButton.active {
     color:var(--on-accent); background:var(--accent-fill); border-color:var(--accent-fill);
   }
@@ -1084,16 +1079,10 @@ html:not([data-theme="light"]) .playerListDonut span { color:var(--text) !import
 /* E09 Darkmode – Trainingsübersicht und Trainingskarten: gezielte Kontrastkorrekturen */
 
   
-html:not([data-theme="light"]) .trainingOverviewTabs {
-    background:var(--surface-2);
-    border:1px solid var(--line);
-  }
+
 
   
-html:not([data-theme="light"]) .trainingOverviewTabs button:not(.active),
-html:not([data-theme="light"]) .trainingSegmented button:not(.active) {
-    color:var(--text-soft);
-  }
+
 
   
 html:not([data-theme="light"]) .trainingCardTop strong,
@@ -1328,9 +1317,6 @@ html[data-theme="dark"] button,
 html[data-theme="dark"] .btn,
 html[data-theme="dark"] .chip,
 html[data-theme="dark"] .tabs button,
-html[data-theme="dark"] .trainingDetailTabs button,
-html[data-theme="dark"] .matchdayDetailTabs button,
-html[data-theme="dark"] .trainingOverviewTabs button,
 html[data-theme="dark"] .choiceButton,
 html[data-theme="dark"] .photoSheet button,
 html[data-theme="dark"] .matchdayMoves button,
@@ -1347,9 +1333,6 @@ html[data-theme="dark"] .appBottomNav button.active,
 html[data-theme="dark"] .tabs button.active,
 html[data-theme="dark"] .trainingFilterChip.active,
 html[data-theme="dark"] .playerFilterChip.active,
-html[data-theme="dark"] .trainingOverviewTabs button.active,
-html[data-theme="dark"] .trainingDetailTabs button.active,
-html[data-theme="dark"] .matchdayDetailTabs button.active,
 html[data-theme="dark"] .choiceButton.active {
     color:var(--on-accent); background:var(--accent-fill); border-color:var(--accent-fill);
   }
@@ -1633,16 +1616,10 @@ html[data-theme="dark"] .playerListDonut span { color:var(--text) !important; }
 /* E09 Darkmode – Trainingsübersicht und Trainingskarten: gezielte Kontrastkorrekturen */
 
   
-html[data-theme="dark"] .trainingOverviewTabs {
-    background:var(--surface-2);
-    border:1px solid var(--line);
-  }
+
 
   
-html[data-theme="dark"] .trainingOverviewTabs button:not(.active),
-html[data-theme="dark"] .trainingSegmented button:not(.active) {
-    color:var(--text-soft);
-  }
+
 
   
 html[data-theme="dark"] .trainingCardTop strong,
@@ -5913,7 +5890,7 @@ html[data-theme="dark"] .dashboardRolePill{background:#1e3a5f;border-color:#3157
 #trainingEventReason{display:block;width:100%;min-height:88px;resize:vertical}
 .trainingEventRetry{display:inline;border:0;background:transparent;color:var(--accent);padding:0;min-height:0;text-decoration:underline}
 @media(max-width:390px){
- .trainingDetailTabs button{font-size:12px!important;padding:8px 3px!important}
+ 
  .trainingEventAction{width:30px;min-width:30px;height:34px;min-height:34px}
  .trainingEventTaken{font-size:10px}
 }
@@ -6058,20 +6035,13 @@ html:not([data-theme="light"]) .trainingDetail .trainingSummary .openText { colo
 
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingTeamTabs {
-    background: var(--surface-2) !important;
-    border: 1px solid var(--line);
-  }
+
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingTeamTab { color: var(--text-soft) !important; }
+
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingTeamTab.active {
-    background: var(--accent-fill) !important;
-    color: var(--on-accent) !important;
-    border-color: var(--accent-fill) !important;
-  }
+
 
   
 html:not([data-theme="light"]) .trainingDetail .trainingTeamPanel {
@@ -6187,24 +6157,13 @@ html:not([data-theme="light"]) .trainingDetail .trainingFilterChip.active {
   }
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingSegmented {
-    background: var(--surface-2) !important;
-    border: 1px solid var(--line) !important;
-  }
+
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingSegmented > button {
-    background: transparent !important;
-    color: var(--text-soft) !important;
-    border-color: transparent !important;
-  }
+
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingSegmented > button.active {
-    background: var(--accent-fill) !important;
-    color: var(--on-accent) !important;
-    border-color: var(--accent-fill) !important;
-  }
+
 
   
 html:not([data-theme="light"]) .trainingDetail .playerSearchWrap,
@@ -6269,20 +6228,13 @@ html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: #e2e
 
 
   
-html[data-theme="dark"] .trainingDetail .trainingTeamTabs {
-    background: var(--surface-2) !important;
-    border: 1px solid var(--line);
-  }
+
 
   
-html[data-theme="dark"] .trainingDetail .trainingTeamTab { color: var(--text-soft) !important; }
+
 
   
-html[data-theme="dark"] .trainingDetail .trainingTeamTab.active {
-    background: var(--accent-fill) !important;
-    color: var(--on-accent) !important;
-    border-color: var(--accent-fill) !important;
-  }
+
 
   
 html[data-theme="dark"] .trainingDetail .trainingTeamPanel {
@@ -6398,24 +6350,13 @@ html[data-theme="dark"] .trainingDetail .trainingFilterChip.active {
   }
 
   
-html[data-theme="dark"] .trainingDetail .trainingSegmented {
-    background: var(--surface-2) !important;
-    border: 1px solid var(--line) !important;
-  }
+
 
   
-html[data-theme="dark"] .trainingDetail .trainingSegmented > button {
-    background: transparent !important;
-    color: var(--text-soft) !important;
-    border-color: transparent !important;
-  }
+
 
   
-html[data-theme="dark"] .trainingDetail .trainingSegmented > button.active {
-    background: var(--accent-fill) !important;
-    color: var(--on-accent) !important;
-    border-color: var(--accent-fill) !important;
-  }
+
 
   
 html[data-theme="dark"] .trainingDetail .playerSearchWrap,
@@ -6648,7 +6589,7 @@ html[data-theme="dark"] .dashboardEventEmpty {
 
 /* E05 Phase 1 – shared event dialog and compact tab labels */
 .trainingDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-.trainingDetailTabs button{min-width:0;white-space:nowrap;font-size:clamp(11px,2.8vw,14px)!important;padding-left:3px!important;padding-right:3px!important}
+.trainingDetailTabs button{min-width:0;white-space:nowrap}
 .trainingEventActions{min-width:38px}
 .trainingEventAction.add{width:36px;min-width:36px;height:36px;min-height:36px;border-radius:50%;background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-size:21px}
 .trainingEventMark{display:block;width:13px;height:17px;border-radius:2px;background:currentColor}
@@ -6776,16 +6717,16 @@ html[data-theme="dark"] .playerListRow.hasYellowWarning .playerEventMarker.warni
 }
 
 /* E05: einheitliche Tabs und Kartenstruktur der Spielerliste */
-.playerListModeTabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:10px 0 10px;padding:3px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2,var(--bg))}
-.playerListModeTabs button{border:0!important;border-radius:10px!important;background:transparent!important;color:var(--muted)!important;min-height:40px;padding:8px 10px!important;box-shadow:none!important}
-.playerListModeTabs button.active{background:var(--accent-fill)!important;color:var(--on-accent)!important;box-shadow:0 1px 2px #0002!important}
-html[data-theme="dark"] .playerListModeTabs{background:#202a3b;border-color:#364357}
-html[data-theme="dark"] .playerListModeTabs button{color:#cbd5e1!important}
-html[data-theme="dark"] .playerListModeTabs button.active{background:var(--accent-fill)!important;color:var(--on-accent)!important}
+.playerListModeTabs{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 10px}
+
+
+
+
+
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .playerListModeTabs{background:#202a3b;border-color:#364357}
-  html:not([data-theme]) .playerListModeTabs button{color:#cbd5e1!important}
-  html:not([data-theme]) .playerListModeTabs button.active{background:var(--accent-fill)!important;color:var(--on-accent)!important}
+  
+  
+  
 }
 
 /* E05: identische Ereigniskarten-Farben in manuellem und systembedingtem Lightmode */
@@ -6821,4 +6762,11 @@ html[data-theme] :is(button,.btn).primary{background:var(--btn-primary-bg);borde
 html[data-theme] :is(button,.btn):is(.secondary,.photoSheetCancel){background:var(--btn-neutral-bg);border-color:var(--btn-neutral-border);color:var(--btn-neutral-fg)}
 html[data-theme] :is(button,.btn).accent{background:var(--btn-tonal-bg);border-color:var(--btn-tonal-border);color:var(--btn-tonal-fg)}
 html[data-theme] :is(button,.btn).danger{background:var(--btn-danger-bg);border-color:var(--btn-danger-bg);color:var(--btn-danger-fg)}
+
+/* Component: Segmented Control (E-03). Gilt für alle Tab-Leisten; nur Tokens. */
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs){gap:var(--seg-gap);padding:var(--seg-pad);border:1px solid var(--seg-border);border-radius:var(--seg-r);background:var(--seg-bg)}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button{border:0;border-radius:var(--seg-r);min-height:var(--seg-h);padding:var(--space-2) var(--space-3);font-size:var(--seg-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);color:var(--seg-fg);background:transparent;box-shadow:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button.active{background:var(--seg-active-bg);color:var(--seg-active-fg);font-weight:var(--fw-semibold);box-shadow:var(--seg-active-shadow)}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs):has(>button:nth-child(4)){display:flex}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs):has(>button:nth-child(4))>button{font-size:var(--seg-fs-4);padding:var(--space-2) 3px;flex:1 1 auto}
 </style>

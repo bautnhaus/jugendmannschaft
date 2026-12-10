@@ -26,7 +26,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 |---|---|---|---|---|
 | E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-02 | Danger-Buttons immer rot | Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
-| E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
+| E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
 | E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟢 Entschieden (05.12.2026) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
@@ -138,6 +138,13 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 3. Aus den 51 bestehenden Regeln nur die **visuellen** Eigenschaften entfernen (`background`, `color`, `border*`, `border-radius`, `padding`, `min-height`, `font-size`, `font-weight`, `box-shadow`). Layout (`grid-template-columns`, `margin`, `overflow`) bleibt.
 4. Optional, als eigener Schritt: einheitliche Klasse `.segmented` im Markup (6 Stellen im JS) statt `trainingSegmented`/`trainingOverviewTabs`/`trainingTeamTabs`.
 5. Prüfung per Pixelvergleich: alle Leisten pro Theme mit identischen gemessenen Werten. Danach auf DEV prüfen.
+
+**Umgesetzt in DEV (10.12.2026):**
+- Komponentenblock „Component: Segmented Control“ am Ende des letzten Style-Blocks, nur Tokens (`--seg-*`, neu `--seg-pad`, `--seg-gap`, `--seg-active-shadow`), ohne `!important`. Aktiv nutzt `--accent-fill` / `--on-accent` (E-06).
+- Aus den alten Regeln die visuellen Eigenschaften entfernt: 33 Regeln ganz gelöscht, 8 auf Layout reduziert, 4 gemischte Regeln um die Tab-Selektoren gekürzt.
+- Abweichung zum Vorschlag: Leisten mit 4 Tabs verteilen die Breite nach Textlänge (`display:flex`, `flex:1 1 auto`) statt in 4 gleiche Spalten. Sonst würden „Zu-/Absagen“ und „Anwesenheit“ bei 360px mit „…“ gekürzt.
+- Gemessen (8 Leisten in ihrer echten Umgebung, hell und dunkel): überall Höhe 38, Radius 999, aktiv 600 / inaktiv 500, Schrift 14 bzw. 12 bei 4 Tabs; hell `#2563eb`/`#475569`, dunkel `#60a5fa`/`#cbd5e1`. Bei 340, 360 und 390px wird nichts abgeschnitten.
+- Vorher/Nachher: `bilder/E-03_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 
 **Prüfkriterien:**
 - [ ] Pro Theme genau **ein** Wert für Aktiv-Hintergrund, Radius, Höhe und Inaktiv-Textfarbe (im Mockup bestätigt: hell `#2563eb`/999/38/`#475569`, dunkel `#3b82f6`/999/38/`#cbd5e1`)
