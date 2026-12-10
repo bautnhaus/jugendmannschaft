@@ -2329,8 +2329,9 @@ function restoreActiveFormModal(){if(!activeFormModal)return;const {form,parent,
 function closeModal(){playerSubViewStack=[];$('modal').classList.remove('show');$('photoSheet')?.classList.remove('show');restoreActiveFormModal();}
 window.closeModal=closeModal;
 const SUPABASE_URL='https://pzazqvvoruqnqhcorbwx.supabase.co';
-// AP-BR02 Etappe A: Wiederherstellung in PROD aus, bis Etappe B freigegeben ist. Die PROD-Projektkennung wird beim Deploy nicht ersetzt.
-const RESTORE_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
+// AP-BR02 Etappe B6 (10.12.2026): Wiederherstellung in DEV und PROD freigeschaltet (DB-Teil und Edge Functions in PROD seit B4/B5).
+// Zum erneuten Abschalten in PROD: const RESTORE_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
+const RESTORE_ENABLED=true;
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_hNQoCezONeov2Zfv_Sg7GA_ns2poaJq';
 function config(){return {url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}}
 function initConfigFields(){}
