@@ -86,4 +86,5 @@
 | B4 | Bestanden (10.12.2026): 8 Migrationen + Wappenregel in PROD eingespielt, Ledger 9 neue Einträge je einmal, Fingerabdruck PROD = DEV (`ef844f0b…`, 12 Objekte), Wappenregel = DEV (`df9d62f7…`). SUPA-2026-016, DB-MIG-2026-APBR02-B4. |
 | B5 | Bestanden (10.12.2026): `ap-br02-restore-apply` V1 (ezbr `840e96f3…` = DEV V2) und `ap-br02-restore-preview` V1 (ezbr `467e82a7…` = DEV V21, 9/9 Dateien bytegleich zurückgelesen) in PROD. SUPA-2026-017. |
 | B6 | Erledigt (10.12.2026): `RESTORE_ENABLED=true` in `index.html` (Commit `2a6758b`); 17 AP-BR02-Testdateien lokal grün (202 Tests), Inline-Skripte syntaktisch ok. „Deploy DEV“ erfolgreich; „Deploy PROD“ Lauf 48530712487 erfolgreich, `main` = `develop` = `2a6758b`. Kein Supabase-Eingriff. |
-| B7 | Offen: Vorschau-Test in PROD durch den Nutzer (nur Vorschau, nicht ausführen). |
+| B7 | Bestanden laut Deiner Rückmeldung (10.12.2026, „Sieht gut aus“): Vorschau in PROD mit dem Backup aus B3, nicht ausgeführt. |
+| B8 | Erledigt (10.12.2026): Plan, `DB_MIGRATION_LOG.md`, `SUPABASE_CHANGELOG.md` und Handoff (`docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md`, Abschnitt „Etappe B“) nachgeführt. Etappe B abgeschlossen. |

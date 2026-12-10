@@ -1920,3 +1920,14 @@ Freigabe des Nutzers: „Freigabe erteilt.“
 - PROD: `create-backup-package` Version 1 (SUPA-2026-014), App-Stand `7380704` (Deploy PROD Run 48403618824). Wiederherstellung in PROD per `RESTORE_ENABLED` ausgeblendet; alter Import „JSON wiederherstellen“ entfernt.
 - Laut Rückmeldung des Nutzers: App in PROD ok, neues Backup erstellt und geprüft.
 - Nächstes: Etappe B (Wiederherstellung in PROD), danach Erweiterung auf große Backups (siehe „Vorgemerkt“).
+
+## Etappe B: Wiederherstellung in PROD (10.12.2026, abgeschlossen)
+
+- Plan und Verlauf: `docs/prod-release/AP_BR02_ETAPPE_B_RESTORE_PROD_PLAN_2026-12-09.md` (Abschnitt „Fortschritt“), read-only Abgleiche `AP_BR02_ETAPPE_B1_DEV_READONLY_2026-12-10.md` und `AP_BR02_ETAPPE_B2_PROD_READONLY_2026-12-10.md`.
+- PROD-Datenbank: 8 Restore-Migrationen plus Wappenregel (`img_sec_03_superadmin_view_club_assets_prod`) eingespielt; Fingerabdruck PROD = DEV (`ef844f0bab1afa81df8213591a136165`, 12 Objekte). DB-MIG-2026-APBR02-B4, SUPA-2026-016.
+- PROD Edge Functions: `ap-br02-restore-preview` V1 (= DEV V21) und `ap-br02-restore-apply` V1 (= DEV V2), Dateien bytegleich zurückgelesen. SUPA-2026-017.
+- App: `RESTORE_ENABLED=true` (Commit `2a6758b`, Deploy PROD Run 48530712487).
+- Laut Rückmeldung des Nutzers: frisches PROD-Backup vor dem Einspielen erstellt (B3); Vorschau in PROD ok, „Sieht gut aus“ (B7, nicht ausgeführt).
+- Der frühere offene Befund „Vereinswappen fehlen in der Plattformübersicht für Superadmins“ ist mit der Wappenregel jetzt auch in PROD behoben (DB-Teil); eine Sichtprüfung in PROD steht noch aus.
+- Rückbau bei Bedarf: Dateien unter `supabase/rollback/` (je Migration, Wappenregel mit eigener `_prod`-Datei); nur mit Freigabe.
+- Nächstes möglich: „Vorgemerkt“ – Wiederherstellung aus großen Backups (Stufen 1–3). Noch nicht begonnen.
