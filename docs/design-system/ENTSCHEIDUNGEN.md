@@ -28,7 +28,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-02 | Danger-Buttons immer rot | Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
 | E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
-| E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟢 Entschieden (05.12.2026) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
+| E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
@@ -271,6 +271,15 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 3. Im Markup die Ton-Klasse an die Status-Elemente setzen. Das ersetzt die heutigen Kontext-Selektoren wie `.playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .matchdayStatusChip`.
 4. Alte visuelle Regeln entfernen. Betroffen sind u. a. Z. 24–26, 157–173 (inkl. totem `body.dark`), 206–213, 309, 345–346 und die Dark-Blöcke 506–695 / 1070–1259, außerdem 1593–1607, 1657–1696, 1754–1935, 5304, 5342–5489, 5580–5585, 5643–5726, 5850–6260 und 6446–6489. Die Badge-Regeln dazwischen sind betroffen, Layout-Regeln bleiben.
 5. Pixelvergleich, dann DEV-Prüfung.
+
+**Umgesetzt in DEV (10.12.2026):**
+- Komponentenblöcke „Component: Chip“ und „Component: Badge“ am Ende des letzten Style-Blocks, nur Tokens, ohne `!important`.
+- Abweichung zu Schritt 3: Die Tönung wird über die vorhandenen Zustandsklassen im Komponentenblock zugeordnet (`.trainingStatus.planned` → info, `.matchdayStatusChip.earlyReset` → warning usw.), nicht über neue `.tone-*`-Klassen im Markup. Das Ergebnis ist gleich, das Markup bleibt unverändert.
+- Aus den alten Regeln die visuellen Eigenschaften entfernt: 98 Regeln ganz gelöscht, 16 auf Layout reduziert, 10 gemischte Regeln aufgeteilt.
+- Gemessen (26 Fälle in ihrer echten Umgebung, hell und dunkel): Chips 32px/13px/Pille, aktiv `--accent-fill`; Badges 22px/12px/600/Pille mit 1px Rand im Ton; Tags 20px/11px/500. „Geplant“ jetzt info (blau), „Inaktiv“ und Trainer „Nein“ neutral, Wochentage aktiv wie Filter-Chips, „Kader“ überall grün und im Dunkelmodus lesbar.
+- Nicht umgestellt: `.chip` (das ist eine Auswahl mit Checkbox, gehört zu E-18), `.trainingGoalkeeperBadge` (Icon-Marker), Level-Farben `.badge.strong/.medium/.weak/.outstanding` (bewusst ausgeklammert; sie haben jetzt aber dieselbe Form).
+- Nebenbefund: Positions-Tags in der Team-Ansicht bekommen ihre Positionsfarbe direkt im Code (`style="background:…"`). Im Dunkelmodus steht darauf heller Text, schon vor dieser Änderung. Lösung später: Textfarbe passend zur Positionsfarbe berechnen.
+- Vorher/Nachher: `bilder/E-05_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 
 **Prüfkriterien:**
 - [ ] Pro Theme und Tönung genau ein Wertesatz (im Mockup bestätigt)
