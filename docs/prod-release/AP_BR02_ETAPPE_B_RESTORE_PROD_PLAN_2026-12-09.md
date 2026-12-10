@@ -80,4 +80,5 @@
 |---|---|
 | B0 | Freigabe 09.12.2026 („Freigabe erteilt. Wappenregel mit nach prod“). Code-Commit `f61d5ae` (CI ok). DEV: `ap-br02-restore-apply` Version 2, `ap-br02-restore-preview` Version 21 (9/9 Dateien bytegleich zurückgelesen), CORS-Prüfung ok (SUPA-2026-015). Kurztest in der DEV-App laut Deiner Rückmeldung ok (10.12.2026). |
 | B1 | Bestanden (10.12.2026): DEV = 8 Dateien, Gesamt-md5 `ef844f0bab1afa81df8213591a136165`, 12 Objekte; Ledger vollständig. Siehe `AP_BR02_ETAPPE_B1_DEV_READONLY_2026-12-10.md`. |
+| B2 | Bestanden (10.12.2026): PROD hat alle Voraussetzungen, keine Namenskonflikte; Abweichungen zu DEV ohne Einfluss. Wappenregel in PROD weicht vom DEV-Altstand ab → eigene PROD-Rückbaudatei. Siehe `AP_BR02_ETAPPE_B2_PROD_READONLY_2026-12-10.md`. |
 | Wappenregel | Laut Freigabe geht DB-MIG-2026-IMGSEC03-SA (`20261209210000_img_sec_03_superadmin_view_club_assets_dev.sql`) in B4 als 9. Migration mit nach PROD. |
