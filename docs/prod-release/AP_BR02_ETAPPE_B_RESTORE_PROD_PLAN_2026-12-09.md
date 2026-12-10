@@ -73,3 +73,10 @@
 | PROD-Trigger/Hilfsfunktionen weichen von DEV ab | B2: md5-Vergleich; bei Abweichung Halt |
 | Falsche Wiederherstellung in PROD | Vorschau mit Beleg, nur Ergänzen, nichts Neueres überschreiben, Abbruch bei gleichzeitiger Änderung (in DEV getestet) |
 | App in PROD zeigt Restore, bevor Server bereit ist | Reihenfolge B4 → B5 → B6; Schalter erst zuletzt |
+
+## 6. Fortschritt
+
+| Schritt | Stand |
+|---|---|
+| B0 | Freigabe 09.12.2026 („Freigabe erteilt. Wappenregel mit nach prod“). Code-Commit `f61d5ae` (CI ok). DEV: `ap-br02-restore-apply` Version 2, `ap-br02-restore-preview` Version 21 (9/9 Dateien bytegleich zurückgelesen), CORS-Prüfung ok (SUPA-2026-015). Offen: Kurztest in der DEV-App durch den Nutzer. |
+| Wappenregel | Laut Freigabe geht DB-MIG-2026-IMGSEC03-SA (`20261209210000_img_sec_03_superadmin_view_club_assets_dev.sql`) in B4 als 9. Migration mit nach PROD. |

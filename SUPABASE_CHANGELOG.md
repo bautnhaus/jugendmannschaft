@@ -329,6 +329,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** keine.
 - **Offene Punkte/Nachweisgrenzen:** Erledigt: Nutzer hat am 09.12.2026 in der PROD-App ein neues Backup erstellt und geprüft (A5).
 
+### SUPA-2026-015 – AP-BR02 Etappe B0: Restore-Funktionen in DEV neu eingespielt (nur CORS kadassist.de)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 09./10.12.2026, nachts.
+- **Umgebung:** DEV.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Functions (neue Versionen). Kein SQL, keine Daten-, Tabellen-, RLS- oder Storage-Änderung.
+- **Anlass/Zweck:** Etappe B (Wiederherstellung nach PROD), Schritt B0. Die Funktionen müssen Aufrufe von `https://kadassist.de` zulassen, damit sie später in PROD nutzbar sind. Einzige Code-Änderung seit Preview V20 / Apply V1: Zeile `ORIGINS` um `https://kadassist.de` ergänzt.
+- **Betroffene Funktionen:**
+  - `ap-br02-restore-apply`: vorher Version 1 (ezbr `89e5d1aa…`), jetzt **Version 2**, ezbr_sha256 `840e96f3e1d224a3f56f814a2dbc132806672a017e11facecc8c21d91cbde0f3`, `verify_jwt=true`, 1 Datei (`index.ts`).
+  - `ap-br02-restore-preview`: vorher Version 20 (ezbr `6d78bdb8…`), jetzt **Version 21**, ezbr_sha256 `467e82a75a2a8e4d452c097ddbfc1cbadb121a2c0d700cad8fac4806056db650`, `verify_jwt=true`, 9 Dateien (index.ts, restore-discipline-plan.js, restore-operation-contract.js, restore-planner.js, restore-preview-auth.ts, restore-preview-contract.js, restore-preview-fingerprint.ts, restore-row-plan.js, restore-season-guard.js).
+- **Freigabe:** Nutzer am 09.12.2026: „Freigabe erteilt. Wappenregel mit nach prod“ (B0).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-apply/` und `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `f61d5ae`.
+- **Verifikation:** Preview per `get_edge_function` zurückgelesen: 9/9 Dateien bytegleich mit `develop`. Apply-Inhalt beim Deploy exakt aus dem Repo übernommen. CORS-Vorabanfrage (OPTIONS, ohne Daten) gegen DEV: `https://kadassist.de` und `https://dev.kadassist.de` erhalten die Freigabe, eine fremde Adresse nicht – für beide Funktionen.
+- **Rollback/Wiederherstellung:** vorherige Fassung (Commit vor `f61d5ae`) erneut einspielen; separat freizugeben. Funktional ohne Unterschied für DEV.
+- **Zugehörige DB-Migrationen:** keine.
+- **Offene Punkte/Nachweisgrenzen:** Kurztest in der DEV-App durch den Nutzer (Vorschau funktioniert weiter).
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
