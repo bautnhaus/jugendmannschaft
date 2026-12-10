@@ -2105,3 +2105,29 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Postflight:** Funktionsdefinition md5 `df9d62f79a00060a03cd22b96f074047`, SECURITY DEFINER, ACL `{postgres=X, authenticated=X, service_role=X}` (unverändert, kein `anon`).
 - **Funktionstest in der App:** steht aus (Nutzer: als Superadmin Plattform-Vereinsübersicht öffnen, Wappen sichtbar).
 - **Rollback:** Rollback-Datei ausführen (nur nach Freigabe).
+
+### DB-MIG-2026-APBR02-B4 – PROD: Wiederherstellung (8 Migrationen) und Wappenregel eingespielt (10.12.2026)
+
+- **Status: In PROD ausgeführt am 10.12.2026, morgens (Europe/Berlin).** Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Backup erstellt, Freigabe erteilt“ (B3 frisches PROD-Backup erstellt, B4 freigegeben); Wappenregel: „Freigabe erteilt. Wappenregel mit nach prod“.
+- **Voraussetzungen:** B1 (DEV = 8 Dateien, Fingerabdruck `ef844f0bab1afa81df8213591a136165`, 12 Objekte) und B2 (PROD-Voraussetzungen, read-only) bestanden.
+- **Ausführungsweg:** Supabase-MCP `apply_migration`, Dateiinhalte unverändert aus `develop`, in Dateireihenfolge. Nach jeder Migration Ledger bzw. Funktionskörper-md5 geprüft.
+- **Ledger PROD (neu, je genau einmal):**
+
+| Ledger-Version | Name | Datei (md5) | Körper-md5 nachher |
+|---|---|---|---|
+| 20261210060618 | ap_br02_restore_receipt_attempt_foundation_dev | 20261204063000 (`fcc4ce36…`) | – |
+| 20261210060711 | ap_br02_restore_receipt_issue_rpc_v1 | 20261204160000 (`8fbd9e79…`) | – |
+| 20261210063854 | ap_br02_restore_receipt_snapshot_v17_dev | 20261205182000 (`dca1d1c2…`) | – |
+| 20261210065831 | ap_br02_restore_apply_v1 | 20261206190000 (`cfec6d92…`) | – |
+| 20261210070118 | ap_br02_restore_apply_v1_preserve_timestamps | 20261208090000 (`d7e406de…`) | `5499201e…` = Datei |
+| 20261210070346 | ap_br02_restore_apply_v1_training_links | 20261208180000 (`8376af40…`) | `07fe6aa6…` = Datei |
+| 20261210072028 | ap_br02_restore_apply_v1_matchday_players | 20261208200000 (`3abe259f…`) | `f7d607a9…` = Datei |
+| 20261210072547 | ap_br02_restore_apply_v1_discipline | 20261208220000 (`a9892f18…`) | `ea081670…` / Hilfsfunktion `04ba8bca…` = Datei = DEV |
+| 20261210072722 | img_sec_03_superadmin_view_club_assets_prod | 20261209210000 (`458c1aa0…`) | Definition `df9d62f7…` = DEV |
+
+- **Name der Wappen-Migration:** bewusst `…_prod` statt `…_dev` (Dateiname), damit im PROD-Ledger erkennbar ist, dass es die PROD-Ausführung ist. Inhalt unverändert.
+- **Postcheck PROD (read-only, `tools/ap-br02-local-sql/b1-fingerprint.sql`):** Gesamt-md5 `ef844f0bab1afa81df8213591a136165`, 12 Objekte – **identisch mit DEV und lokal**. Wappenregel enthält den Superadmin-Zweig; Pre-/Postchecks der Migration erfolgreich; SECURITY DEFINER; Rechte unverändert (`authenticated` ja, `anon` nein; `service_role` hatte in PROD schon vorher kein eigenes EXECUTE – Abweichung zu DEV bestand vorher, ohne Einfluss).
+- **Keine** Daten-, Tabellen- (außer den neuen privaten ap_br02-Tabellen), RLS- oder Storage-Änderung; kein Restore ausgeführt, nichts gelöscht.
+- **Rollback (nur nach Freigabe):** Restore-Migrationen über `supabase/rollback/20261204063000…` bis `…20261208220000…_rollback.sql` (in umgekehrter Reihenfolge); Wappenregel über `supabase/rollback/20261209210000_img_sec_03_superadmin_view_club_assets_prod_rollback.sql` (PROD-eigener Vorzustand).
+- **Offen:** B5 Edge Functions in PROD, B6 App-Schalter, B7 Vorschau-Test in PROD.

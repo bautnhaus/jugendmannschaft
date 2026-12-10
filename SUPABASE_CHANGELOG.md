@@ -347,6 +347,22 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** keine.
 - **Offene Punkte/Nachweisgrenzen:** Kurztest in der DEV-App durch den Nutzer (Vorschau funktioniert weiter).
 
+### SUPA-2026-016 – AP-BR02 Etappe B4: Wiederherstellung und Wappenregel in PROD (SQL)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 10.12.2026, morgens.
+- **Umgebung:** PROD.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** SQL-Migrationen (privates Schema `ap_br02_private`, RPC-Wrapper `public.ap_br02_*`, Funktion `private.can_view_club_asset`). Keine Daten-, RLS-Policy- oder Storage-Änderung.
+- **Anlass/Zweck:** Etappe B, Schritt B4: Datenbankteil der Wiederherstellung (8 Migrationen) und Wappenregel IMG-SEC-03-SA nach PROD.
+- **Vorheriger Zustand:** keine ap_br02-Objekte in PROD; Wappen für Superadmin nur im geöffneten Verein sichtbar.
+- **Neuer Zustand:** gleicher Stand wie DEV (Fingerabdruck `ef844f0bab1afa81df8213591a136165`, 12 Objekte); Superadmin sieht alle Vereinswappen (nur Lesen).
+- **Freigabe:** Nutzer am 10.12.2026: „Backup erstellt, Freigabe erteilt“ (vorher frisches PROD-Backup); Wappenregel: „Freigabe erteilt. Wappenregel mit nach prod“.
+- **Ausführungsweg:** Supabase-MCP `apply_migration`; Details, Ledger-Versionen und Prüfsummen in `DB_MIGRATION_LOG.md`, DB-MIG-2026-APBR02-B4.
+- **Verifikation:** nach jeder Migration Ledger bzw. Funktionskörper-md5 geprüft; Schluss-Fingerabdruck identisch mit DEV; Wappen-Definition md5 `df9d62f79a00060a03cd22b96f074047` = DEV.
+- **Rollback/Wiederherstellung:** Rollback-Dateien in `supabase/rollback/` (Wappen: `…_prod_rollback.sql`); separat freizugeben. Zusätzlich frisches PROD-Backup aus B3.
+- **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-B4.
+- **Offene Punkte/Nachweisgrenzen:** Die Wiederherstellung ist in der PROD-App weiter ausgeschaltet (Schalter `RESTORE_ENABLED`, B6). Edge Functions in PROD folgen in B5.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

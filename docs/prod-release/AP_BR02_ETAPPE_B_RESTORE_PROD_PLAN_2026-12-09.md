@@ -82,3 +82,5 @@
 | B1 | Bestanden (10.12.2026): DEV = 8 Dateien, Gesamt-md5 `ef844f0bab1afa81df8213591a136165`, 12 Objekte; Ledger vollständig. Siehe `AP_BR02_ETAPPE_B1_DEV_READONLY_2026-12-10.md`. |
 | B2 | Bestanden (10.12.2026): PROD hat alle Voraussetzungen, keine Namenskonflikte; Abweichungen zu DEV ohne Einfluss. Wappenregel in PROD weicht vom DEV-Altstand ab → eigene PROD-Rückbaudatei. Siehe `AP_BR02_ETAPPE_B2_PROD_READONLY_2026-12-10.md`. |
 | Wappenregel | Laut Freigabe geht DB-MIG-2026-IMGSEC03-SA (`20261209210000_img_sec_03_superadmin_view_club_assets_dev.sql`) in B4 als 9. Migration mit nach PROD. |
+| B3 | Frisches PROD-Backup laut Deiner Rückmeldung erstellt (10.12.2026, „Backup erstellt“). |
+| B4 | Bestanden (10.12.2026): 8 Migrationen + Wappenregel in PROD eingespielt, Ledger 9 neue Einträge je einmal, Fingerabdruck PROD = DEV (`ef844f0b…`, 12 Objekte), Wappenregel = DEV (`df9d62f7…`). SUPA-2026-016, DB-MIG-2026-APBR02-B4. |
