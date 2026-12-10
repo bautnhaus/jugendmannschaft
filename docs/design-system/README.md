@@ -10,7 +10,6 @@ Grundlage für die Oberfläche von KADAssist. Erarbeitet ab dem 05.12.2026 auf B
 | `vorschlaege/` | CSS der gerenderten Vorschläge, verworfene Varianten mit Endung `_VERWORFEN` |
 | `patches/` | vorbereiteter Patch für E-01/E-02 |
 | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md` | Prüfung auf neue Fälle aus Backup & Wiederherstellung, Vorschläge E-12 bis E-25 |
-
 | `bilder/` | Bilder zu E-05 bis E-11 und Vorher/Nachher-Vergleiche E-12 bis E-25 |
 | `mockup/` | Skripte, die die Vergleichsbilder E-12 bis E-25 erzeugen |
 
