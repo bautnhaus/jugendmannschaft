@@ -1,6 +1,6 @@
 # KadAssist · Design Tokens
 
-Stand: 06.12.2026 · fasst die Entscheidungen **E-01 bis E-11** aus `ENTSCHEIDUNGEN.md` zusammen.
+Stand: 10.12.2026 · fasst die Entscheidungen **E-01 bis E-25** aus `ENTSCHEIDUNGEN.md` zusammen.
 
 | Datei | Inhalt |
 |---|---|
@@ -133,6 +133,21 @@ Eingabefelder nie unter 16px (iOS-Zoom, E-10).
 | `--focus-*` | E-10 | Fokusfarbe und Ring, für alle fokussierbaren Elemente nutzbar |
 
 ---
+
+### Ergänzung T-02 (E-12 – E-25, 10.12.2026)
+
+| Token | Wert | Für |
+|---|---|---|
+| `--font-mono` | `ui-monospace, SFMono-Regular, Menlo, monospace` | technische Details, 12px (E-21) |
+| `--hero-icon` | 56px | Ergebnis-Ansicht (E-14) |
+| `--check-size` | 22px | Checkbox (E-18) |
+| `--progress-h` | 4px | Fortschrittsbalken (E-24) |
+| `--toast-bg` / `--toast-fg` / `--toast-border` | hell `--header-bg` / `--header-fg` / transparent; dunkel `--surface-3` / `--header-fg` / `--line-strong` | Toast (E-24) |
+| `--notice-r` / `--notice-pad` | 10px / 10px 12px | Hinweis (E-12) |
+| `--stat-fs` | `--fs-display` (24) | Kennzahl-Kachel (E-13) |
+| `--list-row-min` | 44px | Zeile in Listengruppe (E-15) |
+
+Alle Farben der neuen Komponenten kommen aus den bestehenden Tönen (`--tone-*`). Es gibt keine neuen Farbwerte.
 
 ## 6 · Kompatibilität
 

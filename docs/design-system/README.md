@@ -4,6 +4,7 @@ Grundlage für die Oberfläche von KADAssist. Erarbeitet ab dem 05.12.2026 auf B
 
 | Datei | Inhalt |
 |---|---|
+| **`DESIGN_SYSTEM.md`** | **verbindliche Fassung – hier zuerst lesen** |
 | `DESIGN_AUDIT.md` | Ausgangsanalyse der Oberfläche (05.12.2026) |
 | `ENTSCHEIDUNGEN.md` | Entscheidungsprotokoll E-01 bis E-11, Status je Entscheidung |
 | `tokens/` | Token-Datei `tokens.css` (Hell/Dunkel), Beschreibung `TOKENS.md`, Testseiten |
@@ -15,4 +16,4 @@ Grundlage für die Oberfläche von KADAssist. Erarbeitet ab dem 05.12.2026 auf B
 
 **Nicht im Repository** (wegen Größe, etwa 14 MB, und weil das Repository über GitHub Pages veröffentlicht wird): die gerenderten Seiten `E-0x_*_VORSCHLAG.html`, `RUNDE1_VORHER_NACHHER.html` und `UI_AUDIT_VISUELL.html`. Sie liegen im Archiv `kadassist-design-decisions.zip`.
 
-**Status:** noch nicht verbindlich. Verbindlich wird das Design System erst, wenn über E-12 bis E-25 entschieden ist und daraus die Fassung `DESIGN_SYSTEM.md` entstanden ist.
+**Status:** verbindlich seit 10.12.2026 (`DESIGN_SYSTEM.md`, Entscheidungen E-01 bis E-25). Die App wird schrittweise umgebaut (siehe `DESIGN_SYSTEM.md` §11).

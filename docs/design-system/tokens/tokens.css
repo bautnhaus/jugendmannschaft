@@ -1,6 +1,6 @@
 /* ==========================================================================
    KadAssist · Design Tokens
-   Stand: 06.12.2026 · Quelle: design-decisions/ENTSCHEIDUNGEN.md (E-01 – E-11)
+   Stand: 10.12.2026 · Quelle: ENTSCHEIDUNGEN.md (E-01 – E-25)
 
    Aufbau
      1. Basis-Farben          (bestehende Variablen, vervollständigt)
@@ -157,6 +157,18 @@
   --dlg-title-fs: var(--fs-title-m);
   --dlg-foot-gap: var(--space-3);
 
+  /* Ergänzung T-02 (E-12 – E-25, 10.12.2026) */
+  --font-mono:   ui-monospace, SFMono-Regular, Menlo, monospace; /* nur technische Details (E-21), 12px */
+  --hero-icon:   56px;        /* Icon-Kreis der Ergebnis-Ansicht (E-14), Icon 32px          */
+  --check-size:  22px;        /* Checkbox (E-18)                                            */
+  --progress-h:  4px;         /* Fortschrittsbalken (E-24)                                  */
+  --toast-bg:    var(--header-bg);  /* Toast (E-24)                                         */
+  --toast-fg:    var(--header-fg);
+  --toast-border: transparent;
+  --notice-r:    var(--radius-control); --notice-pad: var(--space-4) var(--space-5); /* Hinweis (E-12) */
+  --stat-fs:     var(--fs-display);     /* Kennzahl-Kachel (E-13)                             */
+  --list-row-min: var(--size-lg);       /* Zeile in Listengruppe (E-15), Padding --space-5   */
+
   /* 10 · Kompatibilität – alte Namen, die heute in index.html vorkommen.
          Nach der Umsetzung schrittweise ersetzen und dann löschen. */
   --danger:  var(--no);      /* heute 2×: hell #dc2626, dunkel #f87171 – identisch mit --no  */
@@ -217,4 +229,6 @@
   --field-bg: #111c2d;
   --field-border: var(--line-strong);
   --chev: #64748b;
+  --toast-bg: var(--surface-3);      /* E-24: --header-bg wäre auf --bg kaum sichtbar */
+  --toast-border: var(--line-strong);
 }

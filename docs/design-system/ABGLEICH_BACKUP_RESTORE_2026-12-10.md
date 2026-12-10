@@ -22,7 +22,9 @@
 
 ## 3 · Neue Fälle ohne Entscheidung
 
-Für jeden Fall gibt es einen **Vorschlag**, der sich an die bestehenden Entscheidungen hält. Status überall: 🟡 Vorschlag. Erst nach Freigabe wird ein Fall zu 🟢 Entschieden.
+Für jeden Fall gibt es einen **Vorschlag**, der sich an die bestehenden Entscheidungen hält.
+
+> **Status: 🟢 Alle Vorschläge E-12 bis E-25 entschieden am 10.12.2026** („Passt“), in der Fassung der Vorher/Nachher-Bilder (Abschnitt 5) und mit den dort genannten Anpassungen. Übernommen in `ENTSCHEIDUNGEN.md` und `tokens/` (T-02).
 
 ### E-12 · Hinweis-Box: eine Komponente mit Icon, Titel und Liste
 **Heute:** drei Umsetzungen für dieselbe Aufgabe.

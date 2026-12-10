@@ -3,6 +3,8 @@
 Hier wird jede Design-Entscheidung festgehalten, **bevor** sie umgesetzt wird.
 Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand `b7a7590`, 05.12.2026).
 
+> **Hinweis (10.12.2026):** Zeilenangaben („Z. …“) beziehen sich auf den Stand `b7a7590` und sind veraltet. Bei der Umsetzung nach Selektor oder Funktionsname suchen. In der E-08-Tabelle ist die Zeile „Backup wiederherstellen?“ entfallen (alter JSON-Import entfernt); heute gibt es 14× `confirm()` und 1× `prompt()`, siehe `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`.
+
 ## Arbeitsweise
 - Jede Abweichung bekommt eine ID (`E-xx`) mit Problem, Entscheidung, Begründung, Umsetzungsschritten und Prüfkriterien.
 - Vorschläge werden mit dem **echten App-CSS** gerendert (Vorher/Nachher) und erst nach Freigabe als „entschieden“ markiert.
@@ -33,6 +35,21 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | 🟢 Entschieden (06.12.2026) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | 🔵 Vorbereitet (06.12.2026) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
+| E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟢 Entschieden (10.12.2026) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
+| E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-15 | Listengruppe als zweite Listenform | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-16 | Abschnittstitel und Statusgruppen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-19 | Datei-Auswahl | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-22 | Schlüssel/Wert-Liste | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | 🔵 Vorbereitet (10.12.2026) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
 
@@ -396,7 +413,6 @@ Begründung: Bei Formularen ist ✕ oben auch bei langen Inhalten ohne Scrollen 
 | 3998 | „… vollständig aus der Mannschaft entfernen? …“ | Aus der Mannschaft entfernen? | Entfernen (danger) |
 | 4016 | „Position … wirklich löschen?“ | Position löschen? | Löschen (danger) |
 | 4101 | „Backup … erstellen? …“ | Backup erstellen? | Erstellen |
-| 4482 | „⚠️ Backup wiederherstellen? …“ | Backup wiederherstellen? | Wiederherstellen (danger) |
 | 4784 | „Soll die Mannschaft … deaktiviert werden? …“ | Mannschaft deaktivieren? | Deaktivieren (danger) |
 | 5001 | „Soll … aus dem Verein entfernt werden? …“ | Aus dem Verein entfernen? | Entfernen (danger) |
 
@@ -569,6 +585,38 @@ Grundsatz: **Kein Eingabefeld unter 16px.** Dadurch bleibt der Viewport unangeta
 **Verworfen:** Kartentitel 16/700; Minimum 11px; 800 für Seitentitel.
 
 *Korrektur 06.12.2026 (beim Erstellen der Token-Datei):* Die 11px-Ausnahme war hier zunächst „Badges“ genannt. Laut E-05 sind Badges 12px/600; 11px/500 gilt für „Tag klein“ (`.positionBadge`, `.trainingPosition`). Token entsprechend `--fs-tag` statt `--fs-badge`.
+
+---
+
+## E-12 bis E-25 · Backup & Wiederherstellung (Ergänzung)
+**Status:** 🟢 Entschieden am 10.12.2026 („Passt“), Umsetzung offen.
+
+Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`. Vorher/Nachher: `bilder/E-12-25_01 … 10_{hell,dunkel}.png`. Werte: `vorschlaege/E-12-25_vorschlag.css` (bei der Umsetzung **ohne** `body:not(#_)` und `!important`).
+
+| ID | Festlegung (Kurzfassung) |
+|---|---|
+| E-12 | Eine Komponente `.notice` ersetzt `.rrBox*`, `.backupVerifyStatus` und `.notice.warning/.ok/.error`. r10, Padding 10/12, 1px Rand im Ton. Optional Icon 20px in `--tone-*-fg`, Titel 16/600 und Liste. Töne: `info` (Standard), `neutral`, `success`, `warning` (nichts ist passiert, Du musst etwas tun), `danger` (fehlgeschlagen). Orange entfällt. |
+| E-13 | Kennzahl-Kachel: Box r10, Padding 10, Ton-Fläche, Zahl 24/700, Beschriftung 13. Ergänzt `success`, aktualisiert `info`, gelöscht `neutral`. Gilt auch für `.trainingEventStat`. |
+| E-14 | Ergebnis-Ansicht: Karte, zentriert, Icon-Kreis 56px (Icon 32) in `success`/`warning`, Titel 22/700, Text 16. Bei Datenvorgängen die Sicherheitsaussage fett. |
+| E-15 | Listengruppe: Karte r14 mit Zeilen ≥ 44px, Padding 12, Trennlinie `--line`. Icon 24 links, Titel 16/600, Untertitel 13 `--muted`, rechts `chevron_right` in `--chev` oder Status. Für Zusammenfassungen innerhalb von Abläufen; fachliche Objekte bleiben Kartenlisten (E-09). Icon-Farben über Klassen, nie inline. |
+| E-16 | Abschnittstitel 18/700 `--text`. Statusgruppen in Abläufen 16/600 mit Icon 20 und „(Anzahl)“ in `--tone-*-fg`. |
+| E-17 | Vergleich: Box gefüllt, Kopf 13/600 `--muted`, Werte 14. Der Wert, der am Ende gilt, ist 600 (`--accent` bei Änderung, `--text` bei „bleibt“). Der andere Wert ist 400 `--muted`. Spalten „Feld · Heute · Danach“ bzw. „Feld · Heute (bleibt) · Im Backup“. |
+| E-18 | Checkbox 22px, `accent-color: --accent-fill`, ganze Zeile ≥ 44px antippbar, Label 16. Gruppe als Box mit Trennlinien, „Alle auswählen“ oben (600). Zustimmungs-Karte (2px `--line-strong`, angehakt `--accent`) nur vor kritischen Datenvorgängen. |
+| E-19 | Datei-Auswahl: Button accent · md „Datei auswählen“, darunter der Dateiname als schreibgeschütztes Feld md (44, r10). Lange Namen werden mit „…“ gekürzt. |
+| E-20 | Dialogtyp **Ablauf**: Titel 18, Zurück-Pfeil in Unterschritten, ✕ immer rechts. Fuß gestapelt: Hauptaktion oben (44, volle Breite), darunter höchstens eine neutrale Navigation („Zurück zur Vorschau“), nie „Abbrechen“/„Schließen“. `arrow_forward` rechts vom Text, andere Icons links. Abschluss mit E-14 und „Fertig“. **Button-Beschriftungen bleiben einzeilig**, Zahlen stehen im Text darüber. |
+| E-21 | `details` als Box: Kopf ≥ 44, `expand_more` rechts, beim Öffnen gedreht. Technische Details nur für Superadmins, Monospace `--font-mono` 12px, Kennzeichen „nur Superadmin“ als Badge `neutral`. Lila entfällt. |
+| E-22 | Schlüssel/Wert (`dl`): Schlüssel 13/600 `--muted`, Wert 14 `--text`. Untereinander bis 479px, ab 480px zweispaltig (140px). Abstand 8. |
+| E-23 | Deaktiviert: `opacity:.5`, Grund immer als Hilfetext darunter (13, `--muted`, zentriert). Beschäftigt: deaktiviert, Text „… wird …“, davor `progress_activity` drehend (ohne Drehung bei reduzierter Bewegung). |
+| E-24 | Fortschritt: Hinweis `info` mit `role="status"`, Titel „Schritt n von m“, Balken 4px `--accent-fill`. Toast: unten über der Navigation, r10, hell `--header-bg`/`--header-fg`, dunkel `--surface-3` + Rand `--line-strong`, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen. |
+| E-25 | Sprache: Du-Form, kurze Sätze, keine Projekt- und Technikbegriffe (AP-BR02, Manifest, Asset, ZIP, Restore V1, JSON) außerhalb der technischen Details. Buttons nennen die Aktion als Verb („Backup erstellen“ statt „JSON sichern“). Bei Abbruch, Sperre und Vorschau in Datenvorgängen steht ausdrücklich „Es wurde nichts geändert.“ Singular/Plural korrekt. |
+
+**Prüfkriterien (zusätzlich zu E-01 – E-11):**
+- [ ] Keine `.rr*`-Farbwerte mehr im CSS, keine Inline-`style="color:…"` in `openRestoreReview`
+- [ ] Kein Orange (`#c2410c`, `#fff7ed`, `#fed7aa`, `#7c2d12`) und kein Lila (`#ede9fe`, `#5b21b6`)
+- [ ] Wiederherstellung: ✕ in jedem Schritt, kein „Abbrechen“/„Schließen“-Button, Buttons 44px, einzeilig bei 360px
+- [ ] Backup erstellen/prüfen: ✕ statt „×“-Textzeichen, Checkbox-Zeilen ≥ 44px, kein `confirm()` (E-08)
+- [ ] Keine Fachbegriffe aus E-25 in Texten für normale Nutzer (`grep`)
+- [ ] Auf DEV: Backup erstellen, Backup prüfen, Wiederherstellung (Vorschau, Bereich, Bestätigen, Ergebnis, Konflikt, Abbruch) in Hell und Dunkel
 
 ---
 
