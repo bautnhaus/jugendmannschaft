@@ -16,4 +16,6 @@ Grundlage für die Oberfläche von KADAssist. Erarbeitet ab dem 05.12.2026 auf B
 
 **Nicht im Repository** (wegen Größe, etwa 14 MB, und weil das Repository über GitHub Pages veröffentlicht wird): die gerenderten Seiten `E-0x_*_VORSCHLAG.html`, `RUNDE1_VORHER_NACHHER.html` und `UI_AUDIT_VISUELL.html`. Sie liegen im Archiv `kadassist-design-decisions.zip`.
 
+**Nachschlage-Seite (Artefakt, privat):** https://claude.ai/artifact/BTp2xUvuWQBPijuKVrfE4F – Tokens in Hell/Dunkel, 20 Komponenten mit Live-Vorschau und Regeln. Maßgeblich bleibt dieses Repository.
+
 **Status:** verbindlich seit 10.12.2026 (`DESIGN_SYSTEM.md`, Entscheidungen E-01 bis E-25). Die App wird schrittweise umgebaut (siehe `DESIGN_SYSTEM.md` §11).
