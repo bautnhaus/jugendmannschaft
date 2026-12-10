@@ -24,8 +24,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 
 | ID | Thema | Typ | Status | Artefakte |
 |---|---|---|---|---|
-| E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | Patch, `RUNDE1_VORHER_NACHHER.html` |
-| E-02 | Danger-Buttons immer rot | Fehler | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | Patch, `RUNDE1_VORHER_NACHHER.html` |
+| E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
+| E-02 | Danger-Buttons immer rot | Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
 | E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟢 Entschieden (05.12.2026) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
@@ -35,7 +35,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | 🟢 Entschieden (06.12.2026) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
-| T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | 🔵 Vorbereitet (06.12.2026) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
+| T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
 | E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟢 Entschieden (10.12.2026) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
 | E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
@@ -50,7 +50,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | 🔵 Vorbereitet (10.12.2026) | `tokens/tokens.css`, `tokens/TOKENS.md` |
+| T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
 
@@ -307,7 +307,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ## E-07 · Icon-Buttons: 3 Varianten, 2 Größen
 **Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Nutzt `--accent-fill` / `--on-accent` aus E-06.
 
-**Vorgezogen (10.12.2026, zusammen mit E-02):** Variante *overlay-danger* für das ✕ zum Foto-Löschen am Avatar (`.photoRemoveButton`) ist im Dunkelmodus jetzt ebenfalls rot mit weißem Ring (vorher grau, weil die allgemeine Dunkel-Regel für Knöpfe griff). Geprüft im Browser: hell und dunkel `rgb(220,38,38)`, Ring weiß 2px. Größe bleibt vorerst 30px; 28px kommt mit der übrigen E-07-Umsetzung. In DEV, Prüfung durch den Nutzer offen.
+**Vorgezogen (10.12.2026, zusammen mit E-02):** Variante *overlay-danger* für das ✕ zum Foto-Löschen am Avatar (`.photoRemoveButton`) ist im Dunkelmodus jetzt ebenfalls rot mit weißem Ring (vorher grau, weil die allgemeine Dunkel-Regel für Knöpfe griff). Geprüft im Browser: hell und dunkel `rgb(220,38,38)`, Ring weiß 2px. Größe bleibt vorerst 30px; 28px kommt mit der übrigen E-07-Umsetzung. Auf DEV geprüft laut Deiner Rückmeldung (10.12.2026).
 
 **Problem (im Browser gemessen):**
 
@@ -630,3 +630,15 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Tote Regeln: `body.dark` (Z. 169–173), `.matchdayPlayedToggle`.
 - Nicht definierte Variablen: `--primary`, `--surface`, `--card-bg`, `--progress`. `--surface-2/3` und `--text-soft` fehlen im Light Mode.
 - 4× `.iconBack` ohne `aria-label` (Z. 3100, 3113, 3178, 3191).
+
+## Umsetzung T-01 + T-02 (Tokens in der App) · 10.12.2026
+
+- `tokens/tokens.css` steht als erster `<style id="designTokens">`-Block in `index.html`. Beide Stellen sind inhaltlich gleich; Änderungen immer an beiden.
+- Entfernt: der alte `:root`-Block und die zwei doppelten Dunkel-Variablenblöcke (`html[data-theme="dark"]` und `@media (prefers-color-scheme: dark) html:not([data-theme="light"])`). Die Werte kommen jetzt nur noch aus den Tokens.
+- Geprüft: Alle 483 CSS-Werte, die Variablen benutzen, wurden vorher und nachher aufgelöst und verglichen (hell, dunkel, System auf dunklem Gerät, dunkel auf hellem Gerät). Gewollte Unterschiede:
+  - Box-Grau im Hellmodus einheitlich `--surface-2` `#f8fafc` (vorher teils `#f5f7fb` / `#f1f5f9`): Avatar-Vorschau, Wappen-Hintergrund, Dateiname bei der Backup-Prüfung, Tab-Leiste der Spielerliste.
+  - Fehler behoben: Foto-Vorschau im Formular „Verein/Trainer anlegen“ war im Hellmodus dunkel (`#1e293b`), jetzt hell.
+  - Aktiver Tab der Spielerliste im Dunkelmodus `#3b82f6` wie alle anderen aktiven Tabs (vorher `#2563eb`).
+  - Unverändert gehalten: gewählte Option im Termin-Dialog (`--tone-info-bg`, gleicher Wert), Kachel „Sperre aufgehoben“ (`transparent`).
+- Nebenbefund behoben (E-01): 19 Regeln in `@media (prefers-color-scheme: dark)` galten ohne Theme-Bedingung, also auch bei „Hell“ auf einem dunkel eingestellten Handy (Optionsmenü und Filter-Chips im Termin, Serien-Schalter, Karten-Chips gelb/rot/Stern). Sie gelten jetzt nur noch bei `data-theme="dark"`.
+

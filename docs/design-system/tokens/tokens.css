@@ -18,6 +18,7 @@
    Keine @media(prefers-color-scheme)-Duplikate mehr.
 
    Einbindung: als erster <style>-Block in index.html (vor allen Komponenten).
+   Quelle: docs/design-system/tokens/tokens.css – Änderungen immer dort UND hier.
    Komponenten verwenden ausschließlich die Tokens aus Abschnitt 9 bzw. 1–8,
    keine Hex-Werte und kein !important.
    ========================================================================== */
@@ -183,7 +184,7 @@
 /* ==========================================================================
    Dunkel
    ========================================================================== */
-[data-theme="dark"]{
+html[data-theme="dark"]{
   color-scheme: dark;
 
   /* 1 · Basis */
