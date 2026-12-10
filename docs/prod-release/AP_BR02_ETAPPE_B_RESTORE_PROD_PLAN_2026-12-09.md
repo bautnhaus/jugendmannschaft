@@ -84,3 +84,4 @@
 | Wappenregel | Laut Freigabe geht DB-MIG-2026-IMGSEC03-SA (`20261209210000_img_sec_03_superadmin_view_club_assets_dev.sql`) in B4 als 9. Migration mit nach PROD. |
 | B3 | Frisches PROD-Backup laut Deiner Rückmeldung erstellt (10.12.2026, „Backup erstellt“). |
 | B4 | Bestanden (10.12.2026): 8 Migrationen + Wappenregel in PROD eingespielt, Ledger 9 neue Einträge je einmal, Fingerabdruck PROD = DEV (`ef844f0b…`, 12 Objekte), Wappenregel = DEV (`df9d62f7…`). SUPA-2026-016, DB-MIG-2026-APBR02-B4. |
+| B5 | Bestanden (10.12.2026): `ap-br02-restore-apply` V1 (ezbr `840e96f3…` = DEV V2) und `ap-br02-restore-preview` V1 (ezbr `467e82a7…` = DEV V21, 9/9 Dateien bytegleich zurückgelesen) in PROD. SUPA-2026-017. |

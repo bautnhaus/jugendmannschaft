@@ -363,6 +363,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-B4.
 - **Offene Punkte/Nachweisgrenzen:** Die Wiederherstellung ist in der PROD-App weiter ausgeschaltet (Schalter `RESTORE_ENABLED`, B6). Edge Functions in PROD folgen in B5.
 
+### SUPA-2026-017 – AP-BR02 Etappe B5: Restore-Funktionen in PROD neu angelegt
+
+- **Datum/Uhrzeit (Europe/Berlin):** 10.12.2026, morgens.
+- **Umgebung:** PROD.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Functions (neu angelegt). Kein SQL, keine Daten-, RLS- oder Storage-Änderung.
+- **Anlass/Zweck:** Etappe B, Schritt B5: Vorschau- und Ausführungs-Endpunkt der Wiederherstellung in PROD bereitstellen. Die App-Schaltfläche bleibt aus (`RESTORE_ENABLED`, B6).
+- **Vorheriger Zustand:** beide Funktionen in PROD nicht vorhanden.
+- **Neuer Zustand:**
+  - `ap-br02-restore-apply`: **Version 1**, ezbr_sha256 `840e96f3e1d224a3f56f814a2dbc132806672a017e11facecc8c21d91cbde0f3` (= DEV Version 2), `verify_jwt=true`, 1 Datei (`index.ts`).
+  - `ap-br02-restore-preview`: **Version 1**, ezbr_sha256 `467e82a75a2a8e4d452c097ddbfc1cbadb121a2c0d700cad8fac4806056db650` (= DEV Version 21), `verify_jwt=true`, 9 Dateien.
+- **Freigabe:** Nutzer am 10.12.2026: „Freigabe erteilt“ (B5).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Dateiinhalte unverändert aus `develop` (Stand `f61d5ae`, seither unverändert).
+- **Verifikation:** ezbr_sha256 beider Funktionen identisch mit DEV; Preview per `get_edge_function` zurückgelesen: 9/9 Dateien bytegleich mit `develop`; Apply zurückgelesen, identisch. Nur von Supabase automatisch gesetzte Variablen (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`), keine zusätzlichen Geheimnisse.
+- **Rollback/Wiederherstellung:** beide Funktionen löschen (nur nach Freigabe); solange `RESTORE_ENABLED` in PROD aus ist, ruft die App sie nicht auf.
+- **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-B4 (SUPA-2026-016).
+- **Offene Punkte/Nachweisgrenzen:** CORS-Vorabprüfung gegen PROD aus der Sandbox nicht möglich (PROD-Host gesperrt); Code identisch mit DEV, dort geprüft (SUPA-2026-015). Praktischer Nachweis im Vorschau-Test B7.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
