@@ -1,0 +1,7 @@
+/* DS-02 Vorschlag: eine Segmented-Control-Optik für alle Tab-Leisten (nur visuelle Eigenschaften) */
+:root{--seg-bg:#eef2f7;--seg-border:transparent;--seg-text:#475569;--seg-active-bg:var(--accent);--seg-active-text:#fff}
+html[data-theme="dark"]{--seg-bg:var(--surface-2);--seg-border:var(--line);--seg-text:var(--text-soft)}
+html[data-theme] body:not(#_) :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs){gap:2px!important;padding:3px!important;border:1px solid var(--seg-border)!important;border-radius:999px!important;background:var(--seg-bg)!important}
+html[data-theme] body:not(#_) :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button{border:0!important;border-radius:999px!important;min-height:38px!important;padding:6px 8px!important;font-size:14px!important;font-weight:500!important;color:var(--seg-text)!important;background:transparent!important;box-shadow:none!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] body:not(#_) :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button.active{background:var(--seg-active-bg)!important;color:var(--seg-active-text)!important;font-weight:600!important;box-shadow:0 1px 2px #0002!important}
+html[data-theme] body:not(#_) :is(.trainingOverviewTabs,.trainingSegmented):has(>button:nth-child(4))>button{font-size:12px!important;padding:6px 3px!important}

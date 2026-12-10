@@ -1,0 +1,40 @@
+/* E-05 Vorschlag: Chips (auswählbar) & Badges (Status) – 5 Tönungen, 1 Form */
+/* Entschieden 05.12.2026: Pille für alle · „Geplant“ = info · Trainer „Nein“ = neutral · „Inaktiv“ = neutral (fällt daher auf den Neutral-Standard zurück) */
+:root{
+ --tone-neutral-bg:#f1f5f9;--tone-neutral-border:#e2e8f0;--tone-neutral-fg:#475569;
+ --tone-info-bg:#eff6ff;--tone-info-border:#bfdbfe;--tone-info-fg:#1d4ed8;
+ --tone-success-bg:#f0fdf4;--tone-success-border:#bbf7d0;--tone-success-fg:#15803d;
+ --tone-warning-bg:#fef3c7;--tone-warning-border:#fde68a;--tone-warning-fg:#92400e;
+ --tone-danger-bg:#fef2f2;--tone-danger-border:#fecaca;--tone-danger-fg:#b91c1c;
+ --chip-bg:#fff;--chip-border:#cbd5e1;--chip-fg:#475569}
+html[data-theme="dark"]{
+ --tone-neutral-bg:#263449;--tone-neutral-border:#475569;--tone-neutral-fg:#cbd5e1;
+ --tone-info-bg:#1e3a5f;--tone-info-border:#315781;--tone-info-fg:#bfdbfe;
+ --tone-success-bg:#123524;--tone-success-border:#166534;--tone-success-fg:#86efac;
+ --tone-warning-bg:#422006;--tone-warning-border:#a16207;--tone-warning-fg:#fde68a;
+ --tone-danger-bg:#451a1a;--tone-danger-border:#7f1d1d;--tone-danger-fg:#fecaca;
+ --chip-bg:var(--surface-2);--chip-border:var(--line);--chip-fg:var(--text-soft)}
+/* ---------- Chips (auswählbar): Pille, 32px, 13px ---------- */
+html[data-theme] body:not(#_):not(#__) :is(.playerFilterChip,.trainingFilterChip,.weekdayChip,.trainingTrainerChip){
+ box-sizing:border-box!important;min-height:32px!important;height:auto!important;padding:0 12px!important;border-radius:999px!important;
+ font-size:13px!important;font-weight:500!important;line-height:1.2!important;display:inline-flex!important;align-items:center;gap:4px;
+ background:var(--chip-bg)!important;border:1px solid var(--chip-border)!important;color:var(--chip-fg)!important;box-shadow:none!important}
+html[data-theme] body:not(#_):not(#__) :is(.playerFilterChip,.trainingFilterChip,.weekdayChip).active{
+ background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;font-weight:600!important}
+html[data-theme] body:not(#_):not(#__) .trainingTrainerChip.trainerYes{background:var(--tone-success-bg)!important;border-color:var(--tone-success-border)!important;color:var(--tone-success-fg)!important;font-weight:600!important}
+html[data-theme] body:not(#_):not(#__) .trainingTrainerChip.trainerNo{background:var(--chip-bg)!important;border-color:var(--chip-border)!important;color:var(--chip-fg)!important}
+/* ---------- Badges (nur Anzeige): Pille, 22px, 12px/600, 1px Rand ---------- */
+html[data-theme] body:not(#_):not(#__) :is(.chip,.badge,.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker){
+ box-sizing:border-box!important;min-height:22px!important;height:auto!important;padding:0 8px!important;border-radius:999px!important;
+ font-size:12px!important;font-weight:600!important;line-height:1.2!important;display:inline-flex!important;align-items:center;gap:4px;box-shadow:none!important;
+ background:var(--tone-neutral-bg)!important;border:1px solid var(--tone-neutral-border)!important;color:var(--tone-neutral-fg)!important}
+/* Größe sm für Tags in Listen (Positionen) */
+html[data-theme] body:not(#_):not(#__) :is(.positionBadge,.trainingPosition){
+ box-sizing:border-box!important;min-height:20px!important;padding:0 7px!important;border-radius:999px!important;font-size:11px!important;font-weight:500!important;
+ display:inline-flex!important;align-items:center;background:var(--tone-neutral-bg)!important;border:1px solid var(--tone-neutral-border)!important;color:var(--tone-neutral-fg)!important}
+html[data-theme] body:not(#_):not(#__) :is(.playerEventMarker,.matchdayStatusChip) .material-symbols-outlined{font-size:14px!important;color:inherit!important}
+/* Tönungen */
+html[data-theme] body:not(#_):not(#__) :is(.dashboardRolePill,.matchdayStatusChip.nominationReminder,.trainingStatus.planned,.badge.goalkeeperBadge){background:var(--tone-info-bg)!important;border-color:var(--tone-info-border)!important;color:var(--tone-info-fg)!important}
+html[data-theme] body:not(#_):not(#__) :is(.matchdayNominationBadge,.trainingStatus.done){background:var(--tone-success-bg)!important;border-color:var(--tone-success-border)!important;color:var(--tone-success-fg)!important}
+html[data-theme] body:not(#_):not(#__) :is(.matchdayStatusChip.earlyReset,.hasYellowWarning .playerEventMarker.warning){background:var(--tone-warning-bg)!important;border-color:var(--tone-warning-border)!important;color:var(--tone-warning-fg)!important}
+html[data-theme] body:not(#_):not(#__) :is(.matchdayStatusChip:not(.nominationReminder):not(.earlyReset),.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.trainingStatus.cancelled,.hasOpenSuspension .playerEventMarker.suspension){background:var(--tone-danger-bg)!important;border-color:var(--tone-danger-border)!important;color:var(--tone-danger-fg)!important}

@@ -1,0 +1,28 @@
+/* E-11 · Entschieden 06.12.2026: Typo-Skala 8 Stufen + Badge, Stärken 400/500/600/700, Minimum 12px (außer „Tag klein“ 11px, E-05).
+   Präfixe und !important nur fürs Mockup; bei Umsetzung Rollen-Klassen auf die Tokens umstellen und alte font-size/weight-Deklarationen löschen. */
+/* E-11 Vorschlag: Typografie-Skala (8 Stufen, 4 Stärken) */
+:root{--fs-display:24px;--fs-title-l:22px;--fs-title-m:18px;--fs-title-s:16px;--fs-body:16px;--fs-body-s:14px;--fs-caption:13px;--fs-micro:12px;--fs-tag:11px;
+--lh-tight:1.15;--lh-title:1.25;--lh-body:1.45;--fw-regular:400;--fw-medium:500;--fw-semibold:600;--fw-bold:700}
+/* Display 24/700: große Kennzahlen */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.stat,.trainingResponseCounts strong,.trainingSummary strong,.trainingEventStat strong,.trainingTeamAttendanceSummary strong){font-size:var(--fs-display)!important;font-weight:var(--fw-bold)!important;line-height:var(--lh-tight)!important;letter-spacing:0!important}
+/* Titel L 22/700: Seitentitel */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.dashboardWelcome h2,.trainingPageHeader h2,.playerCardName,.playerCardIdentity h2){font-size:var(--fs-title-l)!important;font-weight:var(--fw-bold)!important;line-height:var(--lh-title)!important;letter-spacing:0!important}
+/* Titel M 18/700: App-Kopf, Abschnitte, Dialogtitel (E-08), Kennzahl mittel */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(header h1,.dashboardEventHeading h3,.trainingOverviewSection h3,.matchdaySectionIntro h3,.sectionHeading h2,.matchdayTeamTitle,.playerCardDonutValue,.playerCardTilePercent){font-size:var(--fs-title-m)!important;font-weight:var(--fw-bold)!important;line-height:var(--lh-title)!important;letter-spacing:0!important}
+/* Titel S 16/600: Karten-, Listen-, Kacheltitel, Abschnitt in Karte, Kennzahl klein */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.trainingCardTop strong,.trainingCompactCard strong,.playerListName,.playerCardTileTitle,.dashboardClubName,.playerCardSectionTitle,.playerCardTileMetric strong,.playerCardEventMetric strong){font-size:var(--fs-title-s)!important;font-weight:var(--fw-semibold)!important;line-height:var(--lh-title)!important;letter-spacing:0!important}
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.playerCardTileMetric strong,.playerCardEventMetric strong){font-weight:var(--fw-bold)!important}
+/* Body 16/400 */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.trainingCardTime){font-size:var(--fs-body)!important;font-weight:var(--fw-regular)!important;line-height:var(--lh-body)!important}
+/* Body S 14/400: Sekundärtext, Notizen */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.playerCardNotes){font-size:var(--fs-body-s)!important;line-height:var(--lh-body)!important}
+/* Caption 13: Meta, Kennzahl-Labels, Box-Titel */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.small,header small,.dashboardTeamSeason,.playerCardMeta,.playerCardMeta span:not(.material-symbols-outlined),.statsGrid .muted,.trainingResponseCounts span,.trainingResponseHeader span){font-size:var(--fs-caption)!important;font-weight:var(--fw-regular)!important;line-height:1.35!important}
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.trainingResponseHeader b){font-size:var(--fs-caption)!important;font-weight:var(--fw-semibold)!important}
+/* Micro 12: Navigation, Tags, Kachel-Beschriftungen (Minimum außer Badges) */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.appBottomNav button span:not(.material-symbols-outlined),.playerListPosition,.playerListNoPosition,.trainingLevel,.playerListLevel,.playerCardTileCaption,.playerCardDonutTotal,.playerCardTileMetric span,.playerCardEventMetric span,.playerListTrainingLabel){font-size:var(--fs-micro)!important;line-height:1.2!important;letter-spacing:0!important}
+html[data-theme] body:not(#_):not(#a):not(#b) .appBottomNav button span:not(.material-symbols-outlined){font-weight:var(--fw-semibold)!important}
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.playerListPosition,.playerListLevel,.trainingLevel){font-weight:var(--fw-medium)!important}
+
+/* Tag klein 11/500 (E-05) */
+html[data-theme] body:not(#_):not(#a):not(#b) :is(.positionBadge,.trainingPosition){font-size:var(--fs-tag)!important;font-weight:var(--fw-medium)!important}

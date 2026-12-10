@@ -1,0 +1,228 @@
+<!doctype html><html data-theme="light"><meta charset="utf-8"><style>/* ==========================================================================
+   KadAssist · Design Tokens
+   Stand: 06.12.2026 · Quelle: design-decisions/ENTSCHEIDUNGEN.md (E-01 – E-11)
+
+   Aufbau
+     1. Basis-Farben          (bestehende Variablen, vervollständigt)
+     2. Akzent                (E-06)
+     3. Töne / Status         (E-05, E-09)
+     4. Radien                (E-03, E-04, E-07, E-09, E-10, E-08)
+     5. Größen                (E-03, E-04, E-05, E-07, E-10)
+     6. Abstände              (E-08, E-09, E-10)
+     7. Typografie            (E-11)
+     8. Fokus                 (E-10)
+     9. Komponenten-Tokens    (verweisen nur auf 1–8)
+
+   Voraussetzung: E-01 – das Attribut data-theme ist immer "light" oder "dark"
+   gesetzt. Deshalb gibt es nur :root (hell) und [data-theme="dark"] (dunkel).
+   Keine @media(prefers-color-scheme)-Duplikate mehr.
+
+   Einbindung: als erster <style>-Block in index.html (vor allen Komponenten).
+   Komponenten verwenden ausschließlich die Tokens aus Abschnitt 9 bzw. 1–8,
+   keine Hex-Werte und kein !important.
+   ========================================================================== */
+
+:root{
+  color-scheme: light;
+
+  /* 1 · Basis-Farben ------------------------------------------------------ */
+  --bg:          #f5f7fb;   /* Seitenhintergrund                              */
+  --card:        #ffffff;   /* Ebene 1: Karte, Dialog                         */
+  --surface-2:   #f8fafc;   /* Ebene 2: Box in Karte (E-09) · NEU im Hellmodus */
+  --surface-3:   #f1f5f9;   /* Hover / gedrückt · NEU im Hellmodus             */
+  --text:        #172033;
+  --text-soft:   #475569;   /* Sekundärtext, Icons · NEU im Hellmodus          */
+  --muted:       #667085;   /* Meta, Platzhalter                              */
+  --line:        #dbe1ea;   /* Ränder von Karten, Trennlinien                 */
+  --line-strong: #cbd5e1;   /* Ränder von Feldern und neutralen Buttons       */
+  --header-bg:   #0f172a;   /* App-Kopf                                       */
+  --header-fg:   #f8fafc;
+
+  /* 2 · Akzent (E-06) ------------------------------------------------------ */
+  --accent:      #2563eb;   /* Text, Links, Ränder, Fokus                     */
+  --accent-fill: #2563eb;   /* gefüllte Flächen: primary, aktive Tabs/Chips   */
+  --on-accent:   #ffffff;   /* Text/Icon auf --accent-fill                    */
+  --danger-fill: #dc2626;   /* destruktive Buttons, in beiden Themes rot (E-02) */
+  --on-danger:   #ffffff;
+
+  /* 3 · Töne (E-05) – Hintergrund / Rand / Text ---------------------------- */
+  --tone-neutral-bg:#f1f5f9; --tone-neutral-border:#e2e8f0; --tone-neutral-fg:#475569;
+  --tone-info-bg:   #eff6ff; --tone-info-border:   #bfdbfe; --tone-info-fg:   #1d4ed8;
+  --tone-success-bg:#f0fdf4; --tone-success-border:#bbf7d0; --tone-success-fg:#15803d;
+  --tone-warning-bg:#fef3c7; --tone-warning-border:#fde68a; --tone-warning-fg:#92400e;
+  --tone-danger-bg: #fef2f2; --tone-danger-border: #fecaca; --tone-danger-fg: #b91c1c;
+  /* Zahlenfarben Zusagen / Absagen (E-09) */
+  --yes: #15803d;
+  --no:  #dc2626;
+
+  /* 4 · Radien ------------------------------------------------------------- */
+  --radius-control: 10px;   /* Buttons, Icon-Buttons, Felder, Boxen, Hinweise */
+  --radius-card:    14px;   /* Karten, Listenkarten, Kacheln                  */
+  --radius-sheet:   18px;   /* Dialog / Bottom Sheet (nur oben)               */
+  --radius-pill:   999px;   /* Segmented Control, Chips, Badges               */
+
+  /* 5 · Größen (Höhen interaktiver Elemente) ------------------------------ */
+  --size-lg:   44px;        /* Button lg, Feld md, Dialog-Fuß                 */
+  --size-md:   40px;        /* Button md, Icon-Button md                      */
+  --size-seg:  38px;        /* Segment im Segmented Control                   */
+  --size-sm:   36px;        /* Feld sm (Listen)                               */
+  --size-xs:   32px;        /* Chip, Icon-Button sm                           */
+  --size-badge:22px;        /* Badge                                          */
+  --size-tag:  20px;        /* Tag klein (Position)                           */
+
+  /* 6 · Abstände ----------------------------------------------------------- */
+  --space-1:  4px;
+  --space-2:  6px;          /* Label → Feld, Icon → Text                      */
+  --space-3:  8px;          /* Lücke zwischen Buttons                         */
+  --space-4: 10px;          /* Innenabstand Box                               */
+  --space-5: 12px;          /* Innenabstand Karte, Feld; Abstand Feld → Feld  */
+  --space-6: 16px;          /* Innenabstand Dialog; Inhalt → Fuß              */
+
+  /* 7 · Typografie (E-11) -------------------------------------------------- */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --fs-display: 24px;       /* große Kennzahlen                        700    */
+  --fs-title-l: 22px;       /* Seitentitel, Spielername                700    */
+  --fs-title-m: 18px;       /* Abschnitt, Dialogtitel, App-Kopf        700    */
+  --fs-title-s: 16px;       /* Karten-, Listen-, Kacheltitel           600    */
+  --fs-body:    16px;       /* Fließtext, Felder, Button lg            400    */
+  --fs-body-s:  14px;       /* Sekundärtext, Label, Button md, Tabs    400/600*/
+  --fs-caption: 13px;       /* Meta, Kennzahl-Label, Chip              400/500*/
+  --fs-micro:   12px;       /* Navigation, Badge, 4er-Tabs – MINIMUM   500/600*/
+  --fs-tag:     11px;       /* einzige Ausnahme: Tag klein (E-05)      500    */
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold:600;
+  --fw-bold:    700;        /* Maximum                                        */
+  --lh-tight: 1.15;         /* Kennzahlen                                     */
+  --lh-title: 1.25;         /* Titel                                          */
+  --lh-body:  1.45;         /* Fließtext                                      */
+  --lh-ui:    1.2;          /* Buttons, Chips, Badges, Tags                   */
+
+  /* 8 · Fokus (E-10) ------------------------------------------------------- */
+  --focus-color: #2563eb;
+  --focus-ring:  0 0 0 3px rgba(37,99,235,.22);
+
+  /* 9 · Komponenten-Tokens ------------------------------------------------- */
+  /* Button (E-04) */
+  --btn-h-lg: var(--size-lg);   --btn-fs-lg: var(--fs-body);   --btn-pad-lg: 0 16px;
+  --btn-h-md: var(--size-md);   --btn-fs-md: var(--fs-body-s); --btn-pad-md: 0 12px;
+  --btn-r:    var(--radius-control);
+  --btn-fw:   var(--fw-semibold);
+  --btn-primary-bg: var(--accent-fill); --btn-primary-fg: var(--on-accent);
+  --btn-neutral-bg: var(--card);        --btn-neutral-border: var(--line-strong); --btn-neutral-fg: var(--text);
+  --btn-tonal-bg:   var(--tone-info-bg);--btn-tonal-border: var(--tone-info-border); --btn-tonal-fg: var(--tone-info-fg);
+  --btn-danger-bg:  var(--danger-fill); --btn-danger-fg: var(--on-danger);
+
+  /* Icon-Button (E-07) */
+  --icbtn-md: var(--size-md);  --icbtn-icon-md: 24px;
+  --icbtn-sm: var(--size-xs);  --icbtn-icon-sm: 20px;
+  --icbtn-r:  var(--radius-control);
+  --icbtn-fg: var(--text-soft);
+  --icbtn-hover: var(--surface-3);
+  --icbtn-overlay-size: 28px;  /* rund, rot, weißer 2px-Ring */
+
+  /* Segmented Control (E-03) */
+  --seg-bg: #eef2f7;  --seg-border: transparent;
+  --seg-h:  var(--size-seg);  --seg-r: var(--radius-pill);
+  --seg-fg: var(--text-soft); --seg-fs: var(--fs-body-s); --seg-fs-4: var(--fs-micro);
+  --seg-active-bg: var(--accent-fill); --seg-active-fg: var(--on-accent);
+
+  /* Chip (auswählbar) & Badge (Status) (E-05) */
+  --chip-h: var(--size-xs);  --chip-fs: var(--fs-caption);
+  --chip-bg: var(--card);    --chip-border: var(--line-strong); --chip-fg: var(--text-soft);
+  --chip-active-bg: var(--accent-fill); --chip-active-fg: var(--on-accent);
+  --badge-h: var(--size-badge); --badge-fs: var(--fs-micro);
+  --tag-h:   var(--size-tag);   --tag-fs:   var(--fs-tag);
+
+  /* Karte & Box (E-09) */
+  --card-r: var(--radius-card);    --card-pad: var(--space-5);
+  --card-bg: var(--card);          --card-border: var(--line);
+  --card-highlight-bg: var(--tone-info-bg); --card-highlight-border: var(--tone-info-border);
+  --box-r:  var(--radius-control); --box-pad: var(--space-4);
+  --box-bg: var(--surface-2);
+  --chev:   #94a3b8;
+
+  /* Formularfeld (E-10) */
+  --field-h:    var(--size-lg);  --field-h-sm: var(--size-sm);
+  --field-r:    var(--radius-control);
+  --field-pad:  var(--space-5);
+  --field-fs:   var(--fs-body);  /* nie kleiner – sonst iOS-Zoom */
+  --field-bg:   var(--card);     --field-border: var(--line-strong);
+  --field-focus: var(--focus-color); --field-ring: var(--focus-ring);
+  --label-fs:   var(--fs-body-s); --label-fw: var(--fw-semibold);
+
+  /* Dialog (E-08) */
+  --dlg-r:     var(--radius-sheet);
+  --dlg-pad:   var(--space-6);
+  --dlg-title-fs: var(--fs-title-m);
+  --dlg-foot-gap: var(--space-3);
+}
+
+/* ==========================================================================
+   Dunkel
+   ========================================================================== */
+[data-theme="dark"]{
+  color-scheme: dark;
+
+  /* 1 · Basis */
+  --bg:          #0b1220;
+  --card:        #111827;
+  --surface-2:   #1e293b;
+  --surface-3:   #263449;
+  --text:        #f1f5f9;
+  --text-soft:   #cbd5e1;
+  --muted:       #a7b3c5;
+  --line:        #334155;
+  --line-strong: #475569;
+  --header-bg:   #0f172a;
+  --header-fg:   #f8fafc;
+
+  /* 2 · Akzent (E-06 Option 2: hellere Fläche + dunkler Text) */
+  --accent:      #3b82f6;   /* unverändert; siehe TOKENS.md „Offene Punkte“ */
+  --accent-fill: #60a5fa;
+  --on-accent:   #0b1220;
+  --danger-fill: #dc2626;
+  --on-danger:   #ffffff;
+
+  /* 3 · Töne */
+  --tone-neutral-bg:#263449; --tone-neutral-border:#475569; --tone-neutral-fg:#cbd5e1;
+  --tone-info-bg:   #1e3a5f; --tone-info-border:   #315781; --tone-info-fg:   #bfdbfe;
+  --tone-success-bg:#123524; --tone-success-border:#166534; --tone-success-fg:#86efac;
+  --tone-warning-bg:#422006; --tone-warning-border:#a16207; --tone-warning-fg:#fde68a;
+  --tone-danger-bg: #451a1a; --tone-danger-border: #7f1d1d; --tone-danger-fg: #fecaca;
+  --yes: #4ade80;
+  --no:  #f87171;
+
+  /* 8 · Fokus */
+  --focus-color: #60a5fa;
+  --focus-ring:  0 0 0 3px rgba(96,165,250,.35);
+
+  /* 9 · Komponenten – nur wo Dunkel nicht automatisch aus 1–3 folgt */
+  --btn-neutral-bg: var(--surface-2);
+  --btn-neutral-border: var(--line);
+  --seg-bg: var(--surface-2);
+  --seg-border: var(--line);
+  --chip-bg: var(--surface-2);
+  --chip-border: var(--line);
+  --field-bg: #111c2d;
+  --field-border: var(--line-strong);
+  --chev: #64748b;
+}
+</style><style>body{margin:0;font-family:var(--font-sans);background:var(--bg);color:var(--text)}
+.col{padding:16px;width:520px;box-sizing:border-box}h2{font-size:var(--fs-title-m);margin:0 0 6px}h3{font-size:var(--fs-caption);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sw{display:flex;align-items:center;gap:6px;font-size:11px;min-width:0}.sw i{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);flex:none}.sw b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.sw code{color:var(--muted);font-size:10px}
+.comp{display:flex;flex-wrap:wrap;gap:var(--space-3);margin:0 0 10px;align-items:center}
+.b{height:var(--btn-h-lg);padding:var(--btn-pad-lg);border-radius:var(--btn-r);font:var(--btn-fw) var(--btn-fs-lg)/1.2 var(--font-sans);border:1px solid transparent}
+.p{background:var(--btn-primary-bg);color:var(--btn-primary-fg)}.n{background:var(--btn-neutral-bg);border-color:var(--btn-neutral-border);color:var(--btn-neutral-fg)}.t{background:var(--btn-tonal-bg);border-color:var(--btn-tonal-border);color:var(--btn-tonal-fg)}.d{background:var(--btn-danger-bg);color:var(--btn-danger-fg)}
+.seg{display:inline-flex;background:var(--seg-bg);border:1px solid var(--seg-border);border-radius:var(--seg-r);padding:3px;gap:2px}.seg span{height:var(--seg-h);display:inline-flex;align-items:center;padding:0 14px;border-radius:var(--seg-r);font-size:var(--seg-fs);color:var(--seg-fg);font-weight:500}.seg .on{background:var(--seg-active-bg);color:var(--seg-active-fg);font-weight:600}
+.chip{height:var(--chip-h);display:inline-flex;align-items:center;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--chip-fg);font-size:var(--chip-fs);font-weight:500}.chip.on{background:var(--chip-active-bg);border-color:var(--chip-active-bg);color:var(--chip-active-fg);font-weight:600}
+.badge{height:var(--badge-h);display:inline-flex;align-items:center;padding:0 8px;border-radius:var(--radius-pill);font-size:var(--badge-fs);font-weight:600;border:1px solid}
+.info{background:var(--tone-info-bg);border-color:var(--tone-info-border);color:var(--tone-info-fg)}.ok{background:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg)}.warn{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--tone-warning-fg)}.bad{background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--tone-danger-fg)}
+.tag{height:var(--tag-h);display:inline-flex;align-items:center;padding:0 7px;border-radius:var(--radius-pill);font-size:var(--tag-fs);font-weight:500;background:var(--tone-neutral-bg);color:var(--tone-neutral-fg);border:1px solid var(--tone-neutral-border)}
+.card{background:var(--card-highlight-bg);border:1px solid var(--card-highlight-border);border-radius:var(--card-r);padding:var(--card-pad);margin-bottom:10px}.ct{font-size:var(--fs-title-s);font-weight:600;color:var(--accent)}.m{font-size:var(--fs-body)}.box{margin-top:8px;background:var(--card);border-radius:var(--box-r);padding:var(--box-pad);font-size:var(--fs-caption)}.yes{color:var(--yes);font:700 var(--fs-display)/1 var(--font-sans)}.no{color:var(--no);font:700 var(--fs-display)/1 var(--font-sans)}
+.lab{display:block;font-size:var(--label-fs);font-weight:var(--label-fw);margin-top:var(--space-5)}.f{display:block;box-sizing:border-box;width:100%;height:var(--field-h);margin-top:var(--space-2);padding:0 var(--field-pad);border:1px solid var(--field-border);border-radius:var(--field-r);background:var(--field-bg);color:var(--text);font:400 var(--field-fs) var(--font-sans);outline:0}.foc{border-color:var(--field-focus);box-shadow:var(--field-ring)}</style><body><div class="col" id="c"><h2>Tokens · Hell</h2><h3>Basis</h3><div class="row"><div class="sw"><i style="background:var(--bg)"></i><b>--bg</b><code data-v="--bg"></code></div><div class="sw"><i style="background:var(--card)"></i><b>--card</b><code data-v="--card"></code></div><div class="sw"><i style="background:var(--surface-2)"></i><b>--surface-2</b><code data-v="--surface-2"></code></div><div class="sw"><i style="background:var(--surface-3)"></i><b>--surface-3</b><code data-v="--surface-3"></code></div><div class="sw"><i style="background:var(--text)"></i><b>--text</b><code data-v="--text"></code></div><div class="sw"><i style="background:var(--text-soft)"></i><b>--text-soft</b><code data-v="--text-soft"></code></div><div class="sw"><i style="background:var(--muted)"></i><b>--muted</b><code data-v="--muted"></code></div><div class="sw"><i style="background:var(--line)"></i><b>--line</b><code data-v="--line"></code></div><div class="sw"><i style="background:var(--line-strong)"></i><b>--line-strong</b><code data-v="--line-strong"></code></div></div><h3>Akzent</h3><div class="row"><div class="sw"><i style="background:var(--accent)"></i><b>--accent</b><code data-v="--accent"></code></div><div class="sw"><i style="background:var(--accent-fill)"></i><b>--accent-fill</b><code data-v="--accent-fill"></code></div><div class="sw"><i style="background:var(--on-accent)"></i><b>--on-accent</b><code data-v="--on-accent"></code></div><div class="sw"><i style="background:var(--danger-fill)"></i><b>--danger-fill</b><code data-v="--danger-fill"></code></div></div><h3>Töne</h3><div class="row"><div class="sw"><i style="background:var(--tone-neutral-bg)"></i><b>--tone-neutral-bg</b><code data-v="--tone-neutral-bg"></code></div><div class="sw"><i style="background:var(--tone-neutral-fg)"></i><b>--tone-neutral-fg</b><code data-v="--tone-neutral-fg"></code></div><div class="sw"><i style="background:var(--tone-info-bg)"></i><b>--tone-info-bg</b><code data-v="--tone-info-bg"></code></div><div class="sw"><i style="background:var(--tone-info-fg)"></i><b>--tone-info-fg</b><code data-v="--tone-info-fg"></code></div><div class="sw"><i style="background:var(--tone-success-bg)"></i><b>--tone-success-bg</b><code data-v="--tone-success-bg"></code></div><div class="sw"><i style="background:var(--tone-success-fg)"></i><b>--tone-success-fg</b><code data-v="--tone-success-fg"></code></div><div class="sw"><i style="background:var(--tone-warning-bg)"></i><b>--tone-warning-bg</b><code data-v="--tone-warning-bg"></code></div><div class="sw"><i style="background:var(--tone-warning-fg)"></i><b>--tone-warning-fg</b><code data-v="--tone-warning-fg"></code></div><div class="sw"><i style="background:var(--tone-danger-bg)"></i><b>--tone-danger-bg</b><code data-v="--tone-danger-bg"></code></div><div class="sw"><i style="background:var(--tone-danger-fg)"></i><b>--tone-danger-fg</b><code data-v="--tone-danger-fg"></code></div><div class="sw"><i style="background:var(--yes)"></i><b>--yes</b><code data-v="--yes"></code></div><div class="sw"><i style="background:var(--no)"></i><b>--no</b><code data-v="--no"></code></div></div><h3>Komponenten</h3><div class="comp">
+<button class="b p">Speichern</button><button class="b n">Abbrechen</button><button class="b t">Exportieren</button><button class="b d">Löschen</button></div>
+<div class="comp"><span class="seg"><span class="on">Kommend</span><span>Vergangen</span><span>Serien</span></span></div>
+<div class="comp"><span class="chip">Abwehr</span><span class="chip on">Sturm</span><span class="badge info">Geplant</span><span class="badge ok">Zugesagt</span><span class="badge warn">Gelb</span><span class="badge bad">Gesperrt</span><span class="tag">Abwehr</span></div>
+<div class="card"><div class="ct">Di, 09.12.</div><div class="m">17:30 – 19:00</div><div class="box"><span class="yes">12</span> Zusagen · <span class="no">3</span> Absagen</div></div>
+<label class="lab">Ort<input class="f" placeholder="z. B. Sportplatz"></label><label class="lab">Fokus<input class="f foc" value="Sportplatz"></label></div><script>document.querySelectorAll("[data-v]").forEach(e=>e.textContent=getComputedStyle(document.documentElement).getPropertyValue(e.dataset.v).trim())</script></body></html>

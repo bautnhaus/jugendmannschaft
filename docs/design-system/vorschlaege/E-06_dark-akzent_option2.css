@@ -1,0 +1,8 @@
+/* E-06 · Entschieden 06.12.2026: Option 2 – aktive/primäre Flächen im Dark Mode #60a5fa mit dunklem Text #0b1220.
+   Hellmodus unverändert (#2563eb + weiß). Gilt zusätzlich zu E-03, E-04 und E-05. */
+:root{--accent-fill:#2563eb;--on-accent:#fff}
+html[data-theme="dark"]{--accent-fill:#60a5fa;--on-accent:#0b1220}
+/* In der Umsetzung ersetzen alle Flächen-Verwendungen von var(--accent) + #fff diese beiden Tokens:
+   button.primary, aktive Segmente (E-03), aktive Chips (E-05), .choiceButton .choiceCheck,
+   .seriesSwitch input:checked + span, ggf. .appBottomNav button.active. Icons erben die Textfarbe. */
+html[data-theme="dark"] :is(button.primary,.btn.primary,.trainingOverviewTabs>button.active,.trainingSegmented>button.active,.trainingTeamTabs>button.active,.playerFilterChip.active,.trainingFilterChip.active,.weekdayChip.active){background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}

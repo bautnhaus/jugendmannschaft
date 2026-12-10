@@ -1,0 +1,18 @@
+/* VERWORFEN 06.12.2026 */
+:root{--icbtn-r:999px}
+/* E-07 Vorschlag: Icon-Buttons – 3 Varianten (ghost, filled, overlay-danger), 2 Größen (md 40 / sm 32) */
+:root{--icbtn-fg:#475569;--icbtn-hover:#f1f5f9;--accent-fill:#2563eb;--on-accent:#fff}
+html[data-theme="dark"]{--icbtn-fg:#cbd5e1;--icbtn-hover:#263449;--accent-fill:#60a5fa;--on-accent:#0b1220}
+html[data-theme] body:not(#_):not(#__):not(#___) #icons :is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton,.photoRemoveButton){
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;
+ width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;border-radius:var(--icbtn-r)!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;color:var(--icbtn-fg)!important;font-size:24px!important;line-height:1!important}
+html[data-theme] body:not(#_):not(#__):not(#___) #icons :is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton,.photoRemoveButton) .material-symbols-outlined{font-size:24px!important;color:inherit!important}
+/* sm 32 / Icon 20: in Eingabefeldern und Kacheln */
+html[data-theme] body:not(#_):not(#__):not(#___) #icons :is(.playerSearchClear,.matchdayPlayerOptionsButton){width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important}
+html[data-theme] body:not(#_):not(#__):not(#___) #icons :is(.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:20px!important}
+/* filled: Primär-Aktion als Icon (Hinzufügen) */
+html[data-theme] body:not(#_):not(#__):not(#___) #icons .primary.iconAddButton{background:var(--accent-fill)!important;color:var(--on-accent)!important}
+/* overlay-danger: Entfernen auf Foto – bleibt bewusst rund, 28px, weißer Ring */
+html[data-theme] body:not(#_):not(#__):not(#___) #icons .photoRemoveButton{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important;border-radius:999px!important;background:#dc2626!important;color:#fff!important;border:2px solid #fff!important;box-shadow:0 1px 4px #0004!important}
+html[data-theme] body:not(#_):not(#__):not(#___) #icons .photoRemoveButton .material-symbols-outlined{font-size:18px!important}

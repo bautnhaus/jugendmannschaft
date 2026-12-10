@@ -1,0 +1,225 @@
+diff --git a/index.html b/index.html
+index 8ccd0f5..506761b 100644
+--- a/index.html
++++ b/index.html
+@@ -219,9 +219,9 @@ html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu{backgrou
+ html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu button{background:transparent;color:#e2e8f0}
+ html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu button:hover{background:#1e293b}
+ @media(prefers-color-scheme:dark){
+- html:not([data-theme="light"]):not([data-theme="dark"]) .matchdayPlayerOptionsWrap .matchdayOptionsMenu{background:#111c2e;border-color:#334155;color:#e2e8f0}
+- html:not([data-theme="light"]):not([data-theme="dark"]) .matchdayPlayerOptionsWrap .matchdayOptionsMenu button{background:transparent;color:#e2e8f0}
+- html:not([data-theme="light"]):not([data-theme="dark"]) .matchdayPlayerOptionsWrap .matchdayOptionsMenu button:hover{background:#1e293b}
++ html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu{background:#111c2e;border-color:#334155;color:#e2e8f0}
++ html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu button{background:transparent;color:#e2e8f0}
++ html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu button:hover{background:#1e293b}
+ }
+ .matchdayTrainingPlayerList{margin-top:8px}.matchdayTrainingPlayerList .trainingPlayerRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef2f7;min-width:0}.matchdayTrainingPlayerList .trainingPlayerIdentity{min-width:0;flex:1}.matchdayTrainingPlayerList .trainingPlayerMeta{min-width:0}.matchdayTrainingPlayerList .matchdayAttendanceTags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}.matchdayTrainingPlayerList .trainingPlayerName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.matchdayRecommendedRow{background:#f0f7ff;border-radius:10px;padding:8px!important;margin:3px 0;border:1px solid #dbeafe}.matchdayRecommendationLabel{display:inline-block;font-size:11px;font-weight:700;color:#1d4ed8;background:#dbeafe;border-radius:999px;padding:2px 7px;margin-top:4px}.matchdayNominationControl{display:flex;align-items:center;gap:5px;flex:0 0 auto;font-size:12px;color:#475569;white-space:nowrap}.matchdayNominationControl input{width:20px;height:20px;min-height:20px;flex:0 0 auto}.matchdayPlayedToggle{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}.matchdayPlayedToggle button{min-height:32px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#475569;font-size:12px;white-space:nowrap}.matchdayPlayedToggle button.active.yes{background:#dcfce7;border-color:#86efac;color:#166534;font-weight:700}.matchdayPlayedToggle button.active.no{background:#fef2f2;border-color:#fecaca;color:#b91c1c;font-weight:700}.matchdayNoteLine.expanded .trainingNoteText{display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important}.matchdayNoteLine.expanded .material-symbols-outlined:last-child{transform:rotate(180deg)}
+ @media(max-width:600px){.matchdayTrainingPlayerList .trainingPlayerRow{gap:7px}.matchdayNominationControl{font-size:11px}.matchdayPlayedToggle button{font-size:11px;padding:5px 6px}.matchdayOptionsMenu{top:40px}}
+@@ -334,7 +334,7 @@ html[data-theme="dark"] .rosterViewTabs button:not(.active){color:var(--text-sof
+ .backupVerifyStatus dd{margin:0;overflow-wrap:anywhere}
+ html[data-theme="dark"] .backupVerifyFileName{background:#111c2e;border-color:#3b475b;color:#cbd5e1}
+ html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}
+-@media(prefers-color-scheme:dark){html:not([data-theme="light"]):not([data-theme="dark"]) .backupVerifyFileName{background:#111c2e;border-color:#3b475b;color:#cbd5e1}html:not([data-theme="light"]):not([data-theme="dark"]) .backupVerifyStatus{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}}
++@media(prefers-color-scheme:dark){html[data-theme="dark"] .backupVerifyFileName{background:#111c2e;border-color:#3b475b;color:#cbd5e1}html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}}
+ </style>
+ <style>
+ .iconAddButton{width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;flex:0 0 40px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;font-size:23px!important;line-height:1!important}
+@@ -554,7 +554,6 @@ html:not([data-theme="light"]) .toolbar .btn {
+   
+ html:not([data-theme="light"]) button.primary,
+ html:not([data-theme="light"]) .btn.primary,
+-html:not([data-theme="light"]) button.danger,
+ html:not([data-theme="light"]) .appBottomNav button.active,
+ html:not([data-theme="light"]) .tabs button.active,
+ html:not([data-theme="light"]) .trainingFilterChip.active,
+@@ -1118,7 +1117,6 @@ html[data-theme="dark"] .toolbar .btn {
+   
+ html[data-theme="dark"] button.primary,
+ html[data-theme="dark"] .btn.primary,
+-html[data-theme="dark"] button.danger,
+ html[data-theme="dark"] .appBottomNav button.active,
+ html[data-theme="dark"] .tabs button.active,
+ html[data-theme="dark"] .trainingFilterChip.active,
+@@ -1824,23 +1822,23 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile .matchdayStatusChip.nom
+ /* E05: System-Darkmode für gesperrte Spieltagskacheln.
+    Greift nur bei Systemmodus ohne explizite Theme-Auswahl. */
+ @media (prefers-color-scheme: dark) {
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) {
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) {
+     background:#3b2027!important;
+     background-color:#3b2027!important;
+     border:2px solid #f87171!important;
+     color:#fef2f2!important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListName,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListLevel {
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListName,
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListLevel {
+     color:#fef2f2!important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListPositions,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .positionBadge {
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListPositions,
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .positionBadge {
+     background:#263449!important;
+     border-color:#475569!important;
+     color:#e2e8f0!important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .matchdayStatusChip {
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .matchdayStatusChip {
+     background:#5b2029!important;
+     border-color:#f87171!important;
+     color:#fecaca!important;
+@@ -1885,7 +1883,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException
+   color:#fecaca!important;
+ }
+ @media (prefers-color-scheme: dark) {
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile.hasSuspensionException .matchdayStatusChip {
++  html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException .matchdayStatusChip {
+     background:#5b2029!important;
+     border:1px solid #f87171!important;
+     color:#fecaca!important;
+@@ -1898,7 +1896,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException
+ .matchdayStatusChip.earlyReset{background:#fef3c7!important;border:1px solid #facc15!important;color:#854d0e!important;}
+ html[data-theme="dark"] .matchdayStatusChip.earlyReset{background:#713f12!important;border-color:#eab308!important;color:#fef08a!important;}
+ @media(prefers-color-scheme:dark){
+- html:not([data-theme="light"]):not([data-theme="dark"]) .matchdayStatusChip.earlyReset{background:#713f12!important;border-color:#eab308!important;color:#fef08a!important;}
++ html[data-theme="dark"] .matchdayStatusChip.earlyReset{background:#713f12!important;border-color:#eab308!important;color:#fef08a!important;}
+ }
+ </style>
+ <style id="matchday-nomination-dark-text-contrast">
+@@ -1928,7 +1926,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
+  background:#dbeafe!important;border:1px solid #93c5fd!important;color:#1e40af!important;
+ }
+ @media (prefers-color-scheme:dark) {
+- html:not([data-theme="light"]):not([data-theme="dark"]) .playerListRow.matchdaySquadTile .matchdayStatusChip.nominationReminder{
++ html[data-theme="dark"] .playerListRow.matchdaySquadTile .matchdayStatusChip.nominationReminder{
+   background:rgba(37,99,235,.24)!important;border-color:#60a5fa!important;color:#bfdbfe!important;
+  }
+ }
+@@ -5310,7 +5308,7 @@ html:not([data-theme]) .trainingDetail .trainingInactiveChip {
+   background: #ffedd5 !important; border: 1px solid #fdba74 !important; color: #9a3412 !important;
+ }
+ /* Inaktiv-Button bleibt rot; Reaktivieren bleibt grün. */
+-.playerCardActions button.danger, .modalbox .toolbar button.danger { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
++button.danger, .btn.danger { background: #dc2626 !important; border-color: #dc2626 !important; color: #fff !important; }
+ 
+ </style>
+ 
+@@ -5479,14 +5477,14 @@ html[data-theme="dark"] .trainingPosition {
+   color: #cbd5e1 !important;
+ }
+ @media (prefers-color-scheme: dark) {
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingPosition {
++  html[data-theme="dark"] .trainingPosition {
+     background: #263449 !important;
+     border: 1px solid #475569 !important;
+     color: #cbd5e1 !important;
+   }
+ }
+ @media (prefers-color-scheme: light) {
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingPosition {
++  html[data-theme="dark"] .trainingPosition {
+     background: #f1f5f9 !important;
+     border: 1px solid #e2e8f0 !important;
+     color: #475569 !important;
+@@ -5498,18 +5496,24 @@ html[data-theme="dark"] .trainingPosition {
+ (function(){
+   const KEY='kaderkompass-theme-preference';
+   const valid=new Set(['system','light','dark']);
++  const systemDark=window.matchMedia('(prefers-color-scheme: dark)');
+   function readPreference(){try{const v=localStorage.getItem(KEY);return valid.has(v)?v:'system';}catch(_){return 'system';}}
+   function applyPreference(value){
+     const v=valid.has(value)?value:'system';
+     const root=document.documentElement;
+-    if(v==='system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',v);
+-    root.style.colorScheme=v==='system'?'':v;
++    // "system" wird aufgelöst, damit das CSS nur noch data-theme="light"/"dark" kennen muss.
++    const resolved=v==='system'?(systemDark.matches?'dark':'light'):v;
++    root.setAttribute('data-theme',resolved);
++    root.setAttribute('data-theme-preference',v);
++    root.style.colorScheme=resolved;
+     const select=document.getElementById('themePreferenceSelect');
+     if(select && select.value!==v) select.value=v;
+     const help=document.getElementById('themePreferenceHelp');
+     if(help) help.textContent=v==='system'?'Systemeinstellung verwendet das Erscheinungsbild deines Geräts.':v==='dark'?'Dunkle Darstellung ist auf diesem Gerät aktiviert.':'Helle Darstellung ist auf diesem Gerät aktiviert.';
+   }
+   applyPreference(readPreference());
++  // Systemwechsel (z. B. automatischer Dark Mode am Abend) live übernehmen.
++  systemDark.addEventListener('change',function(){if(readPreference()==='system')applyPreference('system');});
+   document.addEventListener('change',function(e){
+     if(e.target && e.target.id==='themePreferenceSelect'){
+       const v=valid.has(e.target.value)?e.target.value:'system';
+@@ -6308,40 +6312,40 @@ html[data-theme="dark"] .dashboardEventEmpty button {
+   color: #dbeafe !important;
+ }
+ @media (prefers-color-scheme: dark) {
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .dashboardPage .trainingNextCard {
++  html[data-theme="dark"] .trainingNextCard,
++  html[data-theme="dark"] .dashboardPage .trainingNextCard {
+     background: #172b45 !important;
+     border-color: #3b82f6 !important;
+     color: #e2e8f0 !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingCardTop strong,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingCardArrow {
++  html[data-theme="dark"] .trainingNextCard .trainingCardTop strong,
++  html[data-theme="dark"] .trainingNextCard .trainingCardArrow {
+     color: #93c5fd !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingCardName,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingInfoLine {
++  html[data-theme="dark"] .trainingNextCard .trainingCardName,
++  html[data-theme="dark"] .trainingNextCard .trainingInfoLine {
+     color: #cbd5e1 !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingResponseCard {
++  html[data-theme="dark"] .trainingNextCard .trainingResponseCard {
+     background: #111c2e !important;
+     border-color: #334155 !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingResponseHeader,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingResponseCounts span {
++  html[data-theme="dark"] .trainingNextCard .trainingResponseHeader,
++  html[data-theme="dark"] .trainingNextCard .trainingResponseCounts span {
+     color: #cbd5e1 !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingNextCard .trainingResponseCounts > div {
++  html[data-theme="dark"] .trainingNextCard .trainingResponseCounts > div {
+     border-right-color: #334155 !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .dashboardEventIcon {
++  html[data-theme="dark"] .dashboardEventIcon {
+     background: #1e3a5f !important;
+     color: #93c5fd !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .dashboardEventEmpty {
++  html[data-theme="dark"] .dashboardEventEmpty {
+     background: #111c2e !important;
+     border-color: #334155 !important;
+   }
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .dashboardEventEmpty button {
++  html[data-theme="dark"] .dashboardEventEmpty button {
+     background: #1e3a5f !important;
+     border-color: #3b82f6 !important;
+     color: #dbeafe !important;
+@@ -6397,12 +6401,12 @@ html[data-theme="dark"] .trainingEventChoice:has(input:checked){background:#172b
+ html[data-theme="dark"] .trainingEventChoiceIcon.star,html[data-theme="dark"] .trainingEventChoiceIcon.yellow{background:#422006;color:#fde68a}
+ html[data-theme="dark"] .trainingEventChoiceIcon.red{background:#450a0a;color:#fecaca}
+ @media (prefers-color-scheme: dark) {
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingEventChoice{background:#111c2e;border-color:#334155;color:#f1f5f9}
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingEventChoice:has(input:checked){background:#172b45;border-color:#60a5fa;box-shadow:0 0 0 1px #60a5fa}
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingEventChoiceIcon.star,
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingEventChoiceIcon.yellow{background:#422006;color:#fde68a}
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingEventChoiceIcon.red{background:#450a0a;color:#fecaca}
+-  html:not([data-theme="light"]):not([data-theme="dark"]) .trainingEventChoiceText small{color:#cbd5e1}
++  html[data-theme="dark"] .trainingEventChoice{background:#111c2e;border-color:#334155;color:#f1f5f9}
++  html[data-theme="dark"] .trainingEventChoice:has(input:checked){background:#172b45;border-color:#60a5fa;box-shadow:0 0 0 1px #60a5fa}
++  html[data-theme="dark"] .trainingEventChoiceIcon.star,
++  html[data-theme="dark"] .trainingEventChoiceIcon.yellow{background:#422006;color:#fde68a}
++  html[data-theme="dark"] .trainingEventChoiceIcon.red{background:#450a0a;color:#fecaca}
++  html[data-theme="dark"] .trainingEventChoiceText small{color:#cbd5e1}
+ }
+ @media(max-width:390px){.trainingEventChoice{padding:9px;gap:8px}.trainingEventChoiceText small{font-size:11px}}
+ 

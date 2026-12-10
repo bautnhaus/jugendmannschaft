@@ -1,0 +1,33 @@
+/* E-09 · Entschieden 06.12.2026: Karten (Ebene 1) und Boxen in Karten (Ebene 2), Variante A (Box gefüllt), Seitenrahmen entfällt, Spielerkarten-Kacheln behalten ihre Tönung.
+   Setzt E-05 (--tone-*) und E-07 voraus. Die Präfixe 'html[data-theme] body:not(#_)' und '!important' dienen nur dem Mockup gegen das Alt-CSS; bei der Umsetzung entfallen sie und die Altregeln werden gelöscht. */
+/* E-09 Vorschlag: Karten & Boxen */
+:root{--card-r:14px;--card-pad:12px;--box-r:10px;--box-pad:10px;--box-bg:#f8fafc;--chev:#94a3b8;--yes:#15803d;--no:#dc2626}
+html[data-theme="dark"]{--box-bg:#1e293b;--chev:#64748b;--yes:#4ade80;--no:#f87171}
+/* Ebene 1: Karte */
+html[data-theme] body:not(#_) :is(.card,.matchdayTeam,.trainingNextCard,.trainingCompactCard,.playerListRow,.dashboardEventEmpty,.playerCardTile,.playerCardSection){border-radius:var(--card-r)!important;box-shadow:none!important;border:1px solid var(--line)!important;background:var(--card)!important}
+html[data-theme] body:not(#_) :is(.card,.matchdayTeam,.playerListRow,.dashboardEventEmpty,.playerCardSection){padding:var(--card-pad)!important}
+html[data-theme] body:not(#_) :is(.trainingNextCard,.trainingCompactCard){padding:var(--card-pad) 36px var(--card-pad) var(--card-pad)!important}
+html[data-theme] body:not(#_) .playerCardTile{padding:var(--card-pad)!important;background:var(--tile-bg)!important;border-color:var(--tile-border)!important}
+/* hervorgehoben = Ton info (E-05) */
+html[data-theme] body:not(#_) .trainingNextCard{background:var(--tone-info-bg)!important;border-color:var(--tone-info-border)!important}
+/* Seiten-Container ohne Rahmen */
+html[data-theme] body:not(#_) .card.trainingPageCard{background:transparent!important;border:0!important;padding:0!important}
+/* Ebene 2: Box in Karte */
+html[data-theme] body:not(#_) :is(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel,.trainingEventStat){border-radius:var(--box-r)!important;box-shadow:none!important}
+html[data-theme] body:not(#_) :is(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary){padding:var(--box-pad)!important}
+html[data-theme] body:not(#_) .trainingSummary{padding-right:var(--box-pad)!important}
+html[data-theme] body:not(#_) .trainingEventStat{padding:var(--box-pad) 6px!important}
+/* Hinweis */
+html[data-theme] body:not(#_) :is(.notice,.backupVerifyStatus){border-radius:var(--box-r)!important;padding:10px 12px!important;background:var(--tone-info-bg)!important;border:1px solid var(--tone-info-border)!important;color:var(--text)!important;margin:10px 0!important}
+/* Chevron einheitlich */
+html[data-theme] body:not(#_) .trainingCardArrow{color:var(--chev)!important;font-weight:300!important}
+html[data-theme] body:not(#_) :is(.playerListChevron,.playerCardTileArrow,.playerCardNotesArrow){color:var(--chev)!important}
+/* Fix: Zahlenfarben im Dark Mode */
+html[data-theme] body:not(#_) strong.yesText,html[data-theme] body:not(#_) b.yesText,html[data-theme] body:not(#_) span.yesText{color:var(--yes)!important}
+html[data-theme] body:not(#_) strong.noText,html[data-theme] body:not(#_) span.noText{color:var(--no)!important}
+/* Variante A: Box gefüllt, ohne Rand */
+html[data-theme] body:not(#_) :is(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel,.trainingEventStat){background:var(--box-bg)!important;border:1px solid transparent!important}
+html[data-theme] body:not(#_) .trainingNextCard .trainingResponseCard{background:var(--card)!important}
+
+/* Ergänzung 06.12.2026: „Geplant“-Chip entfällt in der hervorgehobenen Karte (bei Umsetzung: Markup entfernen statt display:none) */
+html[data-theme] body:not(#_):not(#a):not(#b):not(#c) .trainingNextCard .trainingStatus.planned{display:none!important}

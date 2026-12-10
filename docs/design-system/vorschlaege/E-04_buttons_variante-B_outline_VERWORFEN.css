@@ -1,0 +1,23 @@
+/* E-04 Vorschlag: Button-System – Basis (gemeinsam für A und B) */
+:root{--btn-h-lg:44px;--btn-h-md:40px;--btn-r:10px;--btn-fw:600;
+ --btn-neutral-bg:#fff;--btn-neutral-border:#cbd5e1;--btn-neutral-text:var(--text);
+ --btn-tonal-bg:#eff6ff;--btn-tonal-border:#bfdbfe;--btn-tonal-text:#1d4ed8;
+ --btn-outline-bg:#fff;--btn-outline-border:var(--accent);--btn-outline-text:#1d4ed8;
+ --btn-danger-bg:#dc2626;--btn-success-bg:#15803d}
+html[data-theme="dark"]{--btn-neutral-bg:var(--surface-2);--btn-neutral-border:var(--line);
+ --btn-tonal-bg:#1e3a5f;--btn-tonal-border:#315781;--btn-tonal-text:#bfdbfe;
+ --btn-outline-bg:transparent;--btn-outline-border:#60a5fa;--btn-outline-text:#93c5fd}
+/* Größe lg (Standard: Formulare, Dialog-Fuß, eigenständige Aktionen) */
+html[data-theme] body:not(#_) #buttons :is(button.primary,button:not([class]),button.secondary,.jsonButton,.backupVerifyChooseButton,button.danger,.reactivatePlayerButton,.dashboardEventEmpty button,.matchdayActionRow button){
+ box-sizing:border-box!important;min-height:var(--btn-h-lg)!important;padding:0 16px!important;border-radius:var(--btn-r)!important;
+ font-size:16px!important;font-weight:var(--btn-fw)!important;line-height:1.2!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;border:1px solid transparent!important;box-shadow:none!important}
+/* Größe md (Aktionen innerhalb von Inhalten/Kacheln) */
+html[data-theme] body:not(#_) #buttons :is(.dashboardEventEmpty button,.matchdayActionRow button){min-height:var(--btn-h-md)!important;font-size:14px!important;padding:0 12px!important}
+/* Varianten */
+html[data-theme] body:not(#_) #buttons button.primary:not(.matchdayActionRow button){background:var(--accent)!important;color:#fff!important}
+html[data-theme] body:not(#_) #buttons :is(button:not([class]),button.secondary){background:var(--btn-neutral-bg)!important;border-color:var(--btn-neutral-border)!important;color:var(--btn-neutral-text)!important}
+html[data-theme] body:not(#_) #buttons button.danger{background:var(--btn-danger-bg)!important;color:#fff!important}
+html[data-theme] body:not(#_) #buttons .reactivatePlayerButton{background:var(--btn-success-bg)!important;color:#fff!important}
+/* Variante B: "outline" – blauer Rahmen */
+html[data-theme] body:not(#_) #buttons :is(.jsonButton,.backupVerifyChooseButton,.dashboardEventEmpty button,.matchdayActionRow button.primary){background:var(--btn-outline-bg)!important;border-color:var(--btn-outline-border)!important;color:var(--btn-outline-text)!important}
+html[data-theme] body:not(#_) #buttons :is(.jsonButton,.backupVerifyChooseButton,.dashboardEventEmpty button,.matchdayActionRow button.primary) .material-symbols-outlined{color:inherit!important}
