@@ -27,7 +27,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-01 | Theme „System“ in hell/dunkel auflösen | Fehler + Architektur | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-02 | Danger-Buttons immer rot | Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | Patch, `RUNDE1_VORHER_NACHHER.html` |
 | E-03 | Eine Segmented Control für alle Tab-Leisten | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-03_TABS_VORSCHLAG.html`, `vorschlaege/E-03_segmented-control_vorschlag.css` |
-| E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟢 Entschieden (05.12.2026) | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
+| E-04 | Button-System: 4 Varianten, 2 Größen | Konsistenz | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-04_BUTTONS_VORSCHLAG.html`, `vorschlaege/E-04_buttons_variante-A_tonal.css` |
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | 🟢 Entschieden (05.12.2026) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
@@ -47,7 +47,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-22 | Schlüssel/Wert-Liste | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `tokens/tokens.css`, `tokens/TOKENS.md` |
@@ -200,6 +200,16 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 - [ ] Pro Theme je Variante genau ein Wertesatz für Hintergrund, Rahmen, Text, Radius 10, Gewicht 600 (im Mockup bestätigt)
 - [ ] Alle lg-Buttons 44px, alle md-Buttons 40px hoch (im Mockup bestätigt)
 - [ ] Auf DEV: Dialog-Fuß, Spielerkarte (inkl. inaktiver Spieler), Backup, Dashboard ohne Termine, Spieltag Anwesenheit/Einsatz
+
+**Umgesetzt in DEV (10.12.2026, zusammen mit E-23):**
+- Neuer Block `<style id="componentButton">` direkt nach den Tokens: Form und Größe für `primary`, `secondary`, `accent`, `danger`, `photoSheetCancel` (lg 44px/16px, `md` 40px/14px, Radius 10, Gewicht 600, Icon + Text mit 6px Abstand). Er steht bewusst vorne, damit kompakte Sonderfälle (Listen, Kacheln, Spieltag) ihre Größe behalten.
+- Farben je Variante stehen am Ende des letzten Style-Blocks („Component: Button – Varianten“), nur Tokens, ohne `!important`.
+- Neue Klasse `accent` für die betonte Nebenaktion: Backup-Knöpfe in „Daten“, „Datei auswählen“ (md), Dashboard-Leerzustand (md), Spieltag-Sammelaktionen (md, vorher `primary`).
+- 28 Dialog-Knöpfe ohne Klasse („Abbrechen“, „Zurück“, „Schließen“, „Spielerkarte schließen“) haben jetzt `secondary`. Vorher war die Schrift dort schwarz statt `--text`.
+- „Verschlüsseltes Backup erstellen“ und „Paket prüfen“ sind als Hauptaktion ihres Dialogs jetzt `primary`. „Wieder in den aktiven Kader aufnehmen“ ist `primary` statt grün.
+- Entfernt: alte Regeln für `.jsonButton`, `.backupVerifyChooseButton`, `.dashboardEventEmpty button` (inkl. 6 Dunkel-Varianten), Spieltag-`primary` (inkl. Dunkel), `.reactivatePlayerButton`, `button.danger` mit `!important`.
+- Gemessen (14 Dialoge, hell und dunkel): je Variante genau ein Wertesatz; alle lg-Knöpfe 44px, md 40px; vorher 46/48px und Gewicht 400.
+- Noch offen (andere Runden): Knöpfe ohne Klasse in Menüs und Karten („Bearbeiten“, „Training absagen“, Positionen „Speichern/Löschen“), das „×“ im Backup-Dialog (E-07/E-08), Texte wie „JSON sichern“ (E-25).
 
 **Bewusst ausgeklammert (eigene Runden):** Icon-Buttons (`iconAddButton`, `iconBack`, `iconMore`, `matchdayPlayerOptionsButton`), Auswahl-Kachel `choiceButton`, Kachel-Aktionen `trainingBulkAction` (48–64px), kompakte Buttons in Tabellen und Listen (30–36px), Reihenfolge im Dialog-Fuß.
 
@@ -613,7 +623,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | E-20 | Dialogtyp **Ablauf**: Titel 18, Zurück-Pfeil in Unterschritten, ✕ immer rechts. Fuß gestapelt: Hauptaktion oben (44, volle Breite), darunter höchstens eine neutrale Navigation („Zurück zur Vorschau“), nie „Abbrechen“/„Schließen“. `arrow_forward` rechts vom Text, andere Icons links. Abschluss mit E-14 und „Fertig“. **Button-Beschriftungen bleiben einzeilig**, Zahlen stehen im Text darüber. |
 | E-21 | `details` als Box: Kopf ≥ 44, `expand_more` rechts, beim Öffnen gedreht. Technische Details nur für Superadmins, Monospace `--font-mono` 12px, Kennzeichen „nur Superadmin“ als Badge `neutral`. Lila entfällt. |
 | E-22 | Schlüssel/Wert (`dl`): Schlüssel 13/600 `--muted`, Wert 14 `--text`. Untereinander bis 479px, ab 480px zweispaltig (140px). Abstand 8. |
-| E-23 | Deaktiviert: `opacity:.5`, Grund immer als Hilfetext darunter (13, `--muted`, zentriert). Beschäftigt: deaktiviert, Text „… wird …“, davor `progress_activity` drehend (ohne Drehung bei reduzierter Bewegung). |
+| E-23 | **In DEV 10.12.2026:** `.btnHelp`, `.busy` (drehendes `progress_activity`), deaktiviert `.5`; angewendet bei „Jetzt wiederherstellen“ (Beschriftung einzeilig, Zahl steht im Zustimmungstext). Deaktiviert: `opacity:.5`, Grund immer als Hilfetext darunter (13, `--muted`, zentriert). Beschäftigt: deaktiviert, Text „… wird …“, davor `progress_activity` drehend (ohne Drehung bei reduzierter Bewegung). |
 | E-24 | Fortschritt: Hinweis `info` mit `role="status"`, Titel „Schritt n von m“, Balken 4px `--accent-fill`. Toast: unten über der Navigation, r10, hell `--header-bg`/`--header-fg`, dunkel `--surface-3` + Rand `--line-strong`, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen. |
 | E-25 | Sprache: Du-Form, kurze Sätze, keine Projekt- und Technikbegriffe (AP-BR02, Manifest, Asset, ZIP, Restore V1, JSON) außerhalb der technischen Details. Buttons nennen die Aktion als Verb („Backup erstellen“ statt „JSON sichern“). Bei Abbruch, Sperre und Vorschau in Datenvorgängen steht ausdrücklich „Es wurde nichts geändert.“ Singular/Plural korrekt. |
 
