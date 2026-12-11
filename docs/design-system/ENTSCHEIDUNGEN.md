@@ -227,6 +227,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 
 *Ausnahme Spieltag (laut Deiner Rückmeldung 11.12.2026):* „Neu berechnen“, „Empfehlung nominieren“, „Auswahl leeren“ stehen wieder **nebeneinander** (3 Spalten). Gleiche Variante, Schrift (14/600) und Farbe wie die übrigen Sammel-Knöpfe, aber Symbol über dem Text und Text bis zwei Zeilen; dafür sind die Knöpfe höher (ca. 72 statt 40). Bewusste Abweichung von „Buttons einzeilig“. Geprüft bei 390 und 320px.
 
+*Nachtrag 11.12.2026 (laut Deiner Rückmeldung zu den Abständen, DEV-Prüfung offen):* Auch „Alle Spieler als anwesend markieren“ (Spieltag → Anwesenheit) und „Alle eingesetzt markieren“ (Spieltag → Einsatz) sind jetzt Sammel-Knöpfe nach derselben Regel (vorher 12/13px, bis 64 hoch, Symbol 18).
+
 ## E-05 · Chips & Badges: 5 Tönungen, eine Form
 **Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 05.12.2026. Hängt mit E-03 (Aktiv-Optik) und E-04 (Info = Akzent-Werte) zusammen.
 
@@ -763,6 +765,8 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | Listeneinträge / Kärtchen untereinander | 8 |
 
 Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Seitenrand kommt vom App-Rahmen (12px). Dadurch haben die Listen mehr Platz für Namen als im Vorschlag angenommen.
+
+**Nachtrag Detailansichten (11.12.2026, laut Deiner Rückmeldung „Abstände wirken unterschiedlich“, DEV-Prüfung offen):** Training (alle 4 Reiter) und Spieltag (alle 4 Reiter) folgen jetzt denselben Regeln: Tab-Leiste, Kennzahlen, Sammel-Knöpfe, Suche und Filter untereinander je 8px, letzte Steuerung → Liste 16px. Vorher je nach Ansicht 3, 8, 9, 10 oder 12px. Entfernt: 2 feste Außenabstände mit `!important` an den Tab-Leisten der Detailansichten.
 
 **Umgesetzt in DEV (11.12.2026):** Regeln im Block „Seitenaufbau (E-26)“. Gemessen: Spieler, Trainings und Spieltage haben jetzt Kopf → Tabs 8px, Tabs/Suche/Filter untereinander 8px, Steuerung → Inhalt 16px. Detailansichten und Dialoge folgen bei den nächsten Schritten. Startseite (Dashboard) folgt mit E-13 (Kennzahl-Kacheln). Detailansichten und Dialoge werden bei der Umsetzung nach denselben Regeln angepasst; Inline-Abstände im Markup werden dabei entfernt.
 
