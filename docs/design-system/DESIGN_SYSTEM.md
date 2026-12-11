@@ -5,7 +5,7 @@
 
 **Geltungsbereich:** Jede neue oder geänderte Oberfläche in `index.html` und in späteren Dateien hält sich an dieses Dokument. Abweichungen sind nur mit einer neuen Entscheidung `E-xx` erlaubt (siehe §10).
 
-> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
+> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert) und E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
 
 ---
 

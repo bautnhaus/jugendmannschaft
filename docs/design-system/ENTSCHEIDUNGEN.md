@@ -31,7 +31,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
-| E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
+| E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
@@ -409,7 +409,20 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-08 · Dialoge: Kopf, Fuß, Bestätigungen
-**Status:** 🟢 Entschieden am 06.12.2026, **überarbeitet am 06.12.2026** (✕ und „Abbrechen“ nicht mehr doppelt, sondern nach Dialogtyp). Umsetzung offen. Nutzt E-04 (Buttons), E-06 (Akzent) und E-07 (Icon-Buttons).
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026, **überarbeitet am 06.12.2026** (✕ und „Abbrechen“ nicht mehr doppelt, sondern nach Dialogtyp).
+
+**Umgesetzt in DEV (11.12.2026):**
+- Alle 14× `confirm()` und 1× `prompt()` sind durch `await confirmDialog({title, text, confirmLabel, danger, reasonField})` ersetzt (`grep` = 0). Titel wie in der Tabelle unten; „Training absagen?“ hat das optionale Feld „Grund (optional)“. Bestätigungen: kein ✕, Fuß `[Abbrechen | Aktion]`, Esc und Tippen außerhalb brechen ab, Fokus auf „Abbrechen“, `role="alertdialog"`. Der Bestätigungs-Dialog liegt über einem offenen Dialog (z. B. über der Spielerkarte).
+- Formular- und Auswahldialoge: ✕ oben rechts (E-07 ghost), alle „Abbrechen“/„Schließen“/„Spielerkarte schließen“-Buttons entfernt. Titel 18px/700. Fuß: Hauptaktion volle Breite; ein zusätzlicher `danger`-Button steht in eigener Zeile darunter.
+- Backup-Dialog: Textzeichen „×“ in eigener Zeile und `.modalHeader` ersetzt durch Kopf mit ✕; `order:-1` und die 40/60-Regeln für Vormerkung/Ausnahme entfernt; „Einladung senden“ ohne Inline-Style.
+- Esc schließt jeden Dialog; `role="dialog"`, `aria-modal`, `aria-labelledby` auf den Titel.
+
+*Abweichungen vom Plan:*
+- Statt `dialogHead()`/`dialogFoot()` in jedem Dialog ergänzt eine Hilfsfunktion `enhanceDialog()` beim Öffnen den Kopf (✕, Rollen, Titel-Verweis). Damit bekommt auch jeder künftige Dialog automatisch ein ✕.
+- Der Wiederherstellungs-Ablauf (`.rrView`) ist ausgenommen; er kommt mit E-20.
+- Die Spielerkarte behält „Bearbeiten“ und den roten Knopf „Aus aktivem Kader entfernen“ (Aktionen, kein Schließen).
+- „Zurück“-Knöpfe, die auf eine andere Ansicht führen, bleiben.
+- Fokus beim Öffnen von Formularen bleibt wie bisher (nicht auf das erste Feld gesetzt), damit sich auf dem Handy nicht ungefragt die Tastatur öffnet. Nutzt E-04 (Buttons), E-06 (Akzent) und E-07 (Icon-Buttons).
 
 **Problem (Inventur von ~27 `openModal`-Aufrufen, gerendert):**
 - **5 Kopf-Muster:** nur `<h2>` (24px), `.detailHeader` + `<h2>`, `.modalHeader` + `<h2>` + Textzeichen „×“ als 41×46-Rahmen-Button (im Backup-Dialog in eigener Zeile), `.trainingEventDialogHeader` mit ✕-Icon-Button (75×47), `.detailHeader` mit Zurück-Pfeil für Unterseiten.
