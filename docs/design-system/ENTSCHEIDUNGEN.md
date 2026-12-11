@@ -401,7 +401,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 - [ ] Alle Icon-Buttons haben ein `aria-label`
 - [ ] Auf DEV: Training-/Spieltag-Detail, Spielerkarte (inkl. Unterseiten), Mitglieder (Team und Verein), Admin-Mannschaft, Ereignis-Dialog, Suche, Foto bearbeiten
 
-**Änderung (11.12.2026, laut Deiner Rückmeldung):** Alle Icon-Knöpfe sind jetzt **rund** (`--icbtn-r: var(--radius-pill)`), auch die ohne Fläche, damit es einheitlich bleibt, falls sie später eine Fläche bekommen. Der Plus-Knopf „Ereignis hinzufügen“ im Training ist jetzt 40px mit Icon 24 wie der Plus-Knopf im Kopf (vorher 36px, Icon 18).
+**Änderung (11.12.2026, laut Deiner Rückmeldung):** Alle Icon-Knöpfe sind jetzt **rund** (`--icbtn-r: var(--radius-pill)`), auch die ohne Fläche, damit es einheitlich bleibt, falls sie später eine Fläche bekommen. Der Plus-Knopf „Ereignis hinzufügen“ im Training ist jetzt Größe sm: 32px mit Icon 20 (vorher 36px, Icon 18; ein Zwischenstand mit 40px war laut Deiner Rückmeldung zu groß).
 
 **Bewusst ausgeklammert:** Ereignis-Aktionen im Training (`.trainingEventAction` gelb/rot/Stern/+) bilden eine eigene Gruppe von Kategorie-Buttons. Bottom-Navigation ebenfalls separat.
 
