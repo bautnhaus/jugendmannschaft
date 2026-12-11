@@ -45,3 +45,15 @@
 2. **§7** bekommt außerdem: *Zustand über Füllung, nicht über ein anderes Symbol* (Stern, aktive Navigation), und die Ladeeinstellung der Schrift.
 3. **Torwart-Regel** (blauer Kreis mit `front_hand`, kein „TW“, keine Sonderfarbe) wird als Komponente „Torwart-Kennzeichen“ in §3 aufgenommen.
 4. W1/W2 werden mit Bildern entschieden und dann als **E-27 (Icons)** in `ENTSCHEIDUNGEN.md` eingetragen.
+
+## 6 · W1/W2 im Bild (11.12.2026)
+
+Bilder: `bilder/E-27_pfeile_vergleich_hell.png` und `bilder/E-27_pfeile_vergleich_dunkel.png` (echtes App-CSS, 390px, Trainings-Kopf, Zoom auf den Zurück-Knopf mit roter Mittellinie, Spielerliste).
+
+| Variante | Zurück | Vorwärts in Karten | Befund |
+|---|---|---|---|
+| **A** heute | `arrow_back` | `chevron_right` | Zurück mittig. Vorwärts-Pfeil klein und zart. |
+| **B** Dokument | `arrow_back_ios` | `arrow_forward_ios` | Zurück **sichtbar nach links verschoben**, nicht mittig im Knopf. |
+| **C** Alternative | `arrow_back_ios_new` | `arrow_forward_ios` | Zurück mittig. Beide Pfeile sind Spitzen und wirken als Paar. Vorwärts-Pfeil etwas kräftiger als heute. |
+
+**Vorschlag:** C. Es hat den Stil aus Deinem Dokument (Spitze statt Pfeil mit Strich), aber ohne die Verschiebung von B.
