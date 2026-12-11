@@ -1,6 +1,6 @@
 # Prüfung der ganzen App gegen das Design System (11.12.2026)
 
-> **Status:** Teil A (außer A9) 🟣 in DEV seit 11.12.2026, freigegeben laut Deiner Rückmeldung („Ja“). A9 wartet auf Deine Entscheidung (Bild `bilder/A9_suchfeld_hoehe.png`). Teil B und C offen.
+> **Status:** Teil A ✅ umgesetzt und auf DEV geprüft laut Deiner Rückmeldung (11.12.2026, inkl. Vereinswappen). A9 war ein Messfehler, siehe unten. Teil B und C offen.
 > **Wie geprüft:**
 > 1. Code durchsucht: feste Farben, `!important`, Inline-Styles, Textzeichen als Icons, Schriftgrößen.
 > 2. 31 Ansichten und Dialoge im Browser geöffnet, bei 360px Breite, hell und dunkel. Gemessen wurden Schriftgrößen außerhalb der Skala, Farben, die keinem Token entsprechen, Höhe der antippbaren Flächen, Icon-Knöpfe ohne Beschriftung für Screenreader, Überlauf nach rechts und Zeichenabstand.
@@ -19,7 +19,7 @@
 | A6 | Uhrzeit in Trainings-/Spieltagskarten, Icons in den Auswahlknöpfen der Spieler-Dialoge (hell) | reines Schwarz `#000` | §1 `--text` | auf `--text` |
 | A7 | Spielerkarte ohne Leistungsstufe | Platzhalter „–“ in 17px | E-11 | 16px, Farbe `--muted` |
 | A8 | Trainingsliste leer | „Tippe oben auf „+ Training“.“, der Knopf zeigt aber nur „+“ | E-25 | „Tippe oben auf „+“, um ein Training anzulegen.“ |
-| A9 | Suchfelder (Spieler, Training, Spieltag) | 40px hoch | Feldhöhen 44 oder 36 (`--field-h`, `--field-h-sm`) | auf 44 (gleich hoch wie der Sortier-Knopf daneben) oder 36, Entscheidung mit Bild |
+| ~~A9~~ | ~~Suchfelder (Spieler, Training, Spieltag)~~ | **Messfehler:** gemessen war das innere Eingabefeld (40px). Der sichtbare Rahmen `.playerSearchWrap` und der Sortier-Knopf sind bereits 44px (`--field-h`). Keine Änderung nötig. | Feldhöhen 44 oder 36 (`--field-h`, `--field-h-sm`) | auf 44 (gleich hoch wie der Sortier-Knopf daneben) oder 36, Entscheidung mit Bild |
 | A10 | Graue Icons in Listen (Ort, Uhr, Avatar) | alte Grautöne (`#64748b` hell, `#94a3b8` dunkel) | `--muted` | auf `--muted` (kaum sichtbarer Unterschied) |
 | A11 | Vergangene Trainings-/Spieltagskarten, Auswahlknöpfe in Dialogen (dunkel) | Fläche `#172033`, Text `#e2e8f0` | `--card`, `--text` | auf Tokens (kaum sichtbarer Unterschied) |
 | A12 | Fehlertexte bei Anmeldung, Passwort und Einladung | im JavaScript fest `#b91c1c`, im Dunkelmodus dunkelrot auf dunkel | `--no` bzw. Hinweis `danger` (E-12) | Klasse statt fester Farbe |
@@ -48,7 +48,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - Icon-Knöpfe 40px, Segment-Tabs 38px, Status-Auswahl 36px, Knöpfe md 40px: entsprechen der Skala.
 - Alle Icon-Knöpfe haben eine Beschriftung für Screenreader.
 
-## Umsetzung Teil A (11.12.2026, DEV-Prüfung offen)
+## Umsetzung Teil A (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung)
 
 - **A1:** Empfohlene, nicht nominierte Kacheln im Spieltags-Kader: Rand `--accent-fill`, Fläche `--tone-info-bg`. 4 Dunkel-Regeln mit Hex/`!important` entfernt, Hex aus 3 hellen Regeln entfernt. Nominiert (grün) und gesperrt (rot) unverändert. Höhen unverändert (76/104px). Bild: `bilder/A1_spieltagskader_vorher-nachher.png`.
 - **A2:** Wappen-Platzhalter als Klasse `.clubCrestPlaceholder` (Fläche `--surface-2`, Icon `--muted`). Keine hellblaue Fläche mehr im Dunkelmodus.
@@ -64,4 +64,6 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - **Gemessen** (31 Ansichten, 360px, hell und dunkel): keine Schriftgröße mehr außerhalb der Skala, kein Schwarz, keine helle Fläche im Dunkelmodus, 0 Seitenfehler. Im CSS 23 Hex-Werte und 15 `!important` weniger, im JavaScript keine feste Fehlerfarbe mehr.
 - **Bleibt für Teil B:** Sternfarbe (B1), Spielerkarten-Kacheln (B2).
 
-**Nachtrag A2 (11.12.2026, laut Deinem Screenshot Mehr → Verein / Mannschaft):** Das Vereinswappen wurde dort als kaputtes Bild „?“ mit hartem Rand angezeigt. Ursache (seit 30.10.2026, nicht durch Teil A): Der Code steckte ein fertiges Bild-Element als Bildadresse in ein zweites Bild. Jetzt steht das Wappen in `.clubCrestBox` (76px, `--radius-card`, Fläche `--surface-2`, Bild `object-fit: contain`), gleiche Form wie der Platzhalter. Kein Inline-Style mehr. Daten und Dateien nicht angefasst. DEV-Prüfung offen.
+**Nachtrag A2 (11.12.2026, laut Deinem Screenshot Mehr → Verein / Mannschaft, auf DEV geprüft laut Deiner Rückmeldung):** Das Vereinswappen wurde dort als kaputtes Bild „?“ mit hartem Rand angezeigt. Ursache (seit 30.10.2026, nicht durch Teil A): Der Code steckte ein fertiges Bild-Element als Bildadresse in ein zweites Bild. Jetzt steht das Wappen in `.clubCrestBox` (76px, `--radius-card`, Fläche `--surface-2`, Bild `object-fit: contain`), gleiche Form wie der Platzhalter. Kein Inline-Style mehr. Daten und Dateien nicht angefasst.
+
+**Korrektur A9 (11.12.2026):** Du hattest Variante A (44px) gewählt. Beim Umsetzen gemessen: Der sichtbare Rahmen ist bereits 44px, Feld und Sortier-Knopf sind gleich hoch. Die 40px aus der ersten Messung waren das innere Eingabefeld ohne Rahmen. Das Bild `bilder/A9_suchfeld_hoehe.png` zeigt bei „A“ ein zusätzlich vergrößertes inneres Feld und ist deshalb nicht maßgeblich. Nichts geändert.
