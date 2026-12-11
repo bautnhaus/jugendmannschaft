@@ -575,6 +575,7 @@ Grundsatz: **Kein Eingabefeld unter 16px.** Dadurch bleibt der Viewport unangeta
 - Alte Regeln: in zwei Durchgängen rund 34 gestrippt, 28 gelöscht, 5 aufgeteilt; Inline-Styles am Notizfeld und an Checkboxen entfernt.
 - Gemessen (61 Eingabefelder, 6 Auswahlfelder, 3 Textbereiche in den Dialogen, dazu Listenfelder, hell und dunkel): alle 44px (Listen 36px), r10, 16px; hell `#fff`/`#cbd5e1`, dunkel `#111c2d`/`#475569`; 0 Seitenfehler.
 - Vorher/Nachher: `bilder/E-10_umsetzung_vorher-nachher_{hell,dunkel}.png`.
+- Nachbesserung (11.12.2026, laut Deiner Rückmeldung vom iPhone): „Anstoßzeit“ beim Spieltag (anlegen und bearbeiten) war noch auf 132px begrenzt, jetzt volle Breite wie „Datum“. Datum und Uhrzeit stehen auf dem iPhone jetzt senkrecht mittig im Feld (vorher oben).
 - Offen: Prüfung am iPhone, dass Antippen nicht zoomt.
 
 **Prüfkriterien:**
