@@ -223,6 +223,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 
 ---
 
+**Nachtrag 11.12.2026 – Sammel-Knöpfe (laut Deiner Rückmeldung in DEV, DEV-Prüfung offen):** „Alle Zusagen als anwesend markieren“, „Teams bilden“ (Training und Spieltag) sowie „Neu berechnen“, „Empfehlung nominieren“, „Auswahl leeren“ (Spieltag) gehören in eine Kategorie und folgen jetzt einer Regel: Button **accent · md** (40 hoch, 14/600, r10, Symbol 20 links, 6px Abstand), volle Breite, einzeilig. Vorher drei eigene Regeln mit festen Farben (13px/40, 16px/48, 12px/58 mit Symbol über dem Text). Die drei Spieltag-Knöpfe stehen deshalb untereinander statt nebeneinander (nebeneinander passt „Empfehlung nominieren“ nicht einzeilig). Entfernt: 2 Dunkel-Regeln mit `!important` und festen Farben. Bild: `bilder/E-04_sammelknoepfe_vorher-nachher.png` (links vorher, Mitte nachher hell, rechts nachher dunkel).
+
 ## E-05 · Chips & Badges: 5 Tönungen, eine Form
 **Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 05.12.2026. Hängt mit E-03 (Aktiv-Optik) und E-04 (Info = Akzent-Werte) zusammen.
 
@@ -766,7 +768,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 
 ## Nebenbefunde (noch ohne Entscheidung, zur späteren Aufnahme)
 - (11.12.2026, E-11) Spielerkarte bei 320px Breite: In der Kachel „Spieltage“ brechen „Spieltage“, „Einsätze“, „Torwart“ mitten im Wort um (vorher schon „Spieltag-e“). Bei 390px passt alles.
-- (11.12.2026, E-11) Knöpfe „Alle Zusagen als anwesend“, „Teams bilden“, „Neu berechnen“ (`.trainingBulkAction`) haben drei verschiedene Schriftgrößen (13/16/12). Gehört zu E-04.
+- ~~(11.12.2026, E-11) Knöpfe „Alle Zusagen als anwesend“, „Teams bilden“, „Neu berechnen“ (`.trainingBulkAction`) haben drei verschiedene Schriftgrößen (13/16/12).~~ Erledigt, siehe E-04 „Sammel-Knöpfe“.
 - Z. 6443: wörtliches `\n` macht Selektoren wirkungslos (`n.matchdaySuspensionBadge`, `n .playerListRow…isSuspended`).
 - Tote Regeln: `body.dark` (Z. 169–173), `.matchdayPlayedToggle`.
 - Nicht definierte Variablen: `--primary`, `--surface`, `--card-bg`, `--progress`. `--surface-2/3` und `--text-soft` fehlen im Light Mode.
