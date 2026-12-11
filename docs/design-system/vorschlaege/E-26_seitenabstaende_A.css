@@ -1,0 +1,10 @@
+/* E-26 Vorschlag A: Seitenaufbau und Abstände (nur Tokens, Skala 4–16).
+   Kopf → Steuerung 8 · Steuerung untereinander 8 · Steuerung → Inhalt 16 ·
+   Abschnitt → Abschnitt 16, Abschnittstitel → Inhalt 8 · Listeneinträge 8. Startseite folgt mit E-13. */
+html[data-theme] .trainingPageCard > .trainingPageHeader{margin:0 0 var(--space-3)}
+html[data-theme] .trainingPageCard :is(.rosterViewTabs,.playerListModeTabs,.playerListControls){margin:0 0 var(--space-3)}
+html[data-theme] .trainingPageCard .playerFilterChips{margin:0 0 var(--space-5);padding:var(--space-1) 0}
+html[data-theme] .trainingPageCard .trainingOverviewTabs{margin:0 0 var(--space-6)}
+html[data-theme] .trainingOverviewSection{margin:0 0 var(--space-6)}
+html[data-theme] .trainingOverviewSection > h3{margin:0 0 var(--space-3)}
+html[data-theme] .trainingOverviewSection .trainingCompactCard{margin:0 0 var(--space-3)}

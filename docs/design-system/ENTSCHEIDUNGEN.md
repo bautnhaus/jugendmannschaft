@@ -50,6 +50,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-26 | Seitenaufbau und Abstände | Konsistenz | 🔵 Vorbereitet (11.12.2026), Freigabe offen | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -674,6 +675,26 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - [ ] Backup erstellen/prüfen: ✕ statt „×“-Textzeichen, Checkbox-Zeilen ≥ 44px, kein `confirm()` (E-08)
 - [ ] Keine Fachbegriffe aus E-25 in Texten für normale Nutzer (`grep`)
 - [ ] Auf DEV: Backup erstellen, Backup prüfen, Wiederherstellung (Vorschau, Bereich, Bestätigen, Ergebnis, Konflikt, Abbruch) in Hell und Dunkel
+
+---
+
+## E-26 · Seitenaufbau und Abstände
+**Status:** 🔵 Vorbereitet (11.12.2026), Freigabe offen. Anlass laut Deiner Rückmeldung: Abstand Kopf → Filter ist bei Spielern größer als bei Trainings und Spieltagen.
+
+**Gemessen (390px):** Kopf → erste Tab-Leiste: Spieler 10px, Trainings/Spieltage 4px. Spieler: zwischen allen Steuerelementen 10px (Suche 8 oben, 10 unten), Filter-Chips mit 2/9px Innenabstand. Trainings/Spieltage: Tabs → erster Abschnittstitel 28px (16 + 12), Kärtchen untereinander 7px. Viele Abstände stehen zusätzlich als Inline-Style im Markup.
+
+**Vorschlag A (nur Skala 4–16):**
+
+| Stelle | Abstand |
+|---|---|
+| Seitenkopf (Titel + Plus) → erstes Steuerelement | 8 |
+| Steuerelemente untereinander (Tabs, Suche, Filter) | 8 |
+| letztes Steuerelement → Inhalt | 16 |
+| Abschnitt → Abschnitt | 16 |
+| Abschnittstitel → Inhalt | 8 |
+| Listeneinträge / Kärtchen untereinander | 8 |
+
+Innenabstand der Seitenkarte bleibt 10/8px, damit in den Listen Platz für die Namen bleibt. Startseite (Dashboard) folgt mit E-13 (Kennzahl-Kacheln). Detailansichten und Dialoge werden bei der Umsetzung nach denselben Regeln angepasst; Inline-Abstände im Markup werden dabei entfernt.
 
 ---
 
