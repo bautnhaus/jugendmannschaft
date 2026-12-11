@@ -415,7 +415,7 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 
 .playerListRows{display:flex;flex-direction:column;gap:8px}
 .playerListRow{width:100%;display:flex;align-items:center;gap:10px;text-align:left;color:var(--text);min-width:0;min-height:0}
-.playerListRow.isRecommended{border:2px solid #93c5fd;padding:9px;background:#eff6ff}
+.playerListRow.isRecommended{padding:9px}
 .playerListRow.hasOpenSuspension{border:1px solid #f2b8b5;background:#fff1f0}
 .playerListRow.hasYellowWarning{border:1px solid #ead18a;background:#fff8df}
 .playerEventMarkers{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}
@@ -1016,20 +1016,12 @@ html:not([data-theme="light"]) .playerCardNotesTile,
 html:not([data-theme="light"]) .trainingNoteFull { background:var(--surface-2); color:var(--text); border-color:var(--line); }
 
 
-  
-html:not([data-theme="light"]) .playerListRow.isRecommended{
-    background:var(--card) !important;
-    color:var(--text) !important;
-    border-color:var(--line) !important;
-  }/* E09 Darkmode – Schritt 1: Spielerliste und Spielercard */
+  /* E09 Darkmode – Schritt 1: Spielerliste und Spielercard */
 
   
 html:not([data-theme="light"]) .playerListRow{color:var(--text) !important}
 
   
-html:not([data-theme="light"]) .playerListRow.isRecommended {
-    border:2px solid #60a5fa !important;
-  }
 
   
 html:not([data-theme="light"]) .playerListName,
@@ -1530,20 +1522,12 @@ html[data-theme="dark"] .playerCardNotesTile,
 html[data-theme="dark"] .trainingNoteFull { background:var(--surface-2); color:var(--text); border-color:var(--line); }
 
 
-  
-html[data-theme="dark"] .playerListRow.isRecommended{
-    background:var(--card) !important;
-    color:var(--text) !important;
-    border-color:var(--line) !important;
-  }/* E09 Darkmode – Schritt 1: Spielerliste und Spielercard */
+  /* E09 Darkmode – Schritt 1: Spielerliste und Spielercard */
 
   
 html[data-theme="dark"] .playerListRow{color:var(--text) !important}
 
   
-html[data-theme="dark"] .playerListRow.isRecommended {
-    border:2px solid #60a5fa !important;
-  }
 
   
 html[data-theme="dark"] .playerListName,
@@ -6729,4 +6713,7 @@ html[data-theme] .teamCountOption.isRecommended{border:2px solid var(--accent-fi
 html[data-theme] .teamCountOption .teamCountMain{flex:1;min-width:0}
 html[data-theme] .teamCountOption .teamCountTitle{display:block;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
 html[data-theme] .teamCountOption .teamCountSub{display:block;font-size:var(--fs-caption);color:var(--muted);line-height:var(--lh-caption);margin-top:2px}
+
+/* Kaderempfehlung in der Spielerliste: wie E-29 (Rand --accent-fill, Fläche --tone-info-bg), hell und dunkel gleich. Spieltags-Kacheln haben eigene Zustände. */
+html[data-theme] .playerListRow.isRecommended:not(.matchdaySquadTile){border:2px solid var(--accent-fill);background:var(--tone-info-bg)}
 </style>

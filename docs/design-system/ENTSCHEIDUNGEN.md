@@ -53,7 +53,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
-| E-29 | Auswahl „Wie viele Teams?“ | Komponenten-Nutzung | 🟣 In DEV (11.12.2026, Nachbesserung Pfeil) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
+| E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | 🟣 In DEV (Teamanzahl ✅ geprüft, Kaderempfehlung Prüfung offen) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -851,6 +851,8 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - Alte Regeln `.recommendedTeamBadge` und `.recommendedTeamOption .muted` (je zweimal, mit Hex und `!important`) entfernt.
 - Gemessen hell und dunkel mit 5 und 12 Spielern: alle Karten 66px hoch (Rand-Ausgleich bei der Empfehlung), linksbündig, 0 Seitenfehler. Bild: `bilder/E-29_teamanzahl_umsetzung.png`.
 
-**Nebenbefund:** Die Hervorhebung der Kaderempfehlung selbst (`.playerListRow.isRecommended`) nutzt noch alte Hex-Werte. Im Dunkelmodus wird sie von einer älteren Regel auf normale Kartenfarbe zurückgesetzt und ist kaum sichtbar. Vorschlag: dieselben Tokens wie E-29 verwenden (eigener Schritt).
+**Nebenbefund:** Die Hervorhebung der Kaderempfehlung selbst (`.playerListRow.isRecommended`) nutzt noch alte Hex-Werte. Im Dunkelmodus setzen ältere Regeln die Fläche auf normale Kartenfarbe zurück; sichtbar bleibt nur ein blauer Rand (Korrektur: nicht „kaum sichtbar“, gemessen 2px `#60a5fa`). Vorschlag: dieselben Tokens wie E-29 verwenden (eigener Schritt).
 
-**Nachbesserung (11.12.2026, laut Deiner Rückmeldung „im Prinzip keine Navigation, sondern eine Auswahl“):** Der Rest auf DEV ist geprüft laut Deiner Rückmeldung. Der Pfeil `arrow_forward_ios` rechts in den Karten ist entfernt. Neue Regel im Icon-Katalog: Der Vorwärts-Pfeil steht nur dort, wo sich eine andere Ansicht öffnet, nicht bei einer Auswahl. DEV-Prüfung offen.
+**Nachbesserung (11.12.2026, laut Deiner Rückmeldung „im Prinzip keine Navigation, sondern eine Auswahl“):** Der Rest auf DEV ist geprüft laut Deiner Rückmeldung. Der Pfeil `arrow_forward_ios` rechts in den Karten ist entfernt. Neue Regel im Icon-Katalog: Der Vorwärts-Pfeil steht nur dort, wo sich eine andere Ansicht öffnet, nicht bei einer Auswahl. Auf DEV geprüft laut Deiner Rückmeldung.
+
+**Nachtrag Kaderempfehlung in der Spielerliste (11.12.2026, laut Deiner Freigabe „gleiche die Kaderempfehlung im Dunkelmodus an“):** `.playerListRow.isRecommended` (Reiter Spieler, Modus Anwesenheit) nutzt jetzt dieselben Tokens wie E-29: Rand 2px `--accent-fill`, Fläche `--tone-info-bg`, hell und dunkel. Entfernt: 4 ältere Dunkel-Regeln mit `!important` (Fläche auf Kartenfarbe, Rand `#60a5fa`) und Hex-Werte aus der Grundregel. Folge im Hellmodus: Rand kräftiger blau (`#2563eb` statt `#93c5fd`). Spieltags-Kacheln (Kader mit Nominierung) bleiben unverändert, sie haben eigene Zustände. Gemessen: Höhe 81px vorher und nachher, 0 Seitenfehler. Bild: `bilder/E-29_kaderempfehlung_vorher-nachher.png`. DEV-Prüfung offen.
