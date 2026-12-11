@@ -52,7 +52,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12, `E-25_textliste.md` |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
-| E-28 | Icon-Katalog | Icons | 🟣 In DEV (11.12.2026) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
+| E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
+| E-29 | Auswahl „Wie viele Teams?“ | Komponenten-Nutzung | 🟡 Vorschlag (11.12.2026) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -811,7 +812,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 **Nachbesserung (11.12.2026, laut Deiner Rückmeldung „sehr eng an den anderen Elementen“):** Die Pfeile sind auf DEV geprüft laut Deiner Rückmeldung. Neuer Befund: In den Trainings- und Spieltagskarten (`.trainingNextCard`, `.trainingCompactCard`) war der Pfeil 0px vom Inhalt entfernt. Grund: Der neue Pfeil füllt sein 24px-Feld fast ganz aus, `chevron_right` hatte innen Luft, und rechts waren nur 36px reserviert. Jetzt: Innenabstand rechts `calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5))` = 48px, Pfeil `right:var(--space-5)`. Gemessen hell und dunkel auf Dashboard, Trainings und Spieltag: 12px Abstand zum Inhalt, 0 Seitenfehler. Spielerliste hat schon 10px und bleibt. Auf DEV geprüft laut Deiner Rückmeldung.
 
 ## E-28 · Icon-Katalog
-**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 11.12.2026 laut Deiner Rückmeldung („1. ja, 2. den mit Kästchen, 4. recommend nicht“), nach dem Übersichtsbild `bilder/E-28_icons_fragen_{hell,dunkel}.png`. Grundlage: Dein Dokument „KADAssist – Zusammenfassung der Icon-Entscheidungen“ (11.12.2026) und `ABGLEICH_ICONS_2026-12-11.md`.
+**Status:** ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt soweit“, inkl. hellerem Torwart-Kreis im Dunkelmodus). Entschieden am 11.12.2026 laut Deiner Rückmeldung („1. ja, 2. den mit Kästchen, 4. recommend nicht“), nach dem Übersichtsbild `bilder/E-28_icons_fragen_{hell,dunkel}.png`. Grundlage: Dein Dokument „KADAssist – Zusammenfassung der Icon-Entscheidungen“ (11.12.2026) und `ABGLEICH_ICONS_2026-12-11.md`.
 
 **Entscheidung:**
 1. `close`, `add`, `check` und `delete` sind fest im Katalog.
@@ -827,3 +828,17 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - Torwart-Kreis: Farbe aus Tokens (`--accent-fill`, `--on-accent`) statt `#2563eb`/`#fff`. Hell unverändert; im Dunkelmodus wird der Kreis hellblau mit dunklem Symbol, wie alle gefüllten Akzent-Flächen.
 - Geprüft im Browser hell und dunkel: Verwaltung, Daten, 0 Seitenfehler. Keine neuen Hex-Werte, kein neues `!important`.
 - Noch offen (nicht Teil von E-28): Fuß-Symbole 26px statt 24px, gefüllter Stern.
+
+## E-29 · Auswahl „Wie viele Teams?“
+**Status:** 🟡 Vorschlag (11.12.2026), wartet auf Deine Entscheidung. Anlass: Deine Rückmeldung „Hier finde ich die Lösung mit der Empfehlung-Chip nicht optimal“ (Screenshot Spieltag → Teams → Teams neu bilden, Dunkelmodus).
+
+**Problem (im Browser nachgestellt):**
+- Die empfohlene Option ist ein gefüllter Hauptknopf. Darin sitzt ein grünes Etikett, das auf Hellblau fremd wirkt. Es sieht aus wie „schon gewählt“, obwohl noch nichts gewählt ist.
+- In der empfohlenen Option stehen Titel, Etikett und Spielerzahl mittig in einer Zeile. In den anderen Optionen stehen sie linksbündig in zwei Zeilen.
+- Text: „Kinder sind für **dieses** Spieltag ausgewählt“ (falsches Geschlecht, sonst heißt es überall „Spieler“).
+- Inline-Styles und alte Hex-/`!important`-Regeln (`.recommendedTeamBadge`, `.recommendedTeamOption`).
+
+**Vorschläge (nur vorhandene Bausteine, keine neuen Tokens):**
+- **A · Liste mit Etikett:** Listengruppe (E-15). Jede Option ist eine Zeile mit Symbol `groups`, Titel „2 Teams“, darunter „6 + 6 Spieler“, rechts der Pfeil (E-27). Die Empfehlung ist ein Status-Etikett „Empfohlen“ (E-05, grün) vor dem Pfeil. Alle Zeilen gleich, nichts gefüllt.
+- **B · Karten, Empfehlung umrandet:** Jede Option ist eine eigene Karte. Die empfohlene Karte hat einen Akzent-Rand (2px `--accent-fill`) und eine leichte Info-Fläche. Das Etikett „Empfohlen“ steht direkt neben dem Titel.
+- Beide: Text „{n} Spieler sind für diesen Spieltag/dieses Training ausgewählt.“
