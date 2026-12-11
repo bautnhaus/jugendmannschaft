@@ -53,7 +53,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
-| E-29 | Auswahl „Wie viele Teams?“ | Komponenten-Nutzung | 🟡 Vorschlag (11.12.2026) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png` |
+| E-29 | Auswahl „Wie viele Teams?“ | Komponenten-Nutzung | 🟣 In DEV (11.12.2026) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -830,7 +830,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - Noch offen (nicht Teil von E-28): Fuß-Symbole 26px statt 24px, gefüllter Stern.
 
 ## E-29 · Auswahl „Wie viele Teams?“
-**Status:** 🟡 Vorschlag (11.12.2026), wartet auf Deine Entscheidung. Anlass: Deine Rückmeldung „Hier finde ich die Lösung mit der Empfehlung-Chip nicht optimal“ (Screenshot Spieltag → Teams → Teams neu bilden, Dunkelmodus).
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden laut Deiner Rückmeldung: „B, allerdings ohne den Empfohlen-Badge … vergleichbar mit der Kaderempfehlung“. Anlass: Deine Rückmeldung „Hier finde ich die Lösung mit der Empfehlung-Chip nicht optimal“ (Screenshot Spieltag → Teams → Teams neu bilden, Dunkelmodus).
 
 **Problem (im Browser nachgestellt):**
 - Die empfohlene Option ist ein gefüllter Hauptknopf. Darin sitzt ein grünes Etikett, das auf Hellblau fremd wirkt. Es sieht aus wie „schon gewählt“, obwohl noch nichts gewählt ist.
@@ -842,3 +842,13 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - **A · Liste mit Etikett:** Listengruppe (E-15). Jede Option ist eine Zeile mit Symbol `groups`, Titel „2 Teams“, darunter „6 + 6 Spieler“, rechts der Pfeil (E-27). Die Empfehlung ist ein Status-Etikett „Empfohlen“ (E-05, grün) vor dem Pfeil. Alle Zeilen gleich, nichts gefüllt.
 - **B · Karten, Empfehlung umrandet:** Jede Option ist eine eigene Karte. Die empfohlene Karte hat einen Akzent-Rand (2px `--accent-fill`) und eine leichte Info-Fläche. Das Etikett „Empfohlen“ steht direkt neben dem Titel.
 - Beide: Text „{n} Spieler sind für diesen Spieltag/dieses Training ausgewählt.“
+
+**Entscheidung:** Variante B ohne Etikett. Jede Möglichkeit ist eine Karte (Titel 16/600, darunter Spielerzahl 13, rechts `arrow_forward_ios`). Die Empfehlung erkennt man wie bei der Kaderempfehlung nur an der Karte selbst: Rand 2px `--accent-fill`, Fläche `--tone-info-bg`. Für Screenreader steht „empfohlen“ im `aria-label`.
+
+**Umgesetzt in DEV (11.12.2026):**
+- `openTeamCountChoice`: neue Klassen `.teamCountOptions`, `.teamCountOption`, `.isRecommended`. Keine Inline-Styles mehr, kein gefüllter Hauptknopf.
+- Text: „{n} Spieler sind für diesen Spieltag / dieses Training ausgewählt.“ (bei 1: „1 Spieler ist …“). Hinweis: „Die Empfehlung ist hervorgehoben. Du entscheidest, wie viele Teams heute gebildet werden.“
+- Alte Regeln `.recommendedTeamBadge` und `.recommendedTeamOption .muted` (je zweimal, mit Hex und `!important`) entfernt.
+- Gemessen hell und dunkel mit 5 und 12 Spielern: alle Karten 66px hoch (Rand-Ausgleich bei der Empfehlung), linksbündig, 0 Seitenfehler. Bild: `bilder/E-29_teamanzahl_umsetzung.png`.
+
+**Nebenbefund:** Die Hervorhebung der Kaderempfehlung selbst (`.playerListRow.isRecommended`) nutzt noch alte Hex-Werte. Im Dunkelmodus wird sie von einer älteren Regel auf normale Kartenfarbe zurückgesetzt und ist kaum sichtbar. Vorschlag: dieselben Tokens wie E-29 verwenden (eigener Schritt).
