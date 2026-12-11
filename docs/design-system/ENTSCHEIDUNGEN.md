@@ -33,7 +33,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
-| E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
+| E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
 | E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟢 Entschieden (10.12.2026) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
@@ -42,8 +42,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-15 | Listengruppe als zweite Listenform | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-16 | Abschnittstitel und Statusgruppen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | wie E-12 |
-| E-19 | Datei-Auswahl | Lücke | 🟣 In DEV (10.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
+| E-19 | Datei-Auswahl | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-22 | Schlüssel/Wert-Liste | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
@@ -534,7 +534,7 @@ Radius-Logik: Karten haben 14, alles Innere (Boxen, Buttons nach E-04, Icon-Butt
 ---
 
 ## E-10 · Formularfelder: 2 Größen, immer 16px, ein Fokus
-**Status:** 🟣 In DEV (10.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026. Nutzt E-04 (Höhe 44), E-05 (Töne) und E-06 (Akzent dunkel).
+**Status:** ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 06.12.2026. Nutzt E-04 (Höhe 44), E-05 (Töne) und E-06 (Akzent dunkel).
 
 **Problem (17 Feldtypen, gerendert bei 390px, hell und dunkel):**
 - 🐞 **`input[type=time]` ungestaltet:** Die Grundregel (Z. 24) listet `text, date, email, password, number` und `select`, aber nicht `time`. „Startzeit“ (Training anlegen/bearbeiten, Spieltag) ist 28px hoch, eckig und hat einen grauen 2px-Browserrand. Im Dark Mode setzt Z. 1669 nur die Farben.
@@ -682,6 +682,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Tote Regeln: `body.dark` (Z. 169–173), `.matchdayPlayedToggle`.
 - Nicht definierte Variablen: `--primary`, `--surface`, `--card-bg`, `--progress`. `--surface-2/3` und `--text-soft` fehlen im Light Mode.
 - 4× `.iconBack` ohne `aria-label` (Z. 3100, 3113, 3178, 3191). (erledigt mit E-07)
+- Abstände zwischen Seitenelementen sind nicht festgelegt (nur die Skala 4–16px). Laut Deiner Rückmeldung (11.12.2026): Abstand zwischen Plus-Knopf/Kopf und Filterleiste ist in der Spieler-Übersicht größer als bei Trainings und Spieltagen. Viele Abstände stehen als Inline-Style im Markup (z. B. `margin:14px 0 10px`). Vorschlag: eigene Entscheidung „Seitenaufbau und Abstände“ (Kopf → Tabs → Filter/Suche → Liste) zusammen mit E-09.
 - Auswahlpunkte (Radio) bei „Mitglied einladen“ (Rolle Admin/Trainer) sind noch 13px im Browser-Stil; E-18 regelt nur Checkboxen. Vorschlag: gleiche Größe 22px und `--accent-fill` wie Checkboxen.
 
 ## Umsetzung T-01 + T-02 (Tokens in der App) · 10.12.2026
