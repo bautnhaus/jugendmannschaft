@@ -57,3 +57,5 @@ Bilder: `bilder/E-27_pfeile_vergleich_hell.png` und `bilder/E-27_pfeile_vergleic
 | **C** Alternative | `arrow_back_ios_new` | `arrow_forward_ios` | Zurück mittig. Beide Pfeile sind Spitzen und wirken als Paar. Vorwärts-Pfeil etwas kräftiger als heute. |
 
 **Vorschlag:** C. Es hat den Stil aus Deinem Dokument (Spitze statt Pfeil mit Strich), aber ohne die Verschiebung von B.
+
+**Entschieden (11.12.2026, laut Deiner Rückmeldung):** Stil B mit `arrow_back_ios_new` für Zurück und `arrow_forward_ios` für Vorwärts. Damit ist der Eintrag „Zurück-Navigation `arrow_back_ios`“ aus Deinem Dokument durch `arrow_back_ios_new` ersetzt. Eingetragen als E-27, umgesetzt in DEV.

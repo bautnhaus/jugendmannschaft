@@ -51,6 +51,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-24 | Fortschritt und Toast | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12, `E-25_textliste.md` |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
+| E-27 | Pfeile Zurück und Vorwärts | Icons | 🟣 In DEV (11.12.2026) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -795,3 +796,13 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
   - Unverändert gehalten: gewählte Option im Termin-Dialog (`--tone-info-bg`, gleicher Wert), Kachel „Sperre aufgehoben“ (`transparent`).
 - Nebenbefund behoben (E-01): 19 Regeln in `@media (prefers-color-scheme: dark)` galten ohne Theme-Bedingung, also auch bei „Hell“ auf einem dunkel eingestellten Handy (Optionsmenü und Filter-Chips im Termin, Serien-Schalter, Karten-Chips gelb/rot/Stern). Sie gelten jetzt nur noch bei `data-theme="dark"`.
 
+## E-27 · Pfeile Zurück und Vorwärts
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 11.12.2026 laut Deiner Rückmeldung („Ich bin für B …“, dann „Ja, mach so“).
+
+**Entscheidung:**
+- **Zurück** (alle Zurück-Knöpfe `.iconBack` und der Zurück-Knopf im Wiederherstellen-Ablauf): `arrow_back_ios_new`.
+- **Vorwärts** (Pfeil rechts in Karten, Listengruppen und Zeilen): `arrow_forward_ios`, Farbe weiter `--chev`. Ersetzt `chevron_right` aus E-09 und E-15.
+
+**Warum die Namen verschieden sind:** `arrow_back_ios` ist in Material Symbols links von der Mitte gezeichnet (im Vergleichsbild sichtbar). `arrow_back_ios_new` ist die korrigierte, mittige Fassung. Ein `arrow_forward_ios_new` gibt es nicht (in der Icon-Schrift geprüft), weil `arrow_forward_ios` schon mittig ist. Beide Pfeile sind gleich groß, gleich stark und spiegelbildlich.
+
+**Umgesetzt in DEV (11.12.2026):** 18 Stellen `arrow_back` → `arrow_back_ios_new`, 27 Stellen `chevron_right` → `arrow_forward_ios`. Kein CSS geändert. Geprüft im Browser (hell und dunkel): Spieler, Trainings, Trainingsdetail, Spieltag, Mehr – alle Pfeile erscheinen als Symbol (Breite = Schriftgröße), 0 Seitenfehler.

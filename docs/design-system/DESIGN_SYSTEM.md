@@ -5,7 +5,7 @@
 
 **Geltungsbereich:** Jede neue oder geänderte Oberfläche in `index.html` und in späteren Dateien hält sich an dieses Dokument. Abweichungen sind nur mit einer neuen Entscheidung `E-xx` erlaubt (siehe §10).
 
-> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert), E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge), E-20, E-14, E-21, E-24 (Ablauf, Ergebnis, Aufklappbereich, Fortschritt und Toast) sowie E-11 (Typografie-Skala) und E-25 (Texte im Backup-Bereich nach Textliste). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
+> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert), E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge), E-20, E-14, E-21, E-24 (Ablauf, Ergebnis, Aufklappbereich, Fortschritt und Toast) sowie E-11 (Typografie-Skala), E-25 (Texte im Backup-Bereich nach Textliste) und E-27 (Pfeile). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
 
 ---
 
@@ -58,7 +58,7 @@ Zahlenfarben für Zusagen und Absagen: `--yes` / `--no` (E-09).
 | **Hinweis** `.notice` | r10, Padding 10/12, Ton-Fläche und -Rand. Optional Icon 20, Titel 16/600, Liste | E-09, E-12 |
 | **Kennzahl-Kachel** | Box mit Ton, Zahl 24/700, Beschriftung 13 | E-13 |
 | **Ergebnis-Ansicht** | Karte zentriert, Icon-Kreis 56 im Ton, Titel 22/700, Text 16, Sicherheitsaussage fett | E-14 |
-| **Kartenliste** | eine Karte je fachlichem Objekt (Spieler, Training, Spieltag), Pfeil `chevron_right` in `--chev` | E-09 |
+| **Kartenliste** | eine Karte je fachlichem Objekt (Spieler, Training, Spieltag), Pfeil `arrow_forward_ios` in `--chev` | E-09, E-27 |
 | **Listengruppe** | eine Karte mit Zeilen ≥ 44, Trennlinien, Icon 24, Titel 16/600, Untertitel 13. Für Zusammenfassungen in Abläufen | E-15 |
 | **Abschnittstitel** | 18/700. Statusgruppe 16/600 mit Icon 20, „(Anzahl)“, Tonfarbe | E-16 |
 | **Vergleich** | Box, Spalten „Feld · Heute · Danach“. Der Wert, der am Ende gilt, ist 600 | E-17 |
@@ -97,6 +97,8 @@ Container: Bottom Sheet `.modal`/`.modalbox`, r18 oben, Padding 16. Titel 18/700
 ## 7 · Icons
 
 Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materialIcon()`. Keine Textzeichen als Icon („+“, „×“, „›“, „✓“). Größen: 24 in Listen und Icon-Buttons md, 20 in Buttons, Hinweisen und Icon-Buttons sm, 18 in Meta-Zeilen. Die Farbe kommt vom Kontext oder von einer Ton-Klasse, nie inline.
+
+**Pfeile (E-27):** Zurück immer `arrow_back_ios_new`, Vorwärts immer `arrow_forward_ios`. Die Namen sind verschieden, weil `arrow_back_ios` schief gezeichnet ist und es kein `arrow_forward_ios_new` gibt. Nicht `arrow_back`, `arrow_back_ios` oder `chevron_right` verwenden.
 
 ## 8 · Theme
 
