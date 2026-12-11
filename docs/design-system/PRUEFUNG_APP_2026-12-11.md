@@ -38,7 +38,7 @@
 - **B2:** Keine sichtbare Änderung. §1 erlaubt `--tile-*` bereits als Ausnahme, `tokens.css` legt fest, dass sie in der Komponente bleiben. Bild nur zur Orientierung: `bilder/B2_kacheln_{hell,dunkel}.png`. Vorschlag: so lassen, nur die doppelten Dunkel-Blöcke im Rahmen von Teil C zusammenführen.
 - **B4:** Nachgeprüft: Der Knopf „→ Team 2“ steht in `renderTeams()`, das nirgends aufgerufen wird. Training und Spieltag verschieben Spieler über eine Auswahlliste „Team 1/2/…“. Nicht sichtbar, daher kein Bild. Vorschlag: ungenutzten Code in Teil C löschen.
 
-**Umsetzung B1 + B3 (11.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung):**
+**Umsetzung B1 + B3 (11.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung):**
 - Symbolschrift lädt jetzt auch die gefüllte Form (`FILL 0..1`).
 - Neues Token `--star`: hell `#d97706`, dunkel `#fbbf24` (in `tokens.css` und `index.html` gleich).
 - Alle 8 Stellen mit ★/☆ nutzen `levelStarsHtml()`: Spielerliste, inaktive Spieler, Spielerkarte, Leistungsstufe im Dialog, Trainings-Listen, Teams in Training und Spieltag. Sterne sind `<i>`-Elemente, damit alte Regeln für `span` sie nicht umfärben.
@@ -54,6 +54,28 @@
 - 42 einzelne `<style>`-Blöcke.
 
 Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung, dass sich nichts Sichtbares ändert.
+
+**Korrektur zur Zeile oben:** `html:not([data-theme="light"])` greift sehr wohl, nämlich im Dunkelmodus. Nie greift nur `html:not([data-theme])` (12 Stellen). Die meisten Dunkel-Regeln standen aber in Blöcken `prefers-color-scheme: dark` und galten deshalb nur, wenn auch das Handy dunkel eingestellt war.
+
+### Etappe C1 (11.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+**Was gemacht wurde** (Werkzeug: `mockup/messung/c1_aufraeumen.cjs`):
+- 16 Blöcke `prefers-color-scheme: dark` aufgelöst: Ihre Regeln gelten jetzt immer bei „Dunkel“, egal wie das Handy eingestellt ist. 9 leere Blöcke (davon 2 für „hell“) entfernt.
+- 124 Regeln `html:not([data-theme="light"])` heißen jetzt `html[data-theme="dark"]` (gleiches Gewicht).
+- 12 Selektoren `html:not([data-theme])` entfernt (greifen nie).
+- 394 Angaben entfernt, die eine spätere Regel mit genau gleichem Selektor, gleicher Eigenschaft und gleichem Rang sowieso überschreibt. Dadurch fallen 184 Regeln ganz weg. Jede überschreibende Angabe ist vom Browser als gültig geprüft.
+- Kaputte Zeile mit wörtlichem „\n“ im CSS: Die erste Regel (rote Fläche für gesperrte Kader-Kacheln) war dadurch ungültig und wirkte nie, die zweite nur für `.matchdaySuspensionExceptionBadge`. Ersetzt durch genau diese eine wirksame Regel.
+- Ungenutzter Code gelöscht: `renderTeams()`, `renderTeamsHtml()` mit dem Knopf „→ Team N“ (B4) und `groupScore()`. `movePlayer()` bleibt, die Auswahlliste im Spieltag nutzt es.
+
+**Gemessen** (Werkzeug: `mockup/messung/snap.cjs` + `snapdiff.py`; 31 Ansichten, jedes sichtbare Element mit 33 Stilwerten und Lage):
+- App hell + Handy hell, App hell + Handy dunkel, App dunkel + Handy dunkel: **0 Unterschiede**.
+- App dunkel + Handy hell: jetzt **identisch** mit App dunkel + Handy dunkel. Behoben sind damit 3 Abweichungen, die es vorher nur bei hellem Handy gab: Zusammenfassungs-Boxen im Training (Rückmeldungen, Anwesenheit, Teams) und der Serien-Schalter bei „Training anlegen“ (war hell im Dunkelmodus).
+- Spieltags-Kader mit Empfehlung und Nominierung: Bilder pixelgleich, hell und dunkel.
+- 0 Seitenfehler, JavaScript-Syntax geprüft, alle `onclick`-Funktionen vorhanden. Tokens-Block identisch mit `tokens.css`.
+
+**Zahlen im CSS:** feste Farbwerte 670 → 507, `!important` 446 → 319, `html:not(…)` 294 → 0, `prefers-color-scheme`-Blöcke 25 → 0, Zeilen 6689 → 5774.
+
+**Noch offen für Teil C:** restliche Hex-Werte auf Tokens, `!important` abbauen, Inline-Styles, `<style>`-Blöcke zusammenführen.
 
 ## D · Geprüft und in Ordnung
 
