@@ -97,6 +97,7 @@
   --lh-tight: 1.15;         /* Kennzahlen                                     */
   --lh-title: 1.25;         /* Titel                                          */
   --lh-body:  1.45;         /* Fließtext                                      */
+  --lh-caption: 1.35;       /* Meta, Kennzahl-Beschriftungen (E-11)           */
   --lh-ui:    1.2;          /* Buttons, Chips, Badges, Tags                   */
 
   /* 8 · Fokus (E-10) ------------------------------------------------------- */

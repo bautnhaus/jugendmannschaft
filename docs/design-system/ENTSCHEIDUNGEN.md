@@ -34,21 +34,21 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | ✅ In DEV, auf DEV geprüft (11.12.2026) laut Deiner Rückmeldung | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
-| E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
+| E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
 | E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
 | E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-15 | Listengruppe als zweite Listenform | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-16 | Abschnittstitel und Statusgruppen | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-19 | Datei-Auswahl | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
-| E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
+| E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-22 | Schlüssel/Wert-Liste | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-24 | Fortschritt und Toast | Lücke | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-24 | Fortschritt und Toast | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
@@ -620,7 +620,18 @@ Grundsatz: **Kein Eingabefeld unter 16px.** Dadurch bleibt der Viewport unangeta
 ---
 
 ## E-11 · Typografie: 8 Stufen, 4 Stärken, min. 12px
-**Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Fasst die Schriftgrößen aus E-03, E-04, E-05, E-08 und E-10 in eine Skala.
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026. Fasst die Schriftgrößen aus E-03, E-04, E-05, E-08 und E-10 in eine Skala.
+
+**Umgesetzt in DEV (11.12.2026):**
+- 73 alte Regeln direkt auf die Tokens umgestellt (Größe, Stärke), alle `letter-spacing`-Angaben entfernt. Danach für die Rollen aus der Tabelle unten alle alten Größen-, Stärke- und Zeilenhöhen-Angaben gelöscht (43 Regeln gekürzt, 24 entfallen, 1 aufgeteilt) und die Rollen einmal zentral gesetzt (Block „Typografie-Rollen (E-11)“ am Ende).
+- Grundschrift `body` 16/1.45 über Tokens. Mannschaftsseite: 3 Inline-Größen (28/21/24) durch Klassen `teamInfoTitle/-Club/-Number` ersetzt.
+- Neues Token `--lh-caption: 1.35` (in `tokens.css` und App), weil die Tabelle für Caption 1.35 festlegt.
+- Gemessen auf 11 Ansichten (Dashboard, Spieler, Trainings, 4 Trainings-Reiter, Spieltage, Spieltag, Mehr, Spielerkarte): vorher 15 Größen (9–24px) und 7 Stärken, nachher nur 12/13/14/16/18/22/24 und 400/500/600/700, kein `letter-spacing`. `grep` auf `font-size:(9|10|11)px` und `font-weight:(650|750|800)` = 0. Einzige Ausnahme im Messbild: das Zeichen „–“ bei den Sternen der Spielerkarte (19px, Symbol).
+- Auffälligste Änderungen: App-Kopf „KADAssist“ 24 → 18; „Hallo!“, Seitentitel und Spielername 20/21 → 22; Spielernamen in der Liste 14 → 16; Navigation 10 → 12; Positions-/Level-Tags 10/11 → 12; Kennzahl-Beschriftungen 12 → 13.
+- Navigation bei 320px: alle 5 Beschriftungen passen ohne Umbruch.
+- **Abweichungen:** Ereignis-Zahlen der Spielerkarte (Karten, Sperren, Sterne) 18/700 wie Donut und Prozent statt 16 (sonst kleiner als die Zahlen darüber). Spielernamen in den Trainings-Listen bleiben 14/700, weil die Zeilen mit Auswahlfeld sonst zu eng werden (Rückmeldung zu E-10). Symbole (Pfeile, Sterne, Icons) behalten ihre Größe (nicht Teil der Skala).
+- Nebenbei: Zahl und Wort in der Spieltage-Kachel der Spielerkarte stehen jetzt auf einer Schriftlinie.
+- Vorher/Nachher: `bilder/E-11_umsetzung_vorher-nachher_hell.png`.
 
 **Problem:**
 - **28 verschiedene `font-size`-Werte**; zwischen 9 und 24px kommt jede Pixelgröße vor (häufigste: 12px ×52, 13px ×42, 14px ×26, 11px ×26).
@@ -706,7 +717,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Geprüft (360px, hell und dunkel): Übersicht, Bereich, Bestätigen, Konflikt, Abbruch, Backup prüfen, Training „Ereignisse“; 0 Seitenfehler; keine neuen Farbwerte. Nicht im Bild geprüft: die Ergebnis-Box „Backup prüfen bestanden“ mit Schlüssel/Wert (braucht eine echte Backup-Datei).
 - Vorher/Nachher: `bilder/E-12-22_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 
-**Umgesetzt in DEV (11.12.2026), DEV-Prüfung offen: E-20, E-14, E-21, E-24**
+**Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung): E-20, E-14, E-21, E-24**
 - E-20 Ablauf (Wiederherstellung): Jeder Schritt hat oben rechts ✕, Unterschritte links den Zurück-Pfeil; Titel 18. Die Knöpfe „Abbrechen“ (Vorschau) und „Schließen“ (Konflikt, Abbruch) sind entfallen. Fuß gestapelt: Hauptaktion oben, darunter höchstens „Zurück zur Vorschau“/„Zurück zur Übersicht“. Abbruch ohne mögliche Aktion (keine Berechtigung, Anmeldung abgelaufen) endet mit „Fertig“. Während „Wird wiederhergestellt …“ schließen weder ✕ noch Esc.
 - E-14 Ergebnis: Icon-Kreis 56 (Icon 32) in `success` bzw. `warning` (Orange entfällt), Titel 22/700, Text 16 in `--text-soft`, Sicherheitsaussage fett („Nichts wurde gelöscht.“ / „Es wurde nichts geändert.“). Die letzten 3 Inline-Stile der Wiederherstellung sind entfernt.
 - E-21 Aufklappbereich: „Technische Details“ als gefüllte Box ohne gestrichelten Rand, Kopf 44, `expand_more` rechts (dreht beim Öffnen), Inhalt in `--font-mono` 12px. „nur Superadmin“ ist jetzt ein Badge `neutral` (Lila entfällt). Auch „… anzeigen – keine Änderung nötig“ hat den Pfeil `expand_more`.
@@ -754,6 +765,8 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 ---
 
 ## Nebenbefunde (noch ohne Entscheidung, zur späteren Aufnahme)
+- (11.12.2026, E-11) Spielerkarte bei 320px Breite: In der Kachel „Spieltage“ brechen „Spieltage“, „Einsätze“, „Torwart“ mitten im Wort um (vorher schon „Spieltag-e“). Bei 390px passt alles.
+- (11.12.2026, E-11) Knöpfe „Alle Zusagen als anwesend“, „Teams bilden“, „Neu berechnen“ (`.trainingBulkAction`) haben drei verschiedene Schriftgrößen (13/16/12). Gehört zu E-04.
 - Z. 6443: wörtliches `\n` macht Selektoren wirkungslos (`n.matchdaySuspensionBadge`, `n .playerListRow…isSuspended`).
 - Tote Regeln: `body.dark` (Z. 169–173), `.matchdayPlayedToggle`.
 - Nicht definierte Variablen: `--primary`, `--surface`, `--card-bg`, `--progress`. `--surface-2/3` und `--text-soft` fehlen im Light Mode.
