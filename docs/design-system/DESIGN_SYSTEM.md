@@ -5,7 +5,7 @@
 
 **Geltungsbereich:** Jede neue oder geänderte Oberfläche in `index.html` und in späteren Dateien hält sich an dieses Dokument. Abweichungen sind nur mit einer neuen Entscheidung `E-xx` erlaubt (siehe §10).
 
-> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert), E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge), E-20, E-14, E-21, E-24 (Ablauf, Ergebnis, Aufklappbereich, Fortschritt und Toast) sowie E-11 (Typografie-Skala), E-25 (Texte im Backup-Bereich nach Textliste) und E-27 (Pfeile). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
+> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert), E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge), E-20, E-14, E-21, E-24 (Ablauf, Ergebnis, Aufklappbereich, Fortschritt und Toast) sowie E-11 (Typografie-Skala), E-25 (Texte im Backup-Bereich nach Textliste), E-27 (Pfeile) und E-28 (Icon-Katalog). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
 
 ---
 
@@ -99,6 +99,39 @@ Container: Bottom Sheet `.modal`/`.modalbox`, r18 oben, Padding 16. Titel 18/700
 Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materialIcon()`. Keine Textzeichen als Icon („+“, „×“, „›“, „✓“). Größen: 24 in Listen und Icon-Buttons md, 20 in Buttons, Hinweisen und Icon-Buttons sm, 18 in Meta-Zeilen. Die Farbe kommt vom Kontext oder von einer Ton-Klasse, nie inline.
 
 **Pfeile (E-27):** Zurück immer `arrow_back_ios_new`, Vorwärts immer `arrow_forward_ios`. Die Namen sind verschieden, weil `arrow_back_ios` schief gezeichnet ist und es kein `arrow_forward_ios_new` gibt. Nicht `arrow_back`, `arrow_back_ios` oder `chevron_right` verwenden.
+
+**Icon-Katalog (E-28).** Ein Symbol hat eine Bedeutung. Ein neues Symbol braucht erst einen Eintrag hier.
+
+| Bedeutung | Symbol | Hinweis |
+|---|---|---|
+| Zurück | `arrow_back_ios_new` | E-27 |
+| Weiter / öffnen (Karten, Zeilen) | `arrow_forward_ios` | E-27, Farbe `--chev` |
+| Schließen | `close` | Dialog-Kopf E-08, Foto-Dialog |
+| Hinzufügen | `add` | Icon-Button filled E-07 |
+| Ausgewählt / Häkchen | `check` | |
+| Anwesend / Erfolg | `check_circle` | |
+| Löschen | `delete` | Spieler, Foto, Termine |
+| Bearbeiten | `edit_square` | Stift mit Kästchen |
+| Aktionsmenü | `more_vert` | |
+| Suche | `search` | |
+| Sortierung | `sort` | |
+| Notizen | `sticky_note_2` | |
+| Ort | `location_on` | |
+| Spieltag / Spielart | `emoji_events` | nicht `trophy` |
+| Gegner | `shield_with_heart` | |
+| Bestätigte Nominierung | `apparel` | nicht `how_to_reg` |
+| Torwart | `front_hand` | Torwart-Kennzeichen: Kreis `--accent-fill`, Symbol `--on-accent`, kein „TW“ |
+| Abwehr / Mittelfeld / Sturm | `shield` / `groups` / `sports_soccer` | Position unbekannt: `sports` |
+| Linker Fuß / rechter Fuß / beidfüßig | `barefoot` / `barefoot` gespiegelt / `all_inclusive` | |
+| Avatar ohne Foto | `account_circle` | |
+| Foto hinzufügen / aufnehmen | `add_a_photo` / `photo_camera` | |
+| Person / Konto | `person` | statt Emoji |
+| Einstellungen | `settings` | statt Emoji |
+| Mitglieder und Rollen | `manage_accounts` | |
+| Backup erstellen | `download` | |
+| Backup prüfen / einspielen | `upload` | |
+
+Bewusst **nicht** genutzt: `recommend` (Kaderempfehlung, laut Deiner Entscheidung vom 11.12.2026).
 
 ## 8 · Theme
 

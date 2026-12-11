@@ -52,6 +52,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12, `E-25_textliste.md` |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
+| E-28 | Icon-Katalog | Icons | 🟣 In DEV (11.12.2026) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -808,3 +809,21 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 **Umgesetzt in DEV (11.12.2026):** 18 Stellen `arrow_back` → `arrow_back_ios_new`, 27 Stellen `chevron_right` → `arrow_forward_ios`. Kein CSS geändert. Geprüft im Browser (hell und dunkel): Spieler, Trainings, Trainingsdetail, Spieltag, Mehr – alle Pfeile erscheinen als Symbol (Breite = Schriftgröße), 0 Seitenfehler.
 
 **Nachbesserung (11.12.2026, laut Deiner Rückmeldung „sehr eng an den anderen Elementen“):** Die Pfeile sind auf DEV geprüft laut Deiner Rückmeldung. Neuer Befund: In den Trainings- und Spieltagskarten (`.trainingNextCard`, `.trainingCompactCard`) war der Pfeil 0px vom Inhalt entfernt. Grund: Der neue Pfeil füllt sein 24px-Feld fast ganz aus, `chevron_right` hatte innen Luft, und rechts waren nur 36px reserviert. Jetzt: Innenabstand rechts `calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5))` = 48px, Pfeil `right:var(--space-5)`. Gemessen hell und dunkel auf Dashboard, Trainings und Spieltag: 12px Abstand zum Inhalt, 0 Seitenfehler. Spielerliste hat schon 10px und bleibt. Auf DEV geprüft laut Deiner Rückmeldung.
+
+## E-28 · Icon-Katalog
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 11.12.2026 laut Deiner Rückmeldung („1. ja, 2. den mit Kästchen, 4. recommend nicht“), nach dem Übersichtsbild `bilder/E-28_icons_fragen_{hell,dunkel}.png`. Grundlage: Dein Dokument „KADAssist – Zusammenfassung der Icon-Entscheidungen“ (11.12.2026) und `ABGLEICH_ICONS_2026-12-11.md`.
+
+**Entscheidung:**
+1. `close`, `add`, `check` und `delete` sind fest im Katalog.
+2. Bearbeiten ist überall `edit_square` (Stift mit Kästchen) statt `edit`.
+3. Spieltag ist überall `emoji_events`. `trophy` sieht in der Icon-Schrift genau gleich aus; nur der Name wird vereinheitlicht.
+4. `download` an „Backup erstellen“, `upload` an „Backup prüfen“, `manage_accounts` an „Mitglieder und Rollen“. `recommend` wird nicht genutzt.
+5. Der Katalog steht in `DESIGN_SYSTEM.md` §7.
+
+**Umgesetzt in DEV (11.12.2026):**
+- 6 Stellen `edit` → `edit_square` (Profil, Mannschaft, Training, Spieltag, Mitglied, Vereinsmitglied).
+- 2 Stellen `trophy` → `emoji_events` (Spielerkarte, Dashboard „Nächster Spieltag“).
+- Knöpfe „Backup erstellen“ / „Backup prüfen“ mit Icon links, Verwaltung → „Mitglieder und Rollen“ mit `manage_accounts` statt `group`.
+- Torwart-Kreis: Farbe aus Tokens (`--accent-fill`, `--on-accent`) statt `#2563eb`/`#fff`. Hell unverändert; im Dunkelmodus wird der Kreis hellblau mit dunklem Symbol, wie alle gefüllten Akzent-Flächen.
+- Geprüft im Browser hell und dunkel: Verwaltung, Daten, 0 Seitenfehler. Keine neuen Hex-Werte, kein neues `!important`.
+- Noch offen (nicht Teil von E-28): Fuß-Symbole 26px statt 24px, gefüllter Stern.
