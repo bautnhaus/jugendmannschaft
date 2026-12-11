@@ -401,6 +401,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 - [ ] Alle Icon-Buttons haben ein `aria-label`
 - [ ] Auf DEV: Training-/Spieltag-Detail, Spielerkarte (inkl. Unterseiten), Mitglieder (Team und Verein), Admin-Mannschaft, Ereignis-Dialog, Suche, Foto bearbeiten
 
+**Änderung (11.12.2026, laut Deiner Rückmeldung):** Alle Icon-Knöpfe sind jetzt **rund** (`--icbtn-r: var(--radius-pill)`), auch die ohne Fläche, damit es einheitlich bleibt, falls sie später eine Fläche bekommen. Der Plus-Knopf „Ereignis hinzufügen“ im Training ist jetzt 40px mit Icon 24 wie der Plus-Knopf im Kopf (vorher 36px, Icon 18).
+
 **Bewusst ausgeklammert:** Ereignis-Aktionen im Training (`.trainingEventAction` gelb/rot/Stern/+) bilden eine eigene Gruppe von Kategorie-Buttons. Bottom-Navigation ebenfalls separat.
 
 ---
@@ -575,6 +577,7 @@ Grundsatz: **Kein Eingabefeld unter 16px.** Dadurch bleibt der Viewport unangeta
 - Alte Regeln: in zwei Durchgängen rund 34 gestrippt, 28 gelöscht, 5 aufgeteilt; Inline-Styles am Notizfeld und an Checkboxen entfernt.
 - Gemessen (61 Eingabefelder, 6 Auswahlfelder, 3 Textbereiche in den Dialogen, dazu Listenfelder, hell und dunkel): alle 44px (Listen 36px), r10, 16px; hell `#fff`/`#cbd5e1`, dunkel `#111c2d`/`#475569`; 0 Seitenfehler.
 - Vorher/Nachher: `bilder/E-10_umsetzung_vorher-nachher_{hell,dunkel}.png`.
+- **Änderung (11.12.2026, laut Deiner Rückmeldung):** Die Listenfelder drängten die Spielernamen zu stark zusammen. Deshalb: Feld sm jetzt **16px normal (400)** statt fett, Pfeil-Platz 24px statt 28px, einheitliche Mindestbreite 96px statt 116/122px. Bei Zu-/Absagen heißt „Keine Rückmeldung“ jetzt **„Offen“** (wie der Filter). Die Namen bleiben einzeilig mit „…“, damit die Zeilen nicht zu hoch werden.
 - Nachbesserung (11.12.2026, laut Deiner Rückmeldung vom iPhone): „Anstoßzeit“ beim Spieltag (anlegen und bearbeiten) war noch auf 132px begrenzt, jetzt volle Breite wie „Datum“. Datum und Uhrzeit standen auf dem iPhone oben im Feld; der erste Versuch (Zeilenhöhe = Feldhöhe) half laut Deiner Rückmeldung nicht. Zweiter Versuch (feste Zeilenhöhe 24px, gleicher Innenabstand oben und unten) half ebenfalls nicht. **Bekannte Abweichung, laut Deiner Rückmeldung so akzeptiert (11.12.2026):** Auf dem iPhone steht der Wert in Datums- und Zeitfeldern oben im Feld.
 - iPhone: Antippen zoomt nicht (laut Deiner Rückmeldung, 11.12.2026). Anstoßzeit volle Breite bestätigt.
 

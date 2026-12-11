@@ -117,7 +117,7 @@
   /* Icon-Button (E-07) */
   --icbtn-md: var(--size-md);  --icbtn-icon-md: 24px;
   --icbtn-sm: var(--size-xs);  --icbtn-icon-sm: 20px;
-  --icbtn-r:  var(--radius-control);
+  --icbtn-r:  var(--radius-pill);
   --icbtn-fg: var(--text-soft);
   --icbtn-hover: var(--surface-3);
   --icbtn-overlay-size: 28px;  /* rund, rot, weißer 2px-Ring */
