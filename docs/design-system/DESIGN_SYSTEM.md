@@ -5,7 +5,7 @@
 
 **Geltungsbereich:** Jede neue oder geänderte Oberfläche in `index.html` und in späteren Dateien hält sich an dieses Dokument. Abweichungen sind nur mit einer neuen Entscheidung `E-xx` erlaubt (siehe §10).
 
-> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert), E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge), E-20, E-14, E-21, E-24 (Ablauf, Ergebnis, Aufklappbereich, Fortschritt und Toast) sowie E-11 (Typografie-Skala), E-25 (Texte im Backup-Bereich nach Textliste), E-27 (Pfeile) und E-28 (Icon-Katalog). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
+> **Stand der App:** Umgesetzt sind E-01, E-02, die Tokens (T-01/T-02, als erster Style-Block in `index.html`) E-06 E-04 + E-23 (Knöpfe) E-03 (Tab-Leisten) E-05 (Chips und Etiketten) E-07 (Icon-Knöpfe) E-10 + E-18 + E-19 (Eingabefelder, Checkboxen, Datei-Auswahl) E-09 + E-26 (Karten, Seitenaufbau und Abstände) sowie E-12, E-13, E-15, E-16, E-17, E-22 (Hinweise, Kennzahl-Kacheln, Listengruppe, Abschnittstitel, Vergleich, Schlüssel/Wert), E-08 (Dialoge: Kopf mit ✕, einheitlicher Fuß, eigene Bestätigungs-Dialoge), E-20, E-14, E-21, E-24 (Ablauf, Ergebnis, Aufklappbereich, Fortschritt und Toast) sowie E-11 (Typografie-Skala), E-25 (Texte im Backup-Bereich nach Textliste), E-27 (Pfeile), E-28 (Icon-Katalog) und B1/B3 (Sterne und Haken als Symbol). Alles Weitere setzt die App noch **nicht** um. Der Umbau läuft schrittweise in der Reihenfolge aus §11. Bis dahin gilt: **Neuer Code folgt diesem Dokument.** Alter Code wird angepasst, wenn er ohnehin geändert wird, oder im geplanten Umbau.
 
 ---
 
@@ -108,7 +108,8 @@ Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materi
 | Weiter / öffnen (Karten, Zeilen) | `arrow_forward_ios` | E-27, Farbe `--chev`. Nur wenn sich eine andere Ansicht öffnet, **nicht** bei einer Auswahl (E-29) |
 | Schließen | `close` | Dialog-Kopf E-08, Foto-Dialog |
 | Hinzufügen | `add` | Icon-Button filled E-07 |
-| Ausgewählt / Häkchen | `check` | |
+| Ausgewählt / Häkchen | `check` | auch im Auswahlknopf (B3) |
+| Leistungsstufe | `star` gefüllt / leer | immer 4 Sterne über `levelStarsHtml()`, Farbe `--star`, 1,15 × Textgröße; die Stufe steht als Text daneben, Sterne sind für Screenreader ausgeblendet (B1) |
 | Anwesend / Erfolg | `check_circle` | |
 | Löschen | `delete` | Spieler, Foto, Termine |
 | Bearbeiten | `edit_square` | Stift mit Kästchen |

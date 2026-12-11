@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
 <style id="designTokens">
 /* ==========================================================================
    KadAssist · Design Tokens
@@ -186,6 +186,7 @@
   --notice-r:    var(--radius-control); --notice-pad: var(--space-4) var(--space-5); /* Hinweis (E-12) */
   --stat-fs:     var(--fs-display);     /* Kennzahl-Kachel (E-13)                             */
   --list-row-min: var(--size-lg);       /* Zeile in Listengruppe (E-15), Padding --space-5   */
+  --star:        #d97706;     /* Sterne der Leistungsstufe (B1), 3,2:1 auf Weiß             */
 
   /* 10 · Kompatibilität – alte Namen, die heute in index.html vorkommen.
          Nach der Umsetzung schrittweise ersetzen und dann löschen. */
@@ -247,6 +248,7 @@ html[data-theme="dark"]{
   --field-bg: #111c2d;
   --field-border: var(--line-strong);
   --chev: #64748b;
+  --star: #fbbf24;
   --toast-bg: var(--surface-3);      /* E-24: --header-bg wäre auf --bg kaum sichtbar */
   --toast-border: var(--line-strong);
 }
@@ -323,12 +325,12 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:88px;height:88px}
 .playerCardHero .playerAvatar .material-symbols-outlined{font-size:54px}
 .playerCardIdentity{min-width:0}.playerCardEyebrow{font-size:12px;color:var(--muted);margin-bottom:2px}.playerCardIdentity h2{margin:0 0 7px;overflow-wrap:anywhere}.playerCardBadges{display:flex;gap:6px;flex-wrap:wrap}
-.playerCardSection{margin-top:12px}.playerCardSectionTitle{margin-bottom:10px}.playerCardInfoGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.playerCardInfoFull{grid-column:1/-1}.playerCardInfoLabel{font-size:12px;color:var(--muted);margin-bottom:4px}.playerCardInfoValue{font-weight:var(--fw-semibold);display:flex;align-items:center;gap:5px}.playerCardPositions{display:flex;gap:7px;flex-wrap:wrap}.playerCardPosition{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;font-size:13px}.playerCardPosition .material-symbols-outlined{font-size:19px}.playerCardLevel{display:flex;align-items:center;gap:9px}.playerCardStars{font-size:19px;line-height:1;color:#d69e26}.playerCardStats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.playerCardStat{text-align:center;padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}.playerCardStatValue{font-size:22px;font-weight:var(--fw-bold)}.playerCardStatLabel{font-size:12px;margin-top:2px}.playerCardStatSub{font-size:12px;color:var(--muted);margin-top:2px}.playerCardDetails{margin-top:10px}.playerCardDetails summary{cursor:pointer;font-weight:700}.playerCardNotes{font-size:13px;line-height:1.45;white-space:pre-wrap;color:var(--text)}.playerCardActions{margin-top:12px}
+.playerCardSection{margin-top:12px}.playerCardSectionTitle{margin-bottom:10px}.playerCardInfoGrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.playerCardInfoFull{grid-column:1/-1}.playerCardInfoLabel{font-size:12px;color:var(--muted);margin-bottom:4px}.playerCardInfoValue{font-weight:var(--fw-semibold);display:flex;align-items:center;gap:5px}.playerCardPositions{display:flex;gap:7px;flex-wrap:wrap}.playerCardPosition{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--line);border-radius:9px;background:#f8fafc;font-size:13px}.playerCardPosition .material-symbols-outlined{font-size:19px}.playerCardLevel{display:flex;align-items:center;gap:9px}.playerCardStars{font-size:19px;line-height:1}.playerCardStats{display:grid;grid-template-columns:1fr 1fr;gap:9px}.playerCardStat{text-align:center;padding:9px 6px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}.playerCardStatValue{font-size:22px;font-weight:var(--fw-bold)}.playerCardStatLabel{font-size:12px;margin-top:2px}.playerCardStatSub{font-size:12px;color:var(--muted);margin-top:2px}.playerCardDetails{margin-top:10px}.playerCardDetails summary{cursor:pointer;font-weight:700}.playerCardNotes{font-size:13px;line-height:1.45;white-space:pre-wrap;color:var(--text)}.playerCardActions{margin-top:12px}
 @media(max-width:520px){.playerCardHeader{gap:11px}.playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:76px;height:76px}.playerCardHero .playerAvatar .material-symbols-outlined{font-size:46px}.playerCardInfoGrid{gap:9px}.playerCardStats{gap:7px}.playerCardStatValue{font-size:var(--fs-title-m)}}
 .material-symbols-outlined{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-feature-settings:"liga";-webkit-font-smoothing:antialiased;font-feature-settings:"liga";font-variation-settings:"FILL" 0,"wght" 400,"GRAD" 0,"opsz" 24}.playerIdentityGrid{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:start}.playerPhotoBlock{display:flex;flex-direction:column;align-items:center;gap:8px}.playerAvatar,.playerPhoto{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line);background:#eef2f7}.playerAvatar .material-symbols-outlined{font-size:64px;color:#64748b}.playerPhoto img{width:100%;height:100%;object-fit:cover}.photoActionButton{width:100%;padding:8px 6px;min-height:40px;font-size:13px;white-space:nowrap}.photoSheet{display:grid;gap:8px;margin-top:10px}.photoSheet button{display:flex;align-items:center;gap:9px;justify-content:flex-start}.sportSection{margin-top:12px}.sportLabel{font-weight:700;margin-bottom:7px}.sportHint{font-size:13px;color:var(--muted);margin-top:6px}.choiceGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.choiceButton{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:68px;padding:8px 5px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:var(--text);cursor:pointer}.choiceButton.active{background:#eff6ff;border-color:#60a5fa;color:#1d4ed8;box-shadow:0 0 0 1px #93c5fd inset}.choiceButton .choiceCheck{position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:var(--accent-fill);color:var(--on-accent);font-size:12px;display:none;align-items:center;justify-content:center}.choiceButton.active .choiceCheck{display:flex}.choiceIcon{font-size:24px}.levelStars{font-size:18px;line-height:1}.levelLabel{font-size:13px;text-align:center}.footIcon{font-size:26px}.footIcon.mirrored{transform:scaleX(-1)}.positionChoiceGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.photoSheetBackdrop{position:fixed;inset:0;background:#0006;z-index:45;display:none;align-items:flex-end}.photoSheetBackdrop.show{display:flex}.photoSheetCard{background:#fff;width:100%;border-radius:18px 18px 0 0;padding:12px 14px 20px;box-shadow:0 -4px 20px #0002}.photoSheetTitle{font-weight:700;font-size:18px;margin:2px 2px 10px}.photoSheetCancel{margin-top:8px}@media(max-width:520px){.playerIdentityGrid{grid-template-columns:minmax(0,1fr);gap:12px}.playerPhotoBlock{align-items:center}.playerIdentityGrid>div:last-child{min-width:0}.playerIdentityGrid label{display:block;width:100%}.playerPhoto,.playerAvatar{width:88px;height:88px}.playerAvatar .material-symbols-outlined{font-size:54px}.choiceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.positionChoiceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* E03 player card redesign */
-.playerCardHero{display:flex;align-items:flex-start;justify-content:center;padding:4px 0 0}.playerCardIdentity{min-width:0}.playerCardIdentityTop{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.playerCardSquadBadge{flex:0 0 auto;white-space:nowrap}.playerCardPositionsLabel{margin-top:6px}.playerCardPositions{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.playerCardLevel{display:flex;align-items:center;gap:7px;margin-top:6px}.playerCardStars{font-size:19px;line-height:1;color:#d69e26}
+.playerCardHero{display:flex;align-items:flex-start;justify-content:center;padding:4px 0 0}.playerCardIdentity{min-width:0}.playerCardIdentityTop{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}.playerCardSquadBadge{flex:0 0 auto;white-space:nowrap}.playerCardPositionsLabel{margin-top:6px}.playerCardPositions{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.playerCardLevel{display:flex;align-items:center;gap:7px;margin-top:6px}.playerCardStars{font-size:19px;line-height:1}
 .playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:64px!important;height:64px!important;min-width:64px;border-radius:15px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f1f5f9}
 .playerCardHero .playerPhoto img{width:100%;height:100%;object-fit:cover}
 .playerCardHero .playerAvatar .material-symbols-outlined{font-size:42px;color:#94a3b8}
@@ -447,7 +449,7 @@ body.dark .playerListRow.hasYellowWarning{background:#3b321d;border-color:#78602
 .playerListPosition{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;white-space:nowrap;color:#263445;border:1px solid #0000000a}
 .playerListNoPosition{color:var(--muted)}
 .playerListLevel{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.playerListStars{font-size:12px;color:#d69e26;white-space:nowrap}
+.playerListStars{font-size:12px;white-space:nowrap}
 .playerListTraining{width:48px;flex:0 0 48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .playerListDonut{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#9299a3 calc(var(--progress)*1%),#e5e7eb 0)}
 .playerListDonut:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff}
@@ -601,7 +603,7 @@ html[data-theme="dark"] .dashboardPage .trainingNextCard{color:#f1f5f9}
 .trainingNoteText{white-space:pre-wrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:-webkit-box!important;-webkit-line-clamp:3!important;line-clamp:3!important;-webkit-box-orient:vertical!important}
 
 
-.trainingLevel{color:#111827!important}.trainingLevelStars{color:#d69e26!important}
+.trainingLevel{color:#111827!important}
 .trainingPlayerSortWrap{display:flex;align-items:center;gap:4px;padding:0 7px;color:var(--muted);margin:6px 0}
 .trainingPlayerSortWrap select{width:auto;min-width:0;padding:6px 0!important;min-height:38px;outline:0}
 .trainingSummary.trainingAttendanceSummary{grid-template-columns:1fr 1fr!important;padding-right:10px!important}.trainingAttendanceSummary .yesText{color:#15803d!important}.trainingAttendanceSummary .noText{color:#dc2626!important}
@@ -891,9 +893,6 @@ html:not([data-theme="light"]) .playerCardPosition,
 html:not([data-theme="light"]) .choiceButton { background:#172033; color:var(--text); }
 
   
-html:not([data-theme="light"]) .playerCardStars,
-html:not([data-theme="light"]) .playerListStars,
-html:not([data-theme="light"]) .trainingLevelStars { color:#fbbf24!important; }
 
   
 html:not([data-theme="light"]) .trainingLevel { color:var(--text)!important; }
@@ -1391,9 +1390,6 @@ html[data-theme="dark"] .playerCardPosition,
 html[data-theme="dark"] .choiceButton { background:#172033; color:var(--text); }
 
   
-html[data-theme="dark"] .playerCardStars,
-html[data-theme="dark"] .playerListStars,
-html[data-theme="dark"] .trainingLevelStars { color:#fbbf24!important; }
 
   
 html[data-theme="dark"] .trainingLevel { color:var(--text)!important; }
@@ -2789,14 +2785,15 @@ function memberGuard(){if(contextReadOnly&&!isSuperAdmin){showStatus('Als Verein
 function canManagePlayerLifecycle(){return role==='admin'||(isSuperAdmin&&adminContextActive&&!!team);}
 function adminGuard(){if(contextReadOnly&&!isSuperAdmin){showStatus('Als Vereinsadmin kannst du diesen Mannschaftskontext nur ansehen.','error');return false}if(role!=='admin'&&!(contextReadOnly&&isSuperAdmin)){showStatus('Diese Funktion ist nur für Admins verfügbar.','error');return false}return true;}
 
+function levelStarsHtml(n){n=Math.max(0,Math.min(4,Number(n)||0));return Array.from({length:4},(_,i)=>`<i class="material-symbols-outlined starIcon${i<n?' isFilled':''}" aria-hidden="true">star</i>`).join('');}
 function materialIcon(name,extra=''){return `<span class="material-symbols-outlined ${extra}">${esc(name)}</span>`;}
 function positionIconName(name){return POSITION_ICONS[name]||'sports';}
 function playerAvatarHtml(photo=''){if(!photo)return `<div class="playerAvatar">${materialIcon('account_circle')}</div>`;const value=String(photo);const image=value.startsWith('data:')||/^https?:\/\//i.test(value)?'<img src="'+esc(value)+'" alt="Spielerfoto">':privateImageMarkup('player-photos',value,'Spielerfoto');return `<div class="playerPhoto">${image}</div>`;}
-function positionChoiceHtml(selected=[]){return state.positionRows.filter(p=>p.name!=='Trainer').map(pos=>{const active=selected.includes(pos.name);return `<button type="button" class="choiceButton ${active?'active':''}" data-position-choice="${esc(pos.name)}" onclick="togglePositionChoice(this)">${materialIcon(positionIconName(pos.name),'choiceIcon')}<span class="levelLabel">${esc(pos.name)}</span><span class="choiceCheck">✓</span></button>`;}).join('');}
+function positionChoiceHtml(selected=[]){return state.positionRows.filter(p=>p.name!=='Trainer').map(pos=>{const active=selected.includes(pos.name);return `<button type="button" class="choiceButton ${active?'active':''}" data-position-choice="${esc(pos.name)}" onclick="togglePositionChoice(this)">${materialIcon(positionIconName(pos.name),'choiceIcon')}<span class="levelLabel">${esc(pos.name)}</span><span class="choiceCheck">${materialIcon('check')}</span></button>`;}).join('');}
 window.togglePositionChoice=button=>{button.classList.toggle('active');};
-function levelChoiceHtml(selected=''){return LEVELS.map(level=>{const active=selected===level;return `<button type="button" class="choiceButton ${active?'active':''}" data-level-choice="${level}" onclick="selectLevelChoice(this)"><span class="levelStars">${'★'.repeat(LEVEL_STARS[level])}${'☆'.repeat(4-LEVEL_STARS[level])}</span><span class="levelLabel">${esc(level)}</span><span class="choiceCheck">✓</span></button>`;}).join('');}
+function levelChoiceHtml(selected=''){return LEVELS.map(level=>{const active=selected===level;return `<button type="button" class="choiceButton ${active?'active':''}" data-level-choice="${level}" onclick="selectLevelChoice(this)"><span class="levelStars">${levelStarsHtml(LEVEL_STARS[level])}</span><span class="levelLabel">${esc(level)}</span><span class="choiceCheck">${materialIcon('check')}</span></button>`;}).join('');}
 window.selectLevelChoice=button=>{document.querySelectorAll('[data-level-choice]').forEach(x=>x.classList.remove('active'));button.classList.add('active');};
-function footChoiceHtml(selected=''){const opts=[['links','Linksfuß','barefoot',''],['rechts','Rechtsfuß','barefoot','mirrored'],['beidfüßig','Beidfüßig','all_inclusive','']];return opts.map(([value,label,icon,extra])=>{const active=selected===value;return `<button type="button" class="choiceButton ${active?'active':''}" data-foot-choice="${value}" onclick="selectFootChoice(this)">${materialIcon(icon,'choiceIcon footIcon '+extra)}<span class="levelLabel">${label}</span><span class="choiceCheck">✓</span></button>`;}).join('');}
+function footChoiceHtml(selected=''){const opts=[['links','Linksfuß','barefoot',''],['rechts','Rechtsfuß','barefoot','mirrored'],['beidfüßig','Beidfüßig','all_inclusive','']];return opts.map(([value,label,icon,extra])=>{const active=selected===value;return `<button type="button" class="choiceButton ${active?'active':''}" data-foot-choice="${value}" onclick="selectFootChoice(this)">${materialIcon(icon,'choiceIcon footIcon '+extra)}<span class="levelLabel">${label}</span><span class="choiceCheck">${materialIcon('check')}</span></button>`;}).join('');}
 window.selectFootChoice=button=>{document.querySelectorAll('[data-foot-choice]').forEach(x=>x.classList.remove('active'));button.classList.add('active');};
 function photoPreviewHtml(photo){return playerAvatarHtml(photo);}
 function updatePhotoActionButton(prefix){const preview=$(prefix+'PhotoPreview'),btn=preview?.closest('.playerPhotoBlock')?.querySelector('.photoActionButton'),removeBtn=$(prefix+'PhotoRemoveButton');if(!preview||!btn)return;const hasPhoto=!!preview.dataset.photo;btn.innerHTML=materialIcon(hasPhoto?'photo_camera':'add_a_photo')+`<span>${prefix==='club'?(hasPhoto?'Wappen bearbeiten':'Wappen hinzufügen'):(hasPhoto?'Foto ändern':'Foto hinzufügen')}</span>`;if(removeBtn)removeBtn.classList.toggle('hidden',!hasPhoto);}
@@ -2984,7 +2981,7 @@ window.setPlayerEventOverviewFilter=filter=>{playerEventFilter=['all','suspensio
 window.setPlayerEventSort=sort=>{playerEventSort=['asc','desc','priority'].includes(sort)?sort:'asc';renderPlayers();};
 function renderPlayers(){
   if(canManagePlayerLifecycle()&&playerRosterView==='inactive'){
-    const rows=[...state.inactivePlayers].sort((a,b)=>String(a.last_name||'').localeCompare(String(b.last_name||''),'de',{sensitivity:'base'})||displayName(a).localeCompare(displayName(b),'de')).map(p=>{const stars=p.level&&LEVEL_STARS[p.level]?`${'★'.repeat(LEVEL_STARS[p.level])}${'☆'.repeat(4-LEVEL_STARS[p.level])}`:'–';const positions=orderedPositions(p.positions||[]).map(x=>`<span class="playerListPosition">${esc(x)}</span>`).join('');return `<button type="button" class="playerListRow inactivePlayerRow" data-player-card="${esc(p.id)}" aria-label="Spielerkarte ${esc(displayName(p))}"><span class="playerListAvatar"><span class="playerCardAvatarWrap">${playerAvatarHtml(p.photo_path||p.photo_data||'')}</span></span><span class="playerListIdentity"><span class="playerListName">${esc(displayName(p))}</span><span class="playerListPositions">${positions||'<span class="playerListNoPosition">Keine Position</span>'}</span><span class="playerListLevel"><span class="playerListStars">${stars}</span><span>${esc(p.level||'Kein Level')}</span></span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>`;}).join('');
+    const rows=[...state.inactivePlayers].sort((a,b)=>String(a.last_name||'').localeCompare(String(b.last_name||''),'de',{sensitivity:'base'})||displayName(a).localeCompare(displayName(b),'de')).map(p=>{const stars=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'–';const positions=orderedPositions(p.positions||[]).map(x=>`<span class="playerListPosition">${esc(x)}</span>`).join('');return `<button type="button" class="playerListRow inactivePlayerRow" data-player-card="${esc(p.id)}" aria-label="Spielerkarte ${esc(displayName(p))}"><span class="playerListAvatar"><span class="playerCardAvatarWrap">${playerAvatarHtml(p.photo_path||p.photo_data||'')}</span></span><span class="playerListIdentity"><span class="playerListName">${esc(displayName(p))}</span><span class="playerListPositions">${positions||'<span class="playerListNoPosition">Keine Position</span>'}</span><span class="playerListLevel"><span class="playerListStars">${stars}</span><span>${esc(p.level||'Kein Level')}</span></span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>`;}).join('');
     $('playerTable').innerHTML=`<div class="trainingSegmented rosterViewTabs"><button type="button" onclick="setPlayerRosterView('active')">Aktiver Kader (${state.players.length})</button><button type="button" class="active" onclick="setPlayerRosterView('inactive')">Inaktive Spieler (${state.inactivePlayers.length})</button></div>${rows?`<div class="playerListRows">${rows}</div>`:'<div class="playerRecordEmpty">Keine inaktiven Spieler vorhanden.</div>'}`;return;
   }
   const ranked=top16Ranking(true),rankMap=new Map(ranked.map((p,i)=>[p.id,i]));
@@ -3020,7 +3017,7 @@ function renderPlayers(){
   const rows=filtered.map(p=>{
     const a=attendanceStats(p),top=rankMap.get(p.id)<Math.max(1,Number(recommendedSquadSize)||16);
     const positions=orderedPositions(p.positions||[]).map(name=>{const pr=state.positionRows.find(x=>x.name===name);const bg=/^#[0-9a-f]{6}$/i.test(pr?.color||'')?pr.color:'#e2e8f0';return `<span class="playerListPosition" style="background:${esc(bg)}">${esc(name)}</span>`;}).join('');
-    const stars=p.level&&LEVEL_STARS[p.level]?`${'★'.repeat(LEVEL_STARS[p.level])}${'☆'.repeat(4-LEVEL_STARS[p.level])}`:'–';
+    const stars=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'–';
     const pct=Math.round(a.rate*100),x=playerEventStats[p.id]||{yellow:0,red:0,stars:0,suspensions:0};
     const isSuspended=x.suspensions>0,isWarning=x.yellow>=4&&!isSuspended;
     const eventMarkers=playerListMode==='events'?`<span class="playerEventMarkers">${isSuspended?'<span class="playerEventMarker suspension"><span class="material-symbols-outlined">block</span>Offene Sperre</span>':''}${isWarning?'<span class="playerEventMarker warning"><span class="material-symbols-outlined">warning</span>4 gelbe Karten</span>':''}${x.yellow>0?'<span class="playerEventMarker"><span class="material-symbols-outlined">style</span>'+x.yellow+'</span>':''}${x.red>0?'<span class="playerEventMarker"><span class="material-symbols-outlined">do_not_disturb_on</span>'+x.red+'</span>':''}${x.stars>0?'<span class="playerEventMarker"><span class="material-symbols-outlined">star</span>'+x.stars+'</span>':''}</span>`:'';
@@ -3093,7 +3090,7 @@ window.openPlayerCard=async id=>{
   const trainingGKTotal=state.trainings.reduce((n,t)=>n+Object.keys(t.goalkeepers||{}).length,0);
   const matchdayGKCount=completedMatchdayHistory.filter(x=>x.goalkeeper).length;
   const selectedMatchdays=completedMatchdayHistory.filter(x=>x.selected).length;
-  const levelStars=p.level&&LEVEL_STARS[p.level]?`${'★'.repeat(LEVEL_STARS[p.level])}${'☆'.repeat(4-LEVEL_STARS[p.level])}`:'–';
+  const levelStars=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'–';
   const footLabels={links:'Linksfuß',rechts:'Rechtsfuß',beidfüßig:'Beidfüßig'};
   const footIcons={links:'barefoot',rechts:'barefoot',beidfüßig:'all_inclusive'};
   const foot=p.preferred_foot&&footLabels[p.preferred_foot]
@@ -3361,7 +3358,7 @@ function ensureTrainingResponses(t){
 function responseCounts(t){const r=ensureTrainingResponses(t),out={yes:0,no:0,open:0};state.players.forEach(p=>{out[r[p.id]||'open']++;});return out;}
 function responseLabel(v){return v==='yes'?'Zusage':v==='no'?'Absage':'Keine Rückmeldung';}
 function responseClass(v){return v==='yes'?'yes':v==='no'?'no':'open';}
-function playerLevelHtml(p){const stars=LEVEL_STARS[p.level]||0;return `<span class="trainingLevel"><span class="trainingLevelStars">${'★'.repeat(stars)}${'☆'.repeat(Math.max(0,4-stars))}</span> ${esc(p.level||'')}</span>`;}
+function playerLevelHtml(p){const stars=LEVEL_STARS[p.level]||0;return `<span class="trainingLevel"><span class="trainingLevelStars">${levelStarsHtml(stars)}</span> ${esc(p.level||'')}</span>`;}
 function playerPositionsHtml(p){return (p.positions||[]).filter(x=>x!=='Trainer').slice(0,3).map(x=>`<span class="trainingPosition">${esc(x)}</span>`).join('');}
 function playerSearchMatches(p, query){
  const q=String(query||'').trim().toLocaleLowerCase('de');
@@ -3642,7 +3639,7 @@ function trainingTeamsNeedRebuild(t){const saved=trainingSavedTeamCount(t);retur
 function trainingTeamPlayerRow(t,p,teamNo,teams){
   const currentGK=t.goalkeepers?.[teamNo]===p.id;
   const positions=orderedPositions(p.positions||[]).map(x=>`<span class="trainingPosition">${esc(x)}</span>`).join('');
-  const level=p.level&&LEVEL_STARS[p.level]?`${'★'.repeat(LEVEL_STARS[p.level])}${'☆'.repeat(4-LEVEL_STARS[p.level])}`:'';
+  const level=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'';
   const isInactive=p.active===false;
   const moveOptions=teams.map((_,i)=>`<option value="${i+1}" ${i+1===teamNo?'selected':''}>Team ${i+1}</option>`).join('');
   return `<div class="trainingPlayerRow trainingTeamPlayerRow ${isInactive?'inactiveHistoricalTrainingPlayer':''}">
@@ -3928,7 +3925,7 @@ function renderMatchdayTeams(md){
   const tabs=teams.map((_,i)=>`<button type="button" class="trainingTeamTab ${i===matchdayTeamTab?'active':''}" onclick="setMatchdayTeamTab(${i})">Team ${i+1} (${teams[i].length})</button>`).join('');
   const rows=matchdayFilteredPlayers(team).map(p=>{
     const positions=orderedPositions(p.positions||[]).map(x=>`<span class="trainingPosition">${esc(x)}</span>`).join('');
-    const level=p.level&&LEVEL_STARS[p.level]?`${'★'.repeat(LEVEL_STARS[p.level])}${'☆'.repeat(4-LEVEL_STARS[p.level])}`:'';
+    const level=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'';
     const moveOptions=teams.map((_,i)=>`<option value="${i+1}" ${i+1===teamNo?'selected':''}>Team ${i+1}</option>`).join('');
     const isGK=currentGK===p.id;
     return `<div class="trainingPlayerRow trainingTeamPlayerRow"><div class="trainingPlayerIdentity">${playerAvatarHtml(p.photo_path||p.photo_data||'')}<div class="trainingPlayerMeta"><div class="trainingPlayerName">${esc(displayName(p))}</div><div class="trainingPlayerTags">${positions}${level?`<span class="trainingLevel"><span class="trainingLevelStars">${level}</span> ${esc(p.level||'')}</span>`:''}</div></div></div><div class="trainingTeamPlayerAction">${isGK?`<span class="trainingGoalkeeperBadge" title="Torwart" aria-label="Torwart">${materialIcon('front_hand')}</span>`:''}<select class="trainingTeamMoveSelect" aria-label="Team für ${esc(displayName(p))}" onchange="movePlayer('${p.id}',${teamNo},this.value)">${moveOptions}</select></div></div>`;
@@ -6684,4 +6681,9 @@ html[data-theme] :is(.choiceButton,.playerCardPosition):not(.active){background:
 html[data-theme] .sectionIcon{background:var(--tone-info-bg)}
 html[data-theme] .trainingCardName{color:var(--text)}
 html[data-theme] .trainingCompactCard.past{background:var(--card)}
+/* B1: Sterne der Leistungsstufe als Material-Symbol (gefüllt/leer), Farbe --star. B3: Haken als Symbol. */
+html[data-theme] .starIcon{font-size:1.15em;line-height:1;vertical-align:-0.18em;color:var(--star);font-style:normal}
+html[data-theme] .starIcon.isFilled{font-variation-settings:'FILL' 1}
+html[data-theme] :is(.playerListStars,.playerCardStars,.trainingLevelStars,.levelStars){display:inline-flex;align-items:center;letter-spacing:0}
+html[data-theme] .choiceButton .choiceCheck > .material-symbols-outlined{font-size:var(--fs-body-s);font-weight:var(--fw-bold)}
 </style>

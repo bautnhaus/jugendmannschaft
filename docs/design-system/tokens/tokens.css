@@ -172,6 +172,7 @@
   --notice-r:    var(--radius-control); --notice-pad: var(--space-4) var(--space-5); /* Hinweis (E-12) */
   --stat-fs:     var(--fs-display);     /* Kennzahl-Kachel (E-13)                             */
   --list-row-min: var(--size-lg);       /* Zeile in Listengruppe (E-15), Padding --space-5   */
+  --star:        #d97706;     /* Sterne der Leistungsstufe (B1), 3,2:1 auf Weiß             */
 
   /* 10 · Kompatibilität – alte Namen, die heute in index.html vorkommen.
          Nach der Umsetzung schrittweise ersetzen und dann löschen. */
@@ -233,6 +234,7 @@ html[data-theme="dark"]{
   --field-bg: #111c2d;
   --field-border: var(--line-strong);
   --chev: #64748b;
+  --star: #fbbf24;
   --toast-bg: var(--surface-3);      /* E-24: --header-bg wäre auf --bg kaum sichtbar */
   --toast-border: var(--line-strong);
 }

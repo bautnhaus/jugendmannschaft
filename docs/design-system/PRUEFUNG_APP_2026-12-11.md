@@ -38,6 +38,14 @@
 - **B2:** Keine sichtbare Änderung. §1 erlaubt `--tile-*` bereits als Ausnahme, `tokens.css` legt fest, dass sie in der Komponente bleiben. Bild nur zur Orientierung: `bilder/B2_kacheln_{hell,dunkel}.png`. Vorschlag: so lassen, nur die doppelten Dunkel-Blöcke im Rahmen von Teil C zusammenführen.
 - **B4:** Nachgeprüft: Der Knopf „→ Team 2“ steht in `renderTeams()`, das nirgends aufgerufen wird. Training und Spieltag verschieben Spieler über eine Auswahlliste „Team 1/2/…“. Nicht sichtbar, daher kein Bild. Vorschlag: ungenutzten Code in Teil C löschen.
 
+**Umsetzung B1 + B3 (11.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung):**
+- Symbolschrift lädt jetzt auch die gefüllte Form (`FILL 0..1`).
+- Neues Token `--star`: hell `#d97706`, dunkel `#fbbf24` (in `tokens.css` und `index.html` gleich).
+- Alle 8 Stellen mit ★/☆ nutzen `levelStarsHtml()`: Spielerliste, inaktive Spieler, Spielerkarte, Leistungsstufe im Dialog, Trainings-Listen, Teams in Training und Spieltag. Sterne sind `<i>`-Elemente, damit alte Regeln für `span` sie nicht umfärben.
+- Haken im Auswahlknopf: `check` (14px, fett) statt ✓, 3 Stellen.
+- Entfernt: 4 feste Sternfarben (`#d69e26`) und 2 Dunkel-Blöcke mit `#fbbf24 !important`.
+- Gemessen: Höhen von Spielerliste, Dialogknöpfen, Kacheln und Spieltags-Kader (76/104px) unverändert. Sterne auf grüner Kader-Kachel gold. Keine ★☆✓ mehr in 31 Ansichten, 0 Seitenfehler.
+
 ## C · Aufräumen im Code (unsichtbar)
 
 - 622 feste Farbwerte und 463 `!important` stehen noch im CSS, meist in alten Regeln, die von neueren überdeckt werden.
