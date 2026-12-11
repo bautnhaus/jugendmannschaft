@@ -34,7 +34,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | ✅ In DEV, auf DEV geprüft (11.12.2026) laut Deiner Rückmeldung | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
-| E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
+| E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
 | E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
 | E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
@@ -223,7 +223,9 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 
 ---
 
-**Nachtrag 11.12.2026 – Sammel-Knöpfe (laut Deiner Rückmeldung in DEV, DEV-Prüfung offen):** „Alle Zusagen als anwesend markieren“, „Teams bilden“ (Training und Spieltag) sowie „Neu berechnen“, „Empfehlung nominieren“, „Auswahl leeren“ (Spieltag) gehören in eine Kategorie und folgen jetzt einer Regel: Button **accent · md** (40 hoch, 14/600, r10, Symbol 20 links, 6px Abstand), volle Breite, einzeilig. Vorher drei eigene Regeln mit festen Farben (13px/40, 16px/48, 12px/58 mit Symbol über dem Text). Die drei Spieltag-Knöpfe stehen deshalb untereinander statt nebeneinander (nebeneinander passt „Empfehlung nominieren“ nicht einzeilig). Entfernt: 2 Dunkel-Regeln mit `!important` und festen Farben. Bild: `bilder/E-04_sammelknoepfe_vorher-nachher.png` (links vorher, Mitte nachher hell, rechts nachher dunkel).
+**Nachtrag 11.12.2026 – Sammel-Knöpfe (auf DEV geprüft laut Deiner Rückmeldung; Spieltag-Ausnahme siehe unten, DEV-Prüfung offen):** „Alle Zusagen als anwesend markieren“, „Teams bilden“ (Training und Spieltag) sowie „Neu berechnen“, „Empfehlung nominieren“, „Auswahl leeren“ (Spieltag) gehören in eine Kategorie und folgen jetzt einer Regel: Button **accent · md** (40 hoch, 14/600, r10, Symbol 20 links, 6px Abstand), volle Breite, einzeilig. Vorher drei eigene Regeln mit festen Farben (13px/40, 16px/48, 12px/58 mit Symbol über dem Text). Die drei Spieltag-Knöpfe stehen deshalb untereinander statt nebeneinander (nebeneinander passt „Empfehlung nominieren“ nicht einzeilig). Entfernt: 2 Dunkel-Regeln mit `!important` und festen Farben. Bild: `bilder/E-04_sammelknoepfe_vorher-nachher.png` (links vorher, Mitte nachher hell, rechts nachher dunkel).
+
+*Ausnahme Spieltag (laut Deiner Rückmeldung 11.12.2026):* „Neu berechnen“, „Empfehlung nominieren“, „Auswahl leeren“ stehen wieder **nebeneinander** (3 Spalten). Gleiche Variante, Schrift (14/600) und Farbe wie die übrigen Sammel-Knöpfe, aber Symbol über dem Text und Text bis zwei Zeilen; dafür sind die Knöpfe höher (ca. 72 statt 40). Bewusste Abweichung von „Buttons einzeilig“. Geprüft bei 390 und 320px.
 
 ## E-05 · Chips & Badges: 5 Tönungen, eine Form
 **Status:** ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 05.12.2026. Hängt mit E-03 (Aktiv-Optik) und E-04 (Info = Akzent-Werte) zusammen.
@@ -622,7 +624,7 @@ Grundsatz: **Kein Eingabefeld unter 16px.** Dadurch bleibt der Viewport unangeta
 ---
 
 ## E-11 · Typografie: 8 Stufen, 4 Stärken, min. 12px
-**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026. Fasst die Schriftgrößen aus E-03, E-04, E-05, E-08 und E-10 in eine Skala.
+**Status:** ✅ Umgesetzt, auf DEV geprüft am 11.12.2026 laut Deiner Rückmeldung. Entschieden am 06.12.2026. Fasst die Schriftgrößen aus E-03, E-04, E-05, E-08 und E-10 in eine Skala.
 
 **Umgesetzt in DEV (11.12.2026):**
 - 73 alte Regeln direkt auf die Tokens umgestellt (Größe, Stärke), alle `letter-spacing`-Angaben entfernt. Danach für die Rollen aus der Tabelle unten alle alten Größen-, Stärke- und Zeilenhöhen-Angaben gelöscht (43 Regeln gekürzt, 24 entfallen, 1 aufgeteilt) und die Rollen einmal zentral gesetzt (Block „Typografie-Rollen (E-11)“ am Ende).
