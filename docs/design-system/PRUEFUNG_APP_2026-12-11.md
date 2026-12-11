@@ -63,3 +63,5 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - **A12:** Fehlertexte bei Anmeldung und Einladung über Klasse `.fg-danger` statt `#b91c1c` im JavaScript.
 - **Gemessen** (31 Ansichten, 360px, hell und dunkel): keine Schriftgröße mehr außerhalb der Skala, kein Schwarz, keine helle Fläche im Dunkelmodus, 0 Seitenfehler. Im CSS 23 Hex-Werte und 15 `!important` weniger, im JavaScript keine feste Fehlerfarbe mehr.
 - **Bleibt für Teil B:** Sternfarbe (B1), Spielerkarten-Kacheln (B2).
+
+**Nachtrag A2 (11.12.2026, laut Deinem Screenshot Mehr → Verein / Mannschaft):** Das Vereinswappen wurde dort als kaputtes Bild „?“ mit hartem Rand angezeigt. Ursache (seit 30.10.2026, nicht durch Teil A): Der Code steckte ein fertiges Bild-Element als Bildadresse in ein zweites Bild. Jetzt steht das Wappen in `.clubCrestBox` (76px, `--radius-card`, Fläche `--surface-2`, Bild `object-fit: contain`), gleiche Form wie der Platzhalter. Kein Inline-Style mehr. Daten und Dateien nicht angefasst. DEV-Prüfung offen.

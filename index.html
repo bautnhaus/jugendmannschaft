@@ -5283,7 +5283,7 @@ window.openMehrPage=(page)=>{
             '<div class="card" style="padding:20px">',
             '<h2 class="teamInfoTitle">'+esc(teamInfo.name||'Mannschaft')+'</h2>',
             '<div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">',
-            crestUrl?'<img src="'+esc(crestUrl)+'" alt="Vereinswappen" style="width:76px;height:76px;object-fit:contain;flex:0 0 76px">':'<div class="clubCrestPlaceholder"><span class="material-symbols-outlined" aria-hidden="true">groups</span></div>',
+            crestUrl?'<div class="clubCrestBox">'+crestUrl+'</div>':'<div class="clubCrestPlaceholder"><span class="material-symbols-outlined" aria-hidden="true">groups</span></div>',
             '<div style="min-width:0"><h3 class="teamInfoClub">'+esc(clubInfo?.name||'Kein Verein zugeordnet')+'</h3>',
             clubInfo?.short_name?'<p class="muted" style="margin:0">Kurzname: '+esc(clubInfo.short_name)+'</p>':'',
             '</div></div>',
@@ -6671,7 +6671,8 @@ html[data-theme] .playerListRow.isRecommended:not(.matchdaySquadTile){border:2px
 
 /* Prüfbericht 11.12.2026, Teil A – Angleichungen an bestehende Regeln. Nur Tokens. */
 html[data-theme] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated):not(.isSuspended){border:2px solid var(--accent-fill);background:var(--tone-info-bg);color:var(--text)}
-html[data-theme] .clubCrestPlaceholder{display:flex;align-items:center;justify-content:center;width:76px;height:76px;flex:0 0 76px;border-radius:var(--radius-card);background:var(--surface-2)}
+html[data-theme] :is(.clubCrestPlaceholder,.clubCrestBox){display:flex;align-items:center;justify-content:center;width:76px;height:76px;flex:0 0 76px;border-radius:var(--radius-card);background:var(--surface-2);overflow:hidden}
+html[data-theme] .clubCrestBox > img{width:100%;height:100%;object-fit:contain}
 html[data-theme] .clubCrestPlaceholder > .material-symbols-outlined{font-size:40px;color:var(--muted)}
 html[data-theme] :where(.card) h3:where(:not([class])){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
 html[data-theme] :where(small){font-size:var(--fs-caption)}
