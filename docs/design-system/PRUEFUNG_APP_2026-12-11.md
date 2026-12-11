@@ -60,6 +60,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - **A8:** Leere Trainingsliste: „Tippe oben auf „+“, um ein Training anzulegen.“
 - **A10:** Avatar-, Notiz-, Wappen- und Navigations-Symbole (inaktiv) in `--muted`.
 - **A11:** Vergangene Karten im Dunkelmodus `--card` (wie hell), Auswahlknöpfe und Positionsfelder `--surface-2`. „Offen“-Zahl und Trainingsname `--text`, Symbolflächen unter „Mehr“ `--tone-info-bg`.
+  - **Nachbesserung A11 (11.12.2026):** Nach dem Entfernen der alten Dunkel-Regel griff eine Regel mit festem Weiß, die nur für hell gedacht war. Vergangene Trainings und Spieltage waren im Dunkelmodus deshalb weiß und kaum lesbar (Bildschirmfotos vom Product Owner). Diese Regel ist jetzt entfernt, die Fläche ist für beide Modi `--card`. Die Prüfung meldet Weiß ab jetzt ebenfalls als feste Farbe.
 - **A12:** Fehlertexte bei Anmeldung und Einladung über Klasse `.fg-danger` statt `#b91c1c` im JavaScript.
 - **Gemessen** (31 Ansichten, 360px, hell und dunkel): keine Schriftgröße mehr außerhalb der Skala, kein Schwarz, keine helle Fläche im Dunkelmodus, 0 Seitenfehler. Im CSS 23 Hex-Werte und 15 `!important` weniger, im JavaScript keine feste Fehlerfarbe mehr.
 - **Bleibt für Teil B:** Sternfarbe (B1), Spielerkarten-Kacheln (B2).
