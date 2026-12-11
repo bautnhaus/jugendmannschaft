@@ -36,17 +36,17 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
-| E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
-| E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
+| E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-15 | Listengruppe als zweite Listenform | Neues Muster | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
-| E-16 | Abschnittstitel und Statusgruppen | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
-| E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-15 | Listengruppe als zweite Listenform | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
+| E-16 | Abschnittstitel und Statusgruppen | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
+| E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-19 | Datei-Auswahl | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-22 | Schlüssel/Wert-Liste | Lücke | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-22 | Schlüssel/Wert-Liste | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
@@ -680,7 +680,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | E-24 | Fortschritt: Hinweis `info` mit `role="status"`, Titel „Schritt n von m“, Balken 4px `--accent-fill`. Toast: unten über der Navigation, r10, hell `--header-bg`/`--header-fg`, dunkel `--surface-3` + Rand `--line-strong`, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen. |
 | E-25 | Sprache: Du-Form, kurze Sätze, keine Projekt- und Technikbegriffe (AP-BR02, Manifest, Asset, ZIP, Restore V1, JSON) außerhalb der technischen Details. Buttons nennen die Aktion als Verb („Backup erstellen“ statt „JSON sichern“). Bei Abbruch, Sperre und Vorschau in Datenvorgängen steht ausdrücklich „Es wurde nichts geändert.“ Singular/Plural korrekt. |
 
-**Umgesetzt in DEV (11.12.2026): E-12, E-13, E-15, E-16, E-17, E-22**
+**Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung): E-12, E-13, E-15, E-16, E-17, E-22**
 - Komponentenblöcke „Hinweis“, „Kennzahl-Kachel“, „Listengruppe“, „Abschnittstitel“, „Vergleich“ und „Schlüssel/Wert“ am Ende des letzten Style-Blocks, nur Tokens, ohne `!important`. Die Bausteine greifen auf die vorhandenen Klassen (`.notice`, `.rrBox`, `.backupVerifyStatus`, `.rrTile`, `.trainingEventStat`, `.rrList`/`.rrRow`, `.rrSection`, `.rrDiff`); neue Hilfsklassen `.fg-success/-info/-warning/-danger/-neutral/-chev`, `.rrSecTitle`, `.rrCardTitle`, `.rrLabel`, `.rrLine`, `.rrLi`, `.rrConflict`, `.rrRowNote`, `.rrCount`.
 - E-12: Hinweise r10, Innenabstand 10/12, Rand und Fläche im Ton, Text `--text` 14, Icon 20 im Ton, Titel 16/600. **Orange entfällt** (`rrWarn` = `warning`). „Backup prüfen“ bestanden = `success`.
 - E-13: Kacheln „ergänzt/aktualisiert/gelöscht“ in `success`/`info`/`neutral`, Zahl 24/700, Beschriftung 13. Auch die Ereignis-Zahlen im Training (Sterne, Gelbe, Rote Karten) als Kachel `neutral`; die Symbole behalten ihre Farbe (Stern, gelbe und rote Karte). Beschriftung jetzt 13 statt 10–11px.
