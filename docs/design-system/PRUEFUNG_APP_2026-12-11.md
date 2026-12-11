@@ -1,6 +1,6 @@
 # Prüfung der ganzen App gegen das Design System (11.12.2026)
 
-> **Status: 🟡 Analyse, nichts geändert.** Stand `develop` nach E-29.
+> **Status:** Teil A (außer A9) 🟣 in DEV seit 11.12.2026, freigegeben laut Deiner Rückmeldung („Ja“). A9 wartet auf Deine Entscheidung (Bild `bilder/A9_suchfeld_hoehe.png`). Teil B und C offen.
 > **Wie geprüft:**
 > 1. Code durchsucht: feste Farben, `!important`, Inline-Styles, Textzeichen als Icons, Schriftgrößen.
 > 2. 31 Ansichten und Dialoge im Browser geöffnet, bei 360px Breite, hell und dunkel. Gemessen wurden Schriftgrößen außerhalb der Skala, Farben, die keinem Token entsprechen, Höhe der antippbaren Flächen, Icon-Knöpfe ohne Beschriftung für Screenreader, Überlauf nach rechts und Zeichenabstand.
@@ -47,3 +47,19 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - Gelb/Rot der Karten-Symbole bei Ereignissen: erlaubte Ausnahme (§1).
 - Icon-Knöpfe 40px, Segment-Tabs 38px, Status-Auswahl 36px, Knöpfe md 40px: entsprechen der Skala.
 - Alle Icon-Knöpfe haben eine Beschriftung für Screenreader.
+
+## Umsetzung Teil A (11.12.2026, DEV-Prüfung offen)
+
+- **A1:** Empfohlene, nicht nominierte Kacheln im Spieltags-Kader: Rand `--accent-fill`, Fläche `--tone-info-bg`. 4 Dunkel-Regeln mit Hex/`!important` entfernt, Hex aus 3 hellen Regeln entfernt. Nominiert (grün) und gesperrt (rot) unverändert. Höhen unverändert (76/104px). Bild: `bilder/A1_spieltagskader_vorher-nachher.png`.
+- **A2:** Wappen-Platzhalter als Klasse `.clubCrestPlaceholder` (Fläche `--surface-2`, Icon `--muted`). Keine hellblaue Fläche mehr im Dunkelmodus.
+- **A3:** Überschriften `h3` ohne eigene Klasse in Karten: 18/700 (`--fs-title-m`). Vorher 18,7px.
+- **A4:** `small`: 13px (`--fs-caption`). Vorher 13,3px.
+- **A5:** Pfeil der Karte „Nächstes Training/Spieltag“ im Dunkelmodus jetzt `--chev` wie alle Karten. Die blaue Datumszeile bleibt.
+- **A6:** Knöpfe ohne eigene Textfarbe erben jetzt `--text` statt Schwarz (Regel ohne Gewicht: `:where(html[data-theme] button)`).
+- **A7:** Sterne/Platzhalter auf der Spielerkarte 16px.
+- **A8:** Leere Trainingsliste: „Tippe oben auf „+“, um ein Training anzulegen.“
+- **A10:** Avatar-, Notiz-, Wappen- und Navigations-Symbole (inaktiv) in `--muted`.
+- **A11:** Vergangene Karten im Dunkelmodus `--card` (wie hell), Auswahlknöpfe und Positionsfelder `--surface-2`. „Offen“-Zahl und Trainingsname `--text`, Symbolflächen unter „Mehr“ `--tone-info-bg`.
+- **A12:** Fehlertexte bei Anmeldung und Einladung über Klasse `.fg-danger` statt `#b91c1c` im JavaScript.
+- **Gemessen** (31 Ansichten, 360px, hell und dunkel): keine Schriftgröße mehr außerhalb der Skala, kein Schwarz, keine helle Fläche im Dunkelmodus, 0 Seitenfehler. Im CSS 23 Hex-Werte und 15 `!important` weniger, im JavaScript keine feste Fehlerfarbe mehr.
+- **Bleibt für Teil B:** Sternfarbe (B1), Spielerkarten-Kacheln (B2).

@@ -53,7 +53,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
-| E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | 🟣 In DEV (Teamanzahl und Spielerliste ✅ geprüft, Spieltags-Kader freigegeben, noch offen) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
+| E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | 🟣 In DEV (Teamanzahl und Spielerliste ✅ geprüft, Spieltags-Kader DEV-Prüfung offen) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -857,4 +857,4 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 
 **Nachtrag Kaderempfehlung in der Spielerliste (11.12.2026, laut Deiner Freigabe „gleiche die Kaderempfehlung im Dunkelmodus an“):** `.playerListRow.isRecommended` (Reiter Spieler, Modus Anwesenheit) nutzt jetzt dieselben Tokens wie E-29: Rand 2px `--accent-fill`, Fläche `--tone-info-bg`, hell und dunkel. Entfernt: 4 ältere Dunkel-Regeln mit `!important` (Fläche auf Kartenfarbe, Rand `#60a5fa`) und Hex-Werte aus der Grundregel. Folge im Hellmodus: Rand kräftiger blau (`#2563eb` statt `#93c5fd`). Spieltags-Kacheln (Kader mit Nominierung) bleiben unverändert, sie haben eigene Zustände. Gemessen: Höhe 81px vorher und nachher, 0 Seitenfehler. Bild: `bilder/E-29_kaderempfehlung_vorher-nachher.png`. Auf DEV geprüft laut Deiner Rückmeldung.
 
-**Freigegeben, noch nicht umgesetzt (11.12.2026, „Ja, gleiche den Spieltags-Kader an“):** empfohlene, nicht nominierte Kacheln im Spieltags-Kader mit denselben Tokens. Siehe `PRUEFUNG_APP_2026-12-11.md` A1.
+**Umgesetzt in DEV (11.12.2026, „Ja, gleiche den Spieltags-Kader an“, DEV-Prüfung offen):** empfohlene, nicht nominierte Kacheln im Spieltags-Kader mit denselben Tokens. Siehe `PRUEFUNG_APP_2026-12-11.md` A1.

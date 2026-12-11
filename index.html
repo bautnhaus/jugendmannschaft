@@ -597,7 +597,7 @@ html[data-theme="dark"] .dashboardPage .trainingNextCard{color:#f1f5f9}
 .iconAddButton{display:inline-flex!important;align-items:center!important;justify-content:center!important}
 
 
-.trainingResponseCounts .openText,.trainingSummary .openText{color:#111827!important}
+.trainingResponseCounts .openText,.trainingSummary .openText{color:var(--text)!important}
 .trainingNoteText{white-space:pre-wrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:-webkit-box!important;-webkit-line-clamp:3!important;line-clamp:3!important;-webkit-box-orient:vertical!important}
 
 
@@ -900,7 +900,7 @@ html:not([data-theme="light"]) .trainingLevel { color:var(--text)!important; }
 
   
 html:not([data-theme="light"]) .trainingResponseCounts .openText,
-html:not([data-theme="light"]) .trainingSummary .openText { color:#e2e8f0!important; }
+html:not([data-theme="light"]) .trainingSummary .openText { color:var(--text)!important; }
 
   
 html:not([data-theme="light"]) .trainingResponseCounts span,
@@ -1098,12 +1098,6 @@ html:not([data-theme="light"]) .trainingNextCard .trainingResponseCounts span {
   
 html:not([data-theme="light"]) .trainingResponseCounts>div {
     border-right-color:var(--line);
-  }
-
-  
-html:not([data-theme="light"]) .trainingCompactCard.past {
-    background:#172033 !important;
-    border-color:#334155;
   }
 
   
@@ -1406,7 +1400,7 @@ html[data-theme="dark"] .trainingLevel { color:var(--text)!important; }
 
   
 html[data-theme="dark"] .trainingResponseCounts .openText,
-html[data-theme="dark"] .trainingSummary .openText { color:#e2e8f0!important; }
+html[data-theme="dark"] .trainingSummary .openText { color:var(--text)!important; }
 
   
 html[data-theme="dark"] .trainingResponseCounts span,
@@ -1604,12 +1598,6 @@ html[data-theme="dark"] .trainingNextCard .trainingResponseCounts span {
   
 html[data-theme="dark"] .trainingResponseCounts>div {
     border-right-color:var(--line);
-  }
-
-  
-html[data-theme="dark"] .trainingCompactCard.past {
-    background:#172033 !important;
-    border-color:#334155;
   }
 
   
@@ -2400,7 +2388,7 @@ let backupRestoreCurrentPhase='';
 function setBackupRestorePhase(phase){backupRestoreCurrentPhase=phase;saveBackupDiagnostic({status:'Restore läuft',phase,message:'Dieser Arbeitsschritt wurde begonnen.'});}
 function backupRestoreErrorInfo(e){return {name:e?.name?String(e.name):'',message:String(e?.message||e||'Unbekannter Fehler'),code:e?.code!=null?String(e.code):'',details:[e?.details,e?.hint,e?.status!=null?'HTTP-Status: '+e.status:'',e?.cause?.message?'Ursache: '+e.cause.message:''].filter(Boolean).map(String).join(' | ')};}
 window.clearBackupDiagnostic=()=>{try{localStorage.removeItem(BACKUP_DIAGNOSTIC_KEY)}catch(_){}renderBackupDiagnostic();};
-function setLoginMsg(msg,error=false){$('loginMsg').textContent=msg||'';$('loginMsg').style.color=error?'#b91c1c':'';}
+function setLoginMsg(msg,error=false){$('loginMsg').textContent=msg||'';$('loginMsg').classList.toggle('fg-danger',!!error);}
 function confirmDialog({title,text='',confirmLabel='Bestätigen',danger=false,reasonField=null}={}){return new Promise(resolve=>{let layer=document.getElementById('confirmLayer');if(!layer){layer=document.createElement('div');layer.id='confirmLayer';layer.className='modal confirmLayer';document.body.appendChild(layer);}
 const prev=document.activeElement,prevIsField=!!prev?.matches?.('input,textarea,select');if(prevIsField)prev.blur();layer.innerHTML='<div class="modalbox confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h2 id="confirmTitle">'+esc(title)+'</h2>'+(text?'<p id="confirmText" class="confirmText">'+esc(text)+'</p>':'')+(reasonField?'<label>'+esc(reasonField)+'<textarea id="confirmReason" rows="3"></textarea></label>':'')+'<div class="dlgFoot"><button type="button" class="secondary" data-confirm="0">Abbrechen</button><button type="button" class="'+(danger?'danger':'primary')+'" data-confirm="1">'+esc(confirmLabel)+'</button></div></div>';
 layer.classList.add('show');const finish=v=>{layer.classList.remove('show');document.removeEventListener('keydown',onKey,true);layer.onclick=null;if(!prevIsField){try{prev?.focus?.()}catch(e){}}resolve(v);};
@@ -3712,7 +3700,7 @@ function renderTrainingOverview(){
     const rest=upcoming.slice(1);if(rest.length)list+=`<div class="trainingOverviewSection"><h3>Weitere geplante Trainings</h3>${rest.map(renderCompactTrainingCard).join('')}</div>`;
     if(past.length)list+=`<div class="trainingOverviewSection"><h3>Vergangene Trainings</h3>${past.map(renderPastTrainingCard).join('')}</div>`;
     if(cancelled.length)list+=`<div class="trainingOverviewSection"><h3>Abgesagte Trainings</h3>${cancelled.map(renderCancelledTrainingCard).join('')}</div>`;
-    if(!all.length)list='<p class="muted">Noch kein Training angelegt. Tippe oben auf „+ Training“.</p>';
+    if(!all.length)list='<p class="muted">Noch kein Training angelegt. Tippe oben auf „+“, um ein Training anzulegen.</p>';
   }
   if(trainingOverviewFilter!=='all'&&cancelled.length)list+=`<div class="trainingOverviewSection trainingCancelledSection"><h3>Abgesagt</h3>${cancelled.slice(0,3).map(renderCancelledTrainingCard).join('')}</div>`;
   box.innerHTML=list;
@@ -3767,7 +3755,7 @@ function renderTrainingOverviewInto(box){
     if(upcoming.slice(1).length)html+=`<div class="trainingOverviewSection"><h3>Weitere geplante Trainings</h3>${upcoming.slice(1).map(renderCompactTrainingCard).join('')}</div>`;
     if(past.length)html+=`<div class="trainingOverviewSection"><h3>Vergangene Trainings</h3>${past.map(renderPastTrainingCard).join('')}</div>`;
     if(cancelled.length)html+=`<div class="trainingOverviewSection"><h3>Abgesagte Trainings</h3>${cancelled.map(renderCancelledTrainingCard).join('')}</div>`;
-    if(!state.trainings.length)html='<p class="muted">Noch kein Training angelegt. Tippe oben auf „+ Training“.</p>';
+    if(!state.trainings.length)html='<p class="muted">Noch kein Training angelegt. Tippe oben auf „+“, um ein Training anzulegen.</p>';
   }
   if(trainingOverviewFilter!=='all'&&cancelled.length)html+=`<div class="trainingOverviewSection trainingCancelledSection"><h3>Abgesagt</h3>${cancelled.slice(0,3).map(renderCancelledTrainingCard).join('')}</div>`;
   box.innerHTML=html;
@@ -5295,7 +5283,7 @@ window.openMehrPage=(page)=>{
             '<div class="card" style="padding:20px">',
             '<h2 class="teamInfoTitle">'+esc(teamInfo.name||'Mannschaft')+'</h2>',
             '<div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">',
-            crestUrl?'<img src="'+esc(crestUrl)+'" alt="Vereinswappen" style="width:76px;height:76px;object-fit:contain;flex:0 0 76px">':'<div style="width:76px;height:76px;flex:0 0 76px;border-radius:16px;background:#eef2ff;display:flex;align-items:center;justify-content:center"><span class="material-symbols-outlined" style="font-size:40px;color:#64748b">groups</span></div>',
+            crestUrl?'<img src="'+esc(crestUrl)+'" alt="Vereinswappen" style="width:76px;height:76px;object-fit:contain;flex:0 0 76px">':'<div class="clubCrestPlaceholder"><span class="material-symbols-outlined" aria-hidden="true">groups</span></div>',
             '<div style="min-width:0"><h3 class="teamInfoClub">'+esc(clubInfo?.name||'Kein Verein zugeordnet')+'</h3>',
             clubInfo?.short_name?'<p class="muted" style="margin:0">Kurzname: '+esc(clubInfo.short_name)+'</p>':'',
             '</div></div>',
@@ -5417,9 +5405,9 @@ window.finishInvitation=async()=>{
   const p1=$('invitePassword').value;
   const p2=$('invitePassword2').value;
   $('inviteMsg').textContent='';
-  $('inviteMsg').style.color='';
-  if(p1.length<6){$('inviteMsg').textContent='Das Passwort muss mindestens 6 Zeichen lang sein.';$('inviteMsg').style.color='#b91c1c';return;}
-  if(p1!==p2){$('inviteMsg').textContent='Die beiden Passwörter stimmen nicht überein.';$('inviteMsg').style.color='#b91c1c';return;}
+  $('inviteMsg').classList.remove('fg-danger');
+  if(p1.length<6){$('inviteMsg').textContent='Das Passwort muss mindestens 6 Zeichen lang sein.';$('inviteMsg').classList.add('fg-danger');return;}
+  if(p1!==p2){$('inviteMsg').textContent='Die beiden Passwörter stimmen nicht überein.';$('inviteMsg').classList.add('fg-danger');return;}
   try{
     $('inviteMsg').textContent='Passwort wird gespeichert …';
     const {data,error}=await getClient().auth.updateUser({password:p1});
@@ -5441,7 +5429,7 @@ window.finishInvitation=async()=>{
   }catch(e){
     console.error('Einladung abschließen:',e);
     $('inviteMsg').textContent='Passwort konnte nicht gespeichert werden: '+(e.message||e);
-    $('inviteMsg').style.color='#b91c1c';
+    $('inviteMsg').classList.add('fg-danger');
   }
 };
 
@@ -5497,22 +5485,6 @@ html:not([data-theme]) .trainingDetail .trainingInactiveChip {
 /* Empfehlung: blaue Darstellung wie die Empfehlung in der Spielerliste. */
 
   
-html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) {
-    background: #14243a !important;
-    border: 2px solid #60a5fa !important;
-    color: #f1f5f9 !important;
-  }
-
-  
-html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerName,
-html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerListName,
-html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerCardName,
-html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerLevel,
-html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .muted {
-    color: #e2e8f0 !important;
-  }
-
-  
 
 
   
@@ -5563,22 +5535,6 @@ html:not([data-theme="light"]) .matchdaySquadTile .playerCardSquadIcon .material
 
   
 /* Empfehlung: blaue Darstellung wie die Empfehlung in der Spielerliste. */
-
-  
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) {
-    background: #14243a !important;
-    border: 2px solid #60a5fa !important;
-    color: #f1f5f9 !important;
-  }
-
-  
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerListName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerCardName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .playerLevel,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated) .muted {
-    color: #e2e8f0 !important;
-  }
 
   
 
@@ -5829,7 +5785,7 @@ html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.hasSuspensionExc
 
 /* DEV v20: Spieltagskader nutzt dieselbe Kachel-Komponente wie die Spielerliste. */
 .playerListRow.matchdaySquadTile{cursor:pointer;text-align:left;color:var(--text);margin:5px 0;padding:9px;min-height:74px}
-.playerListRow.matchdaySquadTile.isRecommended{border:2px solid #93c5fd;background:#eff6ff;padding:9px}
+.playerListRow.matchdaySquadTile.isRecommended{padding:9px}
 .playerListRow.matchdaySquadTile.isSuspended{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.45)}.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge{display:inline-flex;align-items:center;width:max-content;margin-top:4px}.matchdaySquadTile.isNominated{border:2px solid #60a5fa;background:#eff6ff;padding:9px}
 .playerListRow.matchdaySquadTile.isRecommended.isNominated{border-color:#2563eb;background:#eff6ff}
 .matchdaySquadTileList{display:flex;flex-direction:column;gap:3px;margin-top:8px}
@@ -5852,7 +5808,7 @@ html:not([data-theme="light"]) .playerListRow.matchdaySquadTile.hasSuspensionExc
 .matchdayDetail .matchdayActionRow button,.matchdayDetail .matchdayBulkSelect button{flex:1;min-width:0;margin:0}
 
 .playerListRow.matchdaySquadTile{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px!important;min-height:74px}
-.playerListRow.matchdaySquadTile.isRecommended{border:2px solid #93c5fd!important;background:#eff6ff!important;padding:9px!important}
+.playerListRow.matchdaySquadTile.isRecommended{padding:9px!important}
 .playerListRow.matchdaySquadTile.isNominated{border:2px solid #86efac!important;background:#f0fdf4!important;padding:9px!important}
 .playerListRow.matchdaySquadTile.isRecommended.isNominated{border:2px solid #86efac!important;background:#f0fdf4!important}
 .matchdaySquadTile .playerCardSquadIcon{background:#dcfce7!important;border-color:#fff!important;color:#15803d!important}
@@ -5894,7 +5850,7 @@ html:not([data-theme="light"]) .trainingDetail .trainingSummary .noText,
 html:not([data-theme="light"]) .trainingDetail .trainingAttendanceSummary .noText { color: #f87171 !important; }
 
   
-html:not([data-theme="light"]) .trainingDetail .trainingSummary .openText { color: #e2e8f0 !important; }
+html:not([data-theme="light"]) .trainingDetail .trainingSummary .openText { color: var(--text) !important; }
 
 
   
@@ -6035,7 +5991,7 @@ html[data-theme="dark"] .trainingDetail .trainingSummary .noText,
 html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .noText { color: #f87171 !important; }
 
   
-html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: #e2e8f0 !important; }
+html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: var(--text) !important; }
 
 
   
@@ -6251,8 +6207,7 @@ html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon .material-symbol
 html[data-theme="dark"] .trainingNextCard,
 html[data-theme="dark"] .dashboardPage .trainingNextCard{color: #e2e8f0 !important}
 html[data-theme="dark"] .trainingNextCard .trainingCardTop strong,
-html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong,
-html[data-theme="dark"] .trainingNextCard .trainingCardArrow {
+html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
   color: #93c5fd !important;
 }
 html[data-theme="dark"] .trainingNextCard .trainingCardName,
@@ -6276,8 +6231,7 @@ html[data-theme="dark"] .dashboardEventIcon {
 @media (prefers-color-scheme: dark) {
   html[data-theme="dark"] .trainingNextCard,
   html[data-theme="dark"] .dashboardPage .trainingNextCard{color: #e2e8f0 !important}
-  html[data-theme="dark"] .trainingNextCard .trainingCardTop strong,
-  html[data-theme="dark"] .trainingNextCard .trainingCardArrow {
+  html[data-theme="dark"] .trainingNextCard .trainingCardTop strong {
     color: #93c5fd !important;
   }
   html[data-theme="dark"] .trainingNextCard .trainingCardName,
@@ -6408,9 +6362,7 @@ html[data-theme="dark"] .e05EventSymbol.yellow_card .e05CardMark{background:#FAC
   background:transparent!important;
   border-color:transparent!important;color:var(--text)!important;box-shadow:none!important;
 }
-.playerListRow.matchdaySquadTile.hasSuspensionException.isRecommended:not(.isSuspended){
-  background:#eff6ff!important;border:2px solid #93c5fd!important;color:var(--text)!important;
-}
+
 .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated:not(.isSuspended){
   background:#eff6ff!important;border:2px solid #60a5fa!important;color:var(--text)!important;
 }
@@ -6716,4 +6668,18 @@ html[data-theme] .teamCountOption .teamCountSub{display:block;font-size:var(--fs
 
 /* Kaderempfehlung in der Spielerliste: wie E-29 (Rand --accent-fill, Fläche --tone-info-bg), hell und dunkel gleich. Spieltags-Kacheln haben eigene Zustände. */
 html[data-theme] .playerListRow.isRecommended:not(.matchdaySquadTile){border:2px solid var(--accent-fill);background:var(--tone-info-bg)}
+
+/* Prüfbericht 11.12.2026, Teil A – Angleichungen an bestehende Regeln. Nur Tokens. */
+html[data-theme] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated):not(.isSuspended){border:2px solid var(--accent-fill);background:var(--tone-info-bg);color:var(--text)}
+html[data-theme] .clubCrestPlaceholder{display:flex;align-items:center;justify-content:center;width:76px;height:76px;flex:0 0 76px;border-radius:var(--radius-card);background:var(--surface-2)}
+html[data-theme] .clubCrestPlaceholder > .material-symbols-outlined{font-size:40px;color:var(--muted)}
+html[data-theme] :where(.card) h3:where(:not([class])){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+html[data-theme] :where(small){font-size:var(--fs-caption)}
+:where(html[data-theme] button){color:var(--text)}
+html[data-theme] .playerCardStars{font-size:var(--fs-title-s)}
+html[data-theme] :is(.playerAvatar,.playerCardSectionTitle,.dashboardClubCrest) > .material-symbols-outlined:not(.playerCardNotesArrow){color:var(--muted)}
+html[data-theme] .appBottomNav button:not(.active){color:var(--muted)}
+html[data-theme] :is(.choiceButton,.playerCardPosition):not(.active){background:var(--surface-2)}
+html[data-theme] .sectionIcon{background:var(--tone-info-bg)}
+html[data-theme] .trainingCardName{color:var(--text)}
 </style>
