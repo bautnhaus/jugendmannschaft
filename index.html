@@ -275,7 +275,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 header{position:sticky;top:0;z-index:10;background:#0f172a;color:white;padding:14px 16px}header h1{font-size:20px;margin:0 0 3px}header small{opacity:.8}
 main{max-width:1200px;margin:auto;padding:12px}.tabs{display:flex;gap:6px;overflow:hidden;padding:0 2px 10px;position:sticky;top:70px;z-index:9;background:var(--bg)}.tabs button{flex:1 1 0;min-width:0;white-space:nowrap;padding:9px 6px;font-size:14px}
 button,.btn,input,select{font:inherit}button,.btn{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;cursor:pointer;min-height:44px}button.primary,.btn.primary{background:var(--accent-fill);color:var(--on-accent);border-color:var(--accent-fill)}button.danger{color:white;background:var(--danger);border-color:var(--danger)}button.active{background:#dbeafe;border-color:#93c5fd;color:#1d4ed8}.btn.primary{color:white!important}
-button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}h2,h3{margin:5px 0 12px}.muted{color:var(--muted)}.notice{padding:11px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;margin:8px 0}.warning{background:#fff7ed;border-color:#fed7aa}.ok{background:#f0fdf4;border-color:#bbf7d0}
+button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}h2,h3{margin:5px 0 12px}.muted{color:var(--muted)}.notice{margin:8px 0}.warning{background:#fff7ed;border-color:#fed7aa}.ok{background:#f0fdf4;border-color:#bbf7d0}
 .tablewrap{width:100%;overflow:hidden}table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}th,td{border-bottom:1px solid var(--line);padding:9px 5px;text-align:left;vertical-align:middle;overflow:hidden}th{background:#f8fafc;position:sticky;top:0}th:nth-child(1){width:7%}th:nth-child(2){width:15%}th:nth-child(3){width:21%}th:nth-child(4){width:21%}th:nth-child(5){width:36%}.tablewrap th button{width:100%;padding:5px 3px;min-height:34px;white-space:normal;line-height:1.15;font-size:13px}.tablewrap td:nth-child(2) img,.tablewrap td:nth-child(2)>div{width:38px!important;height:38px!important}.top16Attendance{white-space:nowrap;padding:3px 5px;font-size:12px}
 .checks{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #cbd5e1;border-radius:999px;padding:5px 9px;background:#fff;font-size:14px}.chip input{margin:0}.badge{display:inline-block;margin:2px}.badge.strong{background:#dcfce7}.badge.medium{background:#fef3c7}.badge.weak{background:#fee2e2}.badge.outstanding{background:#e9d5ff}.positionBadge{margin:2px;display:inline-block}.trainingItem{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:#fff;overflow:hidden}.trainingHeader{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#fff;border:0;border-radius:0;padding:12px}.trainingHeader .chev{font-size:20px;min-width:30px}.attendanceList{padding:0 10px 10px}.attendanceRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid #eef2f7}.attendanceRow:last-child{border-bottom:0}.attendanceCheck{min-width:48px;min-height:44px;display:flex;align-items:center;justify-content:center}.positionEditRow{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(170px,auto);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.positionActions{display:flex;gap:8px;flex-wrap:wrap}.positionActions button{min-width:88px}.positionEditRow input[type=color]{width:52px;height:42px;padding:3px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}.levelLegend{display:flex;gap:6px;flex-wrap:wrap}.teamScore{font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.stat{font-size:28px;font-weight:700}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:30}.modal.show{display:flex}.modalbox{box-sizing:border-box;background:white;width:min(620px,100%);border-radius:18px 18px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.modalbox h2{margin-top:0}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.statsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.statsGrid .stat{font-size:24px}.positionEditRow{grid-template-columns:minmax(0,1fr) 46px;gap:6px}.positionActions{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.positionActions button{width:100%}.formrow{grid-template-columns:1fr}header{padding:12px}.toolbar button,.toolbar .btn{flex:1 1 auto}.tabs{position:sticky;top:70px;left:auto;right:auto;bottom:auto;padding:8px 2px 10px;background:var(--bg);border-top:0;border-bottom:1px solid var(--line);box-shadow:none;z-index:9}.tabs button{font-size:13px;padding-left:4px;padding-right:4px}.tablewrap th,.tablewrap td{font-size:13px;padding-left:4px;padding-right:4px}main{padding-bottom:12px}}
@@ -584,13 +584,13 @@ html[data-theme="dark"] .dashboardPage .trainingNextCard{color:#f1f5f9}
 .backupVerifyFileLabel{display:block;position:relative;margin-bottom:12px}
 .backupVerifyFileName{display:block;margin-top:8px;overflow-wrap:anywhere}
 
-.backupVerifyStatus{margin:12px 0 16px;padding:14px;border:1px solid #355da8;border-radius:12px;background:#eaf1ff;color:#1e3a6d;line-height:1.5}
+.backupVerifyStatus{margin:12px 0 16px}
 .backupVerifyStatus dl{margin:10px 0 0;display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:7px}
 .backupVerifyStatus dt{color:inherit;font-weight:600}
 .backupVerifyStatus dd{margin:0;overflow-wrap:anywhere}
 
-html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}
-@media(prefers-color-scheme:dark){html[data-theme="dark"] .backupVerifyStatus{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}}
+
+@media(prefers-color-scheme:dark){}
 </style>
 <style>
 .iconAddButton{display:inline-flex!important;align-items:center!important;justify-content:center!important}
@@ -824,15 +824,13 @@ html:not([data-theme="light"]) input[type=radio] { accent-color:var(--accent); }
 html:not([data-theme="light"]) input[type=color] { background:var(--surface-2); border-color:var(--line); }
 
   
-html:not([data-theme="light"]) .notice { background:#172554; border-color:#1d4ed8; color:#dbeafe; }
+
 
   
-html:not([data-theme="light"]) .notice.warning,
-html:not([data-theme="light"]) .warning { background:#422006; border-color:#92400e; color:#ffedd5; }
+html:not([data-theme="light"]) .warning{ background:#422006; border-color:#92400e; color:#ffedd5; }
 
   
-html:not([data-theme="light"]) .notice.ok,
-html:not([data-theme="light"]) .ok { background:#052e1a; border-color:#166534; color:#dcfce7; }
+html:not([data-theme="light"]) .ok{ background:#052e1a; border-color:#166534; color:#dcfce7; }
 
   
 html:not([data-theme="light"]) th { background:#1e293b; color:var(--text); }
@@ -1341,15 +1339,13 @@ html[data-theme="dark"] input[type=radio] { accent-color:var(--accent); }
 html[data-theme="dark"] input[type=color] { background:var(--surface-2); border-color:var(--line); }
 
   
-html[data-theme="dark"] .notice { background:#172554; border-color:#1d4ed8; color:#dbeafe; }
+
 
   
-html[data-theme="dark"] .notice.warning,
-html[data-theme="dark"] .warning { background:#422006; border-color:#92400e; color:#ffedd5; }
+html[data-theme="dark"] .warning{ background:#422006; border-color:#92400e; color:#ffedd5; }
 
   
-html[data-theme="dark"] .notice.ok,
-html[data-theme="dark"] .ok { background:#052e1a; border-color:#166534; color:#dcfce7; }
+html[data-theme="dark"] .ok{ background:#052e1a; border-color:#166534; color:#dcfce7; }
 
   
 html[data-theme="dark"] th { background:#1e293b; color:var(--text); }
@@ -2057,16 +2053,16 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 .rrCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .rrIdentity{display:flex;gap:12px;align-items:center}.rrIdentity .rrAvatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#eef2f7;display:flex;align-items:center;justify-content:center;color:#475569}
 .rrMuted{color:var(--muted);font-size:14px}
-.rrBox{border-radius:12px;padding:11px 12px;border:1px solid;display:flex;gap:10px;font-size:14px;align-items:flex-start}.rrBox>.material-symbols-outlined{flex:0 0 auto}.rrBox b{font-size:15px}
-.rrInfo{background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a}.rrOk{background:#f0fdf4;border-color:#bbf7d0;color:#14532d}.rrWarn{background:#fff7ed;border-color:#fed7aa;color:#7c2d12}.rrNeutral{background:#f8fafc;border-color:var(--line);color:#475569}
-.rrTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rrTile{border:1px solid;border-radius:12px;padding:10px 6px;text-align:center}.rrTile strong{display:block;font-size:28px;line-height:1.2}.rrTile span{font-size:13px}
-.rrTile.ins{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.rrTile.upd{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}.rrTile.del{background:#f8fafc;border-color:var(--line);color:#475569}
-.rrSection{margin:6px 2px 0;font-size:15px;display:flex;align-items:center;gap:6px}.rrSection.ins{color:#15803d}.rrSection.upd{color:#1d4ed8}.rrSection.warn{color:#c2410c}.rrSection.keep{color:var(--muted)}
-.rrList{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.rrRow{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;width:100%;text-align:left;color:var(--text);min-height:44px}.rrRow:last-child{border-bottom:0}
-.rrRow .rrRowMain{flex:1;min-width:0}.rrRow .rrRowTitle{font-weight:600;display:block;overflow-wrap:anywhere}.rrRow .rrRowSub{font-size:13px;color:var(--muted);display:block}
-.rrRow .rrChevron{color:#94a3b8}.rrRow .rrDone{color:#15803d;font-size:20px}
-.rrDiff{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;margin:0 14px 12px}.rrDiff div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px 10px;border-top:1px solid var(--line)}.rrDiff div:first-child{border-top:0;font-size:13px;font-weight:600;color:var(--muted)}.rrDiff .new{font-weight:600;color:#1d4ed8;overflow-wrap:anywhere}.rrDiff .old{color:var(--muted);overflow-wrap:anywhere}
+.rrBox{display:flex;gap:10px;align-items:flex-start}.rrBox>.material-symbols-outlined{flex:0 0 auto}.rrBox b{font-size:15px}
+
+.rrTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rrTile{text-align:center}.rrTile strong{display:block;font-size:28px;line-height:1.2}.rrTile span{font-size:13px}
+
+.rrSection{margin:6px 2px 0;display:flex;align-items:center;gap:6px}
+.rrList{overflow:hidden}
+.rrRow{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);width:100%;text-align:left;min-height:44px}.rrRow:last-child{border-bottom:0}
+.rrRow .rrRowMain{flex:1;min-width:0}.rrRow .rrRowTitle{display:block;overflow-wrap:anywhere}.rrRow .rrRowSub{display:block}
+
+.rrDiff{overflow:hidden;margin:0 14px 12px}.rrDiff div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px 10px;border-top:1px solid var(--line)}.rrDiff div:first-child{border-top:0;font-size:13px;font-weight:600;color:var(--muted)}.rrDiff .new{font-weight:600;color:#1d4ed8;overflow-wrap:anywhere}.rrDiff .old{color:var(--muted);overflow-wrap:anywhere}
 .rrTimer{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:var(--muted)}.rrTimer .material-symbols-outlined{font-size:18px}
 .rrActions{display:flex;flex-direction:column;gap:8px}.rrActions button{width:100%}
 .rrConsent{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;cursor:pointer}.rrConsent.on{border-color:var(--accent)}.rrConsent input{margin:1px 0 0;flex:0 0 22px;accent-color:var(--accent)}
@@ -2075,8 +2071,8 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 .rrHeroIcon.ok{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}.rrHeroIcon.warn{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
 .rrTech{background:var(--card);border:1px dashed #94a3b8;border-radius:14px;padding:10px 14px}.rrTech summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;min-height:32px}.rrTech pre{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 2px;color:var(--muted)}
 .rrBadge{margin-left:auto;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6}
-html[data-theme="dark"] .rrInfo{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}html[data-theme="dark"] .rrOk,html[data-theme="dark"] .rrTile.ins{background:#14291f;border-color:#28533d;color:#bbf7d0}html[data-theme="dark"] .rrWarn{background:#3a2412;border-color:#7c4a1e;color:#fed7aa}html[data-theme="dark"] .rrNeutral,html[data-theme="dark"] .rrTile.del{background:#111c2e;border-color:#334155;color:#cbd5e1}html[data-theme="dark"] .rrTile.upd{background:#14243a;border-color:#294b75;color:#bfdbfe}html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}html[data-theme="dark"] .rrBadge{background:#2e2350;color:#ddd6fe}
-@media(prefers-color-scheme:dark){html[data-theme="dark"] .rrInfo{background:#1b2a4e;border-color:#426bd2;color:#dbe7ff}html[data-theme="dark"] .rrOk,html[data-theme="dark"] .rrTile.ins{background:#14291f;border-color:#28533d;color:#bbf7d0}html[data-theme="dark"] .rrWarn{background:#3a2412;border-color:#7c4a1e;color:#fed7aa}html[data-theme="dark"] .rrNeutral,html[data-theme="dark"] .rrTile.del{background:#111c2e;border-color:#334155;color:#cbd5e1}html[data-theme="dark"] .rrTile.upd{background:#14243a;border-color:#294b75;color:#bfdbfe}html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}html[data-theme="dark"] .rrBadge{background:#2e2350;color:#ddd6fe}}
+html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}html[data-theme="dark"] .rrBadge{background:#2e2350;color:#ddd6fe}
+@media(prefers-color-scheme:dark){html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}html[data-theme="dark"] .rrBadge{background:#2e2350;color:#ddd6fe}}
 </style>
 </head>
 <body>
@@ -4337,7 +4333,7 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
         detailGroups.push({title:label,summary:counts||'Datenbereich ausgewählt; keine Tabellenwerte im Manifest',detail:details.join('\n')||'Die enthaltenen Datensätze sind gezählt; keine Namensliste für diesen Bereich verfügbar.'});
       }
       const scopeLines=[['Sicherungsumfang',typeLabels[scope.type]||'Nicht angegeben'],['Verein(e)',clubNames.join(', ')||'Keine Vereinsbezeichnung enthalten'],['Mannschaft(en)',teamNames.join(', ')||'Keine Mannschaftsbezeichnung enthalten'],['Datenbereiche',categories.map(c=>categoryLabels[c]||c).join(', ')||'Keine angegeben'],['Backup erstellt',manifest.created_at?new Date(manifest.created_at).toLocaleString('de-DE'):'Nicht angegeben'],['Datenstand',manifest.completeness?.snapshot===true?'Enthalten':'Nicht bestätigt'],['Dateien & Bilder',manifest.completeness?.files_images_included?'Ausgewählt':'Nicht ausgewählt'],['Dateianzahl',String(manifest.completeness?.asset_count??manifest.assets?.length??0)],['Dateigröße',formatBackupBytes(manifest.completeness?.asset_bytes??0)]];
-      status.className='notice small backupVerifyResult';
+      status.className='notice small ok backupVerifyResult';
       status.innerHTML='<strong>Backup entschlüsselt und AP-BR02-Paketprüfung bestanden – es wurde nichts wiederhergestellt.</strong><p>Schema, ausgewählte Tabellen, Datensatz-IDs, interne Referenzen, ZIP-Einträge, Asset-Manifest und tatsächliche Asset-Bytegrößen geprüft. '+preflight.tableNames.length+' Datentabellen, '+preflight.assets.length+' Assets und '+formatBackupBytes(preflight.verifiedAssetBytes)+' Asset-Daten geprüft.</p><h3>Was ist gesichert?</h3><dl>'+scopeLines.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+detailGroups.map(g=>'<section class="backupVerifyGroup"><h3>'+esc(g.title)+'</h3><p class="backupVerifyCounts">'+esc(g.summary)+'</p><p class="backupVerifyDetails">'+esc(g.detail)+'</p></section>').join('');
       // Functional next step: compare this verified team backup with the authorized live target.
       // This is server-side SELECT-only preview; it never applies the plan.
@@ -4431,22 +4427,22 @@ async function openRestoreReview(initialPreview,manifest){
   await readSquadSize();
   const buildModel=()=>M.buildRestoreReviewModel({preview,manifest,teamId,currentSquadSize});
   let preview=initialPreview,model=buildModel(),timer=null,consent=false,busy=false;
-  const ic=(n,style='')=>'<span class="material-symbols-outlined" aria-hidden="true"'+(style?' style="'+style+'"':'')+'>'+n+'</span>';
+  const ic=(n,tone='')=>'<span class="material-symbols-outlined'+(tone?' fg-'+tone:'')+'" aria-hidden="true">'+n+'</span>';
   const backupLabel=()=>model.backupCreatedAt?new Date(model.backupCreatedAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr':'unbekanntem Datum';
   const plural=(n,one,many)=>n+' '+(n===1?one:many);
   const tech=lines=>showTech&&lines.length?'<details class="rrTech"><summary>'+ic('code')+'<span>Technische Details</span><span class="rrBadge">nur Superadmin</span></summary><pre>'+esc(lines.join('\n'))+'</pre></details>':'';
   const head=(title,back)=>'<div class="rrHeader">'+(back?'<button type="button" class="iconBack" data-rr="'+back+'" aria-label="Zurück">'+ic('arrow_back')+'</button>':'')+'<h2>'+esc(title)+'</h2></div>';
   const timerHtml=()=>model.expiresAtMs?'<div class="rrTimer" role="timer">'+ic('timer')+'<span class="rrCountdown"></span></div>':'';
   const identityCard=inner=>'<section class="rrCard"><div class="rrIdentity"><div class="rrAvatar">'+ic('settings_backup_restore')+'</div><div><b>Mannschaft '+esc(teamLabel)+'</b><div class="rrMuted">Backup vom '+esc(backupLabel())+'</div></div></div>'+inner+'</section>';
-  const areaSummary=a=>[a.inserts.length?a.inserts.length+' ergänzen':'',a.updates.length?a.updates.length+' aktualisieren':'',a.conflicts.length?'<span style="color:#c2410c;font-weight:600">'+plural(a.conflicts.length,'Konflikt','Konflikte')+'</span>':'',a.blocked.length?'<span style="color:#c2410c;font-weight:600">'+a.blocked.length+' gesperrt</span>':'',a.skipped.length?a.skipped.length+' nicht ergänzt':'',a.currentKept&&a.currentKept.length?a.currentKept.length+' bleiben wie heute':'',a.keepCount?a.keepCount+' aktuell':''].filter(Boolean).join(' · ');
+  const areaSummary=a=>[a.inserts.length?a.inserts.length+' ergänzen':'',a.updates.length?a.updates.length+' aktualisieren':'',a.conflicts.length?'<span class="rrCount fg-warning">'+plural(a.conflicts.length,'Konflikt','Konflikte')+'</span>':'',a.blocked.length?'<span class="rrCount fg-warning">'+a.blocked.length+' gesperrt</span>':'',a.skipped.length?a.skipped.length+' nicht ergänzt':'',a.currentKept&&a.currentKept.length?a.currentKept.length+' bleiben wie heute':'',a.keepCount?a.keepCount+' aktuell':''].filter(Boolean).join(' · ');
   // Restore V2 Schritt 4: automatische Folgen und weggelassene Nominierungen vorab zeigen.
-  const effectsBox=()=>model.sideEffects&&model.sideEffects.length?'<div class="rrBox rrInfo">'+ic('bolt')+'<div><b>Dadurch passiert automatisch</b><div>Wie beim normalen Nominieren in der App:</div>'+model.sideEffects.map(e=>'<div style="margin-top:6px">• '+esc(e.title+': '+e.text)+'</div>').join('')+'</div></div>':'';
-  const skippedBox=()=>model.skippedEntries&&model.skippedEntries.length?'<div class="rrBox rrNeutral">'+ic('do_not_disturb_on')+'<div><b>'+plural(model.skippedEntries.length,'Eintrag wird','Einträge werden')+' nicht ergänzt</b><div>Das passt nicht zum heutigen Stand. Alles andere wird trotzdem wiederhergestellt.</div>'+model.skippedEntries.slice(0,8).map(e=>'<div style="margin-top:6px">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+' – '+e.reasonText)+'</div>').join('')+(model.skippedEntries.length>8?'<div style="margin-top:6px">… und '+(model.skippedEntries.length-8)+' weitere</div>':'')+'</div></div>':'';
+  const effectsBox=()=>model.sideEffects&&model.sideEffects.length?'<div class="rrBox rrInfo">'+ic('bolt')+'<div><b>Dadurch passiert automatisch</b><div>Wie beim normalen Nominieren in der App:</div>'+model.sideEffects.map(e=>'<div class="rrLi">• '+esc(e.title+': '+e.text)+'</div>').join('')+'</div></div>':'';
+  const skippedBox=()=>model.skippedEntries&&model.skippedEntries.length?'<div class="rrBox rrNeutral">'+ic('do_not_disturb_on')+'<div><b>'+plural(model.skippedEntries.length,'Eintrag wird','Einträge werden')+' nicht ergänzt</b><div>Das passt nicht zum heutigen Stand. Alles andere wird trotzdem wiederhergestellt.</div>'+model.skippedEntries.slice(0,8).map(e=>'<div class="rrLi">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+' – '+e.reasonText)+'</div>').join('')+(model.skippedEntries.length>8?'<div class="rrLi">… und '+(model.skippedEntries.length-8)+' weitere</div>':'')+'</div></div>':'';
   // Restore V2 Schritt 5: ergänzte Sperren/Aufhebungen kommen unverändert zurück – Hinweis vorab.
-  const noticesBox=()=>model.notices&&model.notices.length?'<div class="rrBox rrNeutral">'+ic('flag')+'<div><b>Bitte beachten</b><div>Diese Einträge kommen unverändert aus dem Backup zurück. Es wird nichts neu berechnet.</div>'+model.notices.map(e=>'<div style="margin-top:6px">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+': '+e.text)+'</div>').join('')+'</div></div>':'';
+  const noticesBox=()=>model.notices&&model.notices.length?'<div class="rrBox rrNeutral">'+ic('flag')+'<div><b>Bitte beachten</b><div>Diese Einträge kommen unverändert aus dem Backup zurück. Es wird nichts neu berechnet.</div>'+model.notices.map(e=>'<div class="rrLi">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+': '+e.text)+'</div>').join('')+'</div></div>':'';
   // Abweichende heutige Einträge bleiben (aktueller Stand gewinnt) – sichtbar machen.
   const keptText=e=>e.title+(e.subtitle?' ('+e.subtitle+')':'')+(e.changes&&e.changes.length?': '+e.changes.map(c=>c.label+' heute '+c.current+', im Backup '+c.backup).join(', '):'');
-  const currentKeptBox=()=>model.currentKeptEntries&&model.currentKeptEntries.length?'<div class="rrBox rrNeutral">'+ic('lock_clock')+'<div><b>'+plural(model.currentKeptEntries.length,'Eintrag weicht','Einträge weichen')+' vom Backup ab und '+(model.currentKeptEntries.length===1?'bleibt':'bleiben')+' wie heute</b><div>Dein heutiger Stand wird nicht überschrieben.</div>'+model.currentKeptEntries.slice(0,8).map(e=>'<div style="margin-top:6px">• '+esc(e.areaLabel+': '+keptText(e))+'</div>').join('')+(model.currentKeptEntries.length>8?'<div style="margin-top:6px">… und '+(model.currentKeptEntries.length-8)+' weitere (siehe Datenbereich)</div>':'')+'</div></div>':'';
+  const currentKeptBox=()=>model.currentKeptEntries&&model.currentKeptEntries.length?'<div class="rrBox rrNeutral">'+ic('lock_clock')+'<div><b>'+plural(model.currentKeptEntries.length,'Eintrag weicht','Einträge weichen')+' vom Backup ab und '+(model.currentKeptEntries.length===1?'bleibt':'bleiben')+' wie heute</b><div>Dein heutiger Stand wird nicht überschrieben.</div>'+model.currentKeptEntries.slice(0,8).map(e=>'<div class="rrLi">• '+esc(e.areaLabel+': '+keptText(e))+'</div>').join('')+(model.currentKeptEntries.length>8?'<div class="rrLi">… und '+(model.currentKeptEntries.length-8)+' weitere (siehe Datenbereich)</div>':'')+'</div></div>':'';
   const squadBox=()=>model.squadSize&&model.squadSize.differs?'<div class="rrBox rrNeutral">'+ic('groups')+'<div><b>Kadergröße: aktuell '+model.squadSize.current+', im Backup '+model.squadSize.backup+' – bleibt '+model.squadSize.current+'</b><div>Die Wiederherstellung ändert die Kadergröße nicht. Du kannst sie bei Bedarf selbst unter „Kaderplanung“ anpassen.</div></div></div>':'';
   const excludedBox=()=>'<div class="rrBox rrNeutral">'+ic('lock')+'<div><b>Nicht Teil dieser Wiederherstellung</b><div>'+esc(model.excludedLabels.join(', '))+' bleiben genau so, wie sie jetzt sind.</div></div></div>';
   function render(html,after){
@@ -4467,9 +4463,9 @@ async function openRestoreReview(initialPreview,manifest){
     const t=model.totals;let state='';
     if(model.state==='conflicts'){
       state='<div class="rrBox rrWarn">'+ic('info')+'<div><b>'+plural(model.conflicts.length||1,'Konflikt','Konflikte')+' – Wiederherstellung mit diesem Backup derzeit nicht möglich</b><div>Diese Einträge wurden nach dem Backup geändert. Damit keine neueren Änderungen verloren gehen, wird die Wiederherstellung nicht ausgeführt. Es wurde nichts geändert.</div>'+
-        model.conflicts.map(c=>'<div style="margin-top:8px"><b style="font-size:14px">'+esc(c.areaLabel+': '+c.title)+'</b>'+c.changes.map(ch=>'<div>'+esc(ch.label)+(ch.hasCurrent?': aktuell '+ch.current+', im Backup '+ch.backup:': im Backup '+ch.backup)+'</div>').join('')+'</div>').join('')+'</div></div>';
+        model.conflicts.map(c=>'<div class="rrConflict"><b>'+esc(c.areaLabel+': '+c.title)+'</b>'+c.changes.map(ch=>'<div>'+esc(ch.label)+(ch.hasCurrent?': aktuell '+ch.current+', im Backup '+ch.backup:': im Backup '+ch.backup)+'</div>').join('')+'</div>').join('')+'</div></div>';
     }else if(model.state==='blocked'){
-      state='<div class="rrBox rrWarn">'+ic('block')+'<div><b>Einige Einträge im Backup können nicht sicher übernommen werden</b><div>Deshalb wird die Wiederherstellung nicht ausgeführt. Es wurde nichts geändert.</div>'+model.blockedEntries.slice(0,8).map(e=>'<div style="margin-top:6px">• '+esc(e.title)+(e.reasonText?' – '+esc(e.reasonText):'')+'</div>').join('')+'</div></div>';
+      state='<div class="rrBox rrWarn">'+ic('block')+'<div><b>Einige Einträge im Backup können nicht sicher übernommen werden</b><div>Deshalb wird die Wiederherstellung nicht ausgeführt. Es wurde nichts geändert.</div>'+model.blockedEntries.slice(0,8).map(e=>'<div class="rrLi">• '+esc(e.title)+(e.reasonText?' – '+esc(e.reasonText):'')+'</div>').join('')+'</div></div>';
     }else if(model.state==='no_receipt'){
       state='<div class="rrBox rrWarn">'+ic('error')+'<div><b>Die Wiederherstellung kann gerade nicht freigegeben werden</b><div>Die Vorschau ist vollständig, aber der Server hat keinen Prüfnachweis ausgestellt. Es wurde nichts geändert. Bitte versuche es später erneut.</div></div></div>';
     }else if(model.state==='nothing_to_do'){
@@ -4480,14 +4476,14 @@ async function openRestoreReview(initialPreview,manifest){
       state='<div class="rrBox rrWarn">'+ic('error')+'<div><b>Die Wiederherstellung kann gerade nicht gestartet werden</b><div>Bitte schließe die Vorschau und erstelle eine neue. Es wurde nichts geändert.</div></div></div>';
     }
     const areas=model.areas.map(a=>a.hasDetails
-      ?'<button type="button" class="rrRow" data-rr="area" data-table="'+esc(a.table)+'">'+ic(a.icon,'color:#475569')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span><span class="rrRowSub">'+areaSummary(a)+'</span></span>'+ic('chevron_right','color:#94a3b8')+'</button>'
-      :'<div class="rrRow">'+ic(a.icon,'color:#94a3b8')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span><span class="rrRowSub">'+areaSummary(a)+'</span></span>'+ic('check_circle','color:#15803d;font-size:20px')+'</div>').join('');
+      ?'<button type="button" class="rrRow" data-rr="area" data-table="'+esc(a.table)+'">'+ic(a.icon,'neutral')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span><span class="rrRowSub">'+areaSummary(a)+'</span></span>'+ic('chevron_right','chev')+'</button>'
+      :'<div class="rrRow">'+ic(a.icon,'chev')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span><span class="rrRowSub">'+areaSummary(a)+'</span></span>'+ic('check_circle','success')+'</div>').join('');
     render(head('Wiederherstellung prüfen')+
       identityCard('<div class="rrBox rrInfo">'+ic('visibility')+'<span><b>Nur Vorschau</b> – es wurde noch nichts geändert.</span></div>'+
         '<div class="rrTiles"><div class="rrTile ins"><strong>'+t.insert+'</strong><span>'+(t.insert===1?'wird ergänzt':'werden ergänzt')+'</span></div><div class="rrTile upd"><strong>'+t.update+'</strong><span>'+(t.update===1?'wird aktualisiert':'werden aktualisiert')+'</span></div><div class="rrTile del"><strong>'+t.delete+'</strong><span>werden gelöscht</span></div></div>'+
         (t.keep?'<div class="rrMuted">'+plural(t.keep,'Eintrag ist','Einträge sind')+' bereits aktuell und '+(t.keep===1?'bleibt':'bleiben')+', wie '+(t.keep===1?'er ist':'sie sind')+'.</div>':''))+
       state+
-      (areas?'<h3 class="rrSection" style="color:var(--text);font-size:17px">Nach Datenbereich</h3><div class="rrList">'+areas+'</div>':'')+
+      (areas?'<h3 class="rrSecTitle">Nach Datenbereich</h3><div class="rrList">'+areas+'</div>':'')+
       currentKeptBox()+
       effectsBox()+
       noticesBox()+
@@ -4501,17 +4497,17 @@ async function openRestoreReview(initialPreview,manifest){
   }
   function area(table){
     const a=model.areas.find(x=>x.table===table);if(!a){overview();return;}
-    const row=(iconName,color,e,extra='')=>'<div class="rrRow">'+ic(iconName,'color:'+color)+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(e.title)+'</span><span class="rrRowSub">'+esc([e.subtitle,e.reasonText].filter(Boolean).join(' · '))+'</span></span></div>'+extra;
-    let html=head(a.label,'overview')+'<p class="rrMuted" style="margin:0 2px">Diese Änderungen schlägt die Wiederherstellung vor. Noch ist nichts davon ausgeführt. Übernommen wird immer alles zusammen oder gar nichts.</p>';
-    const effectsHtml=e=>(e.effects&&e.effects.length?'<div class="rrMuted" style="margin:0 0 8px 44px;font-size:13px">'+e.effects.map(t=>'<div>'+ic('bolt','font-size:14px;vertical-align:-2px')+' '+esc(t)+'</div>').join('')+'</div>':'')+
-      (e.notices&&e.notices.length?'<div class="rrMuted" style="margin:0 0 8px 44px;font-size:13px">'+e.notices.map(t=>'<div>'+ic('flag','font-size:14px;vertical-align:-2px')+' '+esc(t)+'</div>').join('')+'</div>':'');
-    if(a.inserts.length)html+='<h3 class="rrSection ins">'+ic('add_circle')+'Wird ergänzt ('+a.inserts.length+')</h3><div class="rrList">'+a.inserts.map(e=>row('add_circle','#15803d',e,effectsHtml(e))).join('')+'</div>';
-    if(a.skipped.length)html+='<h3 class="rrSection keep">'+ic('do_not_disturb_on')+'Wird nicht ergänzt ('+a.skipped.length+')</h3><div class="rrList">'+a.skipped.map(e=>row('do_not_disturb_on','#64748b',e)).join('')+'</div>';
-    if(a.updates.length)html+='<h3 class="rrSection upd">'+ic('sync')+'Wird aktualisiert ('+a.updates.length+')</h3><div class="rrList">'+a.updates.map(e=>row('sync','#1d4ed8',e,'<div class="rrDiff"><div><span>Feld</span><span>Aktuell</span><span>Danach</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="old">'+esc(c.current)+'</span><span class="new">'+esc(c.next)+'</span></div>').join('')+'</div>')).join('')+'</div>';
-    if(a.conflicts.length)html+='<h3 class="rrSection warn">'+ic('info')+'Konflikt ('+a.conflicts.length+')</h3><div class="rrList">'+a.conflicts.map(e=>row('info','#c2410c',{...e,reasonText:'nach dem Backup geändert'},e.changes.length?'<div class="rrDiff"><div><span>Feld</span><span>Aktuell</span><span>Im Backup</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="new" style="color:inherit">'+esc(c.current)+'</span><span class="old">'+esc(c.backup)+'</span></div>').join('')+'</div>':'')).join('')+'</div>';
-    if(a.blocked.length)html+='<h3 class="rrSection warn">'+ic('block')+'Gesperrt ('+a.blocked.length+')</h3><div class="rrList">'+a.blocked.map(e=>row('block','#c2410c',e)).join('')+'</div>';
-    if(a.currentKept&&a.currentKept.length)html+='<h3 class="rrSection keep">'+ic('lock_clock')+'Weicht ab – bleibt wie heute ('+a.currentKept.length+')</h3><div class="rrList">'+a.currentKept.map(e=>row('lock_clock','#64748b',{...e,reasonText:''},e.changes&&e.changes.length?'<div class="rrDiff"><div><span>Feld</span><span>Heute (bleibt)</span><span>Im Backup</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="new" style="color:inherit">'+esc(c.current)+'</span><span class="old">'+esc(c.backup)+'</span></div>').join('')+'</div>':'')).join('')+'</div>';
-    if(a.keepCount)html+='<h3 class="rrSection keep">'+ic('check_circle')+'Bereits aktuell ('+a.keepCount+')</h3><details class="rrList"><summary class="rrRow" style="cursor:pointer">'+esc(a.keepCount+' '+a.label+' anzeigen – keine Änderung nötig')+'</summary>'+a.keepEntries.map(e=>row('check','#94a3b8',{...e,reasonText:''})).join('')+'</details>';
+    const row=(iconName,color,e,extra='')=>'<div class="rrRow">'+ic(iconName,color)+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(e.title)+'</span><span class="rrRowSub">'+esc([e.subtitle,e.reasonText].filter(Boolean).join(' · '))+'</span></span></div>'+extra;
+    let html=head(a.label,'overview')+'<p class="rrMuted">Diese Änderungen schlägt die Wiederherstellung vor. Noch ist nichts davon ausgeführt. Übernommen wird immer alles zusammen oder gar nichts.</p>';
+    const effectsHtml=e=>(e.effects&&e.effects.length?'<div class="rrMuted rrRowNote">'+e.effects.map(t=>'<div>'+ic('bolt')+' '+esc(t)+'</div>').join('')+'</div>':'')+
+      (e.notices&&e.notices.length?'<div class="rrMuted rrRowNote">'+e.notices.map(t=>'<div>'+ic('flag')+' '+esc(t)+'</div>').join('')+'</div>':'');
+    if(a.inserts.length)html+='<h3 class="rrSection ins">'+ic('add_circle')+'Wird ergänzt ('+a.inserts.length+')</h3><div class="rrList">'+a.inserts.map(e=>row('add_circle','success',e,effectsHtml(e))).join('')+'</div>';
+    if(a.skipped.length)html+='<h3 class="rrSection keep">'+ic('do_not_disturb_on')+'Wird nicht ergänzt ('+a.skipped.length+')</h3><div class="rrList">'+a.skipped.map(e=>row('do_not_disturb_on','neutral',e)).join('')+'</div>';
+    if(a.updates.length)html+='<h3 class="rrSection upd">'+ic('sync')+'Wird aktualisiert ('+a.updates.length+')</h3><div class="rrList">'+a.updates.map(e=>row('sync','info',e,'<div class="rrDiff"><div><span>Feld</span><span>Heute</span><span>Danach</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="old">'+esc(c.current)+'</span><span class="new">'+esc(c.next)+'</span></div>').join('')+'</div>')).join('')+'</div>';
+    if(a.conflicts.length)html+='<h3 class="rrSection warn">'+ic('info')+'Konflikt ('+a.conflicts.length+')</h3><div class="rrList">'+a.conflicts.map(e=>row('info','warning',{...e,reasonText:'nach dem Backup geändert'},e.changes.length?'<div class="rrDiff keep"><div><span>Feld</span><span>Heute (bleibt)</span><span>Im Backup</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="new">'+esc(c.current)+'</span><span class="old">'+esc(c.backup)+'</span></div>').join('')+'</div>':'')).join('')+'</div>';
+    if(a.blocked.length)html+='<h3 class="rrSection warn">'+ic('block')+'Gesperrt ('+a.blocked.length+')</h3><div class="rrList">'+a.blocked.map(e=>row('block','warning',e)).join('')+'</div>';
+    if(a.currentKept&&a.currentKept.length)html+='<h3 class="rrSection keep">'+ic('lock_clock')+'Weicht ab – bleibt wie heute ('+a.currentKept.length+')</h3><div class="rrList">'+a.currentKept.map(e=>row('lock_clock','neutral',{...e,reasonText:''},e.changes&&e.changes.length?'<div class="rrDiff keep"><div><span>Feld</span><span>Heute (bleibt)</span><span>Im Backup</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="new">'+esc(c.current)+'</span><span class="old">'+esc(c.backup)+'</span></div>').join('')+'</div>':'')).join('')+'</div>';
+    if(a.keepCount)html+='<h3 class="rrSection keep">'+ic('check_circle')+'Bereits aktuell ('+a.keepCount+')</h3><details class="rrList"><summary class="rrRow">'+esc(a.keepCount+' '+a.label+' anzeigen – keine Änderung nötig')+'</summary>'+a.keepEntries.map(e=>row('check','chev',{...e,reasonText:''})).join('')+'</details>';
     render(html+'<div class="rrActions"><button type="button" class="secondary" data-rr="overview">Zurück zur Übersicht</button></div>'+tech(model.technical.filter(l=>M.areaOfTable(l.split(' · ')[0])===table)));
   }
   function confirmView(){
@@ -4520,11 +4516,11 @@ async function openRestoreReview(initialPreview,manifest){
     const upd=model.areas.flatMap(a=>a.updates.map(e=>e.title));
     const n=model.totals.changes;
     render(head('Wiederherstellung bestätigen','overview')+
-      '<section class="rrCard"><div><b style="font-size:17px">Bitte prüfe ein letztes Mal</b><div class="rrMuted">Mannschaft '+esc(teamLabel)+' · Backup vom '+esc(backupLabel())+'</div></div>'+
-      '<div class="rrMuted" style="font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:13px">Das wird übernommen</div>'+
-      (model.totals.insert?'<div style="display:flex;gap:10px">'+ic('add_circle','color:#15803d')+'<div><b>'+plural(model.totals.insert,'Eintrag','Einträge')+' ergänzt</b><div class="rrMuted">'+esc(ins.join(', '))+'</div></div></div>':'')+
-      (model.sideEffects&&model.sideEffects.length?'<div style="display:flex;gap:10px">'+ic('bolt','color:#1d4ed8')+'<div><b>Automatisch dazu: '+plural(model.sideEffects.length,'Folge','Folgen')+'</b><div class="rrMuted">'+esc(model.sideEffects.slice(0,3).map(e=>e.title+': '+e.text).join('; ')+(model.sideEffects.length>3?' und '+(model.sideEffects.length-3)+' weitere':''))+'</div></div></div>':'')+
-      (model.totals.update?'<div style="display:flex;gap:10px">'+ic('sync','color:#1d4ed8')+'<div><b>'+plural(model.totals.update,'Eintrag','Einträge')+' aktualisiert</b><div class="rrMuted">'+esc(upd.slice(0,4).join(', ')+(upd.length>4?' und '+(upd.length-4)+' weitere':''))+'</div></div></div>':'')+
+      '<section class="rrCard"><div><b class="rrCardTitle">Bitte prüfe ein letztes Mal</b><div class="rrMuted">Mannschaft '+esc(teamLabel)+' · Backup vom '+esc(backupLabel())+'</div></div>'+
+      '<div class="rrLabel">Das wird übernommen</div>'+
+      (model.totals.insert?'<div class="rrLine">'+ic('add_circle','success')+'<div><b>'+plural(model.totals.insert,'Eintrag','Einträge')+' ergänzt</b><div class="rrMuted">'+esc(ins.join(', '))+'</div></div></div>':'')+
+      (model.sideEffects&&model.sideEffects.length?'<div class="rrLine">'+ic('bolt','info')+'<div><b>Automatisch dazu: '+plural(model.sideEffects.length,'Folge','Folgen')+'</b><div class="rrMuted">'+esc(model.sideEffects.slice(0,3).map(e=>e.title+': '+e.text).join('; ')+(model.sideEffects.length>3?' und '+(model.sideEffects.length-3)+' weitere':''))+'</div></div></div>':'')+
+      (model.totals.update?'<div class="rrLine">'+ic('sync','info')+'<div><b>'+plural(model.totals.update,'Eintrag','Einträge')+' aktualisiert</b><div class="rrMuted">'+esc(upd.slice(0,4).join(', ')+(upd.length>4?' und '+(upd.length-4)+' weitere':''))+'</div></div></div>':'')+
       '</section>'+
       '<div class="rrBox rrOk">'+ic('verified_user')+'<div class="rrBullets"><b>Das bleibt sicher unverändert</b><div>'+ic('check')+'<span>Es wird <b>nichts gelöscht</b>.</span></div><div>'+ic('check')+'<span>'+esc(model.excludedLabels.join(', '))+' bleiben, wie sie sind.</span></div>'+(model.squadSize?'<div>'+ic('check')+'<span>Die Kadergröße bleibt '+model.squadSize.current+'.</span></div>':'')+(model.totals.skip?'<div>'+ic('check')+'<span>'+plural(model.totals.skip,'Eintrag wird','Einträge werden')+' bewusst nicht ergänzt (siehe Vorschau).</span></div>':'')+'</div></div>'+
       '<div class="rrBox rrInfo">'+ic('all_inclusive')+'<span><b>Alles oder nichts:</b> Falls sich während der Wiederherstellung etwas an den Daten ändert oder ein Fehler auftritt, wird gar nichts übernommen.</span></div>'+
@@ -4536,7 +4532,7 @@ async function openRestoreReview(initialPreview,manifest){
   function resultView(data,reloadError){
     const changed=(Number(data.insert_count)||0)+(Number(data.update_count)||0);
     const when=data.committed_at?new Date(data.committed_at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-    const rows=model.areas.filter(a=>a.changeCount||a.conflicts.length).map(a=>'<div class="rrRow">'+ic(a.icon,'color:#475569')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span></span>'+(a.inserts.length?'<b style="color:#15803d;font-size:14px">+'+a.inserts.length+'</b>':'')+(a.updates.length?'<b style="color:#1d4ed8;font-size:14px">'+a.updates.length+' aktualisiert</b>':'')+'</div>').join('');
+    const rows=model.areas.filter(a=>a.changeCount||a.conflicts.length).map(a=>'<div class="rrRow">'+ic(a.icon,'neutral')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span></span>'+(a.inserts.length?'<b class="rrCount fg-success">+'+a.inserts.length+'</b>':'')+(a.updates.length?'<b class="rrCount fg-info">'+a.updates.length+' aktualisiert</b>':'')+'</div>').join('');
     render(head('Daten & Sicherung')+
       '<section class="rrCard rrHero"><div class="rrHeroIcon ok">'+ic('check_circle')+'</div><h3>Wiederherstellung abgeschlossen</h3><div class="rrMuted" style="font-size:15px">'+esc(plural(changed,'Änderung wurde','Änderungen wurden'))+' übernommen.<br>Nichts wurde gelöscht.</div></section>'+
       (rows?'<div class="rrList">'+rows+'</div>':'')+
@@ -4560,7 +4556,7 @@ async function openRestoreReview(initialPreview,manifest){
     const [iconName,title,text]=texts[kind]||texts.technical;
     render(head('Daten & Sicherung')+
       '<section class="rrCard rrHero"><div class="rrHeroIcon warn">'+ic('do_not_disturb_on')+'</div><h3>Nicht wiederhergestellt</h3><div class="rrMuted" style="font-size:15px"><b style="color:var(--text)">Es wurde nichts geändert.</b><br>Deine Daten sind genau so wie vorher.</div></section>'+
-      '<div class="rrList"><div class="rrRow">'+ic(iconName,'color:#c2410c')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(title)+'</span><span class="rrRowSub">'+esc(text)+'</span></span></div></div>'+
+      '<div class="rrList"><div class="rrRow">'+ic(iconName,'warning')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(title)+'</span><span class="rrRowSub">'+esc(text)+'</span></span></div></div>'+
       tech(code?[code]:[])+
       '<div class="rrActions">'+(kind!=='denied'&&kind!=='auth'?'<button type="button" class="primary" data-rr="refresh">'+ic('refresh')+'Neue Vorschau erstellen</button>':'')+'<button type="button" class="secondary" data-rr="close">Schließen</button></div>');
   }
@@ -6381,21 +6377,21 @@ html[data-theme="dark"] .trainingEventChip.red{background:#450A0A;color:#F87171}
 html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:#F87171}
 /* E05 Phase 1 – training event counters */
 .trainingEventSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.trainingEventStat{min-width:0;min-height:86px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.trainingEventStat{min-width:0;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .trainingEventStatIcon{height:23px;display:flex;align-items:center;justify-content:center}
 .trainingEventStatIcon .material-symbols-outlined{font-size:23px}
 .trainingEventStat strong{font-size:23px;line-height:1.1;color:var(--text)}
 .trainingEventStat small{font-size:11px;line-height:1.2;text-align:center;color:var(--muted)}
-.trainingEventStat.star{color:#a16207}
-.trainingEventStat.star .trainingEventStatIcon{color:#b77900}
-.trainingEventStat.yellow{color:#D69E00}
-.trainingEventStat.yellow .trainingEventStatMark{background:#FACC15}
-.trainingEventStat.red{color:#b91c1c}
-.trainingEventStatMark{display:block;width:13px;height:19px;border-radius:2px;background:currentColor}
-@media(max-width:390px){.trainingEventSummary{gap:6px}.trainingEventStat{min-height:80px;padding:8px 3px}.trainingEventStat small{font-size:10px}}
 
-html[data-theme="dark"] .trainingEventStat.star,html[data-theme="dark"] .trainingEventStat.yellow{color:#fde68a}
-html[data-theme="dark"] .trainingEventStat.red{color:#F87171}
+.trainingEventStat.star .trainingEventStatIcon{color:#b77900}
+
+.trainingEventStat.yellow .trainingEventStatMark{background:#FACC15}
+
+.trainingEventStatMark{display:block;width:13px;height:19px;border-radius:2px;background:currentColor}
+@media(max-width:390px){.trainingEventSummary{gap:6px}.trainingEventStat{min-height:80px}.trainingEventStat small{font-size:10px}}
+
+
+
 
 /* E05 Phase 2 – player event/suspension history */
 .e05HistoryItem{padding:10px 0;border-top:1px solid var(--line)}.e05HistoryItem:first-of-type{border-top:0}
@@ -6561,10 +6557,10 @@ html[data-theme] :where(.trainingNextCard,.trainingCompactCard){padding:var(--ca
 html[data-theme] .trainingNextCard{background:var(--tone-info-bg);border-color:var(--tone-info-border)}
 html[data-theme] :where(.playerCardTile){background:var(--tile-bg);border:1px solid var(--tile-border);border-radius:var(--card-r);padding:var(--card-pad);box-shadow:none}
 html[data-theme] .card.trainingPageCard{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-html[data-theme] :where(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel,.trainingEventStat){background:var(--box-bg);border:0;border-radius:var(--box-r);box-shadow:none}
+html[data-theme] :where(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--box-bg);border:0;border-radius:var(--box-r);box-shadow:none}
 html[data-theme] .trainingNextCard :where(.trainingResponseCard,.trainingSummary){background:var(--card)}
 /* Ohne umgebende Karte (Detailansicht liegt direkt auf dem Hintergrund) sind diese Boxen Ebene 1. */
-html[data-theme] .trainingDetail :where(.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel,.trainingEventStat){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r)}
+html[data-theme] .trainingDetail :where(.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r)}
 html[data-theme] :is(.trainingCardArrow,.playerListChevron,.playerCardTileArrow,.playerCardNotesArrow){color:var(--chev)}
 html[data-theme] .trainingCardArrow{font-size:var(--icbtn-icon-md);line-height:1}
 html[data-theme] :is(strong,b).yesText{color:var(--yes)}
@@ -6577,4 +6573,66 @@ html[data-theme] .trainingPageCard .trainingOverviewTabs{margin:0 0 var(--space-
 html[data-theme] .trainingOverviewSection{margin:0 0 var(--space-6)}
 html[data-theme] .trainingOverviewSection > h3{margin:0 0 var(--space-3)}
 html[data-theme] .trainingOverviewSection .trainingCompactCard{margin:0 0 var(--space-3)}
+
+/* Component: Hinweis (E-12). Eine Komponente für .notice, .rrBox und .backupVerifyStatus; Töne über Klassen. Nur Tokens. */
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus){--nt-bg:var(--tone-info-bg);--nt-border:var(--tone-info-border);--nt-fg:var(--tone-info-fg);display:block;padding:var(--space-4) var(--space-5);border:1px solid var(--nt-border);border-radius:var(--radius-control);background:var(--nt-bg);color:var(--text);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:none}
+html[data-theme] .rrBox{display:flex;gap:var(--space-3);align-items:flex-start}
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus) > .material-symbols-outlined{color:var(--nt-fg);font-size:20px;flex:0 0 auto}
+html[data-theme] :is(.notice,.rrBox) > div > b:first-child,html[data-theme] .notice > strong:first-child{display:block;margin:0 0 2px;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrBox .rrLi{margin-top:var(--space-2)}
+html[data-theme] .rrBox .rrConflict{margin-top:var(--space-3)}
+html[data-theme] .rrBox .rrConflict > b{font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
+html[data-theme] :is(.notice.ok,.notice.success,.rrBox.rrOk){--nt-bg:var(--tone-success-bg);--nt-border:var(--tone-success-border);--nt-fg:var(--tone-success-fg)}
+html[data-theme] :is(.notice.warning,.rrBox.rrWarn){--nt-bg:var(--tone-warning-bg);--nt-border:var(--tone-warning-border);--nt-fg:var(--tone-warning-fg)}
+html[data-theme] :is(.notice.error,.notice.danger){--nt-bg:var(--tone-danger-bg);--nt-border:var(--tone-danger-border);--nt-fg:var(--tone-danger-fg)}
+html[data-theme] :is(.notice.neutral,.rrBox.rrNeutral){--nt-bg:var(--tone-neutral-bg);--nt-border:var(--tone-neutral-border);--nt-fg:var(--tone-neutral-fg)}
+html[data-theme] .notice h3{margin:var(--space-5) 0 var(--space-3);font-size:var(--fs-title-s);font-weight:var(--fw-semibold)}
+/* Schlüssel/Wert (E-22) */
+html[data-theme] :is(.notice,.backupVerifyStatus) dl{margin:var(--space-3) 0 0;display:grid;grid-template-columns:1fr;gap:var(--space-1) var(--space-3)}
+html[data-theme] :is(.notice,.backupVerifyStatus) dt{font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
+html[data-theme] :is(.notice,.backupVerifyStatus) dd{margin:0 0 var(--space-2);font-size:var(--fs-body-s);color:var(--text);overflow-wrap:anywhere}
+@media(min-width:480px){html[data-theme] :is(.notice,.backupVerifyStatus) dl{grid-template-columns:140px minmax(0,1fr);row-gap:var(--space-3)}html[data-theme] :is(.notice,.backupVerifyStatus) dd{margin:0}}
+/* Textfarben im Ton (für Icons und Zahlen, statt Inline-Farben) */
+html[data-theme] .fg-success{color:var(--tone-success-fg)}
+html[data-theme] .fg-info{color:var(--tone-info-fg)}
+html[data-theme] .fg-warning{color:var(--tone-warning-fg)}
+html[data-theme] .fg-danger{color:var(--tone-danger-fg)}
+html[data-theme] .fg-neutral{color:var(--tone-neutral-fg)}
+html[data-theme] .fg-chev{color:var(--chev)}
+/* Component: Kennzahl-Kachel (E-13): .rrTile, .trainingEventStat */
+html[data-theme] :is(.rrTile,.trainingEventStat){--st-bg:var(--tone-neutral-bg);--st-border:var(--tone-neutral-border);--st-fg:var(--tone-neutral-fg);padding:var(--space-4);border:1px solid var(--st-border);border-radius:var(--radius-control);background:var(--st-bg);color:var(--st-fg);text-align:center;box-shadow:none}
+html[data-theme] .rrTile.ins{--st-bg:var(--tone-success-bg);--st-border:var(--tone-success-border);--st-fg:var(--tone-success-fg)}
+html[data-theme] .rrTile.upd{--st-bg:var(--tone-info-bg);--st-border:var(--tone-info-border);--st-fg:var(--tone-info-fg)}
+html[data-theme] :is(.rrTile,.trainingEventStat) strong{display:block;font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight);color:inherit}
+html[data-theme] .rrTile > span,html[data-theme] .trainingEventStat small{font-size:var(--fs-caption);line-height:1.3;color:inherit}
+html[data-theme] .rrTiles{gap:var(--space-3)}
+html[data-theme] .trainingEventStat.red .trainingEventStatMark{background:var(--no)}
+/* Component: Listengruppe (E-15): .rrList / .rrRow */
+html[data-theme] .rrList{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden}
+html[data-theme] .rrRow{min-height:var(--size-lg);padding:var(--space-5);gap:var(--space-5);border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);box-shadow:none;font:inherit}
+html[data-theme] .rrList > .rrRow:first-child,html[data-theme] .rrList > summary.rrRow{border-top:0}
+html[data-theme] summary.rrRow{cursor:pointer}
+html[data-theme] .rrRow > .material-symbols-outlined{font-size:24px}
+html[data-theme] .rrRow .rrRowTitle{font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
+html[data-theme] .rrRow .rrRowSub{font-size:var(--fs-caption);color:var(--muted);line-height:1.35;margin-top:2px}
+html[data-theme] .rrRow .rrCount,html[data-theme] .rrRowSub .rrCount{font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
+html[data-theme] .rrRowNote{margin:0 var(--space-5) var(--space-3) 48px;font-size:var(--fs-caption);color:var(--muted)}
+html[data-theme] .rrRowNote .material-symbols-outlined{font-size:14px;vertical-align:-2px}
+/* Abschnittstitel (E-16) */
+html[data-theme] .rrSecTitle,html[data-theme] .rrCardTitle{display:block;margin:var(--space-1) 0 0;font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrSection{margin:var(--space-1) 0 0;display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrSection .material-symbols-outlined{font-size:20px}
+html[data-theme] .rrSection.ins{color:var(--tone-success-fg)}
+html[data-theme] .rrSection.upd{color:var(--tone-info-fg)}
+html[data-theme] .rrSection.warn{color:var(--tone-warning-fg)}
+html[data-theme] .rrSection.keep{color:var(--tone-neutral-fg)}
+html[data-theme] .rrLabel{font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
+html[data-theme] .rrLine{display:flex;gap:var(--space-4)}
+/* Component: Vergleich (E-17): .rrDiff */
+html[data-theme] .rrDiff{margin:0 var(--space-5) var(--space-5) 48px;padding:var(--space-2) var(--space-4);border:0;border-radius:var(--radius-control);background:var(--box-bg);font-size:var(--fs-body-s)}
+html[data-theme] .rrDiff > div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);padding:6px 0;border-top:1px solid var(--line)}
+html[data-theme] .rrDiff > div:first-child{border-top:0;font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
+html[data-theme] .rrDiff .new{font-weight:var(--fw-semibold);color:var(--accent);overflow-wrap:anywhere}
+html[data-theme] .rrDiff .old{font-weight:var(--fw-regular);color:var(--muted);overflow-wrap:anywhere}
+html[data-theme] .rrDiff.keep .new{color:var(--text)}
 </style>

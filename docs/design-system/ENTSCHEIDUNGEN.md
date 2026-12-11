@@ -32,25 +32,25 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
-| E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
+| E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
-| E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟢 Entschieden (10.12.2026) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
-| E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
+| E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-15 | Listengruppe als zweite Listenform | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-16 | Abschnittstitel und Statusgruppen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-15 | Listengruppe als zweite Listenform | Neues Muster | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-16 | Abschnittstitel und Statusgruppen | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-19 | Datei-Auswahl | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-22 | Schlüssel/Wert-Liste | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-22 | Schlüssel/Wert-Liste | Lücke | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-26 | Seitenaufbau und Abstände | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
+| E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -483,7 +483,7 @@ Die bisherigen Erklärtexte bleiben als Fließtext im Dialog erhalten. Bei Lösc
 ---
 
 ## E-09 · Karten & Kacheln: 2 Ebenen, ein Radius-Paar
-**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026. Nutzt E-05 (Töne) und E-07 (Icon-Farbe).
+**Status:** ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Entschieden am 06.12.2026. Nutzt E-05 (Töne) und E-07 (Icon-Farbe).
 
 **Problem (17 Container-Typen, gerendert bei 390px, hell und dunkel):**
 - **Karte in Karte:** Spieler-, Trainings- und Spieltage-Seite packen die ganze Liste in `.card.trainingPageCard`. Jedes Listenelement ist selbst eine Karte, dadurch entstehen doppelte Ränder und weniger Breite.
@@ -680,6 +680,19 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | E-24 | Fortschritt: Hinweis `info` mit `role="status"`, Titel „Schritt n von m“, Balken 4px `--accent-fill`. Toast: unten über der Navigation, r10, hell `--header-bg`/`--header-fg`, dunkel `--surface-3` + Rand `--line-strong`, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen. |
 | E-25 | Sprache: Du-Form, kurze Sätze, keine Projekt- und Technikbegriffe (AP-BR02, Manifest, Asset, ZIP, Restore V1, JSON) außerhalb der technischen Details. Buttons nennen die Aktion als Verb („Backup erstellen“ statt „JSON sichern“). Bei Abbruch, Sperre und Vorschau in Datenvorgängen steht ausdrücklich „Es wurde nichts geändert.“ Singular/Plural korrekt. |
 
+**Umgesetzt in DEV (11.12.2026): E-12, E-13, E-15, E-16, E-17, E-22**
+- Komponentenblöcke „Hinweis“, „Kennzahl-Kachel“, „Listengruppe“, „Abschnittstitel“, „Vergleich“ und „Schlüssel/Wert“ am Ende des letzten Style-Blocks, nur Tokens, ohne `!important`. Die Bausteine greifen auf die vorhandenen Klassen (`.notice`, `.rrBox`, `.backupVerifyStatus`, `.rrTile`, `.trainingEventStat`, `.rrList`/`.rrRow`, `.rrSection`, `.rrDiff`); neue Hilfsklassen `.fg-success/-info/-warning/-danger/-neutral/-chev`, `.rrSecTitle`, `.rrCardTitle`, `.rrLabel`, `.rrLine`, `.rrLi`, `.rrConflict`, `.rrRowNote`, `.rrCount`.
+- E-12: Hinweise r10, Innenabstand 10/12, Rand und Fläche im Ton, Text `--text` 14, Icon 20 im Ton, Titel 16/600. **Orange entfällt** (`rrWarn` = `warning`). „Backup prüfen“ bestanden = `success`.
+- E-13: Kacheln „ergänzt/aktualisiert/gelöscht“ in `success`/`info`/`neutral`, Zahl 24/700, Beschriftung 13. Auch die Ereignis-Zahlen im Training (Sterne, Gelbe, Rote Karten) als Kachel `neutral`; die Symbole behalten ihre Farbe (Stern, gelbe und rote Karte). Beschriftung jetzt 13 statt 10–11px.
+- E-15: Listengruppe mit Zeilen ≥ 44px, Innenabstand 12, Icon 24, Titel 16/600, Untertitel 13.
+- E-16: „Nach Datenbereich“ 18/700 (vorher Inline 17px); Statusgruppen 16/600 im Ton, Icon 20.
+- E-17: Vergleich als gefüllte Box ohne Rand. Spalten jetzt fest „Feld · Heute · Danach“ bzw. „Feld · Heute (bleibt) · Im Backup“ (vorher „Aktuell“). Bei „bleibt“ ist der heutige Wert 600 in `--text`, sonst der neue Wert 600 in `--accent`.
+- E-22: „Was ist gesichert?“ untereinander bis 479px, ab 480px zweispaltig (140px); Schlüssel 13/600 grau, Wert 14.
+- Markup: rund 25 Inline-Stile mit festen Farben/Schriftgrößen in der Wiederherstellung entfernt (Icons über `.fg-*`, Zahlen über `.rrCount`). Ausnahme: Ergebnis-Ansicht (`rrHero`, 3 Inline-Stile) kommt mit E-14.
+- Alte Regeln: 12 gestrippt, 32 gelöscht, 4 aufgeteilt (u. a. alle Orange- und doppelten Dunkel-Regeln der Hinweise).
+- Geprüft (360px, hell und dunkel): Übersicht, Bereich, Bestätigen, Konflikt, Abbruch, Backup prüfen, Training „Ereignisse“; 0 Seitenfehler; keine neuen Farbwerte. Nicht im Bild geprüft: die Ergebnis-Box „Backup prüfen bestanden“ mit Schlüssel/Wert (braucht eine echte Backup-Datei).
+- Vorher/Nachher: `bilder/E-12-22_umsetzung_vorher-nachher_{hell,dunkel}.png`.
+
 **Prüfkriterien (zusätzlich zu E-01 – E-11):**
 - [ ] Keine `.rr*`-Farbwerte mehr im CSS, keine Inline-`style="color:…"` in `openRestoreReview`
 - [ ] Kein Orange (`#c2410c`, `#fff7ed`, `#fed7aa`, `#7c2d12`) und kein Lila (`#ede9fe`, `#5b21b6`)
@@ -691,7 +704,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 ---
 
 ## E-26 · Seitenaufbau und Abstände
-**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Freigegeben am 11.12.2026 („Freigabe erteilt“). Anlass laut Deiner Rückmeldung: Abstand Kopf → Filter ist bei Spielern größer als bei Trainings und Spieltagen.
+**Status:** ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung). Freigegeben am 11.12.2026 („Freigabe erteilt“). Anlass laut Deiner Rückmeldung: Abstand Kopf → Filter ist bei Spielern größer als bei Trainings und Spieltagen.
 
 **Gemessen (390px):** Kopf → erste Tab-Leiste: Spieler 10px, Trainings/Spieltage 4px. Spieler: zwischen allen Steuerelementen 10px (Suche 8 oben, 10 unten), Filter-Chips mit 2/9px Innenabstand. Trainings/Spieltage: Tabs → erster Abschnittstitel 28px (16 + 12), Kärtchen untereinander 7px. Viele Abstände stehen zusätzlich als Inline-Style im Markup.
 
