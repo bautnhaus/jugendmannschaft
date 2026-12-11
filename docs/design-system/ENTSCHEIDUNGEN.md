@@ -51,7 +51,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-24 | Fortschritt und Toast | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12, `E-25_textliste.md` |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
-| E-27 | Pfeile Zurück und Vorwärts | Icons | 🟣 In DEV (11.12.2026) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
+| E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -797,7 +797,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - Nebenbefund behoben (E-01): 19 Regeln in `@media (prefers-color-scheme: dark)` galten ohne Theme-Bedingung, also auch bei „Hell“ auf einem dunkel eingestellten Handy (Optionsmenü und Filter-Chips im Termin, Serien-Schalter, Karten-Chips gelb/rot/Stern). Sie gelten jetzt nur noch bei `data-theme="dark"`.
 
 ## E-27 · Pfeile Zurück und Vorwärts
-**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 11.12.2026 laut Deiner Rückmeldung („Ich bin für B …“, dann „Ja, mach so“).
+**Status:** ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung, inkl. Nachbesserung Abstand). Entschieden am 11.12.2026 laut Deiner Rückmeldung („Ich bin für B …“, dann „Ja, mach so“).
 
 **Entscheidung:**
 - **Zurück** (alle Zurück-Knöpfe `.iconBack` und der Zurück-Knopf im Wiederherstellen-Ablauf): `arrow_back_ios_new`.
@@ -807,4 +807,4 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 
 **Umgesetzt in DEV (11.12.2026):** 18 Stellen `arrow_back` → `arrow_back_ios_new`, 27 Stellen `chevron_right` → `arrow_forward_ios`. Kein CSS geändert. Geprüft im Browser (hell und dunkel): Spieler, Trainings, Trainingsdetail, Spieltag, Mehr – alle Pfeile erscheinen als Symbol (Breite = Schriftgröße), 0 Seitenfehler.
 
-**Nachbesserung (11.12.2026, laut Deiner Rückmeldung „sehr eng an den anderen Elementen“):** Die Pfeile sind auf DEV geprüft laut Deiner Rückmeldung. Neuer Befund: In den Trainings- und Spieltagskarten (`.trainingNextCard`, `.trainingCompactCard`) war der Pfeil 0px vom Inhalt entfernt. Grund: Der neue Pfeil füllt sein 24px-Feld fast ganz aus, `chevron_right` hatte innen Luft, und rechts waren nur 36px reserviert. Jetzt: Innenabstand rechts `calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5))` = 48px, Pfeil `right:var(--space-5)`. Gemessen hell und dunkel auf Dashboard, Trainings und Spieltag: 12px Abstand zum Inhalt, 0 Seitenfehler. Spielerliste hat schon 10px und bleibt. DEV-Prüfung offen.
+**Nachbesserung (11.12.2026, laut Deiner Rückmeldung „sehr eng an den anderen Elementen“):** Die Pfeile sind auf DEV geprüft laut Deiner Rückmeldung. Neuer Befund: In den Trainings- und Spieltagskarten (`.trainingNextCard`, `.trainingCompactCard`) war der Pfeil 0px vom Inhalt entfernt. Grund: Der neue Pfeil füllt sein 24px-Feld fast ganz aus, `chevron_right` hatte innen Luft, und rechts waren nur 36px reserviert. Jetzt: Innenabstand rechts `calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5))` = 48px, Pfeil `right:var(--space-5)`. Gemessen hell und dunkel auf Dashboard, Trainings und Spieltag: 12px Abstand zum Inhalt, 0 Seitenfehler. Spielerliste hat schon 10px und bleibt. Auf DEV geprüft laut Deiner Rückmeldung.
