@@ -717,6 +717,9 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Geprüft (360px, hell und dunkel): Vorschau, Bereich, Bestätigen, Ergebnis, Konflikt, Abbruch, Backup erstellen (Fortschritt nachgestellt), Backup prüfen, Toast; 0 Seitenfehler. Nicht geprüft: echte Backup-Erstellung und -Prüfung mit Datei.
 - Noch offen: Sprache (E-25, z. B. „ZIP“, „Asset“, „Supabase“, „AP-BR02“ in „Backup prüfen“) und die Checkbox-Gruppe mit Trennlinien (E-18-Rest).
 - Vorher/Nachher: `bilder/E-20_14_21_24_umsetzung_vorher-nachher_{hell,dunkel}.png`.
+- Nachbesserung nach Deiner Rückmeldung (11.12.2026):
+  - Nach einem gelben Hinweis (z. B. „Die Passwörter stimmen nicht überein“) ließ sich das Backup auf dem iPhone nicht mehr bestätigen. Vermutete Ursache: Die Tastatur blieb offen und verdeckte den Bestätigungs-Dialog. Jetzt schließt der Bestätigungs-Dialog die Tastatur, bevor er erscheint, und gibt den Fokus danach nicht an ein Eingabefeld zurück. Der gelbe Hinweis verschwindet, sobald Du ein Feld änderst (in „Backup prüfen“ auch der rote).
+  - **Änderung zu E-19 (laut Deiner Rückmeldung):** „Datei auswählen“ ist jetzt über die volle Breite und 44 hoch (statt md mit Breite nach Inhalt), passend zu Feldern und Hauptknopf.
 
 **Prüfkriterien (zusätzlich zu E-01 – E-11):**
 - [ ] Keine `.rr*`-Farbwerte mehr im CSS, keine Inline-`style="color:…"` in `openRestoreReview`

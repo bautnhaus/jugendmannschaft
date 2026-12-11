@@ -2417,8 +2417,8 @@ function backupRestoreErrorInfo(e){return {name:e?.name?String(e.name):'',messag
 window.clearBackupDiagnostic=()=>{try{localStorage.removeItem(BACKUP_DIAGNOSTIC_KEY)}catch(_){}renderBackupDiagnostic();};
 function setLoginMsg(msg,error=false){$('loginMsg').textContent=msg||'';$('loginMsg').style.color=error?'#b91c1c':'';}
 function confirmDialog({title,text='',confirmLabel='OK',danger=false,reasonField=null}={}){return new Promise(resolve=>{let layer=document.getElementById('confirmLayer');if(!layer){layer=document.createElement('div');layer.id='confirmLayer';layer.className='modal confirmLayer';document.body.appendChild(layer);}
-const prev=document.activeElement;layer.innerHTML='<div class="modalbox confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h2 id="confirmTitle">'+esc(title)+'</h2>'+(text?'<p id="confirmText" class="confirmText">'+esc(text)+'</p>':'')+(reasonField?'<label>'+esc(reasonField)+'<textarea id="confirmReason" rows="3"></textarea></label>':'')+'<div class="dlgFoot"><button type="button" class="secondary" data-confirm="0">Abbrechen</button><button type="button" class="'+(danger?'danger':'primary')+'" data-confirm="1">'+esc(confirmLabel)+'</button></div></div>';
-layer.classList.add('show');const finish=v=>{layer.classList.remove('show');document.removeEventListener('keydown',onKey,true);layer.onclick=null;try{prev?.focus?.()}catch(e){}resolve(v);};
+const prev=document.activeElement,prevIsField=!!prev?.matches?.('input,textarea,select');if(prevIsField)prev.blur();layer.innerHTML='<div class="modalbox confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h2 id="confirmTitle">'+esc(title)+'</h2>'+(text?'<p id="confirmText" class="confirmText">'+esc(text)+'</p>':'')+(reasonField?'<label>'+esc(reasonField)+'<textarea id="confirmReason" rows="3"></textarea></label>':'')+'<div class="dlgFoot"><button type="button" class="secondary" data-confirm="0">Abbrechen</button><button type="button" class="'+(danger?'danger':'primary')+'" data-confirm="1">'+esc(confirmLabel)+'</button></div></div>';
+layer.classList.add('show');const finish=v=>{layer.classList.remove('show');document.removeEventListener('keydown',onKey,true);layer.onclick=null;if(!prevIsField){try{prev?.focus?.()}catch(e){}}resolve(v);};
 const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(reasonField?null:false);}};document.addEventListener('keydown',onKey,true);
 layer.onclick=e=>{if(e.target===layer)return finish(reasonField?null:false);const b=e.target.closest('[data-confirm]');if(!b)return;if(b.dataset.confirm==='1')finish(reasonField?(layer.querySelector('#confirmReason')?.value||''):true);else finish(reasonField?null:false);};
 layer.querySelector('[data-confirm="0"]').focus();});}
@@ -4233,6 +4233,7 @@ async function exportJSON(){
   const createLabel=create.textContent;
   all.addEventListener('change',()=>checks.forEach(x=>x.checked=all.checked));
   checks.forEach(x=>x.addEventListener('change',()=>all.checked=checks.every(y=>y.checked)));
+  const hideWarning=()=>{if(progress.classList.contains('warning'))progress.hidden=true;};[$('apbr02Password'),$('apbr02PasswordConfirm')].forEach(x=>x?.addEventListener('input',hideWarning));content.querySelectorAll('select,input[type=checkbox]').forEach(x=>x.addEventListener('change',hideWarning));
   create.addEventListener('click',async()=>{
     const categories=checks.filter(x=>x.checked).map(x=>x.value);
     const password=$('apbr02Password').value,confirmation=$('apbr02PasswordConfirm').value;
@@ -4277,12 +4278,13 @@ async function openBackupVerification(){
   const content=$('modalContent');
   content.innerHTML='<div class="modalHeader"><h2>Backup prüfen</h2></div>'+
     '<p class="muted">Die Prüfung entschlüsselt das Backup nur lokal in diesem Browser. Sie validiert das Paketmanifest, die ZIP-Einträge und die tatsächlichen Größen der enthaltenen Asset-Dateien. Es werden keine Daten importiert oder an Supabase übertragen.</p>'+
-    '<label for="apbr02VerifyFile">Verschlüsselte Backup-Datei (.kadbackup)</label><div class="backupVerifyPicker"><input id="apbr02VerifyFile" class="backupVerifyFileInput" type="file" accept=".kadbackup,application/octet-stream"><label for="apbr02VerifyFile" class="backupVerifyChooseButton btn accent md">Datei auswählen</label></div><div id="apbr02VerifyFileName" class="backupVerifyFileName">Noch keine Datei ausgewählt</div>'+
+    '<label for="apbr02VerifyFile">Verschlüsselte Backup-Datei (.kadbackup)</label><div class="backupVerifyPicker"><input id="apbr02VerifyFile" class="backupVerifyFileInput" type="file" accept=".kadbackup,application/octet-stream"><label for="apbr02VerifyFile" class="backupVerifyChooseButton btn accent">Datei auswählen</label></div><div id="apbr02VerifyFileName" class="backupVerifyFileName">Noch keine Datei ausgewählt</div>'+
     '<label>Backup-Passwort<input id="apbr02VerifyPassword" type="password" autocomplete="off"></label>'+
     '<div id="apbr02VerifyStatus" class="backupVerifyStatus small" role="status" hidden></div>'+
     '<div class="toolbar"><button type="button" class="primary" id="apbr02VerifyStart">Paket prüfen</button></div>';
   $('modal').classList.add('show');
-  $('apbr02VerifyFile').addEventListener('change',()=>{
+  const hideVerifyWarning=()=>{const st=$('apbr02VerifyStatus');if(st&&/\b(warning|danger)\b/.test(st.className))st.hidden=true;};$('apbr02VerifyPassword')?.addEventListener('input',hideVerifyWarning);
+  $('apbr02VerifyFile').addEventListener('change',()=>{hideVerifyWarning();
     const file=$('apbr02VerifyFile').files?.[0];
     $('apbr02VerifyFileName').textContent=file?file.name:'Noch keine Datei ausgewählt';
   });
@@ -6700,4 +6702,6 @@ html[data-theme] .status .material-symbols-outlined{font-size:20px;flex:0 0 auto
 html[data-theme] .status .tYes{color:var(--yes)}
 html[data-theme] .status .tNo{color:var(--no)}
 html[data-theme] .status .tClose{color:inherit;opacity:.7}
+html[data-theme] .backupVerifyPicker{display:flex}
+html[data-theme] .backupVerifyPicker > .backupVerifyChooseButton{flex:1 1 auto;width:100%}
 </style>
