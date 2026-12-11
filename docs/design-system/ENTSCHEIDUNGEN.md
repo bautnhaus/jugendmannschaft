@@ -31,24 +31,24 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-05 | Chips & Badges: 5 Tönungen, eine Form | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-05_CHIPS_BADGES_VORSCHLAG.html`, `vorschlaege/E-05_chips-badges_vorschlag.css` |
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
-| E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
+| E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | ✅ In DEV, auf DEV geprüft (11.12.2026) laut Deiner Rückmeldung | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
 | E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
 | E-12 | Hinweis-Box: eine Komponente, 5 Töne, Icon/Titel/Liste | Konsistenz + Fehler | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `ABGLEICH_BACKUP_RESTORE_2026-12-10.md`, `bilder/E-12-25_*.png`, `vorschlaege/E-12-25_vorschlag.css` |
 | E-13 | Kennzahl-Kacheln mit Ton | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-14 | Ergebnis-Ansicht (Erfolg / nicht ausgeführt) | Neues Muster | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-15 | Listengruppe als zweite Listenform | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-16 | Abschnittstitel und Statusgruppen | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-17 | Vergleichstabelle „Heute / Danach“ | Neues Muster | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-18 | Checkbox, Checkbox-Gruppe, Zustimmung | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-19 | Datei-Auswahl | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-20 | Dialogtyp „Ablauf“ (Ergänzung E-08) | Konsistenz + UX | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
+| E-21 | Aufklappbereich, technische Details, Rollenkennzeichen | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-22 | Schlüssel/Wert-Liste | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-24 | Fortschritt und Toast | Lücke | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
@@ -409,7 +409,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 ---
 
 ## E-08 · Dialoge: Kopf, Fuß, Bestätigungen
-**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026, **überarbeitet am 06.12.2026** (✕ und „Abbrechen“ nicht mehr doppelt, sondern nach Dialogtyp).
+**Status:** ✅ In DEV, auf DEV geprüft am 11.12.2026 laut Deiner Rückmeldung („Passt“). Entschieden am 06.12.2026, **überarbeitet am 06.12.2026** (✕ und „Abbrechen“ nicht mehr doppelt, sondern nach Dialogtyp).
 
 **Umgesetzt in DEV (11.12.2026):**
 - Alle 14× `confirm()` und 1× `prompt()` sind durch `await confirmDialog({title, text, confirmLabel, danger, reasonField})` ersetzt (`grep` = 0). Titel wie in der Tabelle unten; „Training absagen?“ hat das optionale Feld „Grund (optional)“. Bestätigungen: kein ✕, Fuß `[Abbrechen | Aktion]`, Esc und Tippen außerhalb brechen ab, Fokus auf „Abbrechen“, `role="alertdialog"`. Der Bestätigungs-Dialog liegt über einem offenen Dialog (z. B. über der Spielerkarte).
@@ -705,6 +705,18 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Alte Regeln: 12 gestrippt, 32 gelöscht, 4 aufgeteilt (u. a. alle Orange- und doppelten Dunkel-Regeln der Hinweise).
 - Geprüft (360px, hell und dunkel): Übersicht, Bereich, Bestätigen, Konflikt, Abbruch, Backup prüfen, Training „Ereignisse“; 0 Seitenfehler; keine neuen Farbwerte. Nicht im Bild geprüft: die Ergebnis-Box „Backup prüfen bestanden“ mit Schlüssel/Wert (braucht eine echte Backup-Datei).
 - Vorher/Nachher: `bilder/E-12-22_umsetzung_vorher-nachher_{hell,dunkel}.png`.
+
+**Umgesetzt in DEV (11.12.2026), DEV-Prüfung offen: E-20, E-14, E-21, E-24**
+- E-20 Ablauf (Wiederherstellung): Jeder Schritt hat oben rechts ✕, Unterschritte links den Zurück-Pfeil; Titel 18. Die Knöpfe „Abbrechen“ (Vorschau) und „Schließen“ (Konflikt, Abbruch) sind entfallen. Fuß gestapelt: Hauptaktion oben, darunter höchstens „Zurück zur Vorschau“/„Zurück zur Übersicht“. Abbruch ohne mögliche Aktion (keine Berechtigung, Anmeldung abgelaufen) endet mit „Fertig“. Während „Wird wiederhergestellt …“ schließen weder ✕ noch Esc.
+- E-14 Ergebnis: Icon-Kreis 56 (Icon 32) in `success` bzw. `warning` (Orange entfällt), Titel 22/700, Text 16 in `--text-soft`, Sicherheitsaussage fett („Nichts wurde gelöscht.“ / „Es wurde nichts geändert.“). Die letzten 3 Inline-Stile der Wiederherstellung sind entfernt.
+- E-21 Aufklappbereich: „Technische Details“ als gefüllte Box ohne gestrichelten Rand, Kopf 44, `expand_more` rechts (dreht beim Öffnen), Inhalt in `--font-mono` 12px. „nur Superadmin“ ist jetzt ein Badge `neutral` (Lila entfällt). Auch „… anzeigen – keine Änderung nötig“ hat den Pfeil `expand_more`.
+- E-24 Fortschritt: „Backup erstellen“ zeigt „Schritt n von 3“ mit Symbol, kurzem Text und Balken 4px; der Knopf zeigt währenddessen „Backup wird erstellt …“ (E-23). Eingabefehler erscheinen als Hinweis `warning`, ein Fehlschlag als `danger`. „Bereit.“ und „Datei auswählen und Passwort eingeben.“ sind entfallen (Hinweis erst, wenn etwas passiert). „Backup prüfen“: Knopf „Backup wird geprüft …“, Fehler als `danger`.
+- E-24 Toast: unten über der Navigation, r10, hell `--toast-bg` (dunkler Kopf-Ton), dunkel `--surface-3` mit Rand; Symbol ✓ in `--yes` bzw. ! in `--no`. Erfolg verschwindet nach 3,5 s, ein Fehler bleibt mit ✕, bis man ihn antippt. **Korrektur nebenbei:** Der Toast lag bisher hinter offenen Dialogen, Fehlermeldungen aus Dialogen (z. B. „Bitte ein Datum auswählen“) waren dadurch unsichtbar. Jetzt liegt er darüber.
+- Abweichung: Bei „Technische Details“ entfällt das Code-Symbol links, sonst wird der Titel bei 360px abgeschnitten.
+- Alte Regeln entfernt: `.rrHero*`, `.rrTech`, `.rrBadge`, alte `.status`-Farben (27 Farbwerte weniger). Keine neuen Farbwerte, `!important` unverändert (518).
+- Geprüft (360px, hell und dunkel): Vorschau, Bereich, Bestätigen, Ergebnis, Konflikt, Abbruch, Backup erstellen (Fortschritt nachgestellt), Backup prüfen, Toast; 0 Seitenfehler. Nicht geprüft: echte Backup-Erstellung und -Prüfung mit Datei.
+- Noch offen: Sprache (E-25, z. B. „ZIP“, „Asset“, „Supabase“, „AP-BR02“ in „Backup prüfen“) und die Checkbox-Gruppe mit Trennlinien (E-18-Rest).
+- Vorher/Nachher: `bilder/E-20_14_21_24_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 
 **Prüfkriterien (zusätzlich zu E-01 – E-11):**
 - [ ] Keine `.rr*`-Farbwerte mehr im CSS, keine Inline-`style="color:…"` in `openRestoreReview`

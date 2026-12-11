@@ -308,7 +308,7 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .matchPlayer{min-width:0}
 .matchdaySelectionChip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.matchdayTeamGrid{grid-template-columns:1fr;gap:10px}.matchdayTeamTitle{font-size:18px}.matchdayTeamScore{font-size:16px}.matchdayPlayer{padding:8px 0}.matchdayMoves button{min-height:29px}.trainingItem .toolbar button{min-height:36px;padding:7px 10px;font-size:13px}}
-#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}#loginCard{width:min(520px,100%)}.small{font-size:13px}.status{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;padding:12px;border-radius:12px;background:#172033;color:white;display:none;box-shadow:0 8px 30px #0003}.status.show{display:block}.status.error{background:#991b1b}.status.ok{background:#166534}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}#loginCard{width:min(520px,100%)}.small{font-size:13px}
 
 /* Unified design system */
 .sectionHeading{display:flex;align-items:flex-start;gap:10px;margin:18px 2px 8px}.sectionHeading h2{margin:0 0 2px;font-size:20px}.sectionHeading p{margin:0;font-size:13px}.sectionIcon{width:34px;height:34px;border-radius:10px;background:#eaf2ff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 34px}.settingsSection+.settingsSection{margin-top:18px}.accountCard{margin-top:8px}.accountProfileEditor{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:16px}.accountProfileEditor label{grid-column:1/-1}.accountProfileEditor button.primary{grid-column:1/-1;width:100%}.profileAvatarPreview{width:76px;height:76px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--surface-2,var(--bg));display:flex;align-items:center;justify-content:center}.profileAvatarPreview img{width:100%;height:100%;object-fit:cover}.profileAvatarPreview .material-symbols-outlined{font-size:42px;color:var(--muted)}.sortHeaderBtn{width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:2px;padding:6px 5px!important;min-height:34px!important;overflow:hidden}.sortHeaderLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sortHeaderArrow{flex:0 0 auto;white-space:nowrap}.playerTableRow.top16Row{background:#f0fdf4}.playerTableRow.top16Row td:first-child{box-shadow:inset 3px 0 0 #86efac}.playerTableRow td{height:54px}.ellipsisCell{min-width:0;max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.attendanceCell{white-space:nowrap;font-weight:600}.statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.statsGrid>div{text-align:center}.participationBadge{display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px!important;min-width:92px;white-space:nowrap;box-sizing:border-box;line-height:1;padding:4px 8px}.recommendedTeamBadge{color:#111827!important;background:#dcfce7!important;border-color:#bbf7d0!important}.recommendedTeamOption .muted{color:white!important}
@@ -983,7 +983,6 @@ html:not([data-theme="light"]) .appBottomNav button { background:transparent; co
 html:not([data-theme="light"]) .appBottomNav button.active { color:#bfdbfe; background:#1e3a5f; }
 
   
-html:not([data-theme="light"]) .status { background:#1e293b; color:var(--text); border-color:#475569; }
 
   
 html:not([data-theme="light"]) .trainingNoteText,
@@ -1498,7 +1497,6 @@ html[data-theme="dark"] .appBottomNav button { background:transparent; color:#94
 html[data-theme="dark"] .appBottomNav button.active { color:#bfdbfe; background:#1e3a5f; }
 
   
-html[data-theme="dark"] .status { background:#1e293b; color:var(--text); border-color:#475569; }
 
   
 html[data-theme="dark"] .trainingNoteText,
@@ -2049,7 +2047,6 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 <style id="ap-br02-restore-review">
 /* AP-BR02 Restore V1 – Restore-Ansicht (High-Fidelity-Entwurf „KADAssist – Restore-Ansicht“, 08.12.2026) */
 .rrView{display:flex;flex-direction:column;gap:10px}
-.rrHeader{display:flex;align-items:center;gap:8px}.rrHeader h2{margin:0;font-size:21px;min-width:0}
 .rrCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .rrIdentity{display:flex;gap:12px;align-items:center}.rrIdentity .rrAvatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#eef2f7;display:flex;align-items:center;justify-content:center;color:#475569}
 .rrMuted{color:var(--muted);font-size:14px}
@@ -2064,15 +2061,10 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 
 .rrDiff{overflow:hidden;margin:0 14px 12px}.rrDiff div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:7px 10px;border-top:1px solid var(--line)}.rrDiff div:first-child{border-top:0;font-size:13px;font-weight:600;color:var(--muted)}.rrDiff .new{font-weight:600;color:#1d4ed8;overflow-wrap:anywhere}.rrDiff .old{color:var(--muted);overflow-wrap:anywhere}
 .rrTimer{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:var(--muted)}.rrTimer .material-symbols-outlined{font-size:18px}
-.rrActions{display:flex;flex-direction:column;gap:8px}.rrActions button{width:100%}
 .rrConsent{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;cursor:pointer}.rrConsent.on{border-color:var(--accent)}.rrConsent input{margin:1px 0 0;flex:0 0 22px;accent-color:var(--accent)}
 .rrBullets{display:flex;flex-direction:column;gap:6px}.rrBullets div{display:flex;gap:8px}.rrBullets .material-symbols-outlined{font-size:18px}
-.rrHero{align-items:center;text-align:center;padding:22px 16px}.rrHero .rrHeroIcon{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid}.rrHero .rrHeroIcon .material-symbols-outlined{font-size:38px}.rrHero h3{margin:0;font-size:20px}
-.rrHeroIcon.ok{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}.rrHeroIcon.warn{background:#fff7ed;border-color:#fed7aa;color:#c2410c}
-.rrTech{background:var(--card);border:1px dashed #94a3b8;border-radius:14px;padding:10px 14px}.rrTech summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;min-height:32px}.rrTech pre{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 2px;color:var(--muted)}
-.rrBadge{margin-left:auto;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#ede9fe;color:#5b21b6}
-html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}html[data-theme="dark"] .rrBadge{background:#2e2350;color:#ddd6fe}
-@media(prefers-color-scheme:dark){html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}html[data-theme="dark"] .rrBadge{background:#2e2350;color:#ddd6fe}}
+html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}
+@media(prefers-color-scheme:dark){html[data-theme="dark"] .rrIdentity .rrAvatar{background:#1e293b;color:#cbd5e1}html[data-theme="dark"] .rrDiff .new{color:#93c5fd}}
 </style>
 </head>
 <body>
@@ -2414,7 +2406,8 @@ const $=id=>document.getElementById(id);
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function fmtDate(d){if(!d)return '';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('de-DE');}
 function todayISO(){return new Date().toISOString().slice(0,10);}
-function showStatus(msg,type=''){const el=$('status');el.textContent=msg;el.className='status show '+type;clearTimeout(showStatus.t);showStatus.t=setTimeout(()=>el.className='status',3500);}
+/* E-24: Toast. Erfolg verschwindet nach 3,5 s, Fehler bleibt bis zum Antippen. */
+function showStatus(msg,type=''){const el=$('status'),err=type==='error',icon=type==='ok'?'check_circle':err?'error':'';el.innerHTML=(icon?'<span class="material-symbols-outlined '+(err?'tNo':'tYes')+'" aria-hidden="true">'+icon+'</span>':'')+'<span class="toastText"></span>'+(err?'<span class="material-symbols-outlined tClose" aria-hidden="true">close</span>':'');el.querySelector('.toastText').textContent=msg;el.className='status show '+type;el.setAttribute('role',err?'alert':'status');el.onclick=()=>{clearTimeout(showStatus.t);el.className='status';};clearTimeout(showStatus.t);if(!err)showStatus.t=setTimeout(()=>el.className='status',3500);}
 const BACKUP_DIAGNOSTIC_KEY='kaderkompass_backup_diagnostic_v1';
 function renderBackupDiagnostic(){let d=null;try{d=JSON.parse(localStorage.getItem(BACKUP_DIAGNOSTIC_KEY)||'null')}catch(_){}const status=$('backupDiagnosticStatus'),details=$('backupDiagnosticDetails');if(!status||!details)return;if(!d){status.textContent='Diagnose aktiv – bisher wurde kein Importversuch protokolliert.';status.className='backupVerifyStatus small';details.textContent='Noch keine Fehlerdetails vorhanden.';return;}status.textContent=(d.time?new Date(d.time).toLocaleString('de-DE')+' · ':'')+(d.status||'Status unbekannt');status.className=(d.error?'notice small':'notice small');details.textContent=[d.phase?'Phase: '+d.phase:'',d.message?'Meldung: '+d.message:'',d.code?'Code: '+d.code:'',d.details?'Details: '+d.details:'',d.rollback?'Zurückspielen: '+d.rollback:''].filter(Boolean).join('\n')||'Keine zusätzlichen Details.';}
 function saveBackupDiagnostic(data){try{localStorage.setItem(BACKUP_DIAGNOSTIC_KEY,JSON.stringify({...data,time:new Date().toISOString()}));}catch(_){}renderBackupDiagnostic();}
@@ -2429,8 +2422,8 @@ layer.classList.add('show');const finish=v=>{layer.classList.remove('show');docu
 const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(reasonField?null:false);}};document.addEventListener('keydown',onKey,true);
 layer.onclick=e=>{if(e.target===layer)return finish(reasonField?null:false);const b=e.target.closest('[data-confirm]');if(!b)return;if(b.dataset.confirm==='1')finish(reasonField?(layer.querySelector('#confirmReason')?.value||''):true);else finish(reasonField?null:false);};
 layer.querySelector('[data-confirm="0"]').focus();});}
-/* E-08: Kopf jedes Dialogs mit ✕ (Formular/Auswahl), Rolle und Titel für Screenreader, Esc schließt. Der Ablauf „Wiederherstellung“ (.rrView) folgt mit E-20. */
-function enhanceDialog(root){if(!root||!root.firstElementChild||root.querySelector('.rrView'))return;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
+/* E-08: Kopf jedes Dialogs mit ✕ (Formular/Auswahl), Rolle und Titel für Screenreader, Esc schließt. Abläufe (E-20, .rrView) bringen ihr ✕ selbst mit; während eines Vorgangs (.busy) schließt Esc nicht. */
+function enhanceDialog(root){if(!root||!root.firstElementChild)return;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
 const h=root.querySelector('h2');if(h){if(!h.id)h.id='dlgTitle';root.setAttribute('aria-labelledby',h.id);}
 if(root.querySelector('.dlgClose,[aria-label="Schließen"]'))return;
 const btn=document.createElement('button');btn.type='button';btn.className='iconButton dlgClose';btn.setAttribute('aria-label','Schließen');btn.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">close</span>';btn.addEventListener('click',()=>closeModal());
@@ -2439,7 +2432,7 @@ if(host&&host!==root&&(host.classList.contains('detailHeader')||host.classList.c
 else if(h&&host===root&&h===root.firstElementChild){const wrap=document.createElement('div');wrap.className='dlgHead';h.replaceWith(wrap);wrap.appendChild(h);wrap.appendChild(btn);}
 else{btn.classList.add('dlgCloseFloat');root.prepend(btn);}}
 (()=>{const content=document.getElementById('modalContent');if(!content)return;let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;queueMicrotask(()=>{queued=false;enhanceDialog(content);});}).observe(content,{childList:true});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('confirmLayer')?.classList.contains('show'))return;if(document.getElementById('modal')?.classList.contains('show'))closeModal();});})();
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('confirmLayer')?.classList.contains('show'))return;if(document.querySelector('#modalContent .busy'))return;if(document.getElementById('modal')?.classList.contains('show'))closeModal();});})();
 let activeFormModal=null;
 function openModal(html){if(activeFormModal)restoreActiveFormModal();const content=$('modalContent');playerSubViewStack=[];content.innerHTML=html;content.scrollTop=0;$('modal').classList.add('show');requestAnimationFrame(()=>{content.scrollTop=0;});}
 function openExistingFormModal(form,title){if(!form)return;restoreActiveFormModal();const parent=form.parentNode;if(!parent)return;const nextSibling=form.nextSibling;form.classList.remove('hidden','card');form.classList.add('adminCreationForm');form.removeAttribute('style');const heading=form.querySelector('h3');if(heading){heading.tagName.toLowerCase()==='h3'&&(heading.outerHTML='<h2>'+heading.innerHTML+'</h2>');}activeFormModal={form,parent,nextSibling};const content=$('modalContent');playerSubViewStack=[];content.innerHTML='';content.appendChild(form);content.scrollTop=0;$('modal').classList.add('show');requestAnimationFrame(()=>{content.scrollTop=0;const first=form.querySelector('input,select,textarea');first?.focus({preventScroll:true});});}
@@ -4223,7 +4216,7 @@ async function exportJSON(){
     '<label>Backup-Passwort<input id="apbr02Password" type="password" autocomplete="new-password" placeholder="Mindestens 12 Zeichen"></label>'+
     '<label>Passwort bestätigen<input id="apbr02PasswordConfirm" type="password" autocomplete="new-password"></label>'+
     '<p class="small muted">Bitte sicher aufbewahren. Ohne dieses Passwort lässt sich das Backup nicht öffnen. Es wird nicht in der Datei oder in deinem Konto gespeichert.</p>'+
-    '<div id="apbr02Progress" class="notice small" role="status">Bereit.</div>'+
+    '<div id="apbr02Progress" class="notice small" role="status" hidden></div>'+
     '<div class="toolbar"><button type="button" class="primary" id="apbr02Create">Verschlüsseltes Backup erstellen</button></div>';
   modal.classList.add('show');
   const scopeSelect=$('apbr02Scope'),clubSelect=$('apbr02Club'),teamSelect=$('apbr02Team'),clubTeamsBox=$('apbr02ClubTeams'),clubTeamChecks=$('apbr02ClubTeamChecks');
@@ -4235,26 +4228,29 @@ async function exportJSON(){
     clubSelect.addEventListener('change',()=>fillTeams(clubSelect.value));
   }
   const all=$('apbr02All'),checks=[...content.querySelectorAll('#apbr02Categories input[type=checkbox]')],create=$('apbr02Create'),progress=$('apbr02Progress');
+  const say=(tone,text)=>{progress.hidden=false;progress.className='notice small '+tone;progress.textContent=text;};
+  const step=(n,iconName,text)=>{progress.hidden=false;progress.className='notice small withIcon';progress.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">'+iconName+'</span><div><b>Schritt '+n+' von 3</b><div>'+esc(text)+'</div><div class="progress" style="--progress:'+Math.round(n/3*100)+'"><i></i></div></div>';};
+  const createLabel=create.textContent;
   all.addEventListener('change',()=>checks.forEach(x=>x.checked=all.checked));
   checks.forEach(x=>x.addEventListener('change',()=>all.checked=checks.every(y=>y.checked)));
   create.addEventListener('click',async()=>{
     const categories=checks.filter(x=>x.checked).map(x=>x.value);
     const password=$('apbr02Password').value,confirmation=$('apbr02PasswordConfirm').value;
-    if(!categories.length){progress.textContent='Bitte mindestens einen Datenbereich auswählen.';return;}
+    if(!categories.length){say('warning','Bitte mindestens einen Datenbereich auswählen.');return;}
     const cryptoModule=await import('./src/backup/backup-crypto.js');
     const validation=cryptoModule.validateBackupPassword(password);
-    if(!validation.valid){progress.textContent='Passwort nicht gültig: mindestens 12 Zeichen, maximal 1.024 UTF-8-Bytes.';return;}
-    if(password!==confirmation){progress.textContent='Die Passwörter stimmen nicht überein.';return;}
+    if(!validation.valid){say('warning','Passwort nicht gültig: mindestens 12 Zeichen, maximal 1.024 UTF-8-Bytes.');return;}
+    if(password!==confirmation){say('warning','Die Passwörter stimmen nicht überein.');return;}
     if(!await confirmDialog({title:'Backup erstellen?',text:'Das Passwort wird nicht gespeichert und kann nicht wiederhergestellt werden.',confirmLabel:'Erstellen'}))return;
-    create.disabled=true;progress.textContent='1/3 – Backup-Daten und Dateien werden sicher im gewählten Kontext zusammengestellt…';
+    create.disabled=true;create.classList.add('busy');create.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">progress_activity</span>Backup wird erstellt …';step(1,'inventory_2','Daten und Dateien werden zusammengestellt …');
     try{
       const client=getClient(),{data:sessionData,error:sessionError}=await client.auth.getSession();
       if(sessionError||!sessionData?.session?.access_token)throw new Error('Deine Anmeldung ist nicht mehr gültig. Bitte erneut anmelden.');
       const scopeType=$('apbr02Scope').value;
       let scopeId=scopeType==='team'?team:currentClubId,requestScopeType=scopeType,selectedTeamIds=[];
-      if(canManageClub&&scopeType==='teams'){requestScopeType='club';selectedTeamIds=[...content.querySelectorAll('.apbr02SelectedTeam:checked')].map(x=>x.value);if(!selectedTeamIds.length){progress.textContent='Bitte mindestens eine Mannschaft auswählen.';create.disabled=false;return;}}
+      if(canManageClub&&scopeType==='teams'){requestScopeType='club';selectedTeamIds=[...content.querySelectorAll('.apbr02SelectedTeam:checked')].map(x=>x.value);if(!selectedTeamIds.length){say('warning','Bitte mindestens eine Mannschaft auswählen.');return;}}
       if(isSuperAdmin&&clubOnlyMode){if(scopeType==='platform')scopeId='platform';else if(scopeType==='club')scopeId=clubSelect?.value||'';else if(scopeType==='team')scopeId=teamSelect?.value||'';}
-      if(!scopeId){progress.textContent=scopeType==='team'?'Bitte eine Mannschaft auswählen.':'Bitte den ausgewählten Verein oder die Mannschaft festlegen.';create.disabled=false;return;}
+      if(!scopeId){say('warning',scopeType==='team'?'Bitte eine Mannschaft auswählen.':'Bitte den ausgewählten Verein oder die Mannschaft festlegen.');return;}
       const response=await fetch(SUPABASE_URL+'/functions/v1/create-backup-package',{
         method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+sessionData.session.access_token},
         body:JSON.stringify({scope_type:requestScopeType,scope_id:scopeId,categories,...(selectedTeamIds.length?{team_ids:selectedTeamIds}:{})})
@@ -4262,18 +4258,18 @@ async function exportJSON(){
       if(!response.ok){let detail='Serverexport fehlgeschlagen ('+response.status+').';try{const err=await response.json();if(err?.error)detail=err.error;}catch{}throw new Error(detail);}
       const archiveBlob=await response.blob();
       if(!archiveBlob.size)throw new Error('Der Server hat ein leeres Paket zurückgegeben.');
-      progress.textContent='2/3 – Backup wird auf diesem Gerät verschlüsselt. Bitte Safari geöffnet lassen…';
+      step(2,'lock','Backup wird auf diesem Gerät verschlüsselt. Bitte lass die App geöffnet.');
       const encryptedBlob=await cryptoModule.encryptBackupBlob(archiveBlob,password);
-      progress.textContent='3/3 – Verschlüsseltes Backup wird heruntergeladen…';
+      step(3,'download','Backup wird heruntergeladen …');
       const url=URL.createObjectURL(encryptedBlob),a=document.createElement('a');
       a.href=url;a.download='KADAssist-Backup-'+todayISO()+'.kadbackup';document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-      progress.textContent='Backup erstellt und verschlüsselt. Passwort bitte sicher aufbewahren.';
+      say('success','Backup erstellt und verschlüsselt. Passwort bitte sicher aufbewahren.');
       $('apbr02Password').value='';$('apbr02PasswordConfirm').value='';
       showStatus('Verschlüsseltes Backup wurde erstellt.','ok');
       closeModal();
-    }catch(e){progress.textContent='Backup fehlgeschlagen: '+(e?.message||String(e));}
-    finally{create.disabled=false;}
+    }catch(e){say('danger','Backup fehlgeschlagen: '+(e?.message||String(e)));}
+    finally{create.disabled=false;create.classList.remove('busy');create.textContent=createLabel;}
   });
 }
 
@@ -4283,7 +4279,7 @@ async function openBackupVerification(){
     '<p class="muted">Die Prüfung entschlüsselt das Backup nur lokal in diesem Browser. Sie validiert das Paketmanifest, die ZIP-Einträge und die tatsächlichen Größen der enthaltenen Asset-Dateien. Es werden keine Daten importiert oder an Supabase übertragen.</p>'+
     '<label for="apbr02VerifyFile">Verschlüsselte Backup-Datei (.kadbackup)</label><div class="backupVerifyPicker"><input id="apbr02VerifyFile" class="backupVerifyFileInput" type="file" accept=".kadbackup,application/octet-stream"><label for="apbr02VerifyFile" class="backupVerifyChooseButton btn accent md">Datei auswählen</label></div><div id="apbr02VerifyFileName" class="backupVerifyFileName">Noch keine Datei ausgewählt</div>'+
     '<label>Backup-Passwort<input id="apbr02VerifyPassword" type="password" autocomplete="off"></label>'+
-    '<div id="apbr02VerifyStatus" class="backupVerifyStatus small" role="status">Datei auswählen und Passwort eingeben.</div>'+
+    '<div id="apbr02VerifyStatus" class="backupVerifyStatus small" role="status" hidden></div>'+
     '<div class="toolbar"><button type="button" class="primary" id="apbr02VerifyStart">Paket prüfen</button></div>';
   $('modal').classList.add('show');
   $('apbr02VerifyFile').addEventListener('change',()=>{
@@ -4292,9 +4288,10 @@ async function openBackupVerification(){
   });
   $('apbr02VerifyStart').addEventListener('click',async()=>{
     const file=$('apbr02VerifyFile').files?.[0],password=$('apbr02VerifyPassword').value,status=$('apbr02VerifyStatus'),button=$('apbr02VerifyStart');
-    if(!file){status.textContent='Bitte zuerst die Backup-Datei auswählen.';return;}
-    if(!password){status.textContent='Bitte das Backup-Passwort eingeben.';return;}
-    button.disabled=true;status.textContent='Backup wird lokal entschlüsselt und ZIP-Paket geprüft…';
+    status.hidden=false;
+    if(!file){status.className='notice small warning';status.textContent='Bitte zuerst die Backup-Datei auswählen.';return;}
+    if(!password){status.className='notice small warning';status.textContent='Bitte das Backup-Passwort eingeben.';return;}
+    button.disabled=true;button.classList.add('busy');button.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">progress_activity</span>Backup wird geprüft …';status.className='backupVerifyStatus small';status.textContent='Backup wird lokal entschlüsselt und ZIP-Paket geprüft…';
     try{
       const cryptoModule=await import('./src/backup/backup-crypto.js');
       const decryptedArchive=await cryptoModule.decryptBackupBlob(file,password);
@@ -4416,8 +4413,8 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
         previewWrap.append(previewHeading,previewNote);
       }
       status.appendChild(previewWrap);
-    }catch(e){status.className='notice small';status.textContent='Prüfung fehlgeschlagen: '+(e?.name==='OperationError'?'Passwort falsch oder Datei beschädigt.':e?.message||String(e));}
-    finally{button.disabled=false;}
+    }catch(e){status.className='notice small danger';status.textContent='Prüfung fehlgeschlagen: '+(e?.name==='OperationError'?'Passwort falsch oder Datei beschädigt.':e?.message||String(e));}
+    finally{button.disabled=false;button.classList.remove('busy');button.textContent='Paket prüfen';}
   });
 }
 function formatBackupBytes(value){
@@ -4446,8 +4443,8 @@ async function openRestoreReview(initialPreview,manifest){
   const ic=(n,tone='')=>'<span class="material-symbols-outlined'+(tone?' fg-'+tone:'')+'" aria-hidden="true">'+n+'</span>';
   const backupLabel=()=>model.backupCreatedAt?new Date(model.backupCreatedAt).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr':'unbekanntem Datum';
   const plural=(n,one,many)=>n+' '+(n===1?one:many);
-  const tech=lines=>showTech&&lines.length?'<details class="rrTech"><summary>'+ic('code')+'<span>Technische Details</span><span class="rrBadge">nur Superadmin</span></summary><pre>'+esc(lines.join('\n'))+'</pre></details>':'';
-  const head=(title,back)=>'<div class="rrHeader">'+(back?'<button type="button" class="iconBack" data-rr="'+back+'" aria-label="Zurück">'+ic('arrow_back')+'</button>':'')+'<h2>'+esc(title)+'</h2></div>';
+  const tech=lines=>showTech&&lines.length?'<details class="rrTech"><summary><span class="rrTechTitle">Technische Details</span><span class="badge">nur Superadmin</span>'+ic('expand_more','chev')+'</summary><pre>'+esc(lines.join('\n'))+'</pre></details>':'';
+  const head=(title,back)=>'<div class="rrHeader dlgHead">'+(back?'<button type="button" class="iconBack" data-rr="'+back+'" aria-label="Zurück">'+ic('arrow_back')+'</button>':'')+'<h2 id="dlgTitle">'+esc(title)+'</h2><button type="button" class="iconButton dlgClose" data-rr="close" aria-label="Schließen">'+ic('close')+'</button></div>';
   const timerHtml=()=>model.expiresAtMs?'<div class="rrTimer" role="timer">'+ic('timer')+'<span class="rrCountdown"></span></div>':'';
   const identityCard=inner=>'<section class="rrCard"><div class="rrIdentity"><div class="rrAvatar">'+ic('settings_backup_restore')+'</div><div><b>Mannschaft '+esc(teamLabel)+'</b><div class="rrMuted">Backup vom '+esc(backupLabel())+'</div></div></div>'+inner+'</section>';
   const areaSummary=a=>[a.inserts.length?a.inserts.length+' ergänzen':'',a.updates.length?a.updates.length+' aktualisieren':'',a.conflicts.length?'<span class="rrCount fg-warning">'+plural(a.conflicts.length,'Konflikt','Konflikte')+'</span>':'',a.blocked.length?'<span class="rrCount fg-warning">'+a.blocked.length+' gesperrt</span>':'',a.skipped.length?a.skipped.length+' nicht ergänzt':'',a.currentKept&&a.currentKept.length?a.currentKept.length+' bleiben wie heute':'',a.keepCount?a.keepCount+' aktuell':''].filter(Boolean).join(' · ');
@@ -4507,8 +4504,7 @@ async function openRestoreReview(initialPreview,manifest){
       squadBox()+
       excludedBox()+
       (model.canApply?timerHtml():'')+
-      '<div class="rrActions">'+(model.canApply?'<button type="button" class="primary" data-rr="confirm" data-rr-valid>Weiter zur Bestätigung '+ic('arrow_forward')+'</button>':'')+
-      '<button type="button" class="secondary" data-rr="close">'+(model.canApply?'Abbrechen':'Schließen')+'</button></div>'+
+      (model.canApply?'<div class="rrActions"><button type="button" class="primary" data-rr="confirm" data-rr-valid>Weiter zur Bestätigung '+ic('arrow_forward')+'</button></div>':'')+
       tech(model.technical));
   }
   function area(table){
@@ -4523,7 +4519,7 @@ async function openRestoreReview(initialPreview,manifest){
     if(a.conflicts.length)html+='<h3 class="rrSection warn">'+ic('info')+'Konflikt ('+a.conflicts.length+')</h3><div class="rrList">'+a.conflicts.map(e=>row('info','warning',{...e,reasonText:'nach dem Backup geändert'},e.changes.length?'<div class="rrDiff keep"><div><span>Feld</span><span>Heute (bleibt)</span><span>Im Backup</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="new">'+esc(c.current)+'</span><span class="old">'+esc(c.backup)+'</span></div>').join('')+'</div>':'')).join('')+'</div>';
     if(a.blocked.length)html+='<h3 class="rrSection warn">'+ic('block')+'Gesperrt ('+a.blocked.length+')</h3><div class="rrList">'+a.blocked.map(e=>row('block','warning',e)).join('')+'</div>';
     if(a.currentKept&&a.currentKept.length)html+='<h3 class="rrSection keep">'+ic('lock_clock')+'Weicht ab – bleibt wie heute ('+a.currentKept.length+')</h3><div class="rrList">'+a.currentKept.map(e=>row('lock_clock','neutral',{...e,reasonText:''},e.changes&&e.changes.length?'<div class="rrDiff keep"><div><span>Feld</span><span>Heute (bleibt)</span><span>Im Backup</span></div>'+e.changes.map(c=>'<div><span>'+esc(c.label)+'</span><span class="new">'+esc(c.current)+'</span><span class="old">'+esc(c.backup)+'</span></div>').join('')+'</div>':'')).join('')+'</div>';
-    if(a.keepCount)html+='<h3 class="rrSection keep">'+ic('check_circle')+'Bereits aktuell ('+a.keepCount+')</h3><details class="rrList"><summary class="rrRow">'+esc(a.keepCount+' '+a.label+' anzeigen – keine Änderung nötig')+'</summary>'+a.keepEntries.map(e=>row('check','chev',{...e,reasonText:''})).join('')+'</details>';
+    if(a.keepCount)html+='<h3 class="rrSection keep">'+ic('check_circle')+'Bereits aktuell ('+a.keepCount+')</h3><details class="rrList"><summary class="rrRow"><span class="rrRowMain">'+esc(a.keepCount+' '+a.label+' anzeigen – keine Änderung nötig')+'</span>'+ic('expand_more','chev')+'</summary>'+a.keepEntries.map(e=>row('check','chev',{...e,reasonText:''})).join('')+'</details>';
     render(html+'<div class="rrActions"><button type="button" class="secondary" data-rr="overview">Zurück zur Übersicht</button></div>'+tech(model.technical.filter(l=>M.areaOfTable(l.split(' · ')[0])===table)));
   }
   function confirmView(){
@@ -4550,7 +4546,7 @@ async function openRestoreReview(initialPreview,manifest){
     const when=data.committed_at?new Date(data.committed_at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
     const rows=model.areas.filter(a=>a.changeCount||a.conflicts.length).map(a=>'<div class="rrRow">'+ic(a.icon,'neutral')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(a.label)+'</span></span>'+(a.inserts.length?'<b class="rrCount fg-success">+'+a.inserts.length+'</b>':'')+(a.updates.length?'<b class="rrCount fg-info">'+a.updates.length+' aktualisiert</b>':'')+'</div>').join('');
     render(head('Daten & Sicherung')+
-      '<section class="rrCard rrHero"><div class="rrHeroIcon ok">'+ic('check_circle')+'</div><h3>Wiederherstellung abgeschlossen</h3><div class="rrMuted" style="font-size:15px">'+esc(plural(changed,'Änderung wurde','Änderungen wurden'))+' übernommen.<br>Nichts wurde gelöscht.</div></section>'+
+      '<section class="rrCard rrHero"><div class="rrHeroIcon success">'+ic('check_circle')+'</div><h3>Wiederherstellung abgeschlossen</h3><p class="rrHeroText">'+esc(plural(changed,'Änderung wurde','Änderungen wurden'))+' übernommen.<br><b>Nichts wurde gelöscht.</b></p></section>'+
       (rows?'<div class="rrList">'+rows+'</div>':'')+
       '<div class="rrBox rrNeutral"><div class="rrBullets">'+
         (when?'<div>'+ic('history')+'<span>Abgeschlossen am '+esc(when)+' Uhr. Der Vorgang ist im Protokoll festgehalten.</span></div>':'')+
@@ -4571,10 +4567,10 @@ async function openRestoreReview(initialPreview,manifest){
     };
     const [iconName,title,text]=texts[kind]||texts.technical;
     render(head('Daten & Sicherung')+
-      '<section class="rrCard rrHero"><div class="rrHeroIcon warn">'+ic('do_not_disturb_on')+'</div><h3>Nicht wiederhergestellt</h3><div class="rrMuted" style="font-size:15px"><b style="color:var(--text)">Es wurde nichts geändert.</b><br>Deine Daten sind genau so wie vorher.</div></section>'+
+      '<section class="rrCard rrHero"><div class="rrHeroIcon warning">'+ic('do_not_disturb_on')+'</div><h3>Nicht wiederhergestellt</h3><p class="rrHeroText"><b>Es wurde nichts geändert.</b><br>Deine Daten sind genau so wie vorher.</p></section>'+
       '<div class="rrList"><div class="rrRow">'+ic(iconName,'warning')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(title)+'</span><span class="rrRowSub">'+esc(text)+'</span></span></div></div>'+
       tech(code?[code]:[])+
-      '<div class="rrActions">'+(kind!=='denied'&&kind!=='auth'?'<button type="button" class="primary" data-rr="refresh">'+ic('refresh')+'Neue Vorschau erstellen</button>':'')+'<button type="button" class="secondary" data-rr="close">Schließen</button></div>');
+      '<div class="rrActions">'+(kind!=='denied'&&kind!=='auth'?'<button type="button" class="primary" data-rr="refresh">'+ic('refresh')+'Neue Vorschau erstellen</button>':'<button type="button" class="primary" data-rr="close">Fertig</button>')+'</div>');
   }
   async function responseBody(error){
     try{const r=error?.context;if(r&&typeof r.clone==='function')return await r.clone().json();}catch(_ignored){}
@@ -6665,4 +6661,43 @@ html[data-theme] .modalbox .toolbar > :is(button,.btn).danger{flex:1 1 100%;orde
 html[data-theme] .confirmBox .confirmText{margin:var(--space-3) 0 0;color:var(--text-soft);font-size:var(--fs-body);white-space:pre-line}
 html[data-theme] .confirmBox label{display:block;margin-top:var(--space-5)}
 html[data-theme] .confirmBox .dlgFoot{flex-wrap:nowrap}
+/* Component: Ablauf (E-20) – Kopf mit Zurück links und ✕ rechts, Fuß gestapelt */
+html[data-theme] .modalbox .rrHeader.dlgHead{margin:0}
+html[data-theme] .rrHeader > .iconBack{margin-left:-8px}
+html[data-theme] .rrHeader h2{flex:1 1 auto;min-width:0}
+html[data-theme] .rrActions{display:flex;flex-direction:column;gap:var(--dlg-foot-gap);margin-top:var(--space-1)}
+html[data-theme] .rrActions > button{width:100%}
+/* Component: Ergebnis (E-14) */
+html[data-theme] .rrCard.rrHero{align-items:center;text-align:center;padding:24px var(--space-6)}
+html[data-theme] .rrHeroIcon{--hi-bg:var(--tone-success-bg);--hi-border:var(--tone-success-border);--hi-fg:var(--tone-success-fg);width:var(--hero-icon);height:var(--hero-icon);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--hi-border);background:var(--hi-bg);color:var(--hi-fg)}
+html[data-theme] .rrHeroIcon.warning{--hi-bg:var(--tone-warning-bg);--hi-border:var(--tone-warning-border);--hi-fg:var(--tone-warning-fg)}
+html[data-theme] .rrHeroIcon .material-symbols-outlined{font-size:32px;color:inherit}
+html[data-theme] .rrHero h3{margin:0;font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrHeroText{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-soft)}
+html[data-theme] .rrHeroText b{color:var(--text)}
+/* Component: Aufklappbereich (E-21) */
+html[data-theme] details.rrTech{background:var(--surface-2);border:0;border-radius:var(--radius-control);padding:0 var(--space-5)}
+html[data-theme] :is(details.rrTech,details.rrList) > summary{list-style:none;cursor:pointer}
+html[data-theme] :is(details.rrTech,details.rrList) > summary::-webkit-details-marker{display:none}
+html[data-theme] details.rrTech > summary{display:flex;align-items:center;gap:var(--space-3);min-height:var(--size-lg);font-size:var(--fs-body-s);font-weight:var(--fw-semibold);color:var(--text)}
+html[data-theme] details.rrTech > summary > .material-symbols-outlined{font-size:20px;color:var(--text-soft)}
+html[data-theme] .rrTechTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] :is(details.rrTech,details.rrList) > summary > .fg-chev{transition:transform .15s}
+html[data-theme] :is(details.rrTech,details.rrList)[open] > summary > .fg-chev{transform:rotate(180deg)}
+html[data-theme] details.rrTech pre{font:12px/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 var(--space-5);color:var(--text-soft)}
+@media (prefers-reduced-motion:reduce){html[data-theme] :is(details.rrTech,details.rrList) > summary > .fg-chev{transition:none}}
+/* Component: Fortschritt und Toast (E-24). Toast über Dialogen (.modal = 70), damit Meldungen aus Dialogen sichtbar sind. */
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus)[hidden]{display:none}
+html[data-theme] .notice.withIcon{display:flex;gap:var(--space-3);align-items:flex-start}
+html[data-theme] .notice.withIcon > div{flex:1 1 auto;min-width:0}
+html[data-theme] .progress{height:var(--progress-h);border-radius:var(--radius-pill);background:var(--tone-info-border);overflow:hidden;margin-top:var(--space-3)}
+html[data-theme] .progress > i{display:block;width:calc(var(--progress,0) * 1%);height:100%;background:var(--accent-fill);border-radius:inherit;transition:width .3s}
+html[data-theme] .status{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;display:none;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-5);border:1px solid var(--toast-border);border-radius:var(--radius-control);background:var(--toast-bg);color:var(--toast-fg);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:var(--overlay-shadow)}
+html[data-theme] .status.show{display:flex}
+html[data-theme] .status.error{cursor:pointer}
+html[data-theme] .status .toastText{flex:1 1 auto;min-width:0}
+html[data-theme] .status .material-symbols-outlined{font-size:20px;flex:0 0 auto}
+html[data-theme] .status .tYes{color:var(--yes)}
+html[data-theme] .status .tNo{color:var(--no)}
+html[data-theme] .status .tClose{color:inherit;opacity:.7}
 </style>
