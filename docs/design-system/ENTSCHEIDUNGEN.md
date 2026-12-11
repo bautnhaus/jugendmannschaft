@@ -32,7 +32,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-06 | Kontrast: aktive Flächen im Dark Mode | Barrierefreiheit | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `E-06_DARK_AKZENT_VORSCHLAG.html`, `vorschlaege/E-06_dark-akzent_option2.css` |
 | E-07 | Icon-Buttons: 3 Varianten, 2 Größen | Konsistenz + Fehler | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-07_*.png`, `vorschlaege/E-07_icon-buttons_A_abgerundet.css` |
 | E-08 | Dialoge: Kopf, Fuß, Bestätigungen (✕/Abbrechen nach Dialogtyp) | Konsistenz + UX | 🟢 Entschieden, überarbeitet (06.12.2026) | `bilder/E-08_*.png`, `vorschlaege/E-08_dialog_vorschlag.css` |
-| E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟢 Entschieden (06.12.2026) | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
+| E-09 | Karten & Kacheln: 2 Ebenen, ein Radius-Paar | Konsistenz + Fehler | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-09_*.png`, `vorschlaege/E-09_karten_A_box-gefuellt.css` |
 | E-10 | Formularfelder: 2 Größen, immer 16px, ein Fokus | Konsistenz + Fehler + Mobil | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-10_*.png`, `vorschlaege/E-10_formularfelder_A_16px.css` |
 | E-11 | Typografie: 8 Stufen, 4 Stärken, min. 12px | Konsistenz + Lesbarkeit | 🟢 Entschieden (06.12.2026) | `bilder/E-11_*.png`, `vorschlaege/E-11_typografie_vorschlag.css` |
 | T-01 | Token-Datei: alle Festlegungen E-01–E-11 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md`, `tokens/tokens_uebersicht.png` |
@@ -50,7 +50,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | 🟢 Entschieden (10.12.2026) | wie E-12 |
 | E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
-| E-26 | Seitenaufbau und Abstände | Konsistenz | 🔵 Vorbereitet (11.12.2026), Freigabe offen | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
+| E-26 | Seitenaufbau und Abstände | Konsistenz | 🟣 In DEV (11.12.2026), DEV-Prüfung offen | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -483,7 +483,7 @@ Die bisherigen Erklärtexte bleiben als Fließtext im Dialog erhalten. Bei Lösc
 ---
 
 ## E-09 · Karten & Kacheln: 2 Ebenen, ein Radius-Paar
-**Status:** 🟢 Entschieden am 06.12.2026, Umsetzung offen. Nutzt E-05 (Töne) und E-07 (Icon-Farbe).
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Entschieden am 06.12.2026. Nutzt E-05 (Töne) und E-07 (Icon-Farbe).
 
 **Problem (17 Container-Typen, gerendert bei 390px, hell und dunkel):**
 - **Karte in Karte:** Spieler-, Trainings- und Spieltage-Seite packen die ganze Liste in `.card.trainingPageCard`. Jedes Listenelement ist selbst eine Karte, dadurch entstehen doppelte Ränder und weniger Breite.
@@ -520,6 +520,18 @@ Radius-Logik: Karten haben 14, alles Innere (Boxen, Buttons nach E-04, Icon-Butt
 6. `.backupVerifyStatus` auf die Hinweis-Komponente umstellen (Zustände über Ton-Klassen).
 7. Dark-Regel für `strong`/`b` so ändern, dass Elemente mit Farbklasse ausgenommen sind (z. B. `strong:not([class*="Text"])`), oder `.yesText`/`.noText` über Tokens mit höherer Spezifität setzen; Einzelreparaturen Z. 1240/5966 entfernen.
 8. Schatten-Deklarationen an `.card` (Z. 22, 59), `.playerListRow` (Z. 160), `.matchdayTeam` entfernen.
+
+**Umgesetzt in DEV (11.12.2026, zusammen mit E-26):**
+- Komponentenblock „Card“ am Ende des letzten Style-Blocks, nur Tokens, ohne `!important`. Die Grundregeln stehen in `:where()`, damit Zustandsklassen (z. B. empfohlene Spieler, Sperre) weiter gewinnen.
+- Seitencontainer `.card.trainingPageCard` ohne Rahmen, Fläche und Innenabstand. Die Karten liegen direkt auf dem Hintergrund; Inhalte in den Listen sind dadurch 18px breiter (mehr Platz für Namen).
+- Ebene 1 (Karten): r14, Innenabstand 12, Rand `--line`, kein Schatten; „Nächstes Training“/„Nächster Spieltag“ in `info`-Tönung. Spielerkarten-Kacheln behalten ihre Tönung (r14, Innenabstand 12).
+- Ebene 2 (Boxen in Karten): gefüllt `--box-bg`, r10, ohne Rand. **Abweichung:** In der Detailansicht (Training, Spieltag) liegen Zusammenfassung, Team-Bereich und Ereignis-Zahlen nicht in einer Karte, sondern direkt auf dem Hintergrund. Dort sind sie Ebene 1 (Karte), sonst wären sie kaum zu sehen.
+- Pfeile: die 8 Textzeichen „›“ sind jetzt das Icon `chevron_right` in `--chev`.
+- „Geplant“-Chip in den hervorgehobenen Karten entfernt (Training und Spieltag).
+- Zahlen in Grün/Rot (`strong`/`b` mit `.yesText`/`.noText`) jetzt auch im Dunkelmodus farbig.
+- Alte Regeln: 29 gestrippt, 21 gelöscht, 7 aufgeteilt (u. a. doppelte Dunkel-Blöcke mit `!important`).
+- Geprüft: Spieler, Trainings, Spieltage, Startseite, Trainings-Detail (4 Tabs), Spieltag-Detail, Spielerkarte, hell und dunkel; 0 Seitenfehler; keine neuen Farbwerte.
+- Vorher/Nachher: `bilder/E-09_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 
 **Prüfkriterien:**
 - [ ] Alle Karten r14, alle Boxen und Hinweise r10 (Messskript: keine 12/13/15 mehr)
@@ -679,7 +691,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 ---
 
 ## E-26 · Seitenaufbau und Abstände
-**Status:** 🔵 Vorbereitet (11.12.2026), Freigabe offen. Anlass laut Deiner Rückmeldung: Abstand Kopf → Filter ist bei Spielern größer als bei Trainings und Spieltagen.
+**Status:** 🟣 In DEV (11.12.2026), DEV-Prüfung offen. Freigegeben am 11.12.2026 („Freigabe erteilt“). Anlass laut Deiner Rückmeldung: Abstand Kopf → Filter ist bei Spielern größer als bei Trainings und Spieltagen.
 
 **Gemessen (390px):** Kopf → erste Tab-Leiste: Spieler 10px, Trainings/Spieltage 4px. Spieler: zwischen allen Steuerelementen 10px (Suche 8 oben, 10 unten), Filter-Chips mit 2/9px Innenabstand. Trainings/Spieltage: Tabs → erster Abschnittstitel 28px (16 + 12), Kärtchen untereinander 7px. Viele Abstände stehen zusätzlich als Inline-Style im Markup.
 
@@ -694,7 +706,9 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | Abschnittstitel → Inhalt | 8 |
 | Listeneinträge / Kärtchen untereinander | 8 |
 
-Innenabstand der Seitenkarte bleibt 10/8px, damit in den Listen Platz für die Namen bleibt. Startseite (Dashboard) folgt mit E-13 (Kennzahl-Kacheln). Detailansichten und Dialoge werden bei der Umsetzung nach denselben Regeln angepasst; Inline-Abstände im Markup werden dabei entfernt.
+Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Seitenrand kommt vom App-Rahmen (12px). Dadurch haben die Listen mehr Platz für Namen als im Vorschlag angenommen.
+
+**Umgesetzt in DEV (11.12.2026):** Regeln im Block „Seitenaufbau (E-26)“. Gemessen: Spieler, Trainings und Spieltage haben jetzt Kopf → Tabs 8px, Tabs/Suche/Filter untereinander 8px, Steuerung → Inhalt 16px. Detailansichten und Dialoge folgen bei den nächsten Schritten. Startseite (Dashboard) folgt mit E-13 (Kennzahl-Kacheln). Detailansichten und Dialoge werden bei der Umsetzung nach denselben Regeln angepasst; Inline-Abstände im Markup werden dabei entfernt.
 
 ---
 
