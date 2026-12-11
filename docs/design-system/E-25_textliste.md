@@ -1,6 +1,6 @@
 # E-25 · Textliste „heute → neu“ (Vorschlag, 11.12.2026)
 
-> **Status: 🟡 Vorschlag, wartet auf Freigabe.** Nichts davon ist schon in der App geändert.
+> **Status: 🟣 In DEV.** Freigegeben am 11.12.2026 („Ja, setz die Liste so um“), alle Texte in `index.html` umgesetzt. Prüfung auf DEV offen.
 > Regeln aus `DESIGN_SYSTEM.md` §9: Du-Form, kurze Sätze, keine Technikbegriffe für normale Nutzer, Buttons nennen die Aktion, bei Abbruch, Sperre und Vorschau steht „Es wurde nichts geändert.“
 > Fachbegriffe, Fehlercodes und technische Meldungen bleiben erhalten, sind aber nur noch für Superadmins in den technischen Details sichtbar.
 

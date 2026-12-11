@@ -49,7 +49,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-22 | Schlüssel/Wert-Liste | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-23 | Button-Zustände: deaktiviert, beschäftigt, Hilfetext | Lücke | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
 | E-24 | Fortschritt und Toast | Lücke | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | wie E-12 |
-| E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟢 Entschieden (10.12.2026) | wie E-12 |
+| E-25 | Sprache und Sicherheitsaussagen | Grundsatz | 🟣 In DEV (11.12.2026, Textliste umgesetzt) | wie E-12, `E-25_textliste.md` |
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
@@ -710,6 +710,8 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 | E-24 | Fortschritt: Hinweis `info` mit `role="status"`, Titel „Schritt n von m“, Balken 4px `--accent-fill`. Toast: unten über der Navigation, r10, hell `--header-bg`/`--header-fg`, dunkel `--surface-3` + Rand `--line-strong`, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen. |
 | E-25 | Sprache: Du-Form, kurze Sätze, keine Projekt- und Technikbegriffe (AP-BR02, Manifest, Asset, ZIP, Restore V1, JSON) außerhalb der technischen Details. Buttons nennen die Aktion als Verb („Backup erstellen“ statt „JSON sichern“). Bei Abbruch, Sperre und Vorschau in Datenvorgängen steht ausdrücklich „Es wurde nichts geändert.“ Singular/Plural korrekt. |
 
+**Umgesetzt in DEV (11.12.2026, DEV-Prüfung offen): E-25 Textliste.** Alle 27 Texte aus `E-25_textliste.md` (A1–A6, B1–B10, C1–C6, D1–D5) so umgesetzt, wie Du sie freigegeben hast. Zusätzlich heißt der Fortschrittstext der Vorschau jetzt „Vorschau wird erstellt …“ statt „Zielbestand wird sicher gelesen und verglichen…“, passend zu C1. Technische Gründe (Fehlercode, Prüfschritt, HTTP-Status, Server-Meldung) hängen nur noch für Superadmins als „(Technisch: …)“ an der Meldung. Geprüft im Browser: Backup erstellen, Backup prüfen, Warnung ohne Datei, Prüffehler ohne technischen Text für Nicht-Superadmins, 0 Seitenfehler.
+
 **Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung): E-12, E-13, E-15, E-16, E-17, E-22**
 - Komponentenblöcke „Hinweis“, „Kennzahl-Kachel“, „Listengruppe“, „Abschnittstitel“, „Vergleich“ und „Schlüssel/Wert“ am Ende des letzten Style-Blocks, nur Tokens, ohne `!important`. Die Bausteine greifen auf die vorhandenen Klassen (`.notice`, `.rrBox`, `.backupVerifyStatus`, `.rrTile`, `.trainingEventStat`, `.rrList`/`.rrRow`, `.rrSection`, `.rrDiff`); neue Hilfsklassen `.fg-success/-info/-warning/-danger/-neutral/-chev`, `.rrSecTitle`, `.rrCardTitle`, `.rrLabel`, `.rrLine`, `.rrLi`, `.rrConflict`, `.rrRowNote`, `.rrCount`.
 - E-12: Hinweise r10, Innenabstand 10/12, Rand und Fläche im Ton, Text `--text` 14, Icon 20 im Ton, Titel 16/600. **Orange entfällt** (`rrWarn` = `warning`). „Backup prüfen“ bestanden = `success`.
@@ -732,7 +734,7 @@ Herleitung, Vorher-Zustand und Begründung je Punkt: `ABGLEICH_BACKUP_RESTORE_20
 - Abweichung: Bei „Technische Details“ entfällt das Code-Symbol links, sonst wird der Titel bei 360px abgeschnitten.
 - Alte Regeln entfernt: `.rrHero*`, `.rrTech`, `.rrBadge`, alte `.status`-Farben (27 Farbwerte weniger). Keine neuen Farbwerte, `!important` unverändert (518).
 - Geprüft (360px, hell und dunkel): Vorschau, Bereich, Bestätigen, Ergebnis, Konflikt, Abbruch, Backup erstellen (Fortschritt nachgestellt), Backup prüfen, Toast; 0 Seitenfehler. Nicht geprüft: echte Backup-Erstellung und -Prüfung mit Datei.
-- Noch offen: Sprache (E-25, z. B. „ZIP“, „Asset“, „Supabase“, „AP-BR02“ in „Backup prüfen“) und die Checkbox-Gruppe mit Trennlinien (E-18-Rest).
+- Noch offen: ~~Sprache (E-25, z. B. „ZIP“, „Asset“, „Supabase“, „AP-BR02“ in „Backup prüfen“)~~ (umgesetzt 11.12.2026) und die Checkbox-Gruppe mit Trennlinien (E-18-Rest).
 - Vorher/Nachher: `bilder/E-20_14_21_24_umsetzung_vorher-nachher_{hell,dunkel}.png`.
 - Nachbesserung nach Deiner Rückmeldung (11.12.2026):
   - Nach einem gelben Hinweis (z. B. „Die Passwörter stimmen nicht überein“) ließ sich das Backup auf dem iPhone nicht mehr bestätigen. Vermutete Ursache: Die Tastatur blieb offen und verdeckte den Bestätigungs-Dialog. Jetzt schließt der Bestätigungs-Dialog die Tastatur, bevor er erscheint, und gibt den Fokus danach nicht an ein Eingabefeld zurück. Der gelbe Hinweis verschwindet, sobald Du ein Feld änderst (in „Backup prüfen“ auch der rote).
