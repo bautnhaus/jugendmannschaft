@@ -6562,7 +6562,7 @@ html[data-theme] .backupVerifyFileName{box-sizing:border-box;display:block;min-h
 /* Component: Card (E-09). Ebene 1 Karte r14/12, Ebene 2 Box r10 gefüllt, Seitencontainer ohne Rahmen. Basis mit :where(), damit Zustandsklassen (z. B. .isRecommended) gewinnen. Nur Tokens. */
 html[data-theme] :where(.card,.matchdayTeam,.trainingNextCard,.trainingCompactCard,.playerListRow,.dashboardEventEmpty,.playerCardSection){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);box-shadow:none}
 html[data-theme] :where(.card,.matchdayTeam,.dashboardEventEmpty,.playerCardSection,.playerListRow){padding:var(--card-pad)}
-html[data-theme] :where(.trainingNextCard,.trainingCompactCard){padding:var(--card-pad) 36px var(--card-pad) var(--card-pad)}
+html[data-theme] :where(.trainingNextCard,.trainingCompactCard){padding:var(--card-pad) calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5)) var(--card-pad) var(--card-pad)}
 html[data-theme] .trainingNextCard{background:var(--tone-info-bg);border-color:var(--tone-info-border)}
 html[data-theme] :where(.playerCardTile){background:var(--tile-bg);border:1px solid var(--tile-border);border-radius:var(--card-r);padding:var(--card-pad);box-shadow:none}
 html[data-theme] .card.trainingPageCard{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
@@ -6571,7 +6571,7 @@ html[data-theme] .trainingNextCard :where(.trainingResponseCard,.trainingSummary
 /* Ohne umgebende Karte (Detailansicht liegt direkt auf dem Hintergrund) sind diese Boxen Ebene 1. */
 html[data-theme] .trainingDetail :where(.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r)}
 html[data-theme] :is(.trainingCardArrow,.playerListChevron,.playerCardTileArrow,.playerCardNotesArrow){color:var(--chev)}
-html[data-theme] .trainingCardArrow{font-size:var(--icbtn-icon-md);line-height:1}
+html[data-theme] .trainingCardArrow{font-size:var(--icbtn-icon-md);line-height:1;right:var(--space-5)}
 html[data-theme] :is(strong,b).yesText{color:var(--yes)}
 html[data-theme] :is(strong,b).noText{color:var(--no)}
 /* Seitenaufbau (E-26): Kopf → Steuerung 8, Steuerung untereinander 8, Steuerung → Inhalt 16, Abschnitt 16, Titel → Inhalt 8, Einträge 8. */
