@@ -33,6 +33,11 @@
 | B3 | Auswahlknöpfe (Position, Stufe, Fuß, Rolle) | Häkchen als Textzeichen ✓ | §7 | Icon `check` |
 | B4 | Teams bilden → Spieler verschieben | Knopf „→ Team 2“ mit Textpfeil | §7, E-27 | Icon `arrow_forward` links im Knopf oder nur „Zu Team 2“ |
 
+**Bilder und Nachprüfung Teil B (11.12.2026):**
+- **B1 + B3:** `bilder/B1-B3_sterne_haken_{hell,dunkel}.png` (aus der echten App, links heute, rechts Vorschlag). Sterne als Material `star` gefüllt/leer, Größe 1,15 × Textgröße, Farbe `--star`. Vorschlag: hell `#d97706` (3,2:1 auf Weiß; heute `#d69e26` nur 2,4:1, zu schwach für Symbole), dunkel `#fbbf24` (wie heute). Neu: auch in „Spieler bearbeiten“ sind die Sterne gold statt in Textfarbe. Haken als Icon `check` statt ✓, gleicher blauer Kreis.
+- **B2:** Keine sichtbare Änderung. §1 erlaubt `--tile-*` bereits als Ausnahme, `tokens.css` legt fest, dass sie in der Komponente bleiben. Bild nur zur Orientierung: `bilder/B2_kacheln_{hell,dunkel}.png`. Vorschlag: so lassen, nur die doppelten Dunkel-Blöcke im Rahmen von Teil C zusammenführen.
+- **B4:** Nachgeprüft: Der Knopf „→ Team 2“ steht in `renderTeams()`, das nirgends aufgerufen wird. Training und Spieltag verschieben Spieler über eine Auswahlliste „Team 1/2/…“. Nicht sichtbar, daher kein Bild. Vorschlag: ungenutzten Code in Teil C löschen.
+
 ## C · Aufräumen im Code (unsichtbar)
 
 - 622 feste Farbwerte und 463 `!important` stehen noch im CSS, meist in alten Regeln, die von neueren überdeckt werden.
