@@ -53,7 +53,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-26 | Seitenaufbau und Abstände | Konsistenz | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-26_seitenabstaende_{hell,dunkel}.png`, `vorschlaege/E-26_seitenabstaende_A.css` |
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
-| E-29 | Auswahl „Wie viele Teams?“ | Komponenten-Nutzung | 🟣 In DEV (11.12.2026) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
+| E-29 | Auswahl „Wie viele Teams?“ | Komponenten-Nutzung | 🟣 In DEV (11.12.2026, Nachbesserung Pfeil) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -843,7 +843,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - **B · Karten, Empfehlung umrandet:** Jede Option ist eine eigene Karte. Die empfohlene Karte hat einen Akzent-Rand (2px `--accent-fill`) und eine leichte Info-Fläche. Das Etikett „Empfohlen“ steht direkt neben dem Titel.
 - Beide: Text „{n} Spieler sind für diesen Spieltag/dieses Training ausgewählt.“
 
-**Entscheidung:** Variante B ohne Etikett. Jede Möglichkeit ist eine Karte (Titel 16/600, darunter Spielerzahl 13, rechts `arrow_forward_ios`). Die Empfehlung erkennt man wie bei der Kaderempfehlung nur an der Karte selbst: Rand 2px `--accent-fill`, Fläche `--tone-info-bg`. Für Screenreader steht „empfohlen“ im `aria-label`.
+**Entscheidung:** Variante B ohne Etikett. Jede Möglichkeit ist eine Karte (Titel 16/600, darunter Spielerzahl 13, ohne Pfeil). Die Empfehlung erkennt man wie bei der Kaderempfehlung nur an der Karte selbst: Rand 2px `--accent-fill`, Fläche `--tone-info-bg`. Für Screenreader steht „empfohlen“ im `aria-label`.
 
 **Umgesetzt in DEV (11.12.2026):**
 - `openTeamCountChoice`: neue Klassen `.teamCountOptions`, `.teamCountOption`, `.isRecommended`. Keine Inline-Styles mehr, kein gefüllter Hauptknopf.
@@ -852,3 +852,5 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 - Gemessen hell und dunkel mit 5 und 12 Spielern: alle Karten 66px hoch (Rand-Ausgleich bei der Empfehlung), linksbündig, 0 Seitenfehler. Bild: `bilder/E-29_teamanzahl_umsetzung.png`.
 
 **Nebenbefund:** Die Hervorhebung der Kaderempfehlung selbst (`.playerListRow.isRecommended`) nutzt noch alte Hex-Werte. Im Dunkelmodus wird sie von einer älteren Regel auf normale Kartenfarbe zurückgesetzt und ist kaum sichtbar. Vorschlag: dieselben Tokens wie E-29 verwenden (eigener Schritt).
+
+**Nachbesserung (11.12.2026, laut Deiner Rückmeldung „im Prinzip keine Navigation, sondern eine Auswahl“):** Der Rest auf DEV ist geprüft laut Deiner Rückmeldung. Der Pfeil `arrow_forward_ios` rechts in den Karten ist entfernt. Neue Regel im Icon-Katalog: Der Vorwärts-Pfeil steht nur dort, wo sich eine andere Ansicht öffnet, nicht bei einer Auswahl. DEV-Prüfung offen.

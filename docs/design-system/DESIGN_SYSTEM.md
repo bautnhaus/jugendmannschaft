@@ -105,7 +105,7 @@ Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materi
 | Bedeutung | Symbol | Hinweis |
 |---|---|---|
 | Zurück | `arrow_back_ios_new` | E-27 |
-| Weiter / öffnen (Karten, Zeilen) | `arrow_forward_ios` | E-27, Farbe `--chev` |
+| Weiter / öffnen (Karten, Zeilen) | `arrow_forward_ios` | E-27, Farbe `--chev`. Nur wenn sich eine andere Ansicht öffnet, **nicht** bei einer Auswahl (E-29) |
 | Schließen | `close` | Dialog-Kopf E-08, Foto-Dialog |
 | Hinzufügen | `add` | Icon-Button filled E-07 |
 | Ausgewählt / Häkchen | `check` | |
