@@ -381,3 +381,23 @@ Anlass: Befund aus E22 (Benachrichtigungen), Kriterium AK-19 in `docs/E22_BENACH
 - iPhone auf DEV: Kopf bleibt stehen laut Deiner Rückmeldung „Ja“ (12.12.2026). Damit ist die Voraussetzung für E22 AK-19 erfüllt; die Glocke selbst kommt mit E22.
 
 Umbau-Skript: `mockup/Kopfbereich_sticky_umbau.py`.
+
+### Nebenbefund · Aufblitzen beim Öffnen einer Mannschaft (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+Anlass: Deine Bildschirmaufnahme (12.12.2026, iPhone, dunkel). Als Superadmin unter Verein → „Mannschaften im Verein“ eine Mannschaft antippen (gut sichtbar bei „G-Junioren“).
+
+**Beobachtet (Einzelbilder aus dem Video):**
+1. Unter der Mannschaftsliste blitzt kurz die Karte „Kadergröße“ aus der Verwaltung auf („So viele Spieler schlägt die Kaderempfehlung vor … Kadergröße (1–60)“).
+2. Danach steht kurz der Name der vorher geöffneten Mannschaft („DEV Mannschaft“) im Kopf, bevor „G-Junioren“ erscheint.
+
+**Ursache (im Test nachgestellt):**
+1. Beim Öffnen wird die App für die gewählte Mannschaft neu aufgebaut. Dabei wird der Verwaltungsbereich (Kadergröße, Positionen, Mitglieder) für Superadmins eingeblendet und erst am Ende wieder ausgeblendet. Die Vereinsansicht ist in dieser Zeit noch sichtbar.
+2. Die Mannschaftsansicht wird eingeblendet, bevor ihr Kopf mit der neuen Mannschaft gefüllt ist. Bis die Daten geladen sind, steht dort noch die vorherige Mannschaft.
+
+**Vorschlag:**
+1. Solange eine Mannschaft geöffnet wird, bleibt der Verwaltungsbereich verborgen. Geöffnet wird er wie bisher erst über die Mannschafts-Einstellungen.
+2. Der Kopf zeigt sofort den Namen der gewählten Mannschaft. Saison und Infos stehen kurz als „Mannschaftsinformationen werden geladen …“, bis sie da sind.
+
+**Geprüft (Kopie, Testumgebung):** Alle sichtbaren Zustände beim Öffnen aufgezeichnet. Heute: „Kaderkarte sichtbar“ → „alte Mannschaft“ → „G-Junioren“. Neu: nur „G-Junioren“. Mannschafts-Einstellung „Kadergröße“ öffnet danach weiter richtig, Zurück-Wege (E-32) unverändert, sonst keine Veränderung in Hauptseiten, Verwaltung und Dialogen. Keine Änderung an Farben, Größen oder Texten außer dem Ladehinweis.
+
+Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
