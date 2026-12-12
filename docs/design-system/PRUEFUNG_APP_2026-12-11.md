@@ -176,7 +176,7 @@ Gemessen: Ich habe jedes `!important` testweise entfernt (31 Ansichten und 15 ec
 
 Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher (Ziel 0 Unterschiede), dann auf DEV. Die App soll danach genau gleich aussehen.
 
-### Etappe C4-1 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C4-1 · Umsetzung (12.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung)
 
 - 284 überflüssige `!important` gestrichen. Die zwei Rand-Regeln der Ausnahme-Kachel, die gegeneinander stehen, behalten ihr `!important` vorerst und werden in C4-4 aufgelöst (damit 286 → 284 + 2).
 - Gemessen: 31 Ansichten und 15 echte Zustände, App hell/dunkel × Handy hell/dunkel: 0 Unterschiede. Spieltags-Kader hell und dunkel pixelgleich. Nicht gemessene Zustände geprüft: keine betroffenen Regeln für Tippen/Fokus; Platzhalter-Farbe im Dunkelmodus kommt weiter aus derselben Farbe `--muted`.
