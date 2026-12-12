@@ -317,7 +317,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - „Abmelden“ allein in voller Breite; „Konto löschen“ als eigener Abschnitt unten, deaktiviert mit Grund (die Funktion ist in der App abgeschaltet). Details in `ENTSCHEIDUNGEN.md` E-31.
 - Bild: `bilder/E-31c_konto.png`.
 
-### Etappe E-31d · Vereinsansicht und Texte (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe E-31d · Vereinsansicht und Texte (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“)
 
 - Vereinsadmin: nur noch ein Zurück-Pfeil auf „Verein / Mannschaft“. Vereinsinformationen als Liste (Bezeichnung über Wert, nach E-22), auch für Superadmins.
 - Erklärtexte bei Kadergröße, Darstellung und Mitglieder und Rollen auf einen kurzen Satz gekürzt.
