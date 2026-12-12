@@ -152,3 +152,17 @@ Auf ausdrücklichen Wunsch wurde ausschließlich der Dialog **„Ausnahme zurüc
 - Ergebnis: **bestanden**.
 - Damit ist der zuvor offene manuelle Regressionstest für die Anzeige der spieltagbezogenen Vormerkungen und Sperr-/Ausnahmedaten abgeschlossen.
 - **PROD:** unverändert; keine Übernahme nach `main`.
+
+## Nachtest der nicht dokumentierten Abnahmepunkte (12.12.2026)
+
+**Anlass:** E23 ist seit dem PROD-Deploy vom 18.11.2026 live. Vier Abnahmepunkte aus „Noch zu testen in DEV“ waren aber nicht als bestanden dokumentiert. Nachgetestet werden nur diese Punkte. Bereits dokumentierte Tests werden nicht wiederholt.
+
+**Umgebung:** DEV (`https://dev.kadassist.de`), iPhone, Mannschaft **DEV Mannschaft** (25 Spieler, Kadergröße 16). Die G-Junioren-Testdaten sind dafür nicht geeignet: 5 Spieler, kein Spieltag ab heute. Sie bleiben unverändert.
+
+**Testdaten (read-only DEV-Abfrage vom 12.12.2026, freigegeben):** Es gibt eine offene Vormerkung für **Spieler Vier** mit Ausgangsspieltag 21.11.2026. Der einzige Spieltag in der Zukunft ist der 26.12.2026. Er dient als Zielspieltag für C/D und als Ausgangsspieltag für B, weil „Nominierung vormerken“ nur bei Spieltagen ab heute angeboten wird.
+
+### A – Hinweis auf der Kachel des Ausgangsspieltags
+
+- Spieltag 21.11.2026, Spieler Vier: Die Kachel zeigt das blaue Label **„Nominierung vorgemerkt“**.
+- Zusätzlich zeigt dieselbe Kachel gleichzeitig „Sperrausgleich vorgemerkt“. Beide Vormerkungsarten werden also getrennt nebeneinander angezeigt.
+- **Ergebnis:** bestanden (Nutzer-Screenshot, 12.12.2026).
