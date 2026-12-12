@@ -1,6 +1,6 @@
 // Misst vertikale Abstände zwischen den Bausteinen der Hauptseiten.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
-const root='/home/user/jugendmannschaft';const stub=fs.readFileSync(''+__dirname+'/cov_stub.js','utf8');
+const root='/home/user/jugendmannschaft';const stub=fs.readFileSync('/tmp/claude-0/s/562352272295/scratchpad/cov/stub.js','utf8');
 const H="window.__c=o=>{if('club'in o)currentClubId=o.club;if('cm'in o)canManageClub=o.cm;if('com'in o)clubOnlyMode=o.com;if('sa'in o)isSuperAdmin=o.sa;};window.__tc=openTeamCountChoice;window.__h={openRestoreReview,exportJSON,openBackupVerification,set(o){}};window.__p={st:()=>state,set(o){Object.assign(state,o)},renderAll,showTab:window.showTab,setT(o){if('team'in o)team=o.team;if('role'in o)role=o.role;if('user'in o)currentUser=o.user;if('sa'in o)isSuperAdmin=o.sa;}};";
 const file=process.argv[2];const shotDir=process.argv[3];const theme=process.env.T||'light';const outFile=process.argv[3];
 (async()=>{const b=await chromium.launch();const c=await b.newContext({colorScheme:process.env.SYS||'light',viewport:{width:360,height:1400},deviceScaleFactor:shotDir?2:1});
@@ -24,6 +24,8 @@ const V=[
 ['login',"document.getElementById('appView').classList.add('hidden');U(['loginView','inviteSetup'])"],
 ['sa_liste',"document.getElementById('loginView').classList.add('hidden');document.getElementById('appView').classList.remove('hidden');showTab('settings');openMehrPage('management');U(['superAdminPanel','superAdminClubListView','clubCreateForm','newClubTrainingVenueFields','newClubCreateStatus'])"],
 ['sa_verein',"H(['superAdminClubListView','clubCreateForm']);U(['superAdminClubDetailView','superAdminClubDetailCrest','superAdminClubSubView']);renderSuperAdminClubTeamContextList('c1','superAdminClubTeamList',true)"],
+['sa_mitglieder',"__c({club:'c1',cm:true,sa:true});H(['superAdminClubListView','clubCreateForm']);U(['superAdminPanel','superAdminClubSubView']);openSuperAdminClubSection('members')"],
+['sa_mannschaften',"__c({club:'c1',cm:true,sa:true});openSuperAdminClubSection('teams')"],
 ['sa_team',"H(['superAdminClubDetailView','superAdminClubSubView']);U(['superAdminTeamDetailView','selectedAdminTeamOptions','superAdminTeamSettingView','superAdminStatus','superAdminTeamContext'])"],
 ['verein_admin',"H(['superAdminPanel']);U(['clubAdminPanel','clubMemberStatus','legacyTrainerInviteForm']);renderClubMembers()"],
 ['dlg_mitglied',"openClubMemberEditor('u2')"],

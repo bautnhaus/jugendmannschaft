@@ -239,3 +239,20 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Sichtbar (gemessen): Feldabstände 9/12 → 10, Auswahl-Raster 7 → 8, Dialog-Fuß 12/14 → 16, Abschnitt 14 → 16, Mannschaftskarte in „Mitglied bearbeiten“ Innenabstand 10 → 12 und Abstand 7 → 8, Backup: Karte 12 → 8, Häkchen-Zeilen wie überall (Abstand 12, ohne Extra-Rand), Farbfeld Positionen 58 → 44 breit. Sonst 0 Unterschiede.
 - Bilder: `bilder/C5-4_spieler_anlegen.png`, `bilder/C5-4_mitglied_bearbeiten.png`, `bilder/C5-4_backup_verein.png`, `bilder/C5-4_einladen.png`.
 - Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen). `style="…"` 145 → 94.
+
+### Etappe C5-5 · Vorschlag Seitenköpfe und Überschriften (12.12.2026, wartet auf Deine Freigabe)
+
+- Messung erweitert (`mockup/messung/cov_verwaltung.cjs`): neu sind die Superadmin-Ansichten „Vereinsmitglieder“ und „Mannschaften“. Damit sind alle 29 Stellen gemessen (hell und dunkel). Neue Klassennamen werden beim Vergleich herausgerechnet (`mockup/messung/klassen_normieren.py`), damit nur echte Änderungen übrig bleiben.
+- Umbau: 29 Inline-Stile → Regeln mit Tokens:
+  - Seitenkopf mit Plus-Knopf (Spieler, Trainings, Spieltage, Mitglieder und Rollen, Vereinsmitglieder): Titel füllt die Zeile, ohne Außenabstand. Eine Regel für alle.
+  - Detailkopf (Mehr-Seiten, Superadmin Verein/Mannschaft/Einstellungen): Untertitel 4 unter dem Titel (`pageHeaderSub`), Kopf 12 unter dem Inhalt davor (`detailHeader.isSpaced`), Textspalte füllt die Zeile (`detailHeaderText`).
+  - Abschnittstitel in der Verwaltung: nutzen `formSection` aus C5-4 (Abstand 16). Die vorhandene Schrift-Regel für Titel in Karten gilt auch für diese Titel.
+  - Dein Bereich: Knopfzeile „Abmelden / Konto löschen“ (10, wie bisher), Karte „Darstellung“ (12), Auswahlfeld 6 unter dem Label, Hilfetext 8 darunter. Alles wie bisher.
+  - Startseite: 1 Stelle ohne Wirkung entfernt.
+- Sichtbar (gemessen, hell und dunkel gleich):
+  - Abschnittstitel „Vereinsmitglieder“, „Mannschaften im Verein“, „Mannschaft auswählen“: 18 → 16.
+  - „Spieler nach Mannschaft“: 22 → 16.
+  - Kopf „Mitglieder und Rollen des Vereins“: Abstand Titel → Plus-Knopf 10 → 8.
+  - Sonst 0 Unterschiede (Spieler, Trainings, Spieltage, Mehr, Dialoge, Spieltags-Kader).
+- Bilder: `bilder/C5-5_verein_verwalten.png`, `bilder/C5-5_superadmin_verein.png`, `bilder/C5-5_superadmin_mannschaft.png`, `bilder/C5-5_vereinsmitglieder.png`. Das offene Menü in „Superadmin: Mannschaft“ kommt nur aus der Testumgebung.
+- Zahlen: `style="…"` 94 → 65.
