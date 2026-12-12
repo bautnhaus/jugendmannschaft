@@ -77,6 +77,24 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 
 **Noch offen für Teil C:** restliche Hex-Werte auf Tokens, `!important` abbauen, Inline-Styles, `<style>`-Blöcke zusammenführen.
 
+### Etappe C2 (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+**Was gemacht wurde** (Werkzeug: `mockup/messung/c2_tokens.cjs`):
+- 188 feste Farbwerte ersetzt durch `var(--token)`, jeweils nur, wo der Wert im passenden Modus **genau** einem Token entspricht. Hell-Regeln wurden mit hellen Werten verglichen, Dunkel-Regeln mit dunklen. Bei mehreren passenden Tokens entscheidet die Art der Angabe: Fläche zuerst `--card`/`--surface-*`/`--tone-*-bg`, Text zuerst `--text`/`--muted`/`--text-soft`, Rand zuerst `--line`/`--line-strong`.
+- Nicht angefasst: der Tokens-Block, die `--tile-*`-Werte, Regeln, die für hell und dunkel zugleich gelten, sowie 16 Stellen (Liste: `mockup/messung/c2_ausgelassen.json`):
+  - Karten-Symbole Gelb/Rot: erlaubte Ausnahme.
+  - Torwart-Hinweis, Sperr-Punkte im Verlauf, Farben in geöffneten Auswahllisten, Tastatur-Fokus: ließen sich nicht echt nachstellen.
+  - „Entfernen“ im Mitglieder-Menü: wäre im Dunkelmodus heller rot geworden (`--no` wie in den Training- und Spieltag-Menüs). Kommt mit Bild in C3.
+
+**Gemessen:**
+- 31 Ansichten in den 4 Fällen (App hell/dunkel × Handy hell/dunkel): **0 Unterschiede**.
+- Zusätzlich echte Daten (`mockup/messung/snap_echte_daten.cjs`): Training mit Notiz, Trainer-Zeile, Teams mit Torwart, Spieltag mit Notiz und geöffnetem Spieler-Menü. Hell und dunkel: **0 Unterschiede**.
+- Spieltags-Kader mit Empfehlung und Nominierung: pixelgleich.
+- Hell-Regeln, deren Token im Dunkelmodus einen anderen Wert hat und die in keiner Ansicht vorkommen: 37 werden im Dunkelmodus von einer eigenen Dunkel-Regel mit gleichem Selektor überdeckt. 10 Klassen erzeugt die App nicht mehr (toter Code, z. B. alte Notiz- und Kader-Zeilen). Der Rest wurde echt nachgestellt oder ausgelassen (siehe oben).
+- 0 Seitenfehler, JavaScript-Syntax geprüft, Tokens-Block identisch mit `tokens.css`.
+
+**Zahlen:** feste Farbwerte außerhalb des Tokens-Blocks 429 → 240 (im ganzen CSS 507 → 319).
+
 ## D · Geprüft und in Ordnung
 
 - Gelb/Rot der Karten-Symbole bei Ereignissen: erlaubte Ausnahme (§1).
