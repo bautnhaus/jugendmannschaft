@@ -289,7 +289,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Geprüft: weitere Dialoge mit ✕ und „Abbrechen“ gibt es nicht mehr (übrig: Bestätigungen, dort so gewollt, und die Foto-Auswahl). Sonst 0 Unterschiede.
 - Bilder: `bilder/E-08_nachtrag_verein_anlegen.png`, `bilder/E-08_nachtrag_mannschaft_anlegen.png`, `bilder/E-08_nachtrag_mitglied_einladen.png`.
 
-### Nebenbefund · Vereinsliste (Superadmin) passt nicht ins Design System (12.12.2026, Vorschlag E-30, wartet auf Deine Freigabe)
+### Nebenbefund · Vereinsliste (Superadmin) passt nicht ins Design System (12.12.2026, E-30 freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 - Laut Deiner Rückmeldung (Screenshot „Verein / Mannschaft“): Die Übersicht passt noch nicht ins Design System.
 - Geprüft und als Vorschlag E-30 in `ENTSCHEIDUNGEN.md` beschrieben: Karte in Karte, Text-Knopf statt Plus im Kopf, doppelte Erklärung mit blauem Hinweis, überflüssiger Zeilen-Untertitel, Technikwort „Plattformverwaltung“.
