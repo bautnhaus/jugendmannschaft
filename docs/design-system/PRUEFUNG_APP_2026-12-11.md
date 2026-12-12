@@ -289,7 +289,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Geprüft: weitere Dialoge mit ✕ und „Abbrechen“ gibt es nicht mehr (übrig: Bestätigungen, dort so gewollt, und die Foto-Auswahl). Sonst 0 Unterschiede.
 - Bilder: `bilder/E-08_nachtrag_verein_anlegen.png`, `bilder/E-08_nachtrag_mannschaft_anlegen.png`, `bilder/E-08_nachtrag_mitglied_einladen.png`.
 
-### Nebenbefund · Vereinsliste (Superadmin) passt nicht ins Design System (12.12.2026, E-30 freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Nebenbefund · Vereinsliste (Superadmin) passt nicht ins Design System (12.12.2026, E-30 freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passen beide“)
 
 - Laut Deiner Rückmeldung (Screenshot „Verein / Mannschaft“): Die Übersicht passt noch nicht ins Design System.
 - Geprüft und als Vorschlag E-30 in `ENTSCHEIDUNGEN.md` beschrieben: Karte in Karte, Text-Knopf statt Plus im Kopf, doppelte Erklärung mit blauem Hinweis, überflüssiger Zeilen-Untertitel, Technikwort „Plattformverwaltung“.
@@ -301,7 +301,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - 10 Befunde (M1–M10) und ein Vorschlag in vier Etappen (E-31a–d): siehe `ENTSCHEIDUNGEN.md` E-31.
 - Bilder des heutigen Stands: `bilder/E-31_heute_1_start_konto_verein.png`, `bilder/E-31_heute_2_verwaltung.png`, `bilder/E-31_heute_3_einstellungen_daten.png`.
 
-### Etappe E-31a · Aufbau der Mehr-Seiten (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe E-31a · Aufbau der Mehr-Seiten (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passen beide“)
 
 - Ein Kopf je Seite, keine Seitenkarte, keine doppelten Titel. Details und Messung in `ENTSCHEIDUNGEN.md` E-31.
 - Bilder: `bilder/E-31a_start_konto.png`, `bilder/E-31a_kadergroesse_positionen.png`, `bilder/E-31a_mitglieder_daten.png`.

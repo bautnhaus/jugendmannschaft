@@ -54,8 +54,8 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
-| E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | 🟣 In DEV (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“), wartet auf Deine Prüfung | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
-| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a 🟣 In DEV (12.12.2026), b–d offen | `bilder/E-31_heute_*.png` |
+| E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
+| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), b–d offen | `bilder/E-31_heute_*.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -782,7 +782,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 ---
 
 ## E-30 · Vereinsliste und Verwaltungsansichten ohne Karte in Karte
-**Status:** 🟣 In DEV (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“), wartet auf Deine Prüfung. Gemessen: nur die Superadmin-/Vereinsansichten ändern sich, alle übrigen Ansichten 0 Unterschiede (hell und dunkel). Anlass: Deine Rückmeldung (Screenshot „Verein / Mannschaft“ als Superadmin): „diese Übersicht passt irgendwie noch nicht ins Design System“.
+**Status:** ✅ Umgesetzt (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, auf DEV geprüft laut Deiner Rückmeldung „Passen beide“). Gemessen: nur die Superadmin-/Vereinsansichten ändern sich, alle übrigen Ansichten 0 Unterschiede (hell und dunkel). Anlass: Deine Rückmeldung (Screenshot „Verein / Mannschaft“ als Superadmin): „diese Übersicht passt irgendwie noch nicht ins Design System“.
 
 **Was nicht passt (geprüft gegen §4/§5, E-07, E-09, E-26):**
 - Alle Superadmin- und Vereinsansichten (Vereinsliste, Verein, Mannschaft, Vereinsmitglieder) liegen in **einer großen Karte**. Darin stehen wieder Karten (Vereinskacheln, „Vereinsinformationen“, Mitgliederkarten). Regel E-09: keine Karte in einer Karte gleicher Ebene. Andere Seiten (Spieler, Trainings, Spieltage) haben keine Seitenkarte.
@@ -831,7 +831,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 
 Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Seiten (folgt bei der Umsetzung je Etappe).
 
-**E-31a Aufbau (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 in DEV, wartet auf Deine Prüfung):**
+**E-31a Aufbau (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passen beide“):**
 - Startseite „Mehr“: Kopf nur mit Titel wie Spieler, Trainings, Spieltage (22/700). Der Icon-Kasten und der Untertitel entfallen.
 - Alte Abschnittsköpfe „Mein Konto“ und „Verwaltung – … nur für Admins sichtbar“ entfallen auf allen Unterseiten.
 - Kadergröße, Positionen, Mitglieder und Rollen, Daten & Sicherung: keine Seitenkarte mehr, Inhalt direkt auf der Seite. Die doppelten Kartentitel „Kaderplanung“, „Positionen“, „Daten“ entfallen. „Mitglieder und Rollen der Mannschaft“ bleibt vorerst als Zeile mit dem Plus-Knopf und bekommt in E-31b einen kurzen Namen.
