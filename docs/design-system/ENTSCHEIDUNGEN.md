@@ -55,6 +55,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | 🟣 In DEV (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“), wartet auf Deine Prüfung | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
+| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 Befund und Vorschlag (12.12.2026), wartet auf Deine Freigabe | `bilder/E-31_heute_*.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -799,6 +800,36 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 **Wirkung (in der Testumgebung gemessen, 360 px):** Die Liste wird 26 px breiter (Vereins- und Mannschaftsnamen werden seltener abgeschnitten, z. B. „U12 Testteam“ statt „U12 Testt…“). Kopf → Liste 8 (E-26). Die Detailansichten (Verein, Mannschaft, Vereinsmitglieder) verlieren ebenfalls den äußeren Rahmen; ihr Inhalt bleibt sonst gleich. Gilt auch für Vereinsadmins, die dieselbe Vereinsansicht sehen.
 
 **Bilder:** `bilder/E-30_vereine.png` (Vereinsliste), `bilder/E-30_verein.png` (Verein, nur zur Wirkung der wegfallenden großen Karte; in der Testumgebung liegen dort mehrere Ansichten untereinander und das Wappen lädt nicht). Leeres Quadrat beim zweiten Verein = Wappen lädt in der Testumgebung nicht.
+
+---
+
+## E-31 · Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege
+**Status:** 🟡 Befund und Vorschlag (12.12.2026), wartet auf Deine Freigabe. Anlass: Deine Rückmeldung „ich fürchte, dass auch die anderen Bereiche unter Mehr noch nicht so richtig der Mechanik und dem Aufbau folgen“.
+
+**Geprüft:** alle 10 Seiten unter „Mehr“ (Start, Dein Bereich, Verein / Mannschaft, Verwaltung, Mitglieder und Rollen, Mannschaften, Kadergröße, Positionen, Trainerverwaltung, Daten & Sicherung) als Mannschaftsadmin, 360 px, hell. Bilder: `bilder/E-31_heute_1_start_konto_verein.png`, `bilder/E-31_heute_2_verwaltung.png`, `bilder/E-31_heute_3_einstellungen_daten.png`. Messskript: `mockup/messung/mehr_seiten.cjs`.
+
+**Befunde:**
+
+| Nr. | Was | Wo | Regel |
+|---|---|---|---|
+| M1 | **Zwei Köpfe übereinander:** unter dem Seitenkopf (Zurück, Titel, Untertitel) steht noch ein alter Abschnittskopf mit Icon. Auf allen Verwaltungs-Unterseiten heißt er „Verwaltung – Mannschaft und App verwalten. Dieser Bereich ist nur für Admins sichtbar.“, auch auf „Daten & Sicherung“. In „Dein Bereich“ steht „Mein Konto“ doppelt zum Seitentitel. | Dein Bereich, Mitglieder und Rollen, Kadergröße, Positionen, Trainerverwaltung, Daten & Sicherung | E-26 (ein Seitenkopf) |
+| M2 | **Seitenkarte mit wiederholtem Titel:** Der Inhalt steckt in einer Karte, deren Titel den Seitentitel wiederholt („Kaderplanung“ auf „Kadergröße“, „Positionen“ auf „Positionen“, „Daten“ auf „Daten & Sicherung“, „Mitglieder und Rollen der Mannschaft“ auf „Mitglieder und Rollen“). Spieler, Trainings, Spieltage und seit E-30 die Vereinsliste haben keine Seitenkarte. | 4 Seiten | E-09, E-26 |
+| M3 | **Drei Namen für eine Sache:** „Kadergröße“ (Menü, Titel), „Kader-Zielgröße“ (Feld, Knopf), „Kaderplanung“ (Karte). | Kadergröße | §9 |
+| M4 | **Falscher Titel für Mannschaftsadmins:** „Mitglieder und Rollen“ öffnet bei Mannschaftsadmins die Seite „Trainerverwaltung“ (gleicher Inhalt, anderer Titel). | Mitglieder und Rollen | §9 |
+| M5 | **Umweg in der Verwaltung:** Verwaltung → „Mannschaften“ → Kadergröße bzw. Positionen. „Mannschaften“ enthält für Mannschaftsadmins nur die Einstellungen der eigenen Mannschaft (Mehrzahl passt nicht). | Verwaltung | Wege kurz halten |
+| M6 | **Technikwörter und alter Name:** „Arbeitskontext“, „im ausgewählten Kontext“, „Aktueller Kontext“; in „Darstellung“ steht noch „Kaderkompass“ statt „KADAssist“. | Start, Verein / Mannschaft, Mitglieder und Rollen, Dein Bereich | §9 |
+| M7 | **Startseite „Mehr“** hat als einzige Hauptseite einen Kopf mit Icon-Kasten; Spieler, Trainings, Spieltage haben nur den Titel. | Start | E-26 |
+| M8 | **„Mein Konto löschen“** ist ein roter gefüllter Knopf direkt neben „Abmelden“ und damit die auffälligste Aktion der Seite, obwohl sie selten und endgültig ist. | Dein Bereich | E-04 (eine Hauptaktion), §6 |
+| M9 | **Vereinsansicht für Vereinsadmins:** zwei Zurück-Pfeile übereinander (Seitenkopf und Vereinskopf); die Vereinsinformationen stehen als Fließtext mit „·“ statt als Schlüssel/Wert. | Verein / Mannschaft | E-26, E-22 |
+| M10 | **Lange oder kreisende Texte:** Kadergröße 8 Zeilen Erklärung in normaler Schrift; Darstellung 4 Zeilen; „Füge Trainer hinzu und verwalte ihre Mannschaftsrolle direkt in der Mitglieder- und Rollenverwaltung“ verweist auf die Seite selbst. | Kadergröße, Darstellung, Mitglieder und Rollen | §9 |
+
+**Vorschlag (in Etappen, jede mit Vorher/Nachher-Bildern vor der Umsetzung):**
+- **E-31a Aufbau (M1, M2, M7):** ein Seitenkopf je Seite; alter Abschnittskopf entfällt; keine Seitenkarte, Inhalt direkt auf der Seite wie bei Spieler; Karten nur für echte Abschnitte (z. B. „Profil“, „Darstellung“).
+- **E-31b Namen und Wege (M3–M6):** ein Name „Kadergröße“; Titel immer „Mitglieder und Rollen“; Verwaltung zeigt direkt „Mitglieder und Rollen“, „Kadergröße“, „Positionen“ (für Superadmins bleibt „Mannschaften“ als Vereinsliste); Technikwörter ersetzen („ausgewählte Mannschaft“ statt „Kontext“); „Kaderkompass“ → „KADAssist“.
+- **E-31c Konto (M8):** „Abmelden“ als normaler Knopf; „Konto löschen“ getrennt unten in einem eigenen Abschnitt, als danger-Knopf, mit der vorhandenen Bestätigung.
+- **E-31d Vereinsansicht (M9) und Texte (M10):** ein Zurück-Pfeil; Vereinsinformationen als Schlüssel/Wert; Erklärtexte auf 1–2 Sätze, `muted small`.
+
+Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Seiten (folgt bei der Umsetzung je Etappe).
 
 ---
 

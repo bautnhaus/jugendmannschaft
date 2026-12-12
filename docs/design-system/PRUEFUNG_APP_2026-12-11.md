@@ -294,3 +294,9 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Laut Deiner Rückmeldung (Screenshot „Verein / Mannschaft“): Die Übersicht passt noch nicht ins Design System.
 - Geprüft und als Vorschlag E-30 in `ENTSCHEIDUNGEN.md` beschrieben: Karte in Karte, Text-Knopf statt Plus im Kopf, doppelte Erklärung mit blauem Hinweis, überflüssiger Zeilen-Untertitel, Technikwort „Plattformverwaltung“.
 - Bilder: `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`.
+
+### Gesamtprüfung · Bereich „Mehr“ (12.12.2026, Befund E-31, wartet auf Deine Freigabe)
+
+- Anlass: Deine Rückmeldung nach E-30. Alle 10 Mehr-Seiten nachgestellt und gegen das Design System geprüft.
+- 10 Befunde (M1–M10) und ein Vorschlag in vier Etappen (E-31a–d): siehe `ENTSCHEIDUNGEN.md` E-31.
+- Bilder des heutigen Stands: `bilder/E-31_heute_1_start_konto_verein.png`, `bilder/E-31_heute_2_verwaltung.png`, `bilder/E-31_heute_3_einstellungen_daten.png`.
