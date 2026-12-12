@@ -1510,7 +1510,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
   <div id="mehrLegacyContent" class="hidden">
   <div class="settingsSection">
     <div class="sectionHeading hidden"><div class="sectionIcon"><span class="material-symbols-outlined" aria-hidden="true">person</span></div><div><h2>Mein Konto</h2><p class="muted">Dein persönlicher Zugang zur Mannschafts-App.</p></div></div>
-    <div class="card accountCard"><p id="accountInfo" class="small muted"></p><div class="personalProfileSummary"><div class="profileAvatarPreview personalProfileAvatar" id="myProfilePhotoPreview"><span class="material-symbols-outlined">account_circle</span></div><div class="personalProfileSummaryText"><b id="myProfileNameDisplay">Profil</b><span class="muted small">Dein persönlicher Name und dein Profilbild</span></div><button type="button" class="personalProfilePhotoButton" onclick="openMyProfileEditor()"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span> Profil bearbeiten</button></div><p class="muted small">Profil, E-Mail und Passwort kannst du gemeinsam über „Profil bearbeiten“ verwalten.</p><div class="toolbar formField"><button onclick="logout()">Abmelden</button><button class="danger" onclick="deleteMyAccount()">Mein Konto löschen</button></div></div>
+    <div class="card accountCard"><p id="accountInfo" class="small muted"></p><div class="personalProfileSummary"><div class="profileAvatarPreview personalProfileAvatar" id="myProfilePhotoPreview"><span class="material-symbols-outlined">account_circle</span></div><div class="personalProfileSummaryText"><b id="myProfileNameDisplay">Profil</b><span class="muted small">Dein persönlicher Name und dein Profilbild</span></div><button type="button" class="personalProfilePhotoButton" onclick="openMyProfileEditor()"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span> Profil bearbeiten</button></div><p class="muted small">Profil, E-Mail und Passwort kannst du gemeinsam über „Profil bearbeiten“ verwalten.</p><button type="button" class="isBlock formField" onclick="logout()">Abmelden</button></div>
     <div class="card themePreferenceCard">
       <h3>Darstellung</h3>
       <p class="muted small">Wähle, ob KADAssist der Systemeinstellung folgt oder dauerhaft hell bzw. dunkel angezeigt wird. Die Auswahl gilt auf diesem Gerät und in diesem Browser.</p>
@@ -1521,6 +1521,12 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
         <option value="dark">Dunkel</option>
       </select>
       <p id="themePreferenceHelp" class="small muted formHelp">Systemeinstellung verwendet das Erscheinungsbild deines Geräts.</p>
+    </div>
+    <div class="card isSpaced" id="accountDeleteCard">
+      <h3>Konto löschen</h3>
+      <p class="muted small">Dein Konto wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</p>
+      <button type="button" class="danger isBlock formField" disabled aria-describedby="accountDeleteHelp" onclick="deleteMyAccount()">Konto löschen</button>
+      <p id="accountDeleteHelp" class="small muted formHelp">Zurzeit nicht möglich. Bitte wende dich an den Systemadministrator.</p>
     </div>
   </div>
   <div class="settingsSection">
