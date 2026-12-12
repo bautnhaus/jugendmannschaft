@@ -358,7 +358,7 @@ Betrifft: Mehr → Verein / Mannschaft für Trainer und Mannschaftsadmins (Verei
 - Hinweis zum Bild: Das Wappen lädt im Messaufbau nicht (dort steht nur der Ersatztext). In der App steht dort das Wappen oder das Schild-Symbol.
 - Bild (heute | neu, hell und dunkel): `bilder/C5-8_mannschafts_info.png`. Umbau-Skript: `mockup/C5-8_umbau.py`.
 
-### Nebenbefund · Kopfbereich scrollt weg (aus E22, 12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Nebenbefund · Kopfbereich scrollt weg (aus E22, 12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung auf dem iPhone)
 
 Anlass: Befund aus E22 (Benachrichtigungen), Kriterium AK-19 in `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md`. Der Kopfbereich „KADAssist“ scrollt beim Scrollen weg (laut Deiner Rückmeldung auf dem iPhone bestätigt). Für die Glocke muss er stehen bleiben.
 
