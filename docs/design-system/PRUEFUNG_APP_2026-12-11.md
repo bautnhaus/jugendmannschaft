@@ -159,7 +159,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - Laut Deiner Rückmeldung: Spielerliste informativ = dünner Rand (1px), Spieltags-Kader wirksam = dicker Rand (2px).
 - Kaderempfehlung in der Spielerliste jetzt 1px `--accent-fill` wie Sperre und Verwarnung. Höhe gleich (81px), hell und dunkel gemessen. Details: `ENTSCHEIDUNGEN.md` E-29, Regel in `DESIGN_SYSTEM.md` §4.
 
-### Etappe C4 · Vorschlag `!important` abbauen (12.12.2026, wartet auf Deine Freigabe)
+### Etappe C4 · Vorschlag `!important` abbauen (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“)
 
 Ausgangslage: 309 `!important` im CSS und 28 in 4 Rollen-Auswahlfeldern im HTML (Mitglied einladen / bearbeiten).
 
@@ -175,3 +175,10 @@ Gemessen: Ich habe jedes `!important` testweise entfernt (31 Ansichten und 15 ec
 | **C4-6** Rollen-Auswahl im HTML | 28 | Feste Werte direkt im HTML | in eine CSS-Regel verschieben, Werte aus Tokens |
 
 Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher (Ziel 0 Unterschiede), dann auf DEV. Die App soll danach genau gleich aussehen.
+
+### Etappe C4-1 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+- 284 überflüssige `!important` gestrichen. Die zwei Rand-Regeln der Ausnahme-Kachel, die gegeneinander stehen, behalten ihr `!important` vorerst und werden in C4-4 aufgelöst (damit 286 → 284 + 2).
+- Gemessen: 31 Ansichten und 15 echte Zustände, App hell/dunkel × Handy hell/dunkel: 0 Unterschiede. Spieltags-Kader hell und dunkel pixelgleich. Nicht gemessene Zustände geprüft: keine betroffenen Regeln für Tippen/Fokus; Platzhalter-Farbe im Dunkelmodus kommt weiter aus derselben Farbe `--muted`.
+- Zahlen: `!important` in der Datei 337 → 54 (25 im CSS, 28 in der Rollen-Auswahl im HTML, 1 im Tokens-Block, der bleibt unverändert).
+- Werkzeuge: `mockup/messung/c4_liste.cjs` (Liste aller `!important`), `mockup/messung/c4_strip.cjs` (streicht ausgewählte).

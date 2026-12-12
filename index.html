@@ -277,12 +277,12 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body.auth-checking #loginView{visibility:hidden}
 header{position:sticky;top:0;z-index:10;background:var(--header-bg);color:white}header small{opacity:.8}
 main{max-width:1200px;margin:auto;padding:12px}.tabs{display:flex;gap:6px;overflow:hidden;padding:0 2px 10px;position:sticky;z-index:9;background:var(--bg)}.tabs button{flex:1 1 0;min-width:0;white-space:nowrap;padding:9px 6px;font-size:14px}
-button,.btn,input,select{font:inherit}button,.btn{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;cursor:pointer;min-height:44px}button.primary,.btn.primary{background:var(--accent-fill);color:var(--on-accent);border-color:var(--accent-fill)}button.danger{color:white;background:var(--danger);border-color:var(--danger)}button.active{background:var(--tone-info-bg);border-color:var(--focus-color);color:var(--tone-info-fg)}.btn.primary{color:white!important}
+button,.btn,input,select{font:inherit}button,.btn{border:1px solid var(--line);background:white;border-radius:10px;padding:11px 14px;cursor:pointer;min-height:44px}button.primary,.btn.primary{background:var(--accent-fill);color:var(--on-accent);border-color:var(--accent-fill)}button.danger{color:white;background:var(--danger);border-color:var(--danger)}button.active{background:var(--tone-info-bg);border-color:var(--focus-color);color:var(--tone-info-fg)}.btn.primary{color:white}
 button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}h2,h3{margin:5px 0 12px}.muted{color:var(--muted)}.notice{margin:8px 0}.warning{background:var(--tone-warning-bg);border-color:var(--tone-warning-border)}.ok{background:var(--tone-success-bg);border-color:var(--tone-success-border)}
 .tablewrap{width:100%;overflow:hidden}table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}th,td{border-bottom:1px solid var(--line);padding:9px 5px;text-align:left;vertical-align:middle;overflow:hidden}th{background:var(--surface-2);position:sticky;top:0}th:nth-child(1){width:7%}th:nth-child(2){width:15%}th:nth-child(3){width:21%}th:nth-child(4){width:21%}th:nth-child(5){width:36%}.tablewrap th button{width:100%;padding:5px 3px;min-height:34px;white-space:normal;line-height:1.15;font-size:13px}
 .checks{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-strong);border-radius:999px;padding:5px 9px;background:var(--card);font-size:14px}.chip input{margin:0}.badge{display:inline-block;margin:2px}.badge.strong{background:var(--tone-success-bg)}.badge.medium{background:var(--tone-warning-bg)}.badge.weak{background:var(--tone-danger-bg)}.badge.outstanding{background:var(--tone-info-bg)}.positionBadge{margin:2px;display:inline-block}.trainingHeader{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;background:var(--card);border:0;border-radius:0;padding:12px}.trainingHeader .chev{font-size:20px;min-width:30px}.attendanceList{padding:0 10px 10px}.attendanceCheck{display:flex;align-items:center;justify-content:center}.positionEditRow{display:grid;grid-template-columns:minmax(0,1fr) 52px minmax(170px,auto);gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.positionActions{display:flex;gap:8px;flex-wrap:wrap}.positionActions button{min-width:88px}.positionEditRow input[type=color]{width:52px;height:42px;padding:3px;border:1px solid var(--line-strong);border-radius:9px;background:var(--card)}.levelLegend{display:flex;gap:6px;flex-wrap:wrap}.teamScore{font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:30}.modal.show{display:flex}.modalbox{box-sizing:border-box;background:white;width:min(620px,100%);border-radius:18px 18px 0 0;padding:16px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.modalbox h2{margin-top:0}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.positionEditRow{grid-template-columns:minmax(0,1fr) 46px;gap:6px}.positionActions{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;gap:6px}.positionActions button{width:100%}.formrow{grid-template-columns:1fr}.toolbar button,.toolbar .btn{flex:1 1 auto}.tabs{position:sticky;left:auto;right:auto;bottom:auto;padding:8px 2px 10px;background:var(--bg);border-top:0;border-bottom:1px solid var(--line);box-shadow:none;z-index:9}.tabs button{font-size:13px;padding-left:4px;padding-right:4px}.tablewrap th,.tablewrap td{font-size:13px;padding-left:4px;padding-right:4px}}
-.trainingPlayerChips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.trainingPlayerChip{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trainingPlayerChip span{min-width:0;overflow:hidden;text-overflow:ellipsis}.hidden{display:none!important}.teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.team{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}.team h3{display:flex;justify-content:space-between}.playerrow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.playerrow:last-child{border-bottom:0}.right{text-align:right}.matchdayDateInput{width:160px!important;max-width:160px!important} .playerRecordList{display:flex;flex-direction:column;gap:0;margin-top:8px}.playerRecordRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.playerRecordRow:last-child{border-bottom:0}.playerRecordAvatar{width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-3);color:var(--chev)}.playerRecordAvatar .playerPhoto,.playerRecordAvatar .playerAvatar{width:48px!important;height:48px!important;margin:0!important;border-radius:50%;overflow:hidden}.playerRecordAvatar img{width:100%;height:100%;object-fit:cover}.playerRecordName{font-weight:600;min-width:0;overflow-wrap:anywhere}.playerRecordTeam{font-size:var(--fs-title-s);font-weight:700;margin:12px 0 2px}.playerRecordEmpty{padding:14px 0;color:var(--muted)}.teamMoveButtons{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.teamMoveButtons button{min-height:34px;padding:6px 9px;font-size:13px}
+.trainingPlayerChips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.trainingPlayerChip{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trainingPlayerChip span{min-width:0;overflow:hidden;text-overflow:ellipsis}.hidden{display:none!important}.teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.team{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}.team h3{display:flex;justify-content:space-between}.playerrow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.playerrow:last-child{border-bottom:0}.right{text-align:right}.matchdayDateInput{width:160px;max-width:160px} .playerRecordList{display:flex;flex-direction:column;gap:0;margin-top:8px}.playerRecordRow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.playerRecordRow:last-child{border-bottom:0}.playerRecordAvatar{width:48px;height:48px;flex:0 0 48px;overflow:hidden;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface-3);color:var(--chev)}.playerRecordAvatar .playerPhoto,.playerRecordAvatar .playerAvatar{width:48px;height:48px;margin:0;border-radius:50%;overflow:hidden}.playerRecordAvatar img{width:100%;height:100%;object-fit:cover}.playerRecordName{font-weight:600;min-width:0;overflow-wrap:anywhere}.playerRecordTeam{font-size:var(--fs-title-s);font-weight:700;margin:12px 0 2px}.playerRecordEmpty{padding:14px 0;color:var(--muted)}.teamMoveButtons{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.teamMoveButtons button{min-height:34px;padding:6px 9px;font-size:13px}
 /* Compact mobile-friendly layouts */
 .matchdayTeamGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
 
@@ -308,11 +308,11 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 #loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}#loginCard{width:min(520px,100%)}.small{font-size:13px}
 
 /* Unified design system */
-.sectionHeading{display:flex;align-items:flex-start;gap:10px;margin:18px 2px 8px}.sectionHeading h2{margin:0 0 2px}.sectionHeading p{margin:0;font-size:13px}.sectionIcon{width:34px;height:34px;border-radius:10px;background:var(--tone-info-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 34px}.settingsSection+.settingsSection{margin-top:18px}.accountCard{margin-top:8px}.accountProfileEditor{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:16px}.accountProfileEditor label{grid-column:1/-1}.accountProfileEditor button.primary{grid-column:1/-1;width:100%}.profileAvatarPreview{width:76px;height:76px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--surface-2,var(--bg));display:flex;align-items:center;justify-content:center}.profileAvatarPreview img{width:100%;height:100%;object-fit:cover}.profileAvatarPreview .material-symbols-outlined{font-size:42px;color:var(--muted)}.sortHeaderBtn{width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:2px;padding:6px 5px!important;min-height:34px!important;overflow:hidden}.sortHeaderLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sortHeaderArrow{flex:0 0 auto;white-space:nowrap}.ellipsisCell{min-width:0;max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.attendanceCell{white-space:nowrap;font-weight:600}.statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.statsGrid>div{text-align:center}.participationBadge{display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px!important;min-width:92px;white-space:nowrap;box-sizing:border-box;line-height:1;padding:4px 8px}
-.tablewrap th:nth-child(1){width:7%;text-align:right}.tablewrap th:nth-child(2){width:12%}.tablewrap th:nth-child(3){width:26%}.tablewrap th:nth-child(4){width:22%}.tablewrap th:nth-child(5){width:33%}.tablewrap th{overflow:hidden}.tablewrap td:nth-child(2) img,.tablewrap td:nth-child(2)>div{width:38px!important;height:38px!important}
+.sectionHeading{display:flex;align-items:flex-start;gap:10px;margin:18px 2px 8px}.sectionHeading h2{margin:0 0 2px}.sectionHeading p{margin:0;font-size:13px}.sectionIcon{width:34px;height:34px;border-radius:10px;background:var(--tone-info-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex:0 0 34px}.settingsSection+.settingsSection{margin-top:18px}.accountCard{margin-top:8px}.accountProfileEditor{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:16px}.accountProfileEditor label{grid-column:1/-1}.accountProfileEditor button.primary{grid-column:1/-1;width:100%}.profileAvatarPreview{width:76px;height:76px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:var(--surface-2,var(--bg));display:flex;align-items:center;justify-content:center}.profileAvatarPreview img{width:100%;height:100%;object-fit:cover}.profileAvatarPreview .material-symbols-outlined{font-size:42px;color:var(--muted)}.sortHeaderBtn{width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:2px;padding:6px 5px;min-height:34px;overflow:hidden}.sortHeaderLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sortHeaderArrow{flex:0 0 auto;white-space:nowrap}.ellipsisCell{min-width:0;max-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.attendanceCell{white-space:nowrap;font-weight:600}.statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.statsGrid>div{text-align:center}.participationBadge{display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px;min-width:92px;white-space:nowrap;box-sizing:border-box;line-height:1;padding:4px 8px}
+.tablewrap th:nth-child(1){width:7%;text-align:right}.tablewrap th:nth-child(2){width:12%}.tablewrap th:nth-child(3){width:26%}.tablewrap th:nth-child(4){width:22%}.tablewrap th:nth-child(5){width:33%}.tablewrap th{overflow:hidden}.tablewrap td:nth-child(2) img,.tablewrap td:nth-child(2)>div{width:38px;height:38px}
 .eventBody{padding:0 10px 10px}.eventTeams{margin-top:4px}.eventBody>.notice{margin-top:0}.eventBody .sectionHeading p{font-size:12px}
-@media(max-width:600px){.sectionHeading{margin-top:14px}.sectionHeading p{font-size:12px}.tablewrap th,.tablewrap td{font-size:13px}.statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.statsGrid>div{text-align:center}.participationBadge{display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px!important;min-width:92px;white-space:nowrap;box-sizing:border-box;line-height:1;padding:4px 8px}
-.tablewrap th:nth-child(1){width:7%;text-align:right}.tablewrap th:nth-child(2){width:12%}.tablewrap th:nth-child(3){width:26%}.tablewrap th:nth-child(4){width:22%}.tablewrap th:nth-child(5){width:33%}.sortHeaderBtn{font-size:12px!important}.attendanceCell{font-size:12px}}
+@media(max-width:600px){.sectionHeading{margin-top:14px}.sectionHeading p{font-size:12px}.tablewrap th,.tablewrap td{font-size:13px}.statsGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.statsGrid>div{text-align:center}.participationBadge{display:inline-flex;align-items:center;justify-content:center;height:30px;min-height:30px;min-width:92px;white-space:nowrap;box-sizing:border-box;line-height:1;padding:4px 8px}
+.tablewrap th:nth-child(1){width:7%;text-align:right}.tablewrap th:nth-child(2){width:12%}.tablewrap th:nth-child(3){width:26%}.tablewrap th:nth-child(4){width:22%}.tablewrap th:nth-child(5){width:33%}.sortHeaderBtn{font-size:12px}.attendanceCell{font-size:12px}}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:600px){.tabs{position:sticky;left:auto;right:auto;bottom:auto;padding:8px 2px 10px;background:var(--bg);border-top:0;border-bottom:1px solid var(--line);box-shadow:none;z-index:9}.tabs button{font-size:13px;padding-left:4px;padding-right:4px}}
 
 .playerCardHeader{gap:14px;padding-bottom:14px}
@@ -335,7 +335,7 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .playerCardStat{background:var(--surface-2);border-radius:10px;padding:10px;min-width:0}
 .playerCardStatValue{font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:1.25;font-variant-numeric:tabular-nums}
 .playerCardStatLabel{font-size:12px;color:var(--muted);margin-top:3px}
-.playerCardNotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}.detailHeader{display:flex;align-items:center;gap:8px;margin-bottom:8px}.detailHeader h2{margin:0;min-width:0}.iconBack{display:flex;align-items:center;justify-content:center}.playerCardNotesFull{display:block!important;overflow:visible!important;-webkit-line-clamp:unset!important;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 2px 12px}.playerHistoryLink{border-radius:8px}.playerHistoryMeta{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}.playerHistoryLink:focus-visible{outline:3px solid var(--focus-color);outline-offset:1px}.playerCardNotesTile{display:block;width:100%;text-align:left;color:var(--text);cursor:pointer;position:relative;padding-right:12px}.playerCardNotesTile:focus-visible{outline:3px solid var(--focus-color);outline-offset:2px}.playerCardNotesTile .playerCardSectionTitle{display:flex;align-items:center;gap:7px;margin:0 0 9px}.playerCardNotesIcon{font-size:19px;color:var(--muted);flex:0 0 auto}.playerCardNotesArrow{position:static;margin-left:auto;color:var(--muted);font-size:21px;flex:0 0 auto}
+.playerCardNotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}.detailHeader{display:flex;align-items:center;gap:8px;margin-bottom:8px}.detailHeader h2{margin:0;min-width:0}.iconBack{display:flex;align-items:center;justify-content:center}.playerCardNotesFull{display:block;overflow:visible;-webkit-line-clamp:unset;white-space:pre-wrap;overflow-wrap:anywhere;padding:4px 2px 12px}.playerHistoryLink{border-radius:8px}.playerHistoryMeta{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}.playerHistoryLink:focus-visible{outline:3px solid var(--focus-color);outline-offset:1px}.playerCardNotesTile{display:block;width:100%;text-align:left;color:var(--text);cursor:pointer;position:relative;padding-right:12px}.playerCardNotesTile:focus-visible{outline:3px solid var(--focus-color);outline-offset:2px}.playerCardNotesTile .playerCardSectionTitle{display:flex;align-items:center;gap:7px;margin:0 0 9px}.playerCardNotesIcon{font-size:19px;color:var(--muted);flex:0 0 auto}.playerCardNotesArrow{position:static;margin-left:auto;color:var(--muted);font-size:21px;flex:0 0 auto}
 .playerCardDetails{margin-top:10px;border:1px solid var(--line);border-radius:13px;background:var(--card);padding:12px}
 .playerCardDetails summary{cursor:pointer;font-weight:700;display:flex;align-items:center;gap:7px}
 .playerCardDetails[open] summary{margin-bottom:8px}
@@ -345,11 +345,11 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 /* Player card header: compact hierarchy based on approved mockup */
 .playerCardHeader{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:12px;align-items:start;padding:4px 0 11px;border-bottom:1px solid var(--line)}
 .playerCardHero{justify-content:flex-start;align-items:flex-start;padding:0}
-.playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:104px!important;height:104px!important;min-width:104px;border-radius:15px}
+.playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:104px;height:104px;min-width:104px;border-radius:15px}
 .playerCardHero .playerAvatar .material-symbols-outlined{font-size:58px}
 .playerCardIdentity{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .playerCardIdentityTop{width:100%;min-height:0;justify-content:flex-end}
-.playerCardName{margin:0!important;overflow-wrap:anywhere}
+.playerCardName{margin:0;overflow-wrap:anywhere}
 .playerCardMeta{margin-top:0;gap:4px 9px;font-size:13px}
 .playerCardPositions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;width:100%}
 .playerCardPosition{display:inline-flex;flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;align-items:center}
@@ -400,9 +400,9 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .playerListControls{display:flex;gap:8px;align-items:center;margin:8px 0 10px;min-width:0}
 .playerSearchWrap{display:flex;align-items:center;gap:7px;flex:1;min-width:0;padding:0 10px;color:var(--muted)}
 .playerSearchWrap .material-symbols-outlined,.playerSortWrap .material-symbols-outlined{font-size:19px;flex:0 0 auto}
-.playerSearchWrap input{outline:0!important;min-width:0;flex:1 1 auto;width:100%;padding:7px 0!important;height:40px}.playerSearchClear{display:flex;align-items:center;justify-content:center}.playerSearchWrap input::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playerSearchWrap input{outline:0;min-width:0;flex:1 1 auto;width:100%;padding:7px 0;height:40px}.playerSearchClear{display:flex;align-items:center;justify-content:center}.playerSearchWrap input::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .playerSortWrap{position:relative;display:flex;align-items:center;gap:4px;padding:0 7px;color:var(--muted);flex:0 0 auto;max-width:48%}
-.playerSortWrap select{width:auto;min-width:0;max-width:100%;padding:6px 0!important;min-height:38px;outline:0}
+.playerSortWrap select{width:auto;min-width:0;max-width:100%;padding:6px 0;min-height:38px;outline:0}
 .playerFilterChips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}.playerFilterChips::-webkit-scrollbar{display:none}
 .playerFilterChip{white-space:nowrap;flex:0 0 auto}
 
@@ -420,12 +420,12 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 
 .playerListAvatar{width:54px;height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:center;overflow:visible}
 .clubCrestAvatar{width:72px;height:72px;flex:0 0 72px}
-.clubCrestAvatar .playerCardAvatarWrap,.clubCrestAvatar .playerAvatar{width:72px!important;height:72px!important;min-width:72px!important;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.clubCrestAvatar .playerCardAvatarWrap,.clubCrestAvatar .playerAvatar{width:72px;height:72px;min-width:72px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .clubCrestAvatar .playerAvatar img{display:block}
-.clubCrestAvatar .playerAvatar img{width:100%;height:100%;background-color:transparent!important;mix-blend-mode:normal}
+.clubCrestAvatar .playerAvatar img{width:100%;height:100%;background-color:transparent;mix-blend-mode:normal}
 .clubCrestAvatar .playerAvatar .material-symbols-outlined{font-size:44px}
 .playerListAvatar .playerCardAvatarWrap{width:48px;height:48px}
-.playerListAvatar .playerPhoto,.playerListAvatar .playerAvatar{width:48px!important;height:48px!important;min-width:48px!important;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:0!important;background:var(--surface-3);color:var(--chev)}
+.playerListAvatar .playerPhoto,.playerListAvatar .playerAvatar{width:48px;height:48px;min-width:48px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:0;background:var(--surface-3);color:var(--chev)}
 .playerListAvatar .playerPhoto img{width:100%;height:100%;object-fit:cover}
 .playerListAvatar .playerAvatar .material-symbols-outlined{font-size:38px}
 .playerListAvatar .playerCardSquadIcon{width:25px;height:25px;right:-5px;bottom:-4px;font-size:15px}
@@ -444,12 +444,12 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .playerListTrainingLabel{color:var(--muted)}
 .playerListChevron{font-size:20px;color:var(--muted);flex:0 0 16px}
 .playerListFooter{display:flex;justify-content:space-between;gap:8px;padding:10px 2px 0;color:var(--muted);font-size:var(--fs-micro)}
-@media(max-width:600px) and (orientation:portrait){.playerSortWrap{width:42px;max-width:42px;justify-content:center;padding:0}.playerSortWrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.playerSortWrap .material-symbols-outlined{font-size:21px;margin:0}}@media(max-width:600px) and (orientation:landscape){.playerSortWrap{max-width:48%;padding:0 7px}}@media(max-width:380px){.clubCrestAvatar{width:60px;height:60px;flex-basis:60px}.clubCrestAvatar .playerCardAvatarWrap,.clubCrestAvatar .playerAvatar{width:60px!important;height:60px!important;min-width:60px!important}.playerListRow{gap:7px}.playerListRow.isRecommended{padding:7px}.playerListAvatar{width:48px;flex-basis:48px}.playerListAvatar .playerCardAvatarWrap{width:44px;height:44px}.playerListAvatar .playerPhoto,.playerListAvatar .playerAvatar{width:44px!important;height:44px!important;min-width:44px!important}.playerListTraining{width:43px;flex-basis:43px}.playerListDonut{width:39px;height:39px}.playerSortWrap{max-width:46%}}
+@media(max-width:600px) and (orientation:portrait){.playerSortWrap{width:42px;max-width:42px;justify-content:center;padding:0}.playerSortWrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.playerSortWrap .material-symbols-outlined{font-size:21px;margin:0}}@media(max-width:600px) and (orientation:landscape){.playerSortWrap{max-width:48%;padding:0 7px}}@media(max-width:380px){.clubCrestAvatar{width:60px;height:60px;flex-basis:60px}.clubCrestAvatar .playerCardAvatarWrap,.clubCrestAvatar .playerAvatar{width:60px;height:60px;min-width:60px}.playerListRow{gap:7px}.playerListRow.isRecommended{padding:7px}.playerListAvatar{width:48px;flex-basis:48px}.playerListAvatar .playerCardAvatarWrap{width:44px;height:44px}.playerListAvatar .playerPhoto,.playerListAvatar .playerAvatar{width:44px!important;height:44px!important;min-width:44px!important}.playerListTraining{width:43px;flex-basis:43px}.playerListDonut{width:39px;height:39px}.playerSortWrap{max-width:46%}}
 
 
 /* E07 training UI */
 .iconAddButton{display:inline-flex;align-items:center;justify-content:center}.iconAddButton:hover{filter:brightness(.98)}
-.trainingPageHeader{padding:2px 4px 4px}.trainingOverviewTabs,.trainingSegmented{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 16px}.trainingSegmented{grid-template-columns:1fr 1fr;margin:10px 0 10px}.trainingOverviewSection{margin:0 2px 16px}.trainingOverviewSection h3{margin:12px 0 8px}.trainingNextCard,.trainingCompactCard{position:relative;width:100%;display:block;text-align:left;min-height:44px}.trainingCardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.trainingCardTop strong,.trainingCompactCard strong{color:var(--tone-info-fg)}.trainingCardTime{font-size:16px;margin-top:2px}.trainingCardName{font-size:14px;font-weight:700;color:var(--text-soft);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingStatus{display:inline-flex;align-items:center;white-space:nowrap}.trainingInfoLine{display:flex;align-items:center;gap:6px;margin-top:7px;color:var(--text-soft);font-size:13px;min-width:0}.trainingInfoLine>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingInfoLine .material-symbols-outlined{font-size:18px;flex:0 0 auto}.trainingResponseCard{margin-top:10px;padding:9px 10px}.trainingResponseHeader{display:flex;justify-content:space-between;gap:8px;font-size:13px}.trainingResponseHeader span{color:var(--muted)}.trainingResponseCounts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}.trainingResponseCounts>div{text-align:center;border-right:1px solid var(--line)}.trainingResponseCounts>div:last-child{border-right:0}.trainingResponseCounts strong{display:block}.trainingResponseCounts span{display:block;margin-top:2px}.yesText{color:var(--yes)}.noText{color:var(--no)}.openText{color:var(--muted)}.trainingCardArrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--accent)}.trainingCompactCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0}.trainingCompactCard.cancelled{background:var(--surface-2)}.trainingCompactSide{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}.trainingCompactSide b{font-size:13px}.trainingDetail{margin:0 0 8px}.trainingDetailHeader{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;align-items:center}.trainingDetailTitle{min-width:0}.trainingTitleLine{display:flex;align-items:center;gap:8px}.trainingTitleLine h2{margin:0}.trainingDetailInfo{padding:4px 4px 3px 46px}.trainingDetailInfo .trainingInfoLine{font-size:13px}.trainingNoteLine{display:flex;align-items:flex-start;gap:6px;width:100%;border:0;background:transparent;padding:6px 0;text-align:left;color:var(--text-soft);font-size:13px}.trainingNoteLine span:last-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.trainingTrainerRow{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;color:var(--text-soft)}.trainingTrainerRow>.material-symbols-outlined{font-size:20px;flex:0 0 auto;margin-top:4px}.trainingTrainerRow>div{display:flex;flex-wrap:wrap;gap:5px}.trainingSummary{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 36px 9px 10px;margin:0 0 9px}.trainingSummary>div{text-align:center;border-right:1px solid var(--line)}.trainingSummary>div:last-of-type{border-right:0}.trainingSummary strong{display:block}.trainingSummary span{font-size:12px;color:var(--text-soft)}.trainingSummary small{position:absolute;right:10px;top:10px;color:var(--muted)}.trainingNextCard .trainingResponseCounts span{color:var(--text)!important}.trainingBulkAction{width:100%;margin-bottom:var(--space-3)}
+.trainingPageHeader{padding:2px 4px 4px}.trainingOverviewTabs,.trainingSegmented{display:grid;grid-template-columns:repeat(3,1fr);margin:4px 0 16px}.trainingSegmented{grid-template-columns:1fr 1fr;margin:10px 0 10px}.trainingOverviewSection{margin:0 2px 16px}.trainingOverviewSection h3{margin:12px 0 8px}.trainingNextCard,.trainingCompactCard{position:relative;width:100%;display:block;text-align:left;min-height:44px}.trainingCardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.trainingCardTop strong,.trainingCompactCard strong{color:var(--tone-info-fg)}.trainingCardTime{font-size:16px;margin-top:2px}.trainingCardName{font-size:14px;font-weight:700;color:var(--text-soft);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingStatus{display:inline-flex;align-items:center;white-space:nowrap}.trainingInfoLine{display:flex;align-items:center;gap:6px;margin-top:7px;color:var(--text-soft);font-size:13px;min-width:0}.trainingInfoLine>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trainingInfoLine .material-symbols-outlined{font-size:18px;flex:0 0 auto}.trainingResponseCard{margin-top:10px;padding:9px 10px}.trainingResponseHeader{display:flex;justify-content:space-between;gap:8px;font-size:13px}.trainingResponseHeader span{color:var(--muted)}.trainingResponseCounts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}.trainingResponseCounts>div{text-align:center;border-right:1px solid var(--line)}.trainingResponseCounts>div:last-child{border-right:0}.trainingResponseCounts strong{display:block}.trainingResponseCounts span{display:block;margin-top:2px}.yesText{color:var(--yes)}.noText{color:var(--no)}.openText{color:var(--muted)}.trainingCardArrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--accent)}.trainingCompactCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:7px 0}.trainingCompactCard.cancelled{background:var(--surface-2)}.trainingCompactSide{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}.trainingCompactSide b{font-size:13px}.trainingDetail{margin:0 0 8px}.trainingDetailHeader{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:7px;align-items:center}.trainingDetailTitle{min-width:0}.trainingTitleLine{display:flex;align-items:center;gap:8px}.trainingTitleLine h2{margin:0}.trainingDetailInfo{padding:4px 4px 3px 46px}.trainingDetailInfo .trainingInfoLine{font-size:13px}.trainingNoteLine{display:flex;align-items:flex-start;gap:6px;width:100%;border:0;background:transparent;padding:6px 0;text-align:left;color:var(--text-soft);font-size:13px}.trainingNoteLine span:last-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.trainingTrainerRow{display:flex;align-items:flex-start;gap:8px;padding:7px 4px;color:var(--text-soft)}.trainingTrainerRow>.material-symbols-outlined{font-size:20px;flex:0 0 auto;margin-top:4px}.trainingTrainerRow>div{display:flex;flex-wrap:wrap;gap:5px}.trainingSummary{position:relative;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 36px 9px 10px;margin:0 0 9px}.trainingSummary>div{text-align:center;border-right:1px solid var(--line)}.trainingSummary>div:last-of-type{border-right:0}.trainingSummary strong{display:block}.trainingSummary span{font-size:12px;color:var(--text-soft)}.trainingSummary small{position:absolute;right:10px;top:10px;color:var(--muted)}.trainingNextCard .trainingResponseCounts span{color:var(--text)}.trainingBulkAction{width:100%;margin-bottom:var(--space-3)}
 .trainingSearchWrap{display:none}.trainingFilterChips{display:flex;gap:6px;overflow-x:auto;padding:1px 0 6px;margin-bottom:3px;scrollbar-width:none}.trainingFilterChips::-webkit-scrollbar{display:none}.trainingFilterChip{flex:0 0 auto}.trainingPlayerList{border-top:1px solid var(--line)}.trainingPlayerRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}.trainingPlayerIdentity{display:flex;align-items:center;gap:9px;min-width:0}.trainingPlayerIdentity .playerPhoto,.trainingPlayerIdentity .playerAvatar{width:44px;height:44px;flex:0 0 44px}.trainingPlayerIdentity .playerAvatar .material-symbols-outlined{font-size:29px}.trainingPlayerMeta{min-width:0}.trainingPlayerName{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trainingPlayerTags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}.trainingLevel{color:var(--star);white-space:nowrap}.trainingPlayerAction{flex:0 0 auto}.trainingStatusSelect option[value="yes"]{color:var(--yes)}.trainingStatusSelect option[value="open"]{color:var(--text-soft)}.trainingTeamActions{margin-top:12px}.trainingTeamActions>button{width:100%}.trainingDetailActions{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.trainingDetailActions button{min-height:36px;padding:7px 10px;font-size:12px}.trainingCancelledSection{margin-top:18px}.trainingNoteLine .material-symbols-outlined{font-size:18px;flex:0 0 auto}.trainingOverviewSection .muted .material-symbols-outlined{font-size:16px;vertical-align:middle}
 textarea{font:inherit;resize:vertical}
 @media(max-width:600px){.trainingPageHeader{padding:2px}.trainingCompactSide{font-size:12px}.trainingDetailInfo{padding-left:46px}.trainingPlayerRow{padding:8px 0}.trainingPlayerIdentity .playerPhoto,.trainingPlayerIdentity .playerAvatar{width:42px;height:42px;flex-basis:42px}.trainingSummary{padding-right:10px}.trainingSummary small{position:static;grid-column:1/-1;text-align:right;margin-top:5px}.trainingDetailActions button{flex:1 1 auto}}
@@ -464,11 +464,11 @@ textarea{font:inherit;resize:vertical}
  html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu{background:var(--card);border-color:var(--line);color:var(--text)}
  html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu button{background:transparent;color:var(--text)}
  html[data-theme="dark"] .matchdayPlayerOptionsWrap .matchdayOptionsMenu button:hover{background:var(--surface-2)}
-.matchdayTrainingPlayerList{margin-top:8px}.matchdayTrainingPlayerList .trainingPlayerRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}.matchdayTrainingPlayerList .trainingPlayerIdentity{min-width:0;flex:1}.matchdayTrainingPlayerList .trainingPlayerMeta{min-width:0}.matchdayTrainingPlayerList .matchdayAttendanceTags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}.matchdayTrainingPlayerList .trainingPlayerName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.matchdayNominationControl{display:flex;align-items:center;gap:5px;flex:0 0 auto;font-size:12px;color:var(--text-soft);white-space:nowrap}.matchdayNominationControl input{flex:0 0 auto}.matchdayNoteLine.expanded .trainingNoteText{display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important}.matchdayNoteLine.expanded .material-symbols-outlined:last-child{transform:rotate(180deg)}
+.matchdayTrainingPlayerList{margin-top:8px}.matchdayTrainingPlayerList .trainingPlayerRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);min-width:0}.matchdayTrainingPlayerList .trainingPlayerIdentity{min-width:0;flex:1}.matchdayTrainingPlayerList .trainingPlayerMeta{min-width:0}.matchdayTrainingPlayerList .matchdayAttendanceTags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}.matchdayTrainingPlayerList .trainingPlayerName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.matchdayNominationControl{display:flex;align-items:center;gap:5px;flex:0 0 auto;font-size:12px;color:var(--text-soft);white-space:nowrap}.matchdayNominationControl input{flex:0 0 auto}.matchdayNoteLine.expanded .trainingNoteText{display:block;-webkit-line-clamp:unset;line-clamp:unset}.matchdayNoteLine.expanded .material-symbols-outlined:last-child{transform:rotate(180deg)}
 @media(max-width:600px){.matchdayTrainingPlayerList .trainingPlayerRow{gap:7px}.matchdayNominationControl{font-size:var(--fs-micro)}.matchdayOptionsMenu{top:40px}}
 
 /* E09 Dashboard: mobile-first, nutzt die bestehenden Trainings- und Spieltagskarten. */
-.dashboardLegacyTabs{display:none!important}
+.dashboardLegacyTabs{display:none}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .appBottomNav{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));background:var(--card,var(--card));border-top:1px solid var(--line);box-shadow:0 -5px 18px rgba(15,23,42,.06)}
 .appBottomNav button{appearance:none;border:0;background:transparent;color:var(--muted);border-radius:12px;min-width:0;min-height:50px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -525,10 +525,10 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 .photoImageFrame,.profilePhotoImageFrame{position:relative;display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .photoRemoveButton{position:absolute;top:-3px;right:-3px;z-index:2;display:flex;align-items:center;justify-content:center}
 
-.photoRemoveButton.hidden{display:none!important}
+.photoRemoveButton.hidden{display:none}
 
 /* AP-BR02: theming and clear feedback for the local manifest check */
-.backupVerifyFileInput{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.backupVerifyFileInput{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .backupVerifyFileLabel{display:block;position:relative}
 .backupVerifyFileName{display:block;margin-top:8px;overflow-wrap:anywhere}
 
@@ -538,47 +538,47 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 .backupVerifyStatus dd{margin:0;overflow-wrap:anywhere}
 </style>
 <style>
-.iconAddButton{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+.iconAddButton{display:inline-flex;align-items:center;justify-content:center}
 
 
-.trainingResponseCounts .openText,.trainingSummary .openText{color:var(--text)!important}
-.trainingNoteText{white-space:pre-wrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:-webkit-box!important;-webkit-line-clamp:3!important;line-clamp:3!important;-webkit-box-orient:vertical!important}
+.trainingResponseCounts .openText,.trainingSummary .openText{color:var(--text)}
+.trainingNoteText{white-space:pre-wrap;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical}
 
 
-.trainingLevel{color:var(--text)!important}
+.trainingLevel{color:var(--text)}
 .trainingPlayerSortWrap{display:flex;align-items:center;gap:4px;padding:0 7px;color:var(--muted);margin:6px 0}
-.trainingPlayerSortWrap select{width:auto;min-width:0;padding:6px 0!important;min-height:38px;outline:0}
-.trainingSummary.trainingAttendanceSummary{grid-template-columns:1fr 1fr!important;padding-right:10px!important}.trainingAttendanceSummary .yesText{color:var(--yes)!important}.trainingAttendanceSummary .noText{color:var(--no)!important}
-.trainingAttendanceSummary>div{text-align:center!important;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.trainingPlayerSortWrap select{width:auto;min-width:0;padding:6px 0;min-height:38px;outline:0}
+.trainingSummary.trainingAttendanceSummary{grid-template-columns:1fr 1fr;padding-right:10px}.trainingAttendanceSummary .yesText{color:var(--yes)}.trainingAttendanceSummary .noText{color:var(--no)}
+.trainingAttendanceSummary>div{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
 </style>
 <style>
 /* Einheitliche Höhe der Kennzahlenkarten in allen drei Trainings-Tabs */
 .trainingSummary,
 .trainingTeamAttendanceSummary{
-  height:94px!important;
-  min-height:94px!important;
-  box-sizing:border-box!important;
+  height:94px;
+  min-height:94px;
+  box-sizing:border-box;
 }
 .trainingSummary small,
 .trainingTeamAttendanceSummary small{
-  position:absolute!important;
-  right:10px!important;
-  bottom:8px!important;
-  top:auto!important;
-  margin:0!important;
+  position:absolute;
+  right:10px;
+  bottom:8px;
+  top:auto;
+  margin:0;
 }
 @media(max-width:600px){
   .trainingSummary,
   .trainingTeamAttendanceSummary{
-    height:94px!important;
-    min-height:94px!important;
+    height:94px;
+    min-height:94px;
   }
   .trainingSummary small,
   .trainingTeamAttendanceSummary small{
-    position:absolute!important;
-    right:10px!important;
-    bottom:8px!important;
-    top:auto!important;
+    position:absolute;
+    right:10px;
+    bottom:8px;
+    top:auto;
   }
 }
 </style>
@@ -588,7 +588,7 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 .trainingTeamAttendanceSummary strong{color:var(--ok)}
 .trainingTeamAttendanceSummary span{color:var(--text-soft);margin-top:2px}
 .trainingTeamAttendanceSummary small{position:absolute;right:10px;bottom:8px;color:var(--muted)}
-.trainingBuildTeamsButton{width:100%!important}
+.trainingBuildTeamsButton{width:100%}
 
 .trainingTeamChangeNotice{margin:0 0 9px}
 .trainingTeamTabs{display:flex;margin:10px 0;overflow-x:auto;scrollbar-width:none}
@@ -622,7 +622,7 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 .trainingCreateField#trainingDateField>input{display:block;box-sizing:border-box}
 .trainingCreateTimeRow{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .trainingCreateTimeRow #trainingStartTime{display:block;box-sizing:border-box}
-.trainingCreateTimeRow #trainingDuration{display:block;width:100%!important;max-width:100%!important;box-sizing:border-box}
+.trainingCreateTimeRow #trainingDuration{display:block;width:100%;max-width:100%;box-sizing:border-box}
 .trainingCreateTimeRow>label{display:block;min-width:0}
 .trainingCreateTimeRow input,.trainingCreateTimeRow select{box-sizing:border-box}
 .seriesDateRow{display:flex;flex-direction:column;gap:10px;margin-top:8px}
@@ -643,8 +643,8 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 
 
 /* E08 visual alignment: matchdays reuse the compact training detail design system */
-.matchdayDetail{padding-top:2px}.matchdayDetail .trainingDetailHeader{margin-bottom:4px}.matchdayDetail .trainingDetailTitle h2{font-size:var(--fs-title-l);line-height:1.2}.matchdayDetail .trainingDetailInfo{padding-top:6px}.matchdayDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}.matchdayDetailTabs button{white-space:nowrap}.matchdayDetailBody{min-width:0}.matchdaySectionIntro{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 12px}.matchdaySectionIntro h3{margin:0 0 3px}.matchdaySectionIntro p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}.matchdayActionStack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}.matchdayActionStack button.trainingBulkAction{margin:0;min-width:0}.matchdayActionStack button:disabled{opacity:.5}.matchdaySnapshotNote{display:flex;align-items:flex-start;gap:5px;margin:10px 2px}.matchdaySnapshotNote .material-symbols-outlined{font-size:17px;flex:0 0 auto}.matchdayActionRow{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.matchdayDetail .playerRecordMeta{flex:1;min-width:0}.matchdayChoiceButtons{display:flex;gap:5px;align-items:center;flex:0 0 auto}.matchdayChoiceButtons button{min-height:36px;padding:6px 10px;font-size:12px}.matchdayPlayedChoices button{padding:6px 8px}.matchdayNoteBlock{margin:8px 0 3px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}.matchdayNoteLabel{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--text-soft);margin-bottom:5px}.matchdayNoteLabel .material-symbols-outlined{font-size:17px}.matchdayDetail .trainingDetailActions button{display:inline-flex;align-items:center;gap:5px}.matchdayDetail .trainingDetailActions .material-symbols-outlined{font-size:17px}
-@media(max-width:600px){.matchdayDetail .playerRecordRow{gap:8px}.matchdayDetail .playerRecordAvatar,.matchdayDetail .playerRecordAvatar .playerPhoto,.matchdayDetail .playerRecordAvatar .playerAvatar{width:40px!important;height:40px!important;flex-basis:40px}.matchdayChoiceButtons button{min-height:34px;padding:5px 8px}.matchdayPlayedChoices{max-width:55%;flex-wrap:wrap;justify-content:flex-end}.matchdayPlayedChoices button{font-size:var(--fs-micro)}}
+.matchdayDetail{padding-top:2px}.matchdayDetail .trainingDetailHeader{margin-bottom:4px}.matchdayDetail .trainingDetailTitle h2{font-size:var(--fs-title-l);line-height:1.2}.matchdayDetail .trainingDetailInfo{padding-top:6px}.matchdayDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))}.matchdayDetailTabs button{white-space:nowrap}.matchdayDetailBody{min-width:0}.matchdaySectionIntro{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 12px}.matchdaySectionIntro h3{margin:0 0 3px}.matchdaySectionIntro p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}.matchdayActionStack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}.matchdayActionStack button.trainingBulkAction{margin:0;min-width:0}.matchdayActionStack button:disabled{opacity:.5}.matchdaySnapshotNote{display:flex;align-items:flex-start;gap:5px;margin:10px 2px}.matchdaySnapshotNote .material-symbols-outlined{font-size:17px;flex:0 0 auto}.matchdayActionRow{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.matchdayDetail .playerRecordMeta{flex:1;min-width:0}.matchdayChoiceButtons{display:flex;gap:5px;align-items:center;flex:0 0 auto}.matchdayChoiceButtons button{min-height:36px;padding:6px 10px;font-size:12px}.matchdayPlayedChoices button{padding:6px 8px}.matchdayNoteBlock{margin:8px 0 3px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}.matchdayNoteLabel{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--text-soft);margin-bottom:5px}.matchdayNoteLabel .material-symbols-outlined{font-size:17px}.matchdayDetail .trainingDetailActions button{display:inline-flex;align-items:center;gap:5px}.matchdayDetail .trainingDetailActions .material-symbols-outlined{font-size:17px}
+@media(max-width:600px){.matchdayDetail .playerRecordRow{gap:8px}.matchdayDetail .playerRecordAvatar,.matchdayDetail .playerRecordAvatar .playerPhoto,.matchdayDetail .playerRecordAvatar .playerAvatar{width:40px;height:40px;flex-basis:40px}.matchdayChoiceButtons button{min-height:34px;padding:5px 8px}.matchdayPlayedChoices{max-width:55%;flex-wrap:wrap;justify-content:flex-end}.matchdayPlayedChoices button{font-size:var(--fs-micro)}}
 </style>
 <style>
 /* E09 Darkmode-Harmonisierung: zentrale Farben und komponentenweise Oberflächen */
@@ -875,11 +875,11 @@ html[data-theme="dark"] .choiceButton { background:var(--surface-2); color:var(-
   
 
   
-html[data-theme="dark"] .trainingLevel { color:var(--text)!important; }
+html[data-theme="dark"] .trainingLevel { color:var(--text); }
 
   
 html[data-theme="dark"] .trainingResponseCounts .openText,
-html[data-theme="dark"] .trainingSummary .openText { color:var(--text)!important; }
+html[data-theme="dark"] .trainingSummary .openText { color:var(--text); }
 
   
 html[data-theme="dark"] .trainingResponseCounts span,
@@ -887,11 +887,11 @@ html[data-theme="dark"] .trainingSummary span { color:inherit; }
 
   
 html[data-theme="dark"] .trainingSummary .yesText,
-html[data-theme="dark"] .trainingAttendanceSummary .yesText { color:var(--yes)!important; }
+html[data-theme="dark"] .trainingAttendanceSummary .yesText { color:var(--yes); }
 
   
 html[data-theme="dark"] .trainingSummary .noText,
-html[data-theme="dark"] .trainingAttendanceSummary .noText { color:var(--no)!important; }
+html[data-theme="dark"] .trainingAttendanceSummary .noText { color:var(--no); }
 
   
 
@@ -993,7 +993,7 @@ html[data-theme="dark"] .trainingNoteFull { background:var(--surface-2); color:v
   /* E09 Darkmode – Schritt 1: Spielerliste und Spielercard */
 
   
-html[data-theme="dark"] .playerListRow{color:var(--text) !important}
+html[data-theme="dark"] .playerListRow{color:var(--text)}
 
   
 
@@ -1013,8 +1013,8 @@ html[data-theme="dark"] .playerCardTileMetric strong {
   
 html[data-theme="dark"] .playerListPosition {
     background:var(--surface-2) !important;
-    color:var(--text-soft) !important;
-    border-color:var(--line) !important;
+    color:var(--text-soft);
+    border-color:var(--line);
   }
 
   
@@ -1026,14 +1026,14 @@ html[data-theme="dark"] .playerCardStatLabel,
 html[data-theme="dark"] .playerCardTileCaption,
 html[data-theme="dark"] .playerCardTileMetric span,
 html[data-theme="dark"] .playerCardDonutTotal {
-    color:var(--muted) !important;
+    color:var(--muted);
   }
 
   
 html[data-theme="dark"] .playerListDonut:before { background:var(--card); }
 
   
-html[data-theme="dark"] .playerListDonut span { color:var(--text) !important; }
+html[data-theme="dark"] .playerListDonut span { color:var(--text); }
 
 
   
@@ -1053,7 +1053,7 @@ html[data-theme="dark"] .trainingCompactCard strong {
 
   
 html[data-theme="dark"] .trainingCardName {
-    color:var(--text) !important;
+    color:var(--text);
   }
 
   
@@ -1071,7 +1071,7 @@ html[data-theme="dark"] .trainingResponseCounts>div {
 
   
 html[data-theme="dark"] .trainingCompactCard.cancelled {
-    background:var(--surface-2) !important;
+    background:var(--surface-2);
     border-color:var(--line-strong);
   }
 
@@ -1098,15 +1098,15 @@ html[data-theme="dark"] .trainingSeriesIcon {
   
 html[data-theme="dark"] .playerCardDetails,
 html[data-theme="dark"] .playerCardStat{
-    background:var(--surface-2) !important;
-    color:var(--text) !important;
-    border-color:var(--line) !important;
-  }html[data-theme="dark"] .playerCardSection{color:var(--text) !important}
+    background:var(--surface-2);
+    color:var(--text);
+    border-color:var(--line);
+  }html[data-theme="dark"] .playerCardSection{color:var(--text)}
 
   
 html[data-theme="dark"] .playerCardPosition {
-    background:var(--surface-2) !important;
-    border-color:var(--line) !important;
+    background:var(--surface-2);
+    border-color:var(--line);
   }
 
   
@@ -1144,26 +1144,26 @@ html[data-theme="dark"] .playerCardTile.events {
   
 html[data-theme="dark"] .playerCardDonut:before { background:var(--tile-bg); }
 html[data-theme="dark"] .playerCardDonutInner,
-html[data-theme="dark"] .playerCardDonutInner * { background:transparent !important; }
+html[data-theme="dark"] .playerCardDonutInner * { background:transparent; }
 
   
 html[data-theme="dark"] .playerCardDonutInner,
 html[data-theme="dark"] .playerCardDonutValue,
 html[data-theme="dark"] .playerCardTilePercent,
-html[data-theme="dark"] .playerCardTileMetric strong { color:var(--text) !important; }
+html[data-theme="dark"] .playerCardTileMetric strong { color:var(--text); }
 
   
-html[data-theme="dark"] .playerCardTileIcon { background:var(--surface-3) !important; color:var(--tile-main) !important; }
+html[data-theme="dark"] .playerCardTileIcon { background:var(--surface-3); color:var(--tile-main); }
 
   
 html[data-theme="dark"] .playerCardSquadIcon {
     background:var(--tone-success-bg) !important;
-    border-color:var(--card) !important;
+    border-color:var(--card);
     color:var(--tone-success-fg) !important;
   }
 
   
-html[data-theme="dark"] .playerCardSquadIcon .material-symbols-outlined { color:var(--tone-success-fg) !important; }
+html[data-theme="dark"] .playerCardSquadIcon .material-symbols-outlined { color:var(--tone-success-fg); }
 
   
 html[data-theme="dark"] a { color:var(--tone-info-fg); }
@@ -1177,27 +1177,27 @@ html[data-theme="dark"] :focus-visible { outline-color:var(--accent-fill); }
 /* E09: Detailansicht – Angleichung an die bereits korrigierte Spielerliste.
    Nur Darkmode; keine Änderung an Übersicht, JavaScript oder Datenlogik. */
   html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu {
-    background: var(--card) !important; color: var(--text) !important;
-    border-color: var(--line) !important; box-shadow: 0 12px 30px rgba(0,0,0,.4);
+    background: var(--card); color: var(--text);
+    border-color: var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.4);
   }
   html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button {
-    background: var(--card) !important; color: var(--text) !important;
-    border-color: var(--line) !important;
+    background: var(--card); color: var(--text);
+    border-color: var(--line);
   }
-  html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button .material-symbols-outlined { color: var(--muted) !important; }
-  html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button.dangerText, html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button.dangerText .material-symbols-outlined { color: var(--no) !important; }
+  html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button .material-symbols-outlined { color: var(--muted); }
+  html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button.dangerText, html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button.dangerText .material-symbols-outlined { color: var(--no); }
 </style>
 
 <style id="dev-training-forms-navigation-fix">
 /* DEV-Korrektur: Serien-Toggle im Darkmode und Formulare über der fixierten Navigation */
-  html[data-theme="dark"] .trainingSeriesToggle { background:var(--surface-2) !important; border-color:var(--line-strong) !important; color:var(--text) !important; }
-  html[data-theme="dark"] .trainingSeriesToggle .trainingSeriesToggleText { color:var(--text) !important; }
-  html[data-theme="dark"] .trainingSeriesToggle .trainingSeriesToggleText small { color:var(--text-soft) !important; }
+  html[data-theme="dark"] .trainingSeriesToggle { background:var(--surface-2); border-color:var(--line-strong); color:var(--text); }
+  html[data-theme="dark"] .trainingSeriesToggle .trainingSeriesToggleText { color:var(--text); }
+  html[data-theme="dark"] .trainingSeriesToggle .trainingSeriesToggleText small { color:var(--text-soft); }
   html[data-theme="dark"] .trainingSeriesToggle .seriesSwitch span { background:var(--line-strong); }
   html[data-theme="dark"] .trainingSeriesToggle .seriesSwitch input:checked + span { background:var(--accent-fill); }
   html[data-theme="dark"] .trainingSeriesToggle .seriesSwitch span:before { background:var(--header-fg); }
 /* Modals/Formulare müssen über der fixierten unteren Navigation liegen. */
-.modal { z-index:70 !important; }
+.modal { z-index:70; }
 .modal.show { align-items:flex-end; }
 .modalbox {
   max-height:calc(100dvh - 12px);
@@ -1206,7 +1206,7 @@ html[data-theme="dark"] :focus-visible { outline-color:var(--accent-fill); }
   scroll-padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
 }
 /* Zusätzlicher Scrollraum für Inline-Formulare und Seiteninhalte hinter der Navigation. */
-body { padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px)) !important; }
+body { padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px)); }
 main { padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px)); }
 .modalbox .toolbar:last-child { padding-bottom:4px; }
 </style>
@@ -1219,14 +1219,14 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
   html[data-theme="dark"] .modalbox .seriesFields,
   html[data-theme="dark"] .modalbox .seriesScope,
   html[data-theme="dark"] .modalbox .seriesPreview {
-    background:var(--tone-info-bg) !important; border-color:var(--tone-info-border) !important; color:var(--text) !important;
+    background:var(--tone-info-bg); border-color:var(--tone-info-border); color:var(--text);
   }
   html[data-theme="dark"] .modalbox .seriesFields > b,
   html[data-theme="dark"] .modalbox .seriesFields label,
   html[data-theme="dark"] .modalbox .seriesScope > b,
   html[data-theme="dark"] .modalbox .seriesScope label,
   html[data-theme="dark"] .modalbox .seriesPreview,
-  html[data-theme="dark"] .modalbox .seriesPreview strong { color:var(--text) !important; }
+  html[data-theme="dark"] .modalbox .seriesPreview strong { color:var(--text); }
   
   
   html[data-theme="dark"] .modalbox .seriesDateRow input,
@@ -1236,7 +1236,7 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
   html[data-theme="dark"] .modalbox select,
   html[data-theme="dark"] .modalbox textarea { color-scheme:dark}
   html[data-theme="dark"] .modalbox input::placeholder,
-  html[data-theme="dark"] .modalbox textarea::placeholder { color:var(--muted) !important; }
+  html[data-theme="dark"] .modalbox textarea::placeholder { color:var(--muted); }
 </style>
 
 <style id="admin-creation-dialog-design">
@@ -1245,11 +1245,11 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
 .modalbox .adminCreationForm h2{margin-top:0}
 .modalbox .adminCreationForm h4{margin:14px 0 6px;font-size:16px}
 .modalbox .adminCreationForm .adminFormHelp{margin:8px 0 0;font-size:13px;line-height:1.4}
-.modalbox .adminCreationForm label.matchdayCreateField{display:block;width:100%;min-width:0;margin-top:10px!important;line-height:1.4}
+.modalbox .adminCreationForm label.matchdayCreateField{display:block;width:100%;min-width:0;margin-top:10px;line-height:1.4}
 .modalbox .adminCreationForm label.matchdayCreateField>input:not([type=file]){display:block;min-width:0;box-sizing:border-box;margin-top:4px}
 .modalbox .adminCreationForm label.matchdayCreateField>select,.modalbox .adminCreationForm label.matchdayCreateField>textarea{display:block;min-width:0;box-sizing:border-box;margin-top:4px}
-.modalbox .adminCreationForm .adminFormCheckbox{display:flex!important;align-items:center;gap:8px;margin-top:12px!important}
-.modalbox .adminCreationForm .adminFormCheckbox input[type=checkbox]{width:auto!important;min-width:0;min-height:0;height:auto;margin:0!important}
+.modalbox .adminCreationForm .adminFormCheckbox{display:flex;align-items:center;gap:8px;margin-top:12px}
+.modalbox .adminCreationForm .adminFormCheckbox input[type=checkbox]{width:auto;min-width:0;min-height:0;height:auto;margin:0}
 .modalbox .adminCreationForm .adminFormPhoto{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 14px}
 .modalbox .adminCreationForm .adminFormPhotoPreview{display:flex;align-items:center;justify-content:center;width:88px;height:88px;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line)}
 .modalbox .adminCreationForm .adminFormPhotoPreview:has(.adminClubCrestPlaceholder){border-radius:12px}
@@ -1270,7 +1270,7 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
 /* E05: Optionsbutton mittig rechts; Kader-Chip bleibt separat oben rechts sichtbar. */
 .matchdaySquadTileWrap .matchdaySquadTile{position:relative}
 /* Hellmodus: Sperrstatus bleibt deutlich, aber als helle Kachel passend zum übrigen Kader. */
-html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated){background-color:var(--tone-danger-bg)!important;
+html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated){background-color:var(--tone-danger-bg);
   box-shadow:0 1px 3px #0f172a08!important;
 }
 html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListName{color:var(--tone-danger-fg)!important}
@@ -1282,7 +1282,7 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 <style id="e23-nomination-reminder-tile">
 /* E23: Sichtbarer, neutral-blauer Hinweis auf eine offene Nominierungsvormerkung. */
 .playerListRow.matchdaySquadTile .matchdayStatusChip.nominationReminder{
-  display:inline-flex!important;align-items:center;width:max-content;max-width:100%;
+  display:inline-flex;align-items:center;width:max-content;max-width:100%;
   margin-top:4px}
 
 </style>
@@ -1299,9 +1299,9 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 
 
 .modalbox .e23NominationReminderDialog label.matchdayCreateField{display:block;margin-top:10px}
-.modalbox .e23NominationReminderDialog label.matchdayCreateField>textarea{display:block;min-width:0;box-sizing:border-box;margin-top:8px!important}
-.modalbox .e05DialogReason textarea{display:block;box-sizing:border-box;margin-top:8px!important}
-.modalbox .e05DialogReason+.toolbar{margin-top:14px!important}
+.modalbox .e23NominationReminderDialog label.matchdayCreateField>textarea{display:block;min-width:0;box-sizing:border-box;margin-top:8px}
+.modalbox .e05DialogReason textarea{display:block;box-sizing:border-box;margin-top:8px}
+.modalbox .e05DialogReason+.toolbar{margin-top:14px}
 </style>
 
 <style id="e05-exception-revoke-dialog-layout">
@@ -1313,22 +1313,22 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 </style>
 <style id="e05-exception-tile-outline">
 /* E05: Ausnahme hebt die Sperrfarbe auf, nicht aber die Kachelkontur. */
-.playerListRow.matchdaySquadTile.hasSuspensionException:not(.isSuspended):not(.isRecommended):not(.isNominated){border:2px solid var(--line)!important;}
+.playerListRow.matchdaySquadTile.hasSuspensionException:not(.isSuspended):not(.isRecommended):not(.isNominated){border:2px solid var(--line);}
 </style>
 
 <style id="e05-matchday-tile-actions-layout">
 /* E05: Drei-Punkte-Menü oben rechts ohne Buttonfläche; Kader-Chip darunter. */
-.matchdaySquadTileWrap .matchdaySquadTile{padding-right:76px!important;}
+.matchdaySquadTileWrap .matchdaySquadTile{padding-right:76px;}
 /* Drei Punkte mit gleichmäßigem Abstand zur oberen und rechten Rundung. */
-.matchdayPlayerOptionsWrap{right:6px!important;top:12px!important;transform:none!important;z-index:3!important;}
+.matchdayPlayerOptionsWrap{right:6px;top:12px;transform:none;z-index:3;}
 .matchdayPlayerOptionsButton{display:flex;align-items:center;justify-content:center}
 
 .matchdayPlayerOptionsWrap .matchdayOptionsMenu{top:38px;right:0}
-.matchdayPlayerOptionsWrap.isOpen{z-index:60!important}
+.matchdayPlayerOptionsWrap.isOpen{z-index:60}
 /* Das eigene Drei-Punkte-Symbol bleibt beim Öffnen sichtbar. */
 .matchdaySquadTile .matchdayNominationBadge{
- position:absolute!important;top:auto!important;bottom:8px!important;right:9px!important;
- margin:0!important;z-index:2;max-width:calc(100% - 18px);
+ position:absolute;top:auto;bottom:8px;right:9px;
+ margin:0;z-index:2;max-width:calc(100% - 18px);
 }
 .matchdaySquadTile.isNominated{min-height:104px!important}
 </style>
@@ -1337,16 +1337,16 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 /* E05: System-Darkmode für gesperrte Spieltagskacheln.
    Greift nur bei Systemmodus ohne explizite Theme-Auswahl. */
   html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) {
-    background-color:var(--tone-danger-bg)!important;
+    background-color:var(--tone-danger-bg);
   }
   html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListName,
   html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListLevel {
-    color:var(--text)!important;
+    color:var(--text);
   }
   html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListPositions{
-    background:var(--surface-3)!important;
-    border-color:var(--line-strong)!important;
-    color:var(--text)!important;
+    background:var(--surface-3);
+    border-color:var(--line-strong);
+    color:var(--text);
   }
 </style>
 
@@ -1356,26 +1356,26 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 /* E05: Ausnahme ohne Empfehlung/Nominierung ist eine normale Kachel.
    Überschreibt ältere Theme-Regeln, die Ausnahme fälschlich wie Sperre einfärben. */
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) {
-  background:var(--card)!important;
-  background-color:var(--card)!important;
+  background:var(--card);
+  background-color:var(--card);
   border:2px solid var(--line)!important;
-  color:var(--text)!important;
-  box-shadow:none!important;
+  color:var(--text);
+  box-shadow:none;
 }
 html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) {
-  background:var(--card)!important;
-  background-color:var(--card)!important;
+  background:var(--card);
+  background-color:var(--card);
   border:2px solid var(--line)!important;
   color:var(--text)!important;
-  box-shadow:none!important;
+  box-shadow:none;
 }
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) .playerListName,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) .playerListLevel {
-  color:var(--text)!important;
+  color:var(--text);
 }
 html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) .playerListName,
 html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) .playerListLevel {
-  color:var(--text)!important;
+  color:var(--text);
 }
 </style>
 
@@ -1395,13 +1395,13 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel span:not(.playerListStars),
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListPositions,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListPositions * { color:var(--text)!important; }
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListPositions * { color:var(--text); }
 </style>
 
 <style id="e23-nomination-reminder-final-layout">
 /* E23: Dialogaktionen wie bei den Sperrdialogen (40/60), mit sicherem Abstand zum Textfeld. */
-.modalbox .e23NominationReminderDialog .matchdayCreateField{display:block;margin-top:10px!important}
-.modalbox .e23NominationReminderDialog .matchdayCreateField textarea{display:block;min-width:0;box-sizing:border-box;margin-top:8px!important}
+.modalbox .e23NominationReminderDialog .matchdayCreateField{display:block;margin-top:10px}
+.modalbox .e23NominationReminderDialog .matchdayCreateField textarea{display:block;min-width:0;box-sizing:border-box;margin-top:8px}
 
 
 
@@ -4850,13 +4850,13 @@ try{
 
 <style>
 /* DEV-Anpassung: Kaderempfehlung auf der Spielercard ist blau, nicht grün. */
-.playerCardHero .playerCardSquadIcon{background:var(--tone-info-bg)!important;color:var(--tone-info-fg)!important}
-.playerCardHero .playerCardSquadIcon .material-symbols-outlined{color:var(--tone-info-fg)!important}
+.playerCardHero .playerCardSquadIcon{background:var(--tone-info-bg);color:var(--tone-info-fg)}
+.playerCardHero .playerCardSquadIcon .material-symbols-outlined{color:var(--tone-info-fg)}
 
 /* DEV UI correction: im hellen Modus erhalten Trainings-Positions-Chips die helle Optik der Spielerliste. */
 
 html[data-theme="light"] .trainingDetail .trainingInactiveChip {
-  background: var(--tone-warning-bg) !important; border: 1px solid var(--tone-warning-border) !important; color: var(--tone-warning-fg) !important;
+  background: var(--tone-warning-bg); border: 1px solid var(--tone-warning-border); color: var(--tone-warning-fg);
 }
 /* Inaktiv-Button bleibt rot; Reaktivieren bleibt grün. */
 
@@ -4948,26 +4948,26 @@ html[data-theme="light"] .trainingDetail .trainingInactiveChip {
 .playerListAvatar.clubCrestAvatar,
 .clubCrestAvatar .playerCardAvatarWrap,
 .clubCrestAvatar .playerAvatar {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
 }
 .clubCrestAvatar .playerAvatar {
-  overflow: visible !important;
+  overflow: visible;
 }
 .clubCrestAvatar .playerAvatar img {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  object-fit: contain !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  object-fit: contain;
 }
 html[data-theme="dark"] .playerListAvatar.clubCrestAvatar,
 html[data-theme="dark"] .clubCrestAvatar .playerCardAvatarWrap,
 html[data-theme="dark"] .clubCrestAvatar .playerAvatar {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 </style>
 
@@ -4975,10 +4975,10 @@ html[data-theme="dark"] .clubCrestAvatar .playerAvatar {
 /* KADAssist: kompakter App-Header und persönlicher Kontextblock */
 header{padding:12px 16px}
 header h1{margin:0}
-header #headerSub{display:none!important}
+header #headerSub{display:none}
 .tabs{top:52px}
 .dashboardWelcome{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:6px 2px 14px}
-.dashboardWelcome h2{margin:0!important}
+.dashboardWelcome h2{margin:0}
 .dashboardContextRow{display:flex;align-items:stretch;gap:12px;min-width:0}
 .dashboardClubCrest{width:70px;height:auto;min-height:70px;flex:0 0 70px;align-self:stretch;display:flex;align-items:center;justify-content:center;overflow:visible;border:0;border-radius:0;background:transparent;color:var(--muted)}
 .dashboardClubCrest img{display:block;width:100%;height:100%;object-fit:contain;padding:0}
@@ -5041,23 +5041,23 @@ html[data-theme="dark"] .trainingEventChip.yellow,html[data-theme="dark"] .train
 /* E05: Eine nominierte Ausnahme folgt immer der grünen Kaderdarstellung,
    auch wenn die gespeicherte Empfehlung zusätzlich isRecommended setzt. */
 html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated {
-  background:var(--tone-success-bg)!important;
-  background-color:var(--tone-success-bg)!important;
-  border:2px solid var(--yes)!important;
-  color:var(--text)!important;
-  box-shadow:none!important;
+  background:var(--tone-success-bg);
+  background-color:var(--tone-success-bg);
+  border:2px solid var(--yes);
+  color:var(--text);
+  box-shadow:none;
 }
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated {
-  background:var(--tone-success-bg)!important;
-  background-color:var(--tone-success-bg)!important;
-  border:2px solid var(--yes)!important;
-  color:var(--text)!important;
-  box-shadow:none!important;
+  background:var(--tone-success-bg);
+  background-color:var(--tone-success-bg);
+  border:2px solid var(--yes);
+  color:var(--text);
+  box-shadow:none;
 }
 .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated .playerListName,
 .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated .playerListLevel {
-  color:inherit!important;
+  color:inherit;
 }
 
 
@@ -5067,9 +5067,9 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.
 <style>
 /* E08.3 – konsolidierte Angleichung der Spieltagsverwaltung */
 .matchdayControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:8px 0 10px}.matchdayControls .playerSearchWrap{min-width:0}.matchdayControls .playerSortWrap{margin:0;min-width:42px}.matchdayControls .playerSortWrap select{max-width:135px}
-.matchdaySquadPlayerRow{cursor:pointer;border:1px solid transparent;border-radius:11px;padding:9px!important;margin:4px 0;transition:background .12s,border-color .12s}.matchdaySquadPlayerRow.matchdayNominatedRow{box-shadow:inset 3px 0 0 var(--accent-fill)}.matchdaySquadPlayerRow .matchdayNominationControl{pointer-events:none}.matchdayNominationBadge{display:inline-flex;align-items:center;margin-top:4px}
+.matchdaySquadPlayerRow{cursor:pointer;border:1px solid transparent;border-radius:11px;padding:9px;margin:4px 0;transition:background .12s,border-color .12s}.matchdaySquadPlayerRow.matchdayNominatedRow{box-shadow:inset 3px 0 0 var(--accent-fill)}.matchdaySquadPlayerRow .matchdayNominationControl{pointer-events:none}.matchdayNominationBadge{display:inline-flex;align-items:center;margin-top:4px}
 .matchdayBulkSelect{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.matchdayBulkSelect:has(button:only-child){grid-template-columns:1fr}.matchdayNoteLine{width:100%;cursor:pointer}.matchdayNoteLine .material-symbols-outlined:last-child{margin-left:auto;color:var(--accent)}.matchdayDetail .trainingDetailTitle{min-width:0}.matchdayDetail .trainingDetailHeader{align-items:center}.matchdayPlayedSelect{min-width:130px;max-width:150px}.matchdayDetail .trainingNoteLine{display:flex;align-items:flex-start;gap:7px;text-align:left}.matchdayDetail .trainingNoteText{-webkit-line-clamp:3;line-clamp:3}
-@media(max-width:600px){.matchdayControls .playerSortWrap select{max-width:112px}.matchdayPlayedSelect{min-width:116px;max-width:126px;font-size:12px!important}}
+@media(max-width:600px){.matchdayControls .playerSortWrap select{max-width:112px}.matchdayPlayedSelect{min-width:116px;max-width:126px;font-size:12px}}
 
 /* DEV v20: Spieltagskader nutzt dieselbe Kachel-Komponente wie die Spielerliste. */
 .playerListRow.matchdaySquadTile{cursor:pointer;text-align:left;color:var(--text);margin:5px 0;padding:9px}
@@ -5082,7 +5082,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.
 .matchdaySquadTile .playerListLevel{display:flex;align-items:center;gap:5px}
 .matchdaySquadTile .playerListChevron{color:var(--muted);font-size:22px;flex:0 0 auto}
 .matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);color:var(--tone-success-fg)}
-.matchdaySquadTile .matchdayNominationBadge{margin-top:2px}html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg)!important;border:2px solid var(--no)!important;color:var(--text)!important}html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg)!important;border:2px solid var(--no)!important;color:var(--tone-danger-fg)!important}
+.matchdaySquadTile .matchdayNominationBadge{margin-top:2px}html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no)!important;color:var(--text)!important}html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no)!important;color:var(--tone-danger-fg)!important}
 </style>
 
 <style>
@@ -5091,16 +5091,16 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.
 
 #matchday>.card>.toolbar 
 
-.matchdayDetail .matchdaySectionIntro p{display:none!important}
-.matchdayDetail .matchdayActionRow,.matchdayDetail .matchdayBulkSelect{display:flex!important;gap:var(--space-3);align-items:stretch}
+.matchdayDetail .matchdaySectionIntro p{display:none}
+.matchdayDetail .matchdayActionRow,.matchdayDetail .matchdayBulkSelect{display:flex;gap:var(--space-3);align-items:stretch}
 .matchdayDetail .matchdayActionRow button,.matchdayDetail .matchdayBulkSelect button{flex:1;min-width:0;margin:0}
 
-.playerListRow.matchdaySquadTile{display:grid!important;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px!important;min-height:74px}
+.playerListRow.matchdaySquadTile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px!important;min-height:74px}
 .playerListRow.matchdaySquadTile.isRecommended{padding:9px!important}
-.playerListRow.matchdaySquadTile.isNominated{border:2px solid var(--yes)!important;background:var(--tone-success-bg)!important;padding:9px!important}
-.playerListRow.matchdaySquadTile.isRecommended.isNominated{border:2px solid var(--yes)!important;background:var(--tone-success-bg)!important}
-.matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg)!important;border-color:var(--card)!important;color:var(--yes)!important}
-.matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined{color:var(--yes)!important}
+.playerListRow.matchdaySquadTile.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg);padding:9px}
+.playerListRow.matchdaySquadTile.isRecommended.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg)}
+.matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);border-color:var(--card);color:var(--yes)}
+.matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined{color:var(--yes)}
 .matchdaySquadTile .matchdayNominationBadge{align-self:center;margin:0 0 0 4px;white-space:nowrap}
 .matchdayDetail .trainingPlayerIdentity{align-items:center}
 .matchdayDetail .trainingPlayerTags{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
@@ -5116,8 +5116,8 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.
   
 html[data-theme="dark"] .trainingDetail .trainingSummary,
 html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary {
-    background: var(--surface-2) !important;
-    border-color: var(--line) !important;
+    background: var(--surface-2);
+    border-color: var(--line);
   }
 
   
@@ -5139,28 +5139,25 @@ html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary {
 
   
 html[data-theme="dark"] .trainingDetail .trainingSummary,
-html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary{color: var(--text) !important}
+html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary{color: var(--text)}
 
   
-html[data-theme="dark"] .trainingDetail .trainingSummary > div { border-right-color: var(--line) !important; }
+html[data-theme="dark"] .trainingDetail .trainingSummary > div { border-right-color: var(--line); }
 
   
 html[data-theme="dark"] .trainingDetail .trainingSummary span,
-html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary span { color: var(--muted) !important; }
+html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary span { color: var(--muted); }
 
   
 html[data-theme="dark"] .trainingDetail .trainingSummary .yesText,
-html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .yesText { color: var(--yes) !important; }
+html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .yesText { color: var(--yes); }
 
   
 html[data-theme="dark"] .trainingDetail .trainingSummary .noText,
-html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .noText { color: var(--no) !important; }
+html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .noText { color: var(--no); }
 
   
-html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: var(--text) !important; }
-
-
-  
+html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: var(--text); }
 
 
   
@@ -5170,16 +5167,19 @@ html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: var(
 
 
   
-html[data-theme="dark"] .trainingDetail .trainingTeamPanel{color: var(--text) !important}
+
 
   
-html[data-theme="dark"] .trainingDetail .trainingGoalkeeperRow { border-bottom-color: var(--line) !important; }
+html[data-theme="dark"] .trainingDetail .trainingTeamPanel{color: var(--text)}
 
   
-html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel { color: var(--text) !important; }
+html[data-theme="dark"] .trainingDetail .trainingGoalkeeperRow { border-bottom-color: var(--line); }
 
   
-html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel .material-symbols-outlined { color: var(--tone-info-fg) !important; }
+html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel { color: var(--text); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel .material-symbols-outlined { color: var(--tone-info-fg); }
 
   
 
@@ -5201,22 +5201,22 @@ html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel .material-symbo
 
   
 html[data-theme="dark"] .trainingDetail .trainingNoteLine,
-html[data-theme="dark"] .trainingDetail .trainingTrainerRow { color: var(--muted) !important; }
+html[data-theme="dark"] .trainingDetail .trainingTrainerRow { color: var(--muted); }
 
   
-html[data-theme="dark"] .trainingDetail .trainingNoteLine .material-symbols-outlined:last-child { color: var(--tone-info-fg) !important; }
+html[data-theme="dark"] .trainingDetail .trainingNoteLine .material-symbols-outlined:last-child { color: var(--tone-info-fg); }
 
   
 html[data-theme="dark"] .trainingDetail .trainingNoteFull {
-    background: var(--surface-2) !important; color: var(--text) !important; border-color: var(--line) !important;
+    background: var(--surface-2); color: var(--text); border-color: var(--line);
   }
 
   
-html[data-theme="dark"] .trainingDetail .trainingNoteFullLabel { color: var(--muted) !important; }
+html[data-theme="dark"] .trainingDetail .trainingNoteFullLabel { color: var(--muted); }
 
   
 html[data-theme="dark"] .trainingDetail .trainingNoteFullText,
-html[data-theme="dark"] .trainingDetail .trainingNoteText { color: var(--text) !important; }
+html[data-theme="dark"] .trainingDetail .trainingNoteText { color: var(--text); }
 
   
 
@@ -5236,8 +5236,8 @@ html[data-theme="dark"] .trainingDetail .trainingNoteText { color: var(--text) !
 
   
 html[data-theme="dark"] .trainingDetail .trainingFilterChips {
-    background: transparent !important;
-    border-color: var(--line) !important;
+    background: transparent;
+    border-color: var(--line);
   }
 
   
@@ -5258,19 +5258,19 @@ html[data-theme="dark"] .trainingDetail .trainingFilterChips {
   
 html[data-theme="dark"] .trainingDetail .playerSearchWrap,
 html[data-theme="dark"] .trainingDetail .playerSortWrap {
-    color: var(--text) !important}
+    color: var(--text)}
 
   
 
 
   
-html[data-theme="dark"] .trainingDetail .playerSearchWrap input::placeholder { color: var(--muted) !important; }
+html[data-theme="dark"] .trainingDetail .playerSearchWrap input::placeholder { color: var(--muted); }
 
   
-html[data-theme="dark"] .trainingDetail .trainingPlayerList { border-top-color: var(--line) !important; }
+html[data-theme="dark"] .trainingDetail .trainingPlayerList { border-top-color: var(--line); }
 
   
-html[data-theme="dark"] .trainingDetail .trainingPlayerRow { border-bottom-color: var(--line) !important; }
+html[data-theme="dark"] .trainingDetail .trainingPlayerRow { border-bottom-color: var(--line); }
 
   
 
@@ -5286,9 +5286,9 @@ html[data-theme="dark"] .trainingDetail .trainingPlayerRow { border-bottom-color
   
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated {
-    background: var(--tone-success-bg) !important;
-    border: 2px solid var(--yes) !important;
-    color: var(--text) !important;
+    background: var(--tone-success-bg);
+    border: 2px solid var(--yes);
+    color: var(--text);
   }
 
   
@@ -5300,7 +5300,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominat
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerCardName,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerListLevel,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .muted {
-    color: var(--text) !important;
+    color: var(--text);
   }
 
   
@@ -5308,13 +5308,13 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominat
 
   
 html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon {
-    background: var(--tone-success-bg) !important;
+    background: var(--tone-success-bg);
     border-color: var(--tone-success-border) !important;
-    color: var(--tone-success-fg) !important;
+    color: var(--tone-success-fg);
   }
 
   
-html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined { color: var(--tone-success-fg) !important; }
+html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined { color: var(--tone-success-fg); }
 
   
 
@@ -5326,12 +5326,12 @@ html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon .material-symbol
    Presentation-only overrides; no event or selection logic changes. */
 html[data-theme="dark"] .trainingNextCard .trainingCardTop strong,
 html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
-  color: var(--tone-info-fg) !important;
+  color: var(--tone-info-fg);
 }
   html[data-theme="dark"] .trainingNextCard,
-  html[data-theme="dark"] .dashboardPage .trainingNextCard{color: var(--text) !important}
+  html[data-theme="dark"] .dashboardPage .trainingNextCard{color: var(--text)}
   html[data-theme="dark"] .trainingNextCard .trainingCardTop strong {
-    color: var(--tone-info-fg) !important;
+    color: var(--tone-info-fg);
   }
   html[data-theme="dark"] .trainingNextCard .trainingCardName,
   html[data-theme="dark"] .trainingNextCard .trainingInfoLine {
@@ -5343,11 +5343,11 @@ html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
     color: var(--text-soft) !important;
   }
   html[data-theme="dark"] .trainingNextCard .trainingResponseCounts > div {
-    border-right-color: var(--line) !important;
+    border-right-color: var(--line);
   }
   html[data-theme="dark"] .dashboardEventIcon {
-    background: var(--tone-info-bg) !important;
-    color: var(--tone-info-fg) !important;
+    background: var(--tone-info-bg);
+    color: var(--tone-info-fg);
   }
 </style>
 <style>
@@ -5363,7 +5363,7 @@ html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
 }
 
 /* E05 Phase 1 – shared event dialog and compact tab labels */
-.trainingDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.trainingDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 .trainingDetailTabs button{min-width:0;white-space:nowrap}
 .trainingEventActions{min-width:38px}
 .trainingEventAction.add{width:var(--icbtn-sm);min-width:var(--icbtn-sm);height:var(--icbtn-sm);min-height:var(--icbtn-sm);border-radius:var(--icbtn-r);background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-size:21px}
@@ -5434,38 +5434,38 @@ html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:#F8
 .e05HistoryMain{display:flex;flex-direction:column;gap:3px;min-width:0}.e05HistoryMain>span{font-size:13px;color:var(--muted)}.e05HistoryReason{font-size:13px;margin:7px 0 0;color:var(--muted);white-space:pre-wrap}.e05HistoryActions{display:flex;gap:8px;margin-top:8px}.e05HistoryActions button{min-height:36px;padding:7px 11px}.e05AuditDetails{margin-top:8px}.e05AuditRow{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.e05AuditRow span{color:var(--muted)}.e05AuditSnapshot{display:block;font-size:var(--fs-micro);overflow-wrap:anywhere}.e05AuditRow p{margin:0;white-space:pre-wrap}.e05SuspensionDot{width:13px;height:13px;min-width:13px;border-radius:50%;margin:4px 8px;background:var(--chev)}.e05SuspensionDot.open{background:var(--no)}.e05SuspensionDot.served{background:var(--yes)}.e05SuspensionDot.voided{background:var(--chev)}
 html[data-theme="dark"] .e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}html[data-theme="dark"] .e05EventSymbol.red_card .e05CardMark{background:#F87171}html[data-theme="dark"] .e05EventSymbol.positive_star{color:var(--star)}
 
-.matchdaySuspensionExceptionBadge{display:inline-flex!important;align-items:center;width:max-content;max-width:100%;margin:4px 0 2px}
+.matchdaySuspensionExceptionBadge{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:4px 0 2px}
 </style>
 
 <style id="e05-suspension-tile-visual-priority">
 /* E05: Sperre nur ohne Ausnahme rot markieren. Ausnahme ist spieltagbezogen und stellt normale Kacheldarstellung wieder her. */
 .playerListRow.matchdaySquadTile.isSuspended{
-  background:#63343a!important;background-color:#63343a!important;
-  border:2px solid #d97777!important;color:#fff1f2!important;
-  box-shadow:inset 0 0 0 1px rgba(248,113,113,.10)!important;
+  background:#63343a;background-color:#63343a;
+  border:2px solid #d97777;color:#fff1f2;
+  box-shadow:inset 0 0 0 1px rgba(248,113,113,.10);
 }
-.playerListRow.matchdaySquadTile.isSuspended .playerListName{color:var(--text)!important}
-.playerListRow.matchdaySquadTile.isSuspended .playerListPositions{color:var(--text)!important}
+.playerListRow.matchdaySquadTile.isSuspended .playerListName{color:var(--text)}
+.playerListRow.matchdaySquadTile.isSuspended .playerListPositions{color:var(--text)}
 /* Ausnahme erteilt: normale Grund-/Empfehlungs-/Nominierungsdarstellung statt Sperrrot. */
 .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isSuspended){
-  background:transparent!important;
-  border-color:transparent!important;color:var(--text)!important;box-shadow:none!important;
+  background:transparent;
+  border-color:transparent;color:var(--text);box-shadow:none;
 }
 
 .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated:not(.isSuspended){
-  background:var(--tone-info-bg)!important;border:2px solid var(--accent-fill)!important;color:var(--text)!important;
+  background:var(--tone-info-bg);border:2px solid var(--accent-fill);color:var(--text);
 }
-.playerListRow.matchdaySquadTile.hasSuspensionException .playerListName{color:var(--text)!important}
-.playerListRow.matchdaySquadTile.hasSuspensionException .playerListPositions{color:var(--muted)!important}
+.playerListRow.matchdaySquadTile.hasSuspensionException .playerListName{color:var(--text)}
+.playerListRow.matchdaySquadTile.hasSuspensionException .playerListPositions{color:var(--muted)}
 /* Einheitliche Chip-Geometrie für beide Texte. */
 .matchdayStatusChip{
- display:inline-flex!important;align-items:center!important;box-sizing:border-box!important;width:max-content!important;max-width:100%!important;
- margin:4px 0 2px!important;
- white-space:normal!important}
+ display:inline-flex;align-items:center;box-sizing:border-box;width:max-content;max-width:100%;
+ margin:4px 0 2px;
+ white-space:normal}
 
 /* E05 zentrale Ereignisansicht – Darkmode: nur expliziter oder systembedingter Darkmode */
-html[data-theme="dark"] .playerListRow.hasOpenSuspension{background:var(--tone-danger-bg)!important;border-color:var(--tone-danger-border)!important;color:var(--text)!important}
-html[data-theme="dark"] .playerListRow.hasYellowWarning{background:var(--tone-warning-bg)!important;border-color:var(--tone-warning-border)!important;color:var(--text)!important}
+html[data-theme="dark"] .playerListRow.hasOpenSuspension{background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--text)}
+html[data-theme="dark"] .playerListRow.hasYellowWarning{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--text)}
 
 /* E05: einheitliche Tabs und Kartenstruktur der Spielerliste */
 .playerListModeTabs{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 10px}
