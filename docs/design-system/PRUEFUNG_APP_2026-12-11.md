@@ -258,7 +258,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Zahlen: `style="…"` 94 → 65.
 - Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen).
 
-### Etappe C5-6 · Vorschlag Verwaltung (12.12.2026, wartet auf Deine Freigabe)
+### Etappe C5-6 · Verwaltung (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 - Gemessen mit `mockup/messung/cov_verwaltung.cjs` und den bisherigen Messungen, hell und dunkel. 39 der 41 Stellen sind sichtbar gemessen. Nicht gemessen: das Formular „Neue Mannschaft anlegen“ und die Liste „Spieler nach Mannschaft“ mit Einträgen (in der Testumgebung leer). Beide bekommen dieselben Werte wie bisher.
 - Umbau: 41 Inline-Stile → Regeln mit Tokens:
@@ -278,3 +278,4 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
   - Sonst 0 Unterschiede.
 - Bilder: `bilder/C5-6_mitgliederkarte.png`, `bilder/C5-6_mannschaften.png`.
 - Zahlen: `style="…"` 65 → 24. Danach bleiben: 5 Werte aus Daten (erlaubt), 7 Anmeldeseite (C5-7), 12 Mannschafts-Info (C5-8).
+- Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen).
