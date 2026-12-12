@@ -311,3 +311,8 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Ein Name „Kadergröße“, ein Titel „Mitglieder und Rollen“, Verwaltung zeigt die Einstellungen der ausgewählten Mannschaft direkt, Technikwörter ersetzt. Details in `ENTSCHEIDUNGEN.md` E-31.
 - Zurück-Wege geprüft. Nur Texte und Menüeinträge ändern sich.
 - Bilder: `bilder/E-31b_mehr_verwaltung.png`, `bilder/E-31b_kadergroesse_mitglieder.png`, `bilder/E-31b_verein_konto.png`.
+
+### Etappe E-31c · Vorschlag Konto (12.12.2026, wartet auf Deine Freigabe)
+
+- „Abmelden“ allein in voller Breite; „Konto löschen“ als eigener Abschnitt unten, deaktiviert mit Grund (die Funktion ist in der App abgeschaltet). Details in `ENTSCHEIDUNGEN.md` E-31.
+- Bild: `bilder/E-31c_konto.png`.

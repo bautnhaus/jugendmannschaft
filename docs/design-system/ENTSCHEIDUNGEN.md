@@ -848,6 +848,14 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 - Gemessen (hell): nur Texte und Menüeinträge ändern sich, keine Abstände oder Farben.
 - Bilder (heute | neu): `bilder/E-31b_mehr_verwaltung.png`, `bilder/E-31b_kadergroesse_mitglieder.png` (links „heute“ ist der Zwischenschritt „Mannschaften“ zu sehen), `bilder/E-31b_verein_konto.png`. Umbau-Skript: `mockup/E-31b_umbau.py`.
 
+**E-31c Vorschlag Konto (12.12.2026, wartet auf Deine Freigabe zur Umsetzung):**
+- Befund ergänzt: „Mein Konto löschen“ ist in der App abgeschaltet. Der rote Knopf zeigt beim Antippen nur die Fehlermeldung „Die Kontolöschung ist vorübergehend deaktiviert …“. Regel E-23: Ein Knopf, der nicht geht, ist sichtbar deaktiviert, der Grund steht als Hilfetext darunter.
+- „Abmelden“ steht allein als normaler Knopf über die volle Breite in der Karte „Profil“.
+- Neuer Abschnitt (Karte) „Konto löschen“ unten auf der Seite: ein Satz „Dein Konto wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.“, danger-Knopf „Konto löschen“ deaktiviert, darunter „Zurzeit nicht möglich. Bitte wende dich an den Systemadministrator.“
+- Wird das Löschen später freigeschaltet: Knopf aktivieren, Hilfetext entfernen und vorher eine Bestätigung nach §6 einbauen (heute gibt es keine, weil die Funktion abgeschaltet ist).
+- Keine neuen Regeln oder Farben: nur vorhandene Klassen (`isBlock`, `formField`, `formHelp`, `card isSpaced`).
+- Bild (heute | neu, hell und dunkel): `bilder/E-31c_konto.png`. Umbau-Skript: `mockup/E-31c_umbau.py`.
+
 ---
 
 ## Nebenbefunde (noch ohne Entscheidung, zur späteren Aufnahme)
