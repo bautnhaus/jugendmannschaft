@@ -423,7 +423,7 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 
 **Danach (eigene Etappe, nicht Teil von C6):** 75 feste Farbwerte (Hex) außerhalb des Token-Blocks prüfen. Ein Teil ist erlaubt (Spielerkarten-Kacheln, Karten Gelb/Rot, Kreisdiagramme, Dialog-Abdunklung, §1), der Rest wird auf Tokens umgestellt.
 
-### Etappe C6-1 · Zusammenlegen (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C6-1 · Zusammenlegen (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Ja“)
 
 - Die 41 Gestaltungsblöcke (ohne Token-Block) werden in unveränderter Reihenfolge zu einem Block `appStyles` direkt nach dem Token-Block zusammengelegt. Jeder frühere Block beginnt mit einer Kommentar-Überschrift „Abschnitt (früher eigener Block …)“.
 - Danach hat die Datei 2 Gestaltungsblöcke: Tokens und App. Keiner steht mehr mitten im Seitencode.
