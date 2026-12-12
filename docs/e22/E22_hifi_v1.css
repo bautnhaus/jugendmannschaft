@@ -1,0 +1,21 @@
+/* E22 Vorschlag – nur Tokens */
+html[data-theme] header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+html[data-theme] header button.notifBell{position:relative;margin:calc(-1 * var(--space-3)) var(--space-2) calc(-1 * var(--space-3)) 0;color:var(--header-fg)}
+html[data-theme] .notifCount{position:absolute;top:calc(-1 * var(--space-1));left:calc(50% + var(--space-1));box-sizing:border-box;min-width:var(--size-tag);height:var(--size-tag);padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--accent-fill);color:var(--on-accent);font-size:var(--fs-micro);font-weight:var(--fw-semibold);line-height:var(--size-tag);text-align:center;box-shadow:0 0 0 2px var(--header-bg)}
+html[data-theme] .notifToolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-5)}
+html[data-theme] .notifUnread{font-size:var(--fs-caption);color:var(--muted)}
+html[data-theme] .notifToolbar button .material-symbols-outlined{font-size:20px}
+html[data-theme] .notifDay{margin:var(--space-5) 0 var(--space-3);color:var(--text-soft)}
+html[data-theme] .rrRow.notifRow{position:relative;display:flex;align-items:flex-start;width:100%;text-align:left;cursor:pointer}
+html[data-theme] .rrRow.notifRow.unread{background:var(--tone-info-bg)}
+html[data-theme] .notifBody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+html[data-theme] .notifText{font-size:var(--fs-body-s);line-height:var(--lh-body);font-weight:var(--fw-regular);color:var(--text)}
+html[data-theme] .unread .notifText{font-weight:var(--fw-semibold)}
+html[data-theme] .notifDot{position:absolute;left:2px;top:calc(var(--space-5) + 8px);width:8px;height:8px;border-radius:var(--radius-pill);background:var(--accent-fill)}
+html[data-theme] .rrRow > .notifIcon{font-size:24px}
+html[data-theme] .notifIcon.tNeutral{color:var(--text-soft)}
+html[data-theme] .notifIcon.tInfo{color:var(--tone-info-fg)}
+html[data-theme] .notifIcon.tSuccess{color:var(--tone-success-fg)}
+html[data-theme] .notifIcon.tDanger{color:var(--tone-danger-fg)}
+html[data-theme] .rrRow > .notifChev{font-size:18px;color:var(--chev);align-self:center}
+html[data-theme] .notice .notifEmptyTitle{display:block;margin:0 0 2px;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}

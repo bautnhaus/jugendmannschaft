@@ -3,7 +3,7 @@
 - **Themenbereich:** Benachrichtigungen
 - **Epic:** E22
 - **Stand:** 12.12.2026
-- **Status:** Anforderungen fachlich abgeschlossen; Userflow/Wireframe abgestimmt. High-Fidelity-UI und technisches Konzept stehen aus.
+- **Status:** Anforderungen fachlich abgeschlossen; Userflow/Wireframe und High-Fidelity-UI abgestimmt. Design-System-Eintrag und technisches Konzept stehen aus.
 - **Grenzen:** Dieses Dokument genehmigt keine SQL-Ausführung, Migration, Supabase-Änderung, Codeänderung und keine Änderung an PROD oder `main`.
 
 ## 1. Ziel
@@ -115,16 +115,31 @@ Wireframe (schematisch, ohne Farben): [`docs/e22/E22_wireframe_v1.png`](e22/E22_
 - **Antippen:** öffnet den Zielbereich und markiert als gelesen. „Zurück“ soll vom Ziel möglichst zur Liste führen; die Machbarkeit mit der bestehenden Tab-Navigation wird bei der Umsetzung geprüft. Rückfallebene: „Zurück“ bleibt im jeweiligen Bereich, die Glocke führt jederzeit zur Liste.
 - **Sonderfälle:** leere Liste mit kurzem Erklärtext; gelöschtes Ziel mit Hinweis „Dieser Eintrag ist nicht mehr vorhanden“.
 - **Kopfbereich fixiert:** Der Kopfbereich ist im Code bereits als `position: sticky` vorgesehen, scrollt in der Praxis aber weg (Befund des Product Owners, 12.12.2026). Vermutete Ursache: `overflow-x: hidden` an `html` und `body`. Die Behebung übernimmt der Design-System-Chat (E10); E22 ändert den Kopfbereich nicht selbst.
-- **Icons:** Glocke und weitere Symbole (z. B. Sperre) sind noch nicht im Icon-Katalog (E-28) und werden im High-Fidelity-Schritt als Design-System-Vorschlag eingebracht.
+- **Icons:** siehe Abschnitt 9.
 
-## 9. Offene Punkte
+## 9. High-Fidelity-UI
 
-1. High-Fidelity-UI auf Basis von `docs/design-system/` (inkl. Icon-Vorschlag).
+Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, ohne Änderung an `index.html`): [hell](e22/E22_hifi_v1_light.png), [dunkel](e22/E22_hifi_v1_dark.png). Quellen: [`E22_hifi_v1.css`](e22/E22_hifi_v1.css) (nur Tokens), [`E22_hifi_v1_render.cjs`](e22/E22_hifi_v1_render.cjs).
+
+- **Glocke:** Icon-Button (E-07) im Kopfbereich, Farbe `--header-fg`, Symbol `notifications`.
+- **Zähler:** Pille 20 px, 12/600, `--accent-fill` / `--on-accent`, ab 100 „99+“. Bewusst Blau statt Rot, weil Rot im Design System „gesperrt/fehlgeschlagen“ bedeutet.
+- **Liste:** Listengruppe (E-15), eine Karte je Tagesgruppe; Tagesüberschrift 16/600 `--text-soft`. Meldungstext 14 px (Abweichung von E-15-Titel 16/600 wegen längerer Sätze), Meta-Zeile 13 `--muted`, Pfeil `arrow_forward_ios` in `--chev`.
+- **Ungelesen:** Punkt `--accent-fill`, Text 600, Zeilenfläche `--tone-info-bg`. Gelesen: Text 400, keine Fläche.
+- **Symbolfarbe nach Ton:** Sperre und Absage `danger`, durchgeführt `success`, Vormerkung `info`, übrige `--text-soft`. Die Bedeutung steht immer zusätzlich im Text.
+- **„Alle als gelesen“:** Button accent md mit `done_all`, daneben „n ungelesen“; beides nur sichtbar, wenn Ungelesenes vorhanden ist.
+- **Leere Liste:** Hinweis `neutral` mit Symbol `notifications`.
+- **Ziel nicht mehr vorhanden:** Toast (E-24) statt Dialog (Abweichung vom Wireframe, vom Product Owner bestätigt).
+- **Symbole je Ereignis:** Sperre `block`; abgesagt `event_busy`; verschoben `edit_calendar`; Spieltag angelegt `emoji_events`; Kader `apparel`; durchgeführt `check_circle`; Vormerkung `bookmark_add`; Ereignisse erfasst `flag` (`star` ist für die Leistungsstufe vergeben); Spieler aufgenommen/ausgeschieden `person_add`/`person_remove`; Mitglied und Rolle `manage_accounts`.
+- **Design-System-Eintrag (offen):** Glocke mit Zähler, Benachrichtigungszeile (Variante der Listengruppe) und neue Symbole (`notifications`, `done_all`, `block`, `event_busy`, `edit_calendar`, `bookmark_add`, `flag`, `person_add`, `person_remove`) werden als ein Vorschlag `E-xx` in `docs/design-system/ENTSCHEIDUNGEN.md` und im Icon-Katalog (E-28) eingetragen. Nummer und Eintrag werden mit dem Design-System-Chat abgestimmt.
+
+## 10. Offene Punkte
+
+1. Design-System-Eintrag `E-xx` (Abstimmung mit dem Design-System-Chat).
 2. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
 3. Ergänzung D07 (gesonderte Freigabe).
 4. Kopfbereich bleibt beim Scrollen nicht stehen: Behebung durch den Design-System-Chat (Voraussetzung für AK-19).
 
-## 10. Entscheidungsprotokoll
+## 11. Entscheidungsprotokoll
 
 | Datum | Entscheidung |
 |---|---|
@@ -135,3 +150,4 @@ Wireframe (schematisch, ohne Farben): [`docs/e22/E22_wireframe_v1.png`](e22/E22_
 | 12.12.2026 | Aufbewahrung: dauerhafte persönliche Liste; gelesen 30 Tage, ungelesen max. 90 Tage; sofortiger Entzug bei Rollen-/Mannschaftsverlust; keine Begründungen im Text. |
 | 12.12.2026 | Akzeptanzkriterien AK-01 bis AK-18; Verhalten bei fehlendem Ziel, Aktualität (keine Echtzeit in v1) und Gelesen-Logik (nur Antippen oder „Alle als gelesen“). |
 | 12.12.2026 | Userflow/Wireframe v1 abgestimmt (Glocke im Kopfbereich, Liste als eigene Seite, Gruppierung Heute/Gestern/Älter). Kopfbereich soll beim Scrollen sichtbar bleiben (AK-19); Fehlerbehebung durch den Design-System-Chat. |
+| 12.12.2026 | High-Fidelity-UI v1 freigegeben: blauer Zähler, Toast bei fehlendem Ziel, Symbolzuordnung gemäß Abschnitt 9. |
