@@ -280,7 +280,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Zahlen: `style="…"` 65 → 24. Danach bleiben: 5 Werte aus Daten (erlaubt), 7 Anmeldeseite (C5-7), 12 Mannschafts-Info (C5-8).
 - Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen).
 
-### Nebenbefund · Dialog-Fuß in drei Verwaltungs-Dialogen (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Nebenbefund · Dialog-Fuß in drei Verwaltungs-Dialogen (12.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung „Die Dialoge passen“)
 
 - Laut Deiner Rückmeldung (Screenshots bei der Prüfung von C5-6): In „Neuen Verein anlegen“ stehen ✕ und „Abbrechen“ zusammen, in „Mitglied einladen“ ist der Knopf „Einladen“ nur halb breit. Das gab es schon vor C5-6.
 - Regel (§5, E-08): Formular-Dialog → nur ✕ oben, im Fuß nur die Hauptaktion über die volle Breite. ✕ und „Abbrechen“ nie zusammen.
@@ -288,3 +288,9 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Reparatur: „Abbrechen“ in beiden Anlege-Dialogen entfernt. „Mitglied einladen“ nutzt jetzt den Standard-Fuß (`dlgFoot`); die alten Regeln `.inviteFormActions` sind entfernt. Der Knopf „Einladen“ ist jetzt ein Standard-Knopf lg (volle Breite, Schrift 16 statt 14).
 - Geprüft: weitere Dialoge mit ✕ und „Abbrechen“ gibt es nicht mehr (übrig: Bestätigungen, dort so gewollt, und die Foto-Auswahl). Sonst 0 Unterschiede.
 - Bilder: `bilder/E-08_nachtrag_verein_anlegen.png`, `bilder/E-08_nachtrag_mannschaft_anlegen.png`, `bilder/E-08_nachtrag_mitglied_einladen.png`.
+
+### Nebenbefund · Vereinsliste (Superadmin) passt nicht ins Design System (12.12.2026, Vorschlag E-30, wartet auf Deine Freigabe)
+
+- Laut Deiner Rückmeldung (Screenshot „Verein / Mannschaft“): Die Übersicht passt noch nicht ins Design System.
+- Geprüft und als Vorschlag E-30 in `ENTSCHEIDUNGEN.md` beschrieben: Karte in Karte, Text-Knopf statt Plus im Kopf, doppelte Erklärung mit blauem Hinweis, überflüssiger Zeilen-Untertitel, Technikwort „Plattformverwaltung“.
+- Bilder: `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`.

@@ -54,6 +54,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-27 | Pfeile Zurück und Vorwärts | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-27_pfeile_vergleich_{hell,dunkel}.png`, `ABGLEICH_ICONS_2026-12-11.md` |
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
+| E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | 🟡 Vorschlag (12.12.2026), wartet auf Deine Freigabe | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -776,6 +777,28 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 **Nachtrag Detailansichten (11.12.2026, laut Deiner Rückmeldung „Abstände wirken unterschiedlich“, auf DEV geprüft laut Deiner Rückmeldung):** Training (alle 4 Reiter) und Spieltag (alle 4 Reiter) folgen jetzt denselben Regeln: Tab-Leiste, Kennzahlen, Sammel-Knöpfe, Suche und Filter untereinander je 8px, letzte Steuerung → Liste 16px. Vorher je nach Ansicht 3, 8, 9, 10 oder 12px. Entfernt: 2 feste Außenabstände mit `!important` an den Tab-Leisten der Detailansichten.
 
 **Umgesetzt in DEV (11.12.2026):** Regeln im Block „Seitenaufbau (E-26)“. Gemessen: Spieler, Trainings und Spieltage haben jetzt Kopf → Tabs 8px, Tabs/Suche/Filter untereinander 8px, Steuerung → Inhalt 16px. Detailansichten und Dialoge folgen bei den nächsten Schritten. Startseite (Dashboard) folgt mit E-13 (Kennzahl-Kacheln). Detailansichten und Dialoge werden bei der Umsetzung nach denselben Regeln angepasst; Inline-Abstände im Markup werden dabei entfernt.
+
+---
+
+## E-30 · Vereinsliste und Verwaltungsansichten ohne Karte in Karte
+**Status:** 🟡 Vorschlag (12.12.2026), wartet auf Deine Freigabe. Anlass: Deine Rückmeldung (Screenshot „Verein / Mannschaft“ als Superadmin): „diese Übersicht passt irgendwie noch nicht ins Design System“.
+
+**Was nicht passt (geprüft gegen §4/§5, E-07, E-09, E-26):**
+- Alle Superadmin- und Vereinsansichten (Vereinsliste, Verein, Mannschaft, Vereinsmitglieder) liegen in **einer großen Karte**. Darin stehen wieder Karten (Vereinskacheln, „Vereinsinformationen“, Mitgliederkarten). Regel E-09: keine Karte in einer Karte gleicher Ebene. Andere Seiten (Spieler, Trainings, Spieltage) haben keine Seitenkarte.
+- „+ Verein anlegen“ ist ein großer Text-Knopf mitten im Inhalt. Überall sonst (Spieler, Trainings, Spieltage, Mitglieder und Rollen) steht „Hinzufügen“ als runder Plus-Knopf rechts im Kopf (E-07).
+- Die Erklärung steht doppelt: „Wähle einen Verein aus. Antippen öffnet die Vereinsverwaltung.“ und darunter der blaue Hinweis „Tippe auf eine Vereinskachel, um sie zu öffnen.“ Ein Hinweis ist für echte Meldungen gedacht (E-12).
+- Untertitel jeder Zeile „· Vereinsverwaltung öffnen“: Der Pfeil rechts zeigt das schon (E-27).
+- Titel „Plattformverwaltung“ ist ein Technikwort (§9).
+
+**Vorschlag:**
+1. Die große Karte entfällt (wie bei Spieler, Trainings, Spieltage). Die Karten darin werden normale Karten auf der Seite.
+2. Kopf „Vereine“ mit rundem Plus-Knopf rechts (wie „Mitglieder und Rollen“).
+3. Kein Erklärsatz, kein blauer Hinweis, wenn Vereine da sind. Gibt es keinen Verein, steht „Lege zunächst einen Verein an.“
+4. Zeile: Wappen, Vereinsname, darunter nur der Kurzname, Pfeil rechts.
+
+**Wirkung (in der Testumgebung gemessen, 360 px):** Die Liste wird 26 px breiter (Vereins- und Mannschaftsnamen werden seltener abgeschnitten, z. B. „U12 Testteam“ statt „U12 Testt…“). Kopf → Liste 8 (E-26). Die Detailansichten (Verein, Mannschaft, Vereinsmitglieder) verlieren ebenfalls den äußeren Rahmen; ihr Inhalt bleibt sonst gleich. Gilt auch für Vereinsadmins, die dieselbe Vereinsansicht sehen.
+
+**Bilder:** `bilder/E-30_vereine.png` (Vereinsliste), `bilder/E-30_verein.png` (Verein, nur zur Wirkung der wegfallenden großen Karte; in der Testumgebung liegen dort mehrere Ansichten untereinander und das Wappen lädt nicht). Leeres Quadrat beim zweiten Verein = Wappen lädt in der Testumgebung nicht.
 
 ---
 
