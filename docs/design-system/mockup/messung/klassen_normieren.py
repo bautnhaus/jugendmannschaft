@@ -1,5 +1,5 @@
 import json,sys,re
-X=['formField','formSection','isSpaced','detailHeaderText','pageHeaderSub','isFlush','formHelp']
+X=['formField','formSection','formBlock','formLead','formLeadBelow','isSpaced','isBlock','adminAction','adminListAction','formRowAction','adminTeamRow','adminTeamRowOpen','adminTeamRowEdit','memberCardHead','memberCardText','isEven','clubPlayerGroup','clubPlayerRow','md','isBelowHeader']
 d=json.load(open(sys.argv[1]))
 def n(k):
     for c in X: k=re.sub(r'\.'+c+r'(?=[.\s«])','',k)

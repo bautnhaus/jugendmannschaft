@@ -257,3 +257,24 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Bilder: `bilder/C5-5_verein_verwalten.png`, `bilder/C5-5_superadmin_verein.png`, `bilder/C5-5_superadmin_mannschaft.png`, `bilder/C5-5_vereinsmitglieder.png`. Das offene Menü in „Superadmin: Mannschaft“ kommt nur aus der Testumgebung.
 - Zahlen: `style="…"` 94 → 65.
 - Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen).
+
+### Etappe C5-6 · Vorschlag Verwaltung (12.12.2026, wartet auf Deine Freigabe)
+
+- Gemessen mit `mockup/messung/cov_verwaltung.cjs` und den bisherigen Messungen, hell und dunkel. 39 der 41 Stellen sind sichtbar gemessen. Nicht gemessen: das Formular „Neue Mannschaft anlegen“ und die Liste „Spieler nach Mannschaft“ mit Einträgen (in der Testumgebung leer). Beide bekommen dieselben Werte wie bisher.
+- Umbau: 41 Inline-Stile → Regeln mit Tokens:
+  - Knöpfe über die volle Breite: eine Klasse `isBlock` (8 Stellen).
+  - Abstände wie bisher, jetzt aus der Skala: `formField` (10), `formLead` (8), `formBlock` (8 oben und unten), `formSection` (16), `adminAction` (10 oben und unten), `card.isSpaced` (12), Knopf über der Mitgliederliste (4 oben, 12 unten).
+  - Mannschafts-Kurzinfo (Saison, Jahrgänge, Spieler, Spielstätte): eine Regel statt 5 einzelner Angaben.
+  - Mannschaftszeile mit „Bearbeiten“: eigene Regeln für Zeile, Antippfläche und Knopf. Der Knopf ist jetzt ein Standard-Knopf md.
+  - Mitgliederkarte: Kopf mit Profilbild, Text, Knöpfe gleich breit. Karte mit Standard-Innenabstand.
+  - Spielerliste nach Mannschaft: Gruppenüberschrift (12/6) und Zeile (8/4, Trennlinie) wie bisher.
+  - Menü bei der Mannschaft (⋮): bleibt an derselben Stelle, jetzt als Regel (`isBelowHeader`, 44 unter dem Kopf). Ohne diese Regel hätte das Menü den Untertitel verdeckt.
+- Sichtbar (gemessen, hell und dunkel gleich):
+  - Mitgliederkarten (Verein verwalten): Innenabstand 10 → 12 (Karten-Standard), Profilbild 48 → 44.
+  - Karte „Mitglieder und Rollen des Vereins“ (Superadmin): Innenabstand 14 → 12.
+  - „Bearbeiten“ in der Mannschaftsliste: Knopf md wie überall: 40 hoch statt 44, Schrift 14 statt 16.
+  - Mannschafts-Kurzinfo: 4 statt 3 Abstand unter dem Namen.
+  - „Neuen Verein anlegen“: Knöpfe 16 statt 14 unter dem letzten Feld (wie Dialog-Fuß).
+  - Sonst 0 Unterschiede.
+- Bilder: `bilder/C5-6_mitgliederkarte.png`, `bilder/C5-6_mannschaften.png`.
+- Zahlen: `style="…"` 65 → 24. Danach bleiben: 5 Werte aus Daten (erlaubt), 7 Anmeldeseite (C5-7), 12 Mannschafts-Info (C5-8).
