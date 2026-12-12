@@ -194,7 +194,7 @@ Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher 
 - Zahlen: `!important` in der Datei 54 → 2 (`.hidden` und das Wort in einem Kommentar). Gesamt C4: 337 → 1 echtes.
 
 
-### Etappe C5 · Vorschlag Inline-Stile abbauen (12.12.2026, wartet auf Deine Freigabe)
+### Etappe C5 · Vorschlag Inline-Stile abbauen (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“)
 
 Ausgangslage: 151 `style="…"` im HTML und im JavaScript (106 mit festen Pixel- oder Farbwerten), dazu 5 Stil-Texte, die beim Einfügen von Bildern mitgegeben werden.
 
@@ -214,3 +214,13 @@ Abstände ohne Token werden auf die Skala 4 · 6 · 8 · 10 · 12 · 16 gebracht
 | **C5-8** Mannschafts-Info | 12 | Karte, Wappen-Zeile, Abschnitte | ja, wenige Pixel |
 
 Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8. Ab C5-4 jeweils mit Vorher/Nachher-Bildern. Nicht Teil von C5: Stellen, an denen JavaScript beim Bedienen ein Aussehen setzt (`element.style…`), die kommen bei Bedarf in einem eigenen Schritt.
+
+### Etappe C5-1 bis C5-3 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+- **Messung erweitert:** neue Ansichten für Anmeldung, Super-Admin (Vereinsliste, Verein, Mannschaft), Vereinsverwaltung mit Mitgliederliste, Mitglied bearbeiten/einladen, Verein/Mannschaft bearbeiten, Rolle ändern, Teamliste Spieltag, Spieltag bearbeiten, Backup für Verein, Mehr-Seiten. Abgedeckt sind jetzt 110 statt 43 der 151 Stellen. Werkzeug: `mockup/messung/cov_verwaltung.cjs` mit `cov_stub.js` (Testdaten ohne Datenbank).
+- **C5-1** Werte aus Daten (`--pos-bg`, `--progress`): bleiben, laut §1 erlaubt.
+- **C5-2** Ein-/Ausblenden: 3 Datei-Auswahlen, Serienfelder (Training anlegen) und Vereinsliste im Backup nutzen jetzt die Klasse `.hidden` statt `display:none`. Das JavaScript schaltet die Klasse um statt den Stil. Gemessen: Serie ein/aus gleich. Die Umschaltung „Ausgewählte Mannschaften“ im Backup-Dialog ließ sich im Test nicht auslösen; die Änderung dort ist 1:1 (sichtbar = ohne `.hidden`, wie vorher ohne `display:none`).
+- **C5-3** Bilder füllen: Wappen und Profilbilder bekommen statt eines Stil-Textes die Klasse `imgFill` (Wappen: einpassen) bzw. `imgFill isCover` (Profilbild: rund, füllend, Radius `--radius-pill`). Geprüft: keine andere Regel mit höherem Gewicht überstimmt sie.
+- **Gemessen:** 31 Ansichten, 15 echte Zustände und 16 neue Verwaltungs-Ansichten, hell und dunkel: 0 Unterschiede (der Kreis-Radius steht als 999px statt 50%, gleiches Bild).
+- Zahlen: `style="…"` 151 → 145, Stil-Texte für Bilder 5 → 0.
+
