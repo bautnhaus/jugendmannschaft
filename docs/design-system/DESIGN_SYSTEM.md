@@ -11,7 +11,7 @@
 
 ## 1 · Grundsätze
 
-1. **Tokens statt Werte.** Farben, Radien, Höhen, Abstände und Schriftgrößen kommen nur aus `tokens/tokens.css`. Hex-Werte, `!important` und Inline-`style` mit Farben oder Größen sind verboten. Erlaubte Ausnahmen: Spielerkarten-Kacheln (`--tile-*`) und Karten-Symbole Gelb/Rot.
+1. **Tokens statt Werte.** Farben, Radien, Höhen, Abstände und Schriftgrößen kommen nur aus `tokens/tokens.css`. Hex-Werte, `!important` und Inline-`style` mit Farben oder Größen sind verboten. Erlaubte Ausnahmen: Spielerkarten-Kacheln (`--tile-*`), Karten-Symbole Gelb/Rot, Kreisdiagramme der Spielerliste sowie Schatten und Abdunklung hinter Dialogen (C3, 12.12.2026).
 2. **Eine Komponente je Aufgabe.** Bevor etwas Neues gebaut wird, wird eine vorhandene Komponente verwendet. Fehlt eine, entsteht zuerst eine Entscheidung (§10).
 3. **Zwei Themes, ein Muster.** `data-theme` ist immer `light` oder `dark` (E-01). Dark-Regeln gibt es nur als `[data-theme="dark"]`, und auch nur dort, wo ein Token nicht reicht.
 4. **Mobil zuerst.** Geprüft wird bei 360px und 390px Breite. Antippbare Flächen sind mindestens 44px hoch (Ausnahmen: Icon-Button sm 32px, Chip 32px). Eingabefelder haben nie weniger als 16px Schrift.

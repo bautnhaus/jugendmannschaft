@@ -122,7 +122,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 
 **Korrektur A9 (11.12.2026):** Du hattest Variante A (44px) gewählt. Beim Umsetzen gemessen: Der sichtbare Rahmen ist bereits 44px, Feld und Sortier-Knopf sind gleich hoch. Die 40px aus der ersten Messung waren das innere Eingabefeld ohne Rahmen. Das Bild `bilder/A9_suchfeld_hoehe.png` zeigt bei „A“ ein zusätzlich vergrößertes inneres Feld und ist deshalb nicht maßgeblich. Nichts geändert.
 
-### Etappe C3 · Vorschlag (12.12.2026, wartet auf Deine Freigabe je Gruppe)
+### Etappe C3 · Vorschlag (12.12.2026, alle Gruppen freigegeben laut Deiner Rückmeldung)
 
 Übrig sind 292 Angaben mit festen Farben (Regeln mit mehreren Selektoren zählen je Selektor). Werkzeuge: `mockup/messung/c3list.cjs`, `c3map.py`, `c3apply.cjs`, `c3img.py`, Vorschlag: `c3_vorschlag.json`. Erweiterter Test mit echten Zuständen `rs2.cjs`: Sperre und Ausnahme im Kader, Spielerliste mit Sperre/Warnung/Stern, Ereignisse, Serien-Felder.
 
@@ -144,4 +144,13 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 **Ohne Entscheidung:**
 - Erlaubte Ausnahmen, bleiben: Spielerkarten-Kacheln `--tile-*` (38), Karten-Symbole Gelb/Rot (25), Kreisdiagramme in der Spielerliste (2), Schatten und Abdunklung hinter Dialogen (7).
 - Aufräumen ohne sichtbare Wirkung: 23 Angaben für Klassen, die die App nicht mehr erzeugt, 4 Regeln für `body.dark` (wird nie gesetzt), 5 Ersatzwerte in `var(--x, #…)`, Regeln direkt hinter einem versehentlich ins CSS geratenen `<style id=…>`-Text (greifen nie).
+
+### Etappe C3 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+- **Korrektur aus C1:** Beim Ersetzen der kaputten „\n“-Zeile war das schließende `</style>` derselben Zeile mit entfernt worden. Dadurch wurde der Text `<style id="e05-suspension-tile-visual-priority">` Teil des CSS, und die erste Regel danach (gesperrte Kader-Kachel) griff nicht mehr. Sichtbar war nur ein feiner roter Innenrand im Dunkelmodus, der fehlte. `</style>` ist wieder da. Gemessen: identisch mit dem Stand vor C1. Die C1-Messung hatte keine gesperrten Spieler enthalten, deshalb fiel es nicht auf.
+- **Gruppen 1–11 umgesetzt** wie im Vorschlag (`c3_vorschlag.json`): 140 Angaben mit fester Farbe auf Tokens. Einzige Anpassung gegenüber der ersten Bildreihe: Das Kader-Symbol auf der Spielerkarte bleibt blau (`--tone-info-bg`), weil das Symbol dort blau ist.
+- **Aufgeräumt:** 52 Selektoren mit Klassen, die die App nicht mehr erzeugt, darunter 38 ganze Regeln. Dazu 4 Regeln `body.dark` (wird nie gesetzt) und 5 Ersatzwerte `var(--x, #…)`. Nur geprüfte Klassen; Selektoren mit `:is()`/`:where()` und zusammengesetzte Klassen wie `fg-…` bleiben unangetastet. Gemessen: 0 Unterschiede (31 Ansichten × 4 Fälle + echte Zustände).
+- **Gemessen Endstand:** Gesperrte Kachel hell und dunkel wie im freigegebenen Bild. App dunkel sieht bei hellem und dunklem Handy weiterhin gleich aus. 0 Seitenfehler, JavaScript-Syntax geprüft, Tokens-Block identisch mit `tokens.css`, kein undefiniertes Token.
+- **Zahlen:** feste Farbwerte außerhalb des Tokens-Blocks 240 → 75. Der Rest sind erlaubte Ausnahmen (Kacheln, Karten-Symbole, Kreisdiagramme, Schatten) und die in C2 ausgelassenen Stellen.
+- `DESIGN_SYSTEM.md` §1: Kreisdiagramme sowie Schatten und Abdunklung als erlaubte Ausnahmen ergänzt.
 
