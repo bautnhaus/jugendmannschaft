@@ -145,7 +145,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - Erlaubte Ausnahmen, bleiben: Spielerkarten-Kacheln `--tile-*` (38), Karten-Symbole Gelb/Rot (25), Kreisdiagramme in der Spielerliste (2), Schatten und Abdunklung hinter Dialogen (7).
 - Aufräumen ohne sichtbare Wirkung: 23 Angaben für Klassen, die die App nicht mehr erzeugt, 4 Regeln für `body.dark` (wird nie gesetzt), 5 Ersatzwerte in `var(--x, #…)`, Regeln direkt hinter einem versehentlich ins CSS geratenen `<style id=…>`-Text (greifen nie).
 
-### Etappe C3 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C3 · Umsetzung (12.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung)
 
 - **Korrektur aus C1:** Beim Ersetzen der kaputten „\n“-Zeile war das schließende `</style>` derselben Zeile mit entfernt worden. Dadurch wurde der Text `<style id="e05-suspension-tile-visual-priority">` Teil des CSS, und die erste Regel danach (gesperrte Kader-Kachel) griff nicht mehr. Sichtbar war nur ein feiner roter Innenrand im Dunkelmodus, der fehlte. `</style>` ist wieder da. Gemessen: identisch mit dem Stand vor C1. Die C1-Messung hatte keine gesperrten Spieler enthalten, deshalb fiel es nicht auf.
 - **Gruppen 1–11 umgesetzt** wie im Vorschlag (`c3_vorschlag.json`): 140 Angaben mit fester Farbe auf Tokens. Einzige Anpassung gegenüber der ersten Bildreihe: Das Kader-Symbol auf der Spielerkarte bleibt blau (`--tone-info-bg`), weil das Symbol dort blau ist.
@@ -154,7 +154,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - **Zahlen:** feste Farbwerte außerhalb des Tokens-Blocks 240 → 75. Der Rest sind erlaubte Ausnahmen (Kacheln, Karten-Symbole, Kreisdiagramme, Schatten) und die in C2 ausgelassenen Stellen.
 - `DESIGN_SYSTEM.md` §1: Kreisdiagramme sowie Schatten und Abdunklung als erlaubte Ausnahmen ergänzt.
 
-### Nachtrag Randstärke Spielerliste (12.12.2026) – 🟣 auf DEV, wartet auf Deine Prüfung
+### Nachtrag Randstärke Spielerliste (12.12.2026) – ✅ auf DEV geprüft laut Deiner Rückmeldung
 
 - Laut Deiner Rückmeldung: Spielerliste informativ = dünner Rand (1px), Spieltags-Kader wirksam = dicker Rand (2px).
 - Kaderempfehlung in der Spielerliste jetzt 1px `--accent-fill` wie Sperre und Verwarnung. Höhe gleich (81px), hell und dunkel gemessen. Details: `ENTSCHEIDUNGEN.md` E-29, Regel in `DESIGN_SYSTEM.md` §4.
