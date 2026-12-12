@@ -135,7 +135,7 @@ Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, o
 ## 10. Offene Punkte
 
 1. Design-System-Eintrag `E-xx` (Abstimmung mit dem Design-System-Chat).
-2. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
+2. Technisches Konzept: Entwurf in `docs/E22_TECHNISCHES_KONZEPT.md`; lesende DEV-Prüfung steht aus.
 3. Ergänzung D07 (gesonderte Freigabe).
 4. Kopfbereich bleibt beim Scrollen nicht stehen: Behebung durch den Design-System-Chat (Voraussetzung für AK-19).
 
