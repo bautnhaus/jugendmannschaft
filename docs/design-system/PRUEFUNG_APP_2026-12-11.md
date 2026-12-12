@@ -401,3 +401,24 @@ Anlass: Deine Bildschirmaufnahme (12.12.2026, iPhone, dunkel). Als Superadmin un
 **Geprüft (Kopie, Testumgebung):** Alle sichtbaren Zustände beim Öffnen aufgezeichnet. Heute: „Kaderkarte sichtbar“ → „alte Mannschaft“ → „G-Junioren“. Neu: nur „G-Junioren“. Mannschafts-Einstellung „Kadergröße“ öffnet danach weiter richtig, Zurück-Wege (E-32) unverändert, sonst keine Veränderung in Hauptseiten, Verwaltung und Dialogen. Keine Änderung an Farben, Größen oder Texten außer dem Ladehinweis.
 
 Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
+
+### Etappe C6 · Plan: Gestaltungsblöcke zusammenführen (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+**Bestand (gemessen):** 42 `<style>`-Blöcke. Davon ist 1 der Token-Block (bleibt unverändert und getrennt, er muss gleich `tokens/tokens.css` sein). Die anderen 41 Blöcke haben zusammen rund 150 KB, darunter 32 Bildschirmbreiten-Regeln (`@media`). 14 Blöcke stehen mitten im `<body>`, 28 im `<head>`. Viele sind kleine Einzelkorrekturen („DEV-Korrektur“, „E05: …“), die frühere Regeln wieder überschreiben. Einziges `!important`: `.hidden` (erlaubt). Kein `@import`.
+
+**Ziel:** ein Gestaltungsblock nach dem Token-Block, ohne tote und doppelte Regeln. **Sichtbar ändert sich nichts.**
+
+**Vorgehen in Schritten** (jeder Schritt einzeln: Kopie, Messung, Freigabe, DEV, Deine Prüfung):
+
+| Schritt | Inhalt | Warum sicher |
+|---|---|---|
+| **C6-1** Zusammenlegen | Die 41 Blöcke werden in **genau derselben Reihenfolge** zu einem Block im `<head>` zusammengelegt. Die alten Namen bleiben als Kommentar-Überschriften stehen. | Bei gleicher Reihenfolge rechnet der Browser genau gleich. Kein Block wird von JavaScript angesprochen (geprüft). |
+| **C6-2** Tote Regeln | Regeln für Klassen, die in der App nirgends mehr vorkommen. Heute ca. 75 Kandidaten (z. B. alte Tabellen-Ansicht `tablewrap`, `sortHeaderBtn`, alte Spielerkarten-Statistik `playerCardStat…`). Jeder Kandidat wird einzeln geprüft, auch auf zusammengesetzte Klassennamen im JavaScript. | Was nirgends vorkommt, kann nichts anzeigen. |
+| **C6-3** Doppelte Regeln | Wird eine Eigenschaft später für denselben Selektor im selben Bildschirmbereich wieder gesetzt, fällt der frühere Wert weg. | Der frühere Wert wirkt heute schon nicht mehr. |
+| **C6-4** Ordnen (optional) | Abschnitte in der Reihenfolge Grundlagen → Komponenten → Seiten → Dunkel, mit Überschriften. Nur dort, wo sich Regeln nicht gegenseitig beeinflussen. | Wird nur gemacht, wenn die Messung keinen Unterschied zeigt; sonst bleibt die Reihenfolge. |
+
+**Messung bei jedem Schritt:** alle Messansichten (Hauptseiten, Spielerkarte, Training, Spieltag, Mehr-Seiten, Verwaltung, Superadmin, Dialoge, Anmeldung), hell und dunkel, 360 px. Verglichen werden für jedes sichtbare Element Position, Größe und rund 35 Gestaltungswerte (Farben, Abstände, Schrift, Rahmen). Ziel: **0 Unterschiede**. Dazu die Prüfliste aus §10. Vorher/Nachher-Bilder gibt es nur, falls doch ein Unterschied auftaucht.
+
+**Für Dich:** Pro Schritt nur ein kurzer Rundgang auf DEV (ein paar Seiten in Hell und Dunkel ansehen), weil sich nichts ändern soll.
+
+**Danach (eigene Etappe, nicht Teil von C6):** 75 feste Farbwerte (Hex) außerhalb des Token-Blocks prüfen. Ein Teil ist erlaubt (Spielerkarten-Kacheln, Karten Gelb/Rot, Kreisdiagramme, Dialog-Abdunklung, §1), der Rest wird auf Tokens umgestellt.
