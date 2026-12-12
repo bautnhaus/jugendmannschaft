@@ -166,3 +166,15 @@ Auf ausdrücklichen Wunsch wurde ausschließlich der Dialog **„Ausnahme zurüc
 - Spieltag 21.11.2026, Spieler Vier: Die Kachel zeigt das blaue Label **„Nominierung vorgemerkt“**.
 - Zusätzlich zeigt dieselbe Kachel gleichzeitig „Sperrausgleich vorgemerkt“. Beide Vormerkungsarten werden also getrennt nebeneinander angezeigt.
 - **Ergebnis:** bestanden (Nutzer-Screenshot, 12.12.2026).
+
+### C/D mit Spieler Vier nicht möglich
+
+- Spieler Vier ist am 26.12.2026 gesperrt („Gesperrt · Ausnahme möglich“). Gesperrte Spieler werden absichtlich nicht empfohlen, die Sperre hat Vorrang vor der Vormerkung. Das ist kein E23-Fehler.
+- Um keine Sperr-Testdaten zu verändern, wurde keine Ausnahme erteilt. Stattdessen hat der Nutzer in der DEV Mannschaft über die App einen zusätzlichen Test-Spieltag am **09.01.2027** (Gegner „E23 Test“) angelegt. Er dient als späterer Zielspieltag für C/D.
+
+### B – Neue Vormerkung ändert die gespeicherte Empfehlung des Ausgangsspieltags nicht
+
+- Spieltag 26.12.2026: zuerst „Neu berechnen“ (Ausgangslage). Danach für **Spieler Zwei** (nicht empfohlen, nicht gesperrt, nicht nominiert) „Nominierung vormerken“ mit der Begründung „E23 Nachtest 12.12.“.
+- Die App meldet: „Nominierungsvormerkung gespeichert. Sie wird bei der Kaderempfehlung späterer Spieltage berücksichtigt.“ Eine Meldung, dass die Kaderempfehlung gespeichert wurde, erscheint nicht.
+- Vorher/Nachher-Screenshot: Die Reihenfolge der Liste ist unverändert. Spieler Zwei bleibt ohne Empfehlungsrahmen an derselben Stelle und hat nur das Label „Nominierung vorgemerkt“ erhalten.
+- **Ergebnis:** bestanden (Nutzer-Screenshots, 12.12.2026).
