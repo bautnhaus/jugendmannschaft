@@ -3,7 +3,7 @@
 - **Themenbereich:** Benachrichtigungen
 - **Epic:** E22
 - **Stand:** 12.12.2026
-- **Status:** Anforderungen fachlich abgeschlossen (Ereignistypen, Empfänger, Regeln, Aufbewahrung, Akzeptanzkriterien). Userflow/Wireframe, High-Fidelity-UI und technisches Konzept stehen aus.
+- **Status:** Anforderungen fachlich abgeschlossen; Userflow/Wireframe abgestimmt. High-Fidelity-UI und technisches Konzept stehen aus.
 - **Grenzen:** Dieses Dokument genehmigt keine SQL-Ausführung, Migration, Supabase-Änderung, Codeänderung und keine Änderung an PROD oder `main`.
 
 ## 1. Ziel
@@ -104,15 +104,27 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | AK-16 | Gelesene Benachrichtigungen sind 30 Tage nach dem Lesen, ungelesene spätestens 90 Tage nach Entstehung gelöscht (DEV-Test mit Testdaten). |
 | AK-17 | Keine Benachrichtigung enthält eine Begründung. |
 | AK-18 | Ein Antippen einer Benachrichtigung, deren Ziel nicht mehr existiert, zeigt „Dieser Eintrag ist nicht mehr vorhanden“. |
+| AK-19 | Der Kopfbereich mit der Glocke bleibt beim Scrollen auf allen Seiten sichtbar, auch auf dem iPhone. |
 
-## 8. Offene Punkte
+## 8. Userflow und Wireframe
 
-1. Userflow/Wireframe: Ort von Glocke und Badge, Aufbau der Liste.
-2. High-Fidelity-UI auf Basis von `docs/design-system/`.
-3. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
-4. Ergänzung D07 (gesonderte Freigabe).
+Wireframe (schematisch, ohne Farben): [`docs/e22/E22_wireframe_v1.png`](e22/E22_wireframe_v1.png), Quelle [`docs/e22/E22_wireframe_v1.html`](e22/E22_wireframe_v1.html).
 
-## 9. Entscheidungsprotokoll
+- **Glocke:** rechts im Kopfbereich neben „KADAssist“, auf allen Tabs sichtbar. Badge mit Anzahl ungelesener Benachrichtigungen. Die untere Navigation bleibt bei fünf Tabs.
+- **Liste:** eigene Seite „Benachrichtigungen“ mit Zurück-Pfeil; neueste oben; gruppiert nach „Heute / Gestern / Älter“. Ungelesen: Punkt, fette Schrift und leichte Hinterlegung (nicht nur Farbe). Symbol links zeigt die Art, darunter Auslöser und Uhrzeit. „Alle als gelesen“ oben rechts, nur sichtbar, wenn Ungelesenes vorhanden ist.
+- **Antippen:** öffnet den Zielbereich und markiert als gelesen. „Zurück“ soll vom Ziel möglichst zur Liste führen; die Machbarkeit mit der bestehenden Tab-Navigation wird bei der Umsetzung geprüft. Rückfallebene: „Zurück“ bleibt im jeweiligen Bereich, die Glocke führt jederzeit zur Liste.
+- **Sonderfälle:** leere Liste mit kurzem Erklärtext; gelöschtes Ziel mit Hinweis „Dieser Eintrag ist nicht mehr vorhanden“.
+- **Kopfbereich fixiert:** Der Kopfbereich ist im Code bereits als `position: sticky` vorgesehen, scrollt in der Praxis aber weg (Befund des Product Owners, 12.12.2026). Vermutete Ursache: `overflow-x: hidden` an `html` und `body`. Die Behebung übernimmt der Design-System-Chat (E10); E22 ändert den Kopfbereich nicht selbst.
+- **Icons:** Glocke und weitere Symbole (z. B. Sperre) sind noch nicht im Icon-Katalog (E-28) und werden im High-Fidelity-Schritt als Design-System-Vorschlag eingebracht.
+
+## 9. Offene Punkte
+
+1. High-Fidelity-UI auf Basis von `docs/design-system/` (inkl. Icon-Vorschlag).
+2. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
+3. Ergänzung D07 (gesonderte Freigabe).
+4. Kopfbereich bleibt beim Scrollen nicht stehen: Behebung durch den Design-System-Chat (Voraussetzung für AK-19).
+
+## 10. Entscheidungsprotokoll
 
 | Datum | Entscheidung |
 |---|---|
@@ -122,3 +134,4 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | 12.12.2026 | Nachgetragene und direkt erfasste Ereignisse (Karten und Sterne) werden gemeldet (Variante c). |
 | 12.12.2026 | Aufbewahrung: dauerhafte persönliche Liste; gelesen 30 Tage, ungelesen max. 90 Tage; sofortiger Entzug bei Rollen-/Mannschaftsverlust; keine Begründungen im Text. |
 | 12.12.2026 | Akzeptanzkriterien AK-01 bis AK-18; Verhalten bei fehlendem Ziel, Aktualität (keine Echtzeit in v1) und Gelesen-Logik (nur Antippen oder „Alle als gelesen“). |
+| 12.12.2026 | Userflow/Wireframe v1 abgestimmt (Glocke im Kopfbereich, Liste als eigene Seite, Gruppierung Heute/Gestern/Älter). Kopfbereich soll beim Scrollen sichtbar bleiben (AK-19); Fehlerbehebung durch den Design-System-Chat. |
