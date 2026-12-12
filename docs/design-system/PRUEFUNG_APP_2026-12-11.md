@@ -193,3 +193,24 @@ Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher 
 - Gemessen: 31 Ansichten und 15 echte Zustände, alle 4 Kombinationen App/Handy hell/dunkel: 0 Unterschiede außer der Rollen-Auswahl (12 Werte, nur der Abstand). Spieltags-Kader pixelgleich.
 - Zahlen: `!important` in der Datei 54 → 2 (`.hidden` und das Wort in einem Kommentar). Gesamt C4: 337 → 1 echtes.
 
+
+### Etappe C5 · Vorschlag Inline-Stile abbauen (12.12.2026, wartet auf Deine Freigabe)
+
+Ausgangslage: 151 `style="…"` im HTML und im JavaScript (106 mit festen Pixel- oder Farbwerten), dazu 5 Stil-Texte, die beim Einfügen von Bildern mitgegeben werden.
+
+Gemessen wie bei C4 (jede Stelle einzeln testweise entfernt, hell): 38 wirken in den bisher gemessenen Ansichten, 5 sind sichtbar und ohne Wirkung, **108 liegen in Ansichten, die meine Messung noch nicht abdeckt** (Anmeldung, Vereins- und Mannschaftsverwaltung, Super-Admin, Mitglied bearbeiten, Mannschafts-Info, Teile des Backup-Bereichs). Diese Ansichten nehme ich vor dem Umbau in die Messung auf.
+
+Abstände ohne Token werden auf die Skala 4 · 6 · 8 · 10 · 12 · 16 gebracht: 7 → 8, 9 → 10, 3/5 → 4, 14 → 12 (Innenabstand) bzw. 16 (Abstand zwischen Abschnitten), 18/20/22 → 16. Regeln aus E-26 und §5: Dialog-Fuß 16 über dem letzten Feld (diese Regel gibt es schon, die Inline-Werte 12/14 überstimmen sie bisher), Abschnitt → Abschnitt 16, Titel → Inhalt 8, Label → Feld 6.
+
+| Gruppe | Anzahl | Was | Sichtbar? |
+|---|---|---|---|
+| **C5-1** Werte aus Daten | 5 | Positionsfarbe, Füllstand der Kreisdiagramme und des Fortschrittsbalkens (`--pos-bg`, `--progress`) | bleiben (erlaubte Ausnahme laut §1) |
+| **C5-2** Ein-/Ausblenden | 5 | `display:none` bei Datei-Auswahl, Serienfeldern, Vereinsliste im Backup → Klasse `.hidden` | nein |
+| **C5-3** Bilder füllen | 2 + 5 | Wappen und Profilbilder füllen ihren Rahmen → eine CSS-Regel | nein |
+| **C5-4** Dialog-Formulare | 49 | Spieler, Training, Spieltag, Einladen, Mitglied bearbeiten, Positionen, Backup: Feldabstände, Dialog-Fuß, Auswahl-Raster, Rollen-Auswahl innen, Farbfeld Position | ja, wenige Pixel |
+| **C5-5** Seitenköpfe und Überschriften | 29 | Mehr, Darstellung, Verwaltung: Titel, Untertitel, Abschnittsüberschriften | ja, wenige Pixel |
+| **C5-6** Verwaltung | 42 | Super-Admin, Verein, Mannschaften, Mitglieder: Karten, Listenzeilen, Knöpfe volle Breite → vorhandene Komponenten (Karte, Listenzeile, Button) | ja, wenige Pixel |
+| **C5-7** Anmeldeseite | 7 | Trennlinie, Feldabstände, Anmelde-Knopf | ja, wenige Pixel |
+| **C5-8** Mannschafts-Info | 12 | Karte, Wappen-Zeile, Abschnitte | ja, wenige Pixel |
+
+Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8. Ab C5-4 jeweils mit Vorher/Nachher-Bildern. Nicht Teil von C5: Stellen, an denen JavaScript beim Bedienen ein Aussehen setzt (`element.style…`), die kommen bei Bedarf in einem eigenen Schritt.
