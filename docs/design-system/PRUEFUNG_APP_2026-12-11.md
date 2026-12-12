@@ -258,7 +258,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Zahlen: `style="…"` 94 → 65.
 - Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen).
 
-### Etappe C5-6 · Verwaltung (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C5-6 · Verwaltung (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „C5-6 passen“)
 
 - Gemessen mit `mockup/messung/cov_verwaltung.cjs` und den bisherigen Messungen, hell und dunkel. 39 der 41 Stellen sind sichtbar gemessen. Nicht gemessen: das Formular „Neue Mannschaft anlegen“ und die Liste „Spieler nach Mannschaft“ mit Einträgen (in der Testumgebung leer). Beide bekommen dieselben Werte wie bisher.
 - Umbau: 41 Inline-Stile → Regeln mit Tokens:
