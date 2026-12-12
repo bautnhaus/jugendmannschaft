@@ -1,0 +1,94 @@
+# E22 – Benachrichtigungen: Spezifikation
+
+- **Themenbereich:** Benachrichtigungen
+- **Epic:** E22
+- **Stand:** 12.12.2026
+- **Status:** Anforderungen in Arbeit. Ereignistypen, Empfänger, Regeln gegen zu viele Meldungen und Aufbewahrung sind fachlich entschieden. Akzeptanzkriterien, Userflow/Wireframe, High-Fidelity-UI und technisches Konzept stehen aus.
+- **Grenzen:** Dieses Dokument genehmigt keine SQL-Ausführung, Migration, Supabase-Änderung, Codeänderung und keine Änderung an PROD oder `main`.
+
+## 1. Ziel
+
+Benutzer werden in der App über relevante Ereignisse und Änderungen in ihrer Mannschaft informiert, ohne dass sie selbst danach suchen müssen. Die App informiert, der Trainer entscheidet.
+
+## 2. Umfang v1
+
+- In-App-Übersicht, chronologisch sortiert (neueste zuerst).
+- Jede Benachrichtigung zeigt Datum/Uhrzeit, Auslöser (Actor) und einen Link zum passenden Bereich der App.
+- Anzahl ungelesener Benachrichtigungen als Badge.
+- Einzelne oder alle Benachrichtigungen als gelesen markieren.
+- Sichtbar ist nur, was zur eigenen Mannschaft, zum Verein, zur Rolle und zu den Berechtigungen passt.
+
+**Nicht Teil von v1:** Push, E-Mail, Eltern-/Spieleraccounts (E12), Chat/Kommentare, Aufgabenverwaltung, komplexe Filter, individuelle Benachrichtigungseinstellungen.
+
+## 3. Empfängergruppen
+
+- **Team-Verantwortliche:** alle Personen mit Rolle Trainer oder Mannschaftsadmin in der betroffenen Mannschaft. Ein Mannschaftsadmin ohne Trainerrolle erhält dieselben Benachrichtigungen wie ein Trainer.
+- **Vereinsadmin:** erhält in v1 nur Ereignis 8 (wenn er selbst eingeladen hat) und Ereignis 9. Keine Trainings-, Spieltags- oder Spielerereignisse aller Mannschaften.
+- **Superadmin:** bleibt neutral; erhält in v1 nur Ereignis 9, wenn er persönlich betroffen ist.
+- **Mannschaftsbezug:** Jede Benachrichtigung speichert die Mannschaft zum Zeitpunkt des Ereignisses. Ein späterer Spielerwechsel zwischen Mannschaften (Idee, noch ohne Epic-ID) verändert bestehende Benachrichtigungen nicht.
+
+## 4. Ereignistypen
+
+Die Nummern sind feste Kennungen und werden nicht neu vergeben.
+
+| # | Ereignis | Auslöser | Empfänger | Text-Beispiel | Ziel-Link | Prio |
+|---|---|---|---|---|---|---|
+| 1 | Training abgesagt | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat das Training am Di, 15.12., 18:00 abgesagt.“ | Training (Detail) | v1 |
+| 2 | Training verschoben (Datum/Uhrzeit) | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat das Training vom 15.12. auf Mi, 16.12., 17:30 verschoben.“ | Training (Detail) | v1 |
+| 3 | Spieltag angelegt | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat einen Spieltag am Sa, 19.12., 10:00 angelegt.“ | Spieltag (Detail) | v1 |
+| 4 | Spieltag abgesagt oder verschoben | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat den Spieltag am 19.12. abgesagt.“ | Spieltag (Detail) | v1 |
+| 5 | Kader nominiert oder geändert | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat den Kader für den Spieltag am 19.12. festgelegt (11 Spieler).“ | Spieltag → Kader | v1 |
+| 6 | Spieler gesperrt (automatisch oder manuell) | Trainer, der Karte bzw. Sperre gesetzt hat | Team-Verantwortliche | „Max M. ist für den Spieltag am 19.12. gesperrt (5. gelbe Karte, vergeben von Anna K.).“ | Spielercard → Ereignisse | v1 |
+| 7 | Spieler aufgenommen oder ausgeschieden/deaktiviert | Trainer / Mannschaftsadmin / Vereinsadmin | Team-Verantwortliche | „Anna K. hat Max M. in die Mannschaft aufgenommen.“ | Spieler | v1 |
+| 8 | Neues Mitglied (Einladung angenommen) | eingeladene Person | Team-Verantwortliche; einladender Vereinsadmin | „Tom B. ist der Mannschaft als Trainer beigetreten.“ | Einstellungen → Mitglieder | v1 |
+| 9 | Eigene Rolle geändert | Mannschafts- oder Vereinsadmin | nur betroffene Person | „Anna K. hat dir die Rolle Mannschaftsadmin gegeben.“ | Einstellungen / Profil | v1 |
+| 10 | Nominierung vorgemerkt / Vormerkung zurückgenommen (E23) | Trainer | Team-Verantwortliche | „Anna K. hat Max M. für den Spieltag am 26.12. vorgemerkt.“ | Spieltag → Kader | v1 |
+| 11 | Hinweis: Spieltag naht, Kader noch nicht nominiert | System (zeitgesteuert) | Team-Verantwortliche | „Für den Spieltag am 19.12. ist noch kein Kader nominiert.“ | Spieltag → Kaderempfehlung | später |
+| 12 | Training als durchgeführt abgeschlossen | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat das Training am 15.12. als durchgeführt abgeschlossen (14 von 16 Spielern anwesend).“ | Training (Detail) | v1 |
+| 13 | Vereinsereignisse (neue Mannschaft, neuer Vereinsadmin) | Vereinsadmin / Superadmin | Vereinsadmins | „Lisa S. hat die Mannschaft D2-Junioren angelegt.“ | Vereinsverwaltung | später |
+| 14 | Spieltag als durchgeführt abgeschlossen | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat den Spieltag am 19.12. als durchgeführt abgeschlossen.“ | Spieltag (Detail) | v1 |
+| 15 | Ereignis erfasst (Karten und Sterne), auch nachträglich | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat beim Training am 15.12. 3 Ereignisse erfasst (2 Sterne, 1 gelbe Karte).“ | Training bzw. Spielercard → Ereignisse | v1 |
+
+**Hinweise:**
+- Die reine Anwesenheitserfassung ohne Abschluss des Trainings wird nicht gemeldet (später).
+- Führt ein Ereignis (15) zu einer Sperre, wird zusätzlich Ereignis 6 erzeugt.
+- Ob jedes Ereignis technisch sauber erkannt werden kann, wird im technischen Konzept geprüft (insbesondere Ereignis 8).
+
+## 5. Regeln gegen zu viele Benachrichtigungen
+
+- **R1 – Eigene Aktionen:** Der Auslöser erhält keine Benachrichtigung über seine eigene Aktion.
+- **R2 – Eine Aktion, eine Meldung:** Eine Aktion erzeugt pro Empfänger höchstens eine Benachrichtigung, nicht eine pro Spieler.
+- **R3 – Aktualisieren statt verdoppeln:** Besteht für denselben Gegenstand (Training, Spieltag, Kader) bereits eine ungelesene Benachrichtigung derselben Art, wird diese aktualisiert und rückt wieder nach oben. Angezeigt wird der letzte Auslöser („zuletzt von …“).
+- **R4 – Serien:** Betrifft eine Aktion mehrere Trainings einer Serie, entsteht eine Sammelmeldung („… hat 6 Trainings der Serie ‚Dienstagstraining‘ abgesagt.“).
+- **R5 – Terminkorrekturen in der Vergangenheit:** Nachträgliche Korrekturen von Datum, Uhrzeit oder Absage an bereits vergangenen Trainings oder Spieltagen erzeugen keine Benachrichtigung. Alle anderen Ereignisse werden auch für vergangene Termine gemeldet, insbesondere das Abschließen als durchgeführt (12, 14), nachgetragene Ereignisse (15) und daraus entstehende Sperren (6).
+- **R6 – Automatische Folgeschritte:** Automatische Folgeschritte erzeugen keine eigene Benachrichtigung, z. B. die automatische Neuzuordnung einer Sperre zu einem anderen Spieltag oder die Erfüllung einer Vormerkung durch die tatsächliche Nominierung (abgedeckt durch Ereignis 5).
+- **R7 – Systemvorgänge:** Backup-Wiederherstellung, Saisonabschluss und Datenreparaturen erzeugen keine Benachrichtigungen.
+
+## 6. Aufbewahrung und Datenschutz
+
+- **Modell:** Dauerhafte persönliche Liste je Empfänger. Eine Benachrichtigung bleibt bestehen, bis sie gelesen ist, und wird danach fristgerecht gelöscht. Das Modell „nur seit letztem Login“ wird nicht verwendet.
+- **Fristen:**
+  - Gelesene Benachrichtigung: Löschung 30 Tage nach dem Lesen.
+  - Ungelesene Benachrichtigung: Löschung spätestens 90 Tage nach Entstehung.
+  - Verliert der Empfänger Rolle oder Mannschaftszugehörigkeit, sind die Benachrichtigungen dieser Mannschaft sofort nicht mehr sichtbar und werden gelöscht (D07, Zusatzregel 2).
+  - Bei Löschung des Benutzerkontos werden seine Benachrichtigungen mitgelöscht.
+- **Datensparsamkeit:** Benachrichtigungen enthalten nur Namen, Datum/Uhrzeit und Art des Ereignisses. Begründungen (z. B. zu Vormerkung, Ausnahme oder Sperrkorrektur) werden nie in den Benachrichtigungstext übernommen. Details sind nur über den Link und nur im Rahmen der bestehenden Berechtigungen sichtbar.
+- **D07:** Die Kategorie „In-App-Benachrichtigungen“ mit diesen Fristen ist in `docs/legal/D07_LOESCHFRISTENMATRIX_V1_0.md` zu ergänzen. Diese Ergänzung erfolgt nur nach gesonderter ausdrücklicher Freigabe.
+
+## 7. Offene Punkte
+
+1. Akzeptanzkriterien.
+2. Userflow/Wireframe: Ort von Glocke und Badge, Aufbau der Liste, Verhalten bei nicht mehr vorhandenem Ziel.
+3. High-Fidelity-UI auf Basis von `docs/design-system/`.
+4. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
+5. Ergänzung D07 (gesonderte Freigabe).
+
+## 8. Entscheidungsprotokoll
+
+| Datum | Entscheidung |
+|---|---|
+| 12.12.2026 | Ereignisse 1–10, 12, 14, 15 in v1; 11 und 13 später. |
+| 12.12.2026 | Empfängerregeln gemäß Abschnitt 3 (Mannschaftsadmin wie Trainer; Vereinsadmin nur 8/9; Superadmin nur 9). |
+| 12.12.2026 | Regeln R1–R7; bei R3 wird nur der letzte Auslöser angezeigt; R5 nur für Terminkorrekturen. |
+| 12.12.2026 | Nachgetragene und direkt erfasste Ereignisse (Karten und Sterne) werden gemeldet (Variante c). |
+| 12.12.2026 | Aufbewahrung: dauerhafte persönliche Liste; gelesen 30 Tage, ungelesen max. 90 Tage; sofortiger Entzug bei Rollen-/Mannschaftsverlust; keine Begründungen im Text. |
