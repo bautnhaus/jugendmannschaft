@@ -55,7 +55,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
-| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d Vorschlag wartet auf Deine Freigabe | `bilder/E-31_heute_*.png` |
+| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d 🟣 auf DEV, wartet auf Deine Prüfung | `bilder/E-31_heute_*.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -856,7 +856,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 - Keine neuen Regeln oder Farben: nur vorhandene Klassen (`isBlock`, `formField`, `formHelp`, `card isSpaced`).
 - Bild (heute | neu, hell und dunkel): `bilder/E-31c_konto.png`. Umbau-Skript: `mockup/E-31c_umbau.py`.
 
-**E-31d Vereinsansicht und Texte (12.12.2026, Vorschlag, wartet auf Deine Freigabe):**
+**E-31d Vereinsansicht und Texte (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung):**
 - **Ein Zurück-Pfeil (M9):** Als Vereinsadmin zeigt „Verein / Mannschaft“ heute zwei Pfeile untereinander, beide führen zurück zu „Mehr“. Der untere (im Vereinskopf) entfällt für Vereinsadmins. Für Superadmins bleibt er, weil er dort zurück zur Vereinsliste führt.
 - **Vereinsinformationen als Schlüssel/Wert (M9):** statt einer Zeile „Kurzname: TV · Heimspielstätte: … · Trainingsort: …“ eine Liste nach E-22: Bezeichnung klein und grau („Kurzname“, „Heimspielstätte“, „Trainingsort“), darunter der Wert. Gilt für Vereinsadmins und Superadmins. Fehlt die Heimspielstätte: „Nicht hinterlegt“.
 - Technisch: die vorhandenen E-22-Regeln für `dl/dt/dd` gelten zusätzlich für `dl.kvList` (gleiche Werte, keine neuen Farben oder Größen).
