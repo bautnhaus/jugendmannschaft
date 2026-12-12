@@ -502,6 +502,8 @@ Die bisherigen Erklärtexte bleiben als Fließtext im Dialog erhalten. Bei Lösc
 
 **Bewusst ausgeklammert:** Foto-Sheet (`#photoSheet`, Action-Sheet mit Liste) und die vollflächigen Unterseiten der Spielerkarte (Statistik, Notizen, Ereignisse) behalten vorerst ihr Navigationsmuster mit Zurück-Pfeil. Sie bekommen nur zusätzlich das ✕ (gelten als Auswahl/Info-Typ).
 
+
+**Nachtrag (12.12.2026, laut Deiner Rückmeldung):** „Neuen Verein anlegen“ und „Neue Mannschaft anlegen“ hatten noch ✕ und „Abbrechen“, „Mitglied einladen“ einen halb breiten Knopf. Korrigiert nach der Regel oben: nur ✕, Hauptaktion volle Breite. Details in `PRUEFUNG_APP_2026-12-11.md`.
 ---
 
 ## E-09 · Karten & Kacheln: 2 Ebenen, ein Radius-Paar
