@@ -179,3 +179,11 @@ Auf ausdrücklichen Wunsch wurde ausschließlich der Dialog **„Ausnahme zurüc
 - Vorher/Nachher-Screenshot: Die Reihenfolge der Liste ist unverändert. Spieler Zwei bleibt ohne Empfehlungsrahmen an derselben Stelle und hat nur das Label „Nominierung vorgemerkt“ erhalten.
 - **Klärung per read-only DEV-Abfrage (12.12.2026, freigegeben):** Kurz vor Spieler Zwei wurde für **Spieler Zwanzig** ebenfalls eine Vormerkung mit der Begründung „E23 Nachtest 12.12.“ angelegt (13:09:24 UTC). Die Empfehlung für den 26.12. wurde einmalig um 13:08:34 UTC gespeichert, also vor beiden Vormerkungen. Danach gibt es keinen weiteren Empfehlungslauf. Spieler Zwanzig (Profi) und Spieler Zwei bleiben am Ausgangsspieltag ohne Empfehlung. Das bestätigt: Das Anlegen einer Vormerkung berechnet und speichert keine Empfehlung neu, und am Ausgangsspieltag gibt es keinen Vorrang. Die frühere Vormerkung von Spieler Zwanzig (21.11.) ist weiterhin erfüllt.
 - **Ergebnis:** bestanden (Nutzer-Screenshots und DEV-Abfrage, 12.12.2026). Offene Test-Vormerkungen danach: Spieler Zwanzig und Spieler Zwei, beide mit Ausgangsspieltag 26.12.2026.
+
+### C – Zielspieltag: Vorrang erst nach „Neu berechnen“, Kadergröße bleibt exakt
+
+- Zielspieltag 09.01.2027 („E23 Test“, neu angelegt, noch ohne gespeicherte Empfehlung). Offene Vormerkungen: Spieler Zwanzig und Spieler Zwei (Ausgangsspieltag 26.12.2026).
+- Nach „Neu berechnen“ stehen **Spieler Zwanzig und Spieler Zwei ganz oben** in der Empfehlung. Spieler Zwei (Fortgeschritten) war am Ausgangsspieltag noch ganz unten und ohne Empfehlung.
+- Genau **16** Kacheln sind als empfohlen markiert. Das entspricht der Kadergröße 16, die Vormerkungen schaffen keine zusätzlichen Plätze.
+- Der Zeitpunkt „erst nach Neu berechnen“ ergibt sich aus Test B: Am 26.12. hat das Anlegen der Vormerkungen keinen Empfehlungslauf ausgelöst.
+- **Ergebnis:** bestanden (Nutzerrückmeldung, 12.12.2026).
