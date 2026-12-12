@@ -121,3 +121,27 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 **Nachtrag A2 (11.12.2026, laut Deinem Screenshot Mehr → Verein / Mannschaft, auf DEV geprüft laut Deiner Rückmeldung):** Das Vereinswappen wurde dort als kaputtes Bild „?“ mit hartem Rand angezeigt. Ursache (seit 30.10.2026, nicht durch Teil A): Der Code steckte ein fertiges Bild-Element als Bildadresse in ein zweites Bild. Jetzt steht das Wappen in `.clubCrestBox` (76px, `--radius-card`, Fläche `--surface-2`, Bild `object-fit: contain`), gleiche Form wie der Platzhalter. Kein Inline-Style mehr. Daten und Dateien nicht angefasst.
 
 **Korrektur A9 (11.12.2026):** Du hattest Variante A (44px) gewählt. Beim Umsetzen gemessen: Der sichtbare Rahmen ist bereits 44px, Feld und Sortier-Knopf sind gleich hoch. Die 40px aus der ersten Messung waren das innere Eingabefeld ohne Rahmen. Das Bild `bilder/A9_suchfeld_hoehe.png` zeigt bei „A“ ein zusätzlich vergrößertes inneres Feld und ist deshalb nicht maßgeblich. Nichts geändert.
+
+### Etappe C3 · Vorschlag (12.12.2026, wartet auf Deine Freigabe je Gruppe)
+
+Übrig sind 292 Angaben mit festen Farben (Regeln mit mehreren Selektoren zählen je Selektor). Werkzeuge: `mockup/messung/c3list.cjs`, `c3map.py`, `c3apply.cjs`, `c3img.py`, Vorschlag: `c3_vorschlag.json`. Erweiterter Test mit echten Zuständen `rs2.cjs`: Sperre und Ausnahme im Kader, Spielerliste mit Sperre/Warnung/Stern, Ereignisse, Serien-Felder.
+
+**Gruppen mit Vorschlag** (Bilder: links heute, rechts Vorschlag):
+
+| # | Bereich | Vorschlag | Sichtbar? | Bild |
+|---|---|---|---|---|
+| 1 | Grautöne, Trennlinien, kleine Textfarben (72 + 8) | `--text`, `--text-soft`, `--muted`, `--line`, `--surface-*`, `--card` | kaum: Trennlinien etwas kräftiger. Im Dunkelmodus „Entfernen“ im Mitglieder-Menü heller rot wie in Training/Spieltag | `C3-1_grau_linien.png`, `C3-1b_mitglieder_entfernen.png` |
+| 2 | Blau für Datum, Links, Symbole im Dunkelmodus (11) | `--tone-info-fg` (wie hell) | ja: etwas helleres Blau | `C3-2_blau_dunkel.png` |
+| 3 | Ausgewählter Auswahlknopf (5) | Rand `--accent-fill`, Fläche `--tone-info-bg`, Text `--tone-info-fg` | ja: hell kräftigerer blauer Rand | `C3-3_auswahl_aktiv.png` |
+| 4 | Nominiert im Spieltags-Kader (24) | Fläche `--tone-success-bg`, Rand `--yes` (wie „Empfohlen“: kräftiger Rand + Ton-Fläche) | ja: hell dunkelgrüner Rand statt hellgrün | `C3-4_kader_nominiert.png` |
+| 5 | Sperren und Warnungen (35) | `--tone-danger-*`, `--tone-warning-*` | ja: hell kräftigerer roter Rand; dunkel Warnung bräunlich-orange statt oliv | `C3-5_sperren_warnungen.png` |
+| 6 | Hinweis-Kästen, „Inaktiv“-Etikett (9) | `--tone-warning-*`, `--tone-success-*` | in den Tests nicht sichtbar | `C3-6-9-10_farbtafel.png` |
+| 7 | Stern bei Ereignissen (10) | Symbol `--star` (wie Leistungsstufe), Fläche `--tone-warning-bg` | ja: Stern-Gold wie bei der Leistungsstufe | `C3-7_ereignis_stern.png` |
+| 8 | Serien-Felder im Dunkelmodus (6) | `--tone-info-bg`, `--tone-info-border` (wie hell) | ja: Serien-Kasten blau statt fast schwarz | `C3-8_serien_dunkel.png` |
+| 9 | Alte Stärke-Etiketten (5) | `--tone-danger-bg`, `--tone-success-fg`, `--tone-info-*` (Lila entfällt) | in den Tests nicht sichtbar | Farbtafel |
+| 10 | Punkte im Sperr-Verlauf (4) | `--chev`, `--no`, `--yes` | in den Tests nicht sichtbar | Farbtafel |
+
+**Ohne Entscheidung:**
+- Erlaubte Ausnahmen, bleiben: Spielerkarten-Kacheln `--tile-*` (38), Karten-Symbole Gelb/Rot (25), Kreisdiagramme in der Spielerliste (2), Schatten und Abdunklung hinter Dialogen (7).
+- Aufräumen ohne sichtbare Wirkung: 23 Angaben für Klassen, die die App nicht mehr erzeugt, 4 Regeln für `body.dark` (wird nie gesetzt), 5 Ersatzwerte in `var(--x, #…)`, Regeln direkt hinter einem versehentlich ins CSS geratenen `<style id=…>`-Text (greifen nie).
+
