@@ -57,7 +57,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 
 **Korrektur zur Zeile oben:** `html:not([data-theme="light"])` greift sehr wohl, nämlich im Dunkelmodus. Nie greift nur `html:not([data-theme])` (12 Stellen). Die meisten Dunkel-Regeln standen aber in Blöcken `prefers-color-scheme: dark` und galten deshalb nur, wenn auch das Handy dunkel eingestellt war.
 
-### Etappe C1 (11.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C1 (11.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung)
 
 **Was gemacht wurde** (Werkzeug: `mockup/messung/c1_aufraeumen.cjs`):
 - 16 Blöcke `prefers-color-scheme: dark` aufgelöst: Ihre Regeln gelten jetzt immer bei „Dunkel“, egal wie das Handy eingestellt ist. 9 leere Blöcke (davon 2 für „hell“) entfernt.
