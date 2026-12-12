@@ -301,7 +301,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - 10 Befunde (M1–M10) und ein Vorschlag in vier Etappen (E-31a–d): siehe `ENTSCHEIDUNGEN.md` E-31.
 - Bilder des heutigen Stands: `bilder/E-31_heute_1_start_konto_verein.png`, `bilder/E-31_heute_2_verwaltung.png`, `bilder/E-31_heute_3_einstellungen_daten.png`.
 
-### Etappe E-31a · Vorschlag Aufbau der Mehr-Seiten (12.12.2026, wartet auf Deine Freigabe)
+### Etappe E-31a · Aufbau der Mehr-Seiten (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 - Ein Kopf je Seite, keine Seitenkarte, keine doppelten Titel. Details und Messung in `ENTSCHEIDUNGEN.md` E-31.
 - Bilder: `bilder/E-31a_start_konto.png`, `bilder/E-31a_kadergroesse_positionen.png`, `bilder/E-31a_mitglieder_daten.png`.

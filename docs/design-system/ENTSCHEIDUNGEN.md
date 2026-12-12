@@ -55,7 +55,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | 🟣 In DEV (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“), wartet auf Deine Prüfung | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
-| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 Befund und Vorschlag (12.12.2026), wartet auf Deine Freigabe | `bilder/E-31_heute_*.png` |
+| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a 🟣 In DEV (12.12.2026), b–d offen | `bilder/E-31_heute_*.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -831,7 +831,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 
 Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Seiten (folgt bei der Umsetzung je Etappe).
 
-**E-31a Vorschlag Aufbau (12.12.2026, freigegeben zur Vorbereitung laut Deiner Rückmeldung „Ja“, wartet auf Deine Freigabe zur Umsetzung):**
+**E-31a Aufbau (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 in DEV, wartet auf Deine Prüfung):**
 - Startseite „Mehr“: Kopf nur mit Titel wie Spieler, Trainings, Spieltage (22/700). Der Icon-Kasten und der Untertitel entfallen.
 - Alte Abschnittsköpfe „Mein Konto“ und „Verwaltung – … nur für Admins sichtbar“ entfallen auf allen Unterseiten.
 - Kadergröße, Positionen, Mitglieder und Rollen, Daten & Sicherung: keine Seitenkarte mehr, Inhalt direkt auf der Seite. Die doppelten Kartentitel „Kaderplanung“, „Positionen“, „Daten“ entfallen. „Mitglieder und Rollen der Mannschaft“ bleibt vorerst als Zeile mit dem Plus-Knopf und bekommt in E-31b einen kurzen Namen.
