@@ -2139,3 +2139,10 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Abfrage:** `select pg_get_functiondef('public.get_team_trainers_v2(uuid)'::regprocedure)` – keine Personen- oder Mitgliederdaten.
 - **Anlass:** Superadmin sieht im gewählten Mannschaftskontext unter „Mitglieder und Rollen“ eine leere Liste.
 - **Befund:** Die Funktion lässt Superadmins mit gewähltem Mannschaftskontext zu (sonst Fehler „Nicht berechtigt“). Sie liefert nur Personen, die **sowohl** in `team_members` **als auch** in `team_member_roles` der Mannschaft stehen (innerer Join).
+
+### DB-READ-2026-12-12-02 – DEV: Zählung Mannschaftsmitglieder/-rollen (12.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage nach einer Zählabfrage pro Mannschaft (nur Anzahlen, keine Namen, keine Änderungen).
+- **Abfrage:** pro Mannschaft Anzahl `team_members`, Personen mit `team_member_roles`, Rollen ohne Mitglied-Eintrag, Mitglieder ohne Rolle. Ausgegeben wurden nur Mannschaftsnamen und Zahlen.
+- **Befund:** Bei allen echten Mannschaften passen beide Tabellen zusammen (z. B. G-Junioren 4/4, DEV Mannschaft 2/2, keine Lücken). Nur zwei Temp-Testmannschaften (E23 RACE TEMP, E23 RACE2 TEMP) haben je 1 Rolle ohne Mitglied-Eintrag. Die vermutete Ursache (fehlende Einträge) ist damit **widerlegt**.
