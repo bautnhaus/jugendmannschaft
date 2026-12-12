@@ -382,7 +382,7 @@ Anlass: Befund aus E22 (Benachrichtigungen), Kriterium AK-19 in `docs/E22_BENACH
 
 Umbau-Skript: `mockup/Kopfbereich_sticky_umbau.py`.
 
-### Nebenbefund · Aufblitzen beim Öffnen einer Mannschaft (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Nebenbefund · Aufblitzen beim Öffnen einer Mannschaft (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 Anlass: Deine Bildschirmaufnahme (12.12.2026, iPhone, dunkel). Als Superadmin unter Verein → „Mannschaften im Verein“ eine Mannschaft antippen (gut sichtbar bei „G-Junioren“).
 

@@ -2187,7 +2187,7 @@ async function loadApp(){
   if($('recommendedSquadSizeInput'))$('recommendedSquadSizeInput').value=String(recommendedSquadSize);
   $('headerSub').textContent=(teamRow?.name||'Mannschaft')+(season?' · Saison '+season.name:'')+(contextReadOnly?' · Nur Ansicht ('+(isSuperAdmin?'Superadmin':'Vereinsadmin')+')':' · '+(role==='admin'?'Admin':'Trainer'));
   $('accountInfo').textContent=currentUser?.email?`Angemeldet als ${currentUser.email} · Rolle: ${currentRoleLabel}`:'';if($('accountEmail'))$('accountEmail').value=currentUser?.email||'';if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsTab'))$('settingsTab').textContent='Mehr';if($('settingsMainSub'))$('settingsMainSub').textContent=role==='admin'?'Mannschaft und App verwalten.':'Verwalte hier deinen Zugang zur Mannschafts-App.';if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';
-  document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',role!=='admin'||(contextReadOnly&&!isSuperAdmin)));
+  document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',role!=='admin'||(contextReadOnly&&!isSuperAdmin)||!!window.teamContextTransition));
   if(contextReadOnly){if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsTab'))$('settingsTab').textContent='Mehr';if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';if(isSuperAdmin){await loadSuperAdminClubs();const clubSelect=$('superAdminClubSelect');if(clubSelect&&currentClubId)clubSelect.value=currentClubId;await populateAdminContextTeams('superAdminTeamSelect',currentClubId);}else{await populateAdminContextTeams('clubAdminTeamSelect',currentClubId);}const teamSelect=$(isSuperAdmin?'superAdminTeamSelect':'clubAdminTeamSelect');if(teamSelect&&team)teamSelect.value=team;const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!canManageClub||contextReadOnly);const platform=$('superAdminPanel');if(platform&&isSuperAdmin)platform.classList.remove('hidden');}
   $('loginView').classList.add('hidden');if(!window.teamContextTransition)$('appView').classList.remove('hidden');renderAll();
 }
@@ -4340,7 +4340,9 @@ window.renderSuperAdminClubTeamContextList=async(clubId,listId='superAdminClubTe
   $('appView')?.classList.remove('hidden');await loadApp();
   document.querySelectorAll('.settingsSection.adminOnly').forEach(x=>x.classList.add('hidden'));
   $('appView')?.classList.remove('hidden');window.showTab('settings');$('superAdminPanel')?.classList.remove('hidden');
-  $('superAdminClubListView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminTeamSettingView')?.classList.add('hidden');$('superAdminTeamDetailView')?.classList.remove('hidden');
+  $('superAdminClubListView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminTeamSettingView')?.classList.add('hidden');
+  {const name=$('superAdminTeamDetailName');if(name){name.textContent=teamRow?.name||'Mannschaft';name.dataset.teamId=teamRow?.id||'';}const meta=$('superAdminTeamDetailMeta');if(meta)meta.textContent='';const info=$('superAdminTeamDetailInfo');if(info)info.innerHTML='<p class="muted small">Mannschaftsinformationen werden geladen …</p>';}
+  $('superAdminTeamDetailView')?.classList.remove('hidden');
   await window.refreshSelectedAdminTeamSummary(window.selectedAdminTeam);
   window.scrollTo?.({top:0,behavior:'smooth'});window.teamContextTransition=false;$('appView')?.classList.remove('hidden');
  }catch(e){window.teamContextTransition=false;$('appView')?.classList.remove('hidden');throw e;}
