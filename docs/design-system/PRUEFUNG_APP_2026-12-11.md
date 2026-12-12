@@ -357,3 +357,26 @@ Betrifft: Mehr → Verein / Mannschaft für Trainer und Mannschaftsadmins (Verei
 - Messung (Kopie): Es ändert sich nur diese Seite. Verwaltung, Dialoge und die übrigen Mehr-Seiten bleiben gleich.
 - Hinweis zum Bild: Das Wappen lädt im Messaufbau nicht (dort steht nur der Ersatztext). In der App steht dort das Wappen oder das Schild-Symbol.
 - Bild (heute | neu, hell und dunkel): `bilder/C5-8_mannschafts_info.png`. Umbau-Skript: `mockup/C5-8_umbau.py`.
+
+### Nebenbefund · Kopfbereich scrollt weg (aus E22, 12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+Anlass: Befund aus E22 (Benachrichtigungen), Kriterium AK-19 in `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md`. Der Kopfbereich „KADAssist“ scrollt beim Scrollen weg (laut Deiner Rückmeldung auf dem iPhone bestätigt). Für die Glocke muss er stehen bleiben.
+
+**Ursache (geprüft, nicht geraten):**
+- `header` hat `position:sticky; top:0`. „Sticky“ klebt immer am nächsten Element, das selbst scrollen kann.
+- `html` und `body` haben `overflow-x:hidden`. Laut CSS-Regel wird dann `overflow-y` automatisch zu `auto`. `html` gibt seinen Wert an das Browserfenster weiter, `body` aber nicht: Dadurch wird `body` selbst zu einem scrollfähigen Element.
+- `body` ist aber so hoch wie sein Inhalt und scrollt nie selbst, es scrollt immer das Fenster. Der Kopf klebt also an `body` und wandert mit ihm weg.
+- Messung (Chromium, 390 px, 800 px gescrollt): heute steht der Kopf bei −800 px (weg). `body`: `overflow-x:hidden`, `overflow-y:auto`.
+
+**Vorschlag:** `overflow-x:clip` statt `hidden` an `html` und `body`. `clip` schneidet seitlich genauso ab, macht das Element aber nicht scrollfähig. `hidden` bleibt davor als Rückfall für sehr alte Browser (Safari vor Version 16, dort bleibt es wie heute).
+
+**Geprüft (Kopie, Chromium):**
+- Kopf bleibt bei 360 px und 390 px stehen: Dashboard, Spieler, Training, Spieltag, Mehr sowie Training-Details, Spieltag, Spieltags-Kader und Mehr → Verwaltung (überall Kopf bei 0 px und oben sichtbar).
+- Klebende Tableisten (`.tabs`) und Tabellenköpfe: In keiner der Ansichten klebt unter dem Kopf ein weiteres Element (`.tabs` hat kein `top`, es gibt keine Tabellen außerhalb eines eigenen Rahmens). Nichts rutscht unter den Kopf.
+- Seitliches Überlaufen: Ein absichtlich 900 px breites Element lässt die Seite nicht seitlich scrollen (wie heute).
+- Dialoge liegen weiter über dem Kopf (Dialog-Ebene 30, Kopf 10).
+- Abstand oben (Notch/Statusleiste): Der Kopf wird nicht verändert. Die App nutzt die Statusleiste „default“, der Inhalt beginnt also unter der Statusleiste, daran ändert sich nichts.
+- Sonst keine Verschiebung: Hauptseiten, Verwaltung und Dialoge sind vorher und nachher gleich (nur die bekannte zufällige Reihenfolge der Spielerliste).
+- Nicht prüfbar in meiner Umgebung: echtes iPhone (Safari und Home-Bildschirm-App). Das prüfst Du bitte auf DEV, hell und dunkel.
+
+Umbau-Skript: `mockup/Kopfbereich_sticky_umbau.py`.
