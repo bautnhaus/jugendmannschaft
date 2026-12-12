@@ -831,6 +831,14 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 
 Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Seiten (folgt bei der Umsetzung je Etappe).
 
+**E-31a Vorschlag Aufbau (12.12.2026, freigegeben zur Vorbereitung laut Deiner Rückmeldung „Ja“, wartet auf Deine Freigabe zur Umsetzung):**
+- Startseite „Mehr“: Kopf nur mit Titel wie Spieler, Trainings, Spieltage (22/700). Der Icon-Kasten und der Untertitel entfallen.
+- Alte Abschnittsköpfe „Mein Konto“ und „Verwaltung – … nur für Admins sichtbar“ entfallen auf allen Unterseiten.
+- Kadergröße, Positionen, Mitglieder und Rollen, Daten & Sicherung: keine Seitenkarte mehr, Inhalt direkt auf der Seite. Die doppelten Kartentitel „Kaderplanung“, „Positionen“, „Daten“ entfallen. „Mitglieder und Rollen der Mannschaft“ bleibt vorerst als Zeile mit dem Plus-Knopf und bekommt in E-31b einen kurzen Namen.
+- „Dein Bereich“: „Profil“ und „Darstellung“ bleiben Karten (echte Abschnitte).
+- Gemessen (hell und dunkel): nur diese Stellen ändern sich. Nebeneffekt: Die Rollen-Filter unter „Mitglieder und Rollen“ bekommen die Abstände der Filter auf „Spieler“ (oben/unten 4, darunter 12). Gilt auch dort, wo Superadmins diese Einstellungen in der Mannschaftsansicht öffnen.
+- Bilder (je Seite heute | neu): `bilder/E-31a_start_konto.png`, `bilder/E-31a_kadergroesse_positionen.png`, `bilder/E-31a_mitglieder_daten.png`. Umbau-Skript: `mockup/E-31a_umbau.py`.
+
 ---
 
 ## Nebenbefunde (noch ohne Entscheidung, zur späteren Aufnahme)
