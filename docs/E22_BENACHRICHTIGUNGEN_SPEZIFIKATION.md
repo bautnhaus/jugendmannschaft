@@ -3,7 +3,7 @@
 - **Themenbereich:** Benachrichtigungen
 - **Epic:** E22
 - **Stand:** 12.12.2026
-- **Status:** Anforderungen in Arbeit. Ereignistypen, Empfänger, Regeln gegen zu viele Meldungen und Aufbewahrung sind fachlich entschieden. Akzeptanzkriterien, Userflow/Wireframe, High-Fidelity-UI und technisches Konzept stehen aus.
+- **Status:** Anforderungen fachlich abgeschlossen (Ereignistypen, Empfänger, Regeln, Aufbewahrung, Akzeptanzkriterien). Userflow/Wireframe, High-Fidelity-UI und technisches Konzept stehen aus.
 - **Grenzen:** Dieses Dokument genehmigt keine SQL-Ausführung, Migration, Supabase-Änderung, Codeänderung und keine Änderung an PROD oder `main`.
 
 ## 1. Ziel
@@ -75,15 +75,44 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 - **Datensparsamkeit:** Benachrichtigungen enthalten nur Namen, Datum/Uhrzeit und Art des Ereignisses. Begründungen (z. B. zu Vormerkung, Ausnahme oder Sperrkorrektur) werden nie in den Benachrichtigungstext übernommen. Details sind nur über den Link und nur im Rahmen der bestehenden Berechtigungen sichtbar.
 - **D07:** Die Kategorie „In-App-Benachrichtigungen“ mit diesen Fristen ist in `docs/legal/D07_LOESCHFRISTENMATRIX_V1_0.md` zu ergänzen. Diese Ergänzung erfolgt nur nach gesonderter ausdrücklicher Freigabe.
 
-## 7. Offene Punkte
+## 7. Verhalten und Akzeptanzkriterien
 
-1. Akzeptanzkriterien.
-2. Userflow/Wireframe: Ort von Glocke und Badge, Aufbau der Liste, Verhalten bei nicht mehr vorhandenem Ziel.
-3. High-Fidelity-UI auf Basis von `docs/design-system/`.
-4. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
-5. Ergänzung D07 (gesonderte Freigabe).
+**Festgelegtes Verhalten:**
+- **Ziel nicht mehr vorhanden:** Die Benachrichtigung bleibt in der Liste. Beim Antippen erscheint der Hinweis „Dieser Eintrag ist nicht mehr vorhanden“.
+- **Aktualität:** Neue Benachrichtigungen werden beim Öffnen der App, beim Zurückwechseln in die App und beim Öffnen der Liste geladen. Echtzeit-Aktualisierung ist nicht Teil von v1.
+- **Gelesen:** Das Öffnen der Liste markiert nichts als gelesen. Eine Benachrichtigung gilt erst als gelesen, wenn sie angetippt oder „Alle als gelesen markieren“ gewählt wird.
 
-## 8. Entscheidungsprotokoll
+**Akzeptanzkriterien:**
+
+| ID | Kriterium |
+|---|---|
+| AK-01 | Neben der Glocke steht die Anzahl ungelesener Benachrichtigungen; bei 0 kein Badge, ab 100 „99+“. |
+| AK-02 | Die Liste zeigt die neueste Benachrichtigung oben; jede zeigt Datum/Uhrzeit, Auslöser, Text und führt zum passenden Bereich. |
+| AK-03 | Ungelesene und gelesene Benachrichtigungen sind in Hell- und Dunkelmodus klar unterscheidbar. |
+| AK-04 | Ohne Benachrichtigungen zeigt die Liste einen verständlichen Leerzustand. |
+| AK-05 | Antippen öffnet den Zielbereich und markiert die Benachrichtigung als gelesen. |
+| AK-06 | „Alle als gelesen markieren“ markiert alle Benachrichtigungen; das Badge verschwindet sofort. |
+| AK-07 | Trainer und Mannschaftsadmins sehen nur Benachrichtigungen ihrer eigenen Mannschaft. |
+| AK-08 | Vereinsadmin erhält nur Ereignisse 8 und 9, Superadmin nur Ereignis 9 – auch im gewählten Mannschaftskontext. |
+| AK-09 | Nach Verlust von Rolle oder Mannschaft sind die Benachrichtigungen dieser Mannschaft sofort nicht mehr sichtbar. |
+| AK-10 | Nach einem späteren Mannschaftswechsel eines Spielers bleiben bestehende Benachrichtigungen der ursprünglichen Mannschaft zugeordnet. |
+| AK-11 | R1: Eigene Aktionen erzeugen keine Benachrichtigung für den Auslöser. |
+| AK-12 | R2/R3: Dreimalige Kaderänderung ergibt eine ungelesene Benachrichtigung mit „zuletzt von …“. |
+| AK-13 | R4: Absage einer Trainingsserie ergibt eine Sammelmeldung. |
+| AK-14 | R5: Terminkorrektur an vergangenem Training ohne Benachrichtigung; Abschluss als durchgeführt und nachgetragene Ereignisse mit Benachrichtigung. |
+| AK-15 | R6/R7: Automatische Sperren-Neuzuordnung, erfüllte Vormerkung und Backup-Wiederherstellung erzeugen keine Benachrichtigung. |
+| AK-16 | Gelesene Benachrichtigungen sind 30 Tage nach dem Lesen, ungelesene spätestens 90 Tage nach Entstehung gelöscht (DEV-Test mit Testdaten). |
+| AK-17 | Keine Benachrichtigung enthält eine Begründung. |
+| AK-18 | Ein Antippen einer Benachrichtigung, deren Ziel nicht mehr existiert, zeigt „Dieser Eintrag ist nicht mehr vorhanden“. |
+
+## 8. Offene Punkte
+
+1. Userflow/Wireframe: Ort von Glocke und Badge, Aufbau der Liste.
+2. High-Fidelity-UI auf Basis von `docs/design-system/`.
+3. Technisches Konzept: Datenmodell, RLS, Entstehung der Ereignisse (mögliche Quellen: vorhandene Audit-Tabellen), Löschprozess.
+4. Ergänzung D07 (gesonderte Freigabe).
+
+## 9. Entscheidungsprotokoll
 
 | Datum | Entscheidung |
 |---|---|
@@ -92,3 +121,4 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | 12.12.2026 | Regeln R1–R7; bei R3 wird nur der letzte Auslöser angezeigt; R5 nur für Terminkorrekturen. |
 | 12.12.2026 | Nachgetragene und direkt erfasste Ereignisse (Karten und Sterne) werden gemeldet (Variante c). |
 | 12.12.2026 | Aufbewahrung: dauerhafte persönliche Liste; gelesen 30 Tage, ungelesen max. 90 Tage; sofortiger Entzug bei Rollen-/Mannschaftsverlust; keine Begründungen im Text. |
+| 12.12.2026 | Akzeptanzkriterien AK-01 bis AK-18; Verhalten bei fehlendem Ziel, Aktualität (keine Echtzeit in v1) und Gelesen-Logik (nur Antippen oder „Alle als gelesen“). |
