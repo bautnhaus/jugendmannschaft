@@ -187,3 +187,28 @@ Auf ausdrücklichen Wunsch wurde ausschließlich der Dialog **„Ausnahme zurüc
 - Genau **16** Kacheln sind als empfohlen markiert. Das entspricht der Kadergröße 16, die Vormerkungen schaffen keine zusätzlichen Plätze.
 - Der Zeitpunkt „erst nach Neu berechnen“ ergibt sich aus Test B: Am 26.12. hat das Anlegen der Vormerkungen keinen Empfehlungslauf ausgelöst.
 - **Ergebnis:** bestanden (Nutzerrückmeldung, 12.12.2026).
+
+### D – Nominieren erfüllt die Vormerkung, versehentliches Abwählen öffnet sie wieder
+
+- Spieler Zwei am 09.01.2027 per Tippen auf die Kachel nominiert. Ergebnis: Die Kachel ist grün mit „Kader“, das Label „Nominierung vorgemerkt“ verschwindet. Auch am Ausgangsspieltag 26.12.2026 ist das Label bei Spieler Zwei weg. Bei Spieler Zwanzig bleibt es sichtbar.
+- Spieler Zwei am 09.01.2027 wieder abgewählt. Ergebnis: Das Label erscheint am 09.01.2027 und am 26.12.2026 wieder.
+- **Verlauf per read-only DEV-Abfrage (12.12.2026, freigegeben)**, Vormerkung `f23dbd60…`:
+  - `created` 13:10:12 UTC (Ausgangsspieltag 26.12.2026)
+  - `fulfilled` 13:26:05 UTC (erfüllender Spieltag 09.01.2027)
+  - `reopened` 13:26:43 UTC (alt: fulfilled/09.01.2027, neu: pending)
+  - Aktueller Status: `pending`. Die ältere, bereits erfüllte Vormerkung von Spieler Zwei (21.11. → erfüllt am 29.11.) bleibt unverändert `fulfilled`.
+- Damit ist auch der in `E23_PAKET_03_DB_REOPEN…` und `E23_HOTFIX_REOPENED_AUDIT…` offene Praxistest zur Wiederöffnung erstmals mit einer echten `reopened`-Audit-Zeile bestätigt.
+- **Ergebnis:** bestanden (Nutzerrückmeldung und DEV-Abfrage, 12.12.2026).
+
+### Zusammenfassung Nachtest 12.12.2026
+
+| Punkt | Ergebnis |
+|---|---|
+| A – Hinweis auf der Kachel des Ausgangsspieltags | bestanden |
+| B – Empfehlung des Ausgangsspieltags bleibt unverändert | bestanden |
+| C – Vorrang am Zielspieltag erst nach „Neu berechnen“, genau 16 | bestanden |
+| D – Nominieren erfüllt, Abwählen öffnet wieder | bestanden |
+
+Zusammen mit den bereits dokumentierten Tests (Themes, Rücknahme, Dialoge, Spieltag-Wechsel) sind damit alle Punkte aus „Noch zu testen in DEV“ bestanden. Keine Code- oder Datenbankänderung.
+
+**Verbleibende Testdaten in DEV (DEV Mannschaft):** Spieltag 09.01.2027 „E23 Test“, offene Vormerkungen für Spieler Zwanzig und Spieler Zwei (Ausgangsspieltag 26.12.2026), gespeicherte Empfehlungen am 26.12.2026 und am 09.01.2027.
