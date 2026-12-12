@@ -183,7 +183,7 @@ Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher 
 - Zahlen: `!important` in der Datei 337 → 54 (25 im CSS, 28 in der Rollen-Auswahl im HTML, 1 nur als Wort in einem Kommentar des Tokens-Blocks).
 - Werkzeuge: `mockup/messung/c4_liste.cjs` (Liste aller `!important`), `mockup/messung/c4_strip.cjs` (streicht ausgewählte).
 
-### Etappe C4-2 bis C4-6 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C4-2 bis C4-6 · Umsetzung (12.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung)
 
 - Neu gemessen nach C4-1: Von den 25 restlichen `!important` im CSS wurden nur noch 3 gebraucht (die anderen hatten nur gegen inzwischen entfernte `!important` gekämpft). 22 gestrichen, 0 Unterschiede.
 - **C4-2** `.hidden` bleibt mit `!important`, als einzige erlaubte Ausnahme in `DESIGN_SYSTEM.md` §1 eingetragen.
