@@ -2131,3 +2131,11 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Keine** Daten-, Tabellen- (außer den neuen privaten ap_br02-Tabellen), RLS- oder Storage-Änderung; kein Restore ausgeführt, nichts gelöscht.
 - **Rollback (nur nach Freigabe):** Restore-Migrationen über `supabase/rollback/20261204063000…` bis `…20261208220000…_rollback.sql` (in umgekehrter Reihenfolge); Wappenregel über `supabase/rollback/20261209210000_img_sec_03_superadmin_view_club_assets_prod_rollback.sql` (PROD-eigener Vorzustand).
 - **Offen:** B5 Edge Functions in PROD, B6 App-Schalter, B7 Vorschau-Test in PROD.
+
+### DB-READ-2026-12-12-01 – DEV: Programmtext `get_team_trainers_v2` gelesen (12.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Programmtext von `get_team_trainers_v2` auf DEV gelesen werden darf (ohne Daten, ohne Änderungen).
+- **Abfrage:** `select pg_get_functiondef('public.get_team_trainers_v2(uuid)'::regprocedure)` – keine Personen- oder Mitgliederdaten.
+- **Anlass:** Superadmin sieht im gewählten Mannschaftskontext unter „Mitglieder und Rollen“ eine leere Liste.
+- **Befund:** Die Funktion lässt Superadmins mit gewähltem Mannschaftskontext zu (sonst Fehler „Nicht berechtigt“). Sie liefert nur Personen, die **sowohl** in `team_members` **als auch** in `team_member_roles` der Mannschaft stehen (innerer Join).
