@@ -42,7 +42,7 @@
 - E04a (Vereins- und Mannschaftsmodell) ist bereits in PROD; E04 (Saisonverwaltung und Saisonübergänge) bleibt ein eigenständiges Epic.
 - E12 (Elternkonten) ist eine perspektivische Idee und nicht Bestandteil der aktuellen ersten Benachrichtigungs- oder Funktionsiteration.
 - E22 (Benachrichtigungen) ist neu und fachlich noch in Ausarbeitung. Die erste Iteration soll sich auf den aktuellen KADAssist-Umfang konzentrieren; Push und E-Mail sind zunächst nicht vorgesehen.
-- E23 ist als Epic für „Nominierung für einen kommenden Spieltag vormerken“ zugeordnet. Die Anforderung wurde fachlich beschrieben; technische Prüfung und Umsetzung stehen noch aus.
+- E23 „Nominierung für einen kommenden Spieltag vormerken“ ist **abgeschlossen**: umgesetzt, in DEV vollständig abgenommen (12.12.2026) und seit 18.11.2026 in PROD (PROD-Sichtprüfung 12.12.2026). Details: `docs/prod-release/E23_PROD_RELEASE_PREPARATION_2026-11-18.md`, Abschnitt 7.
 - Die Zuordnung ist keine neue Statusabnahme. Statusangaben bleiben in den jeweiligen Epic-Dokumentationen maßgeblich.
 
 ## 4. Neue Idee ohne Epic-ID erfassen

@@ -1,10 +1,10 @@
 # E23 – PROD-Releasevorbereitung (18.11.2026)
 
-**Status:** Alle sechs DB-Pakete in PROD ausgeführt und im Ledger bestätigt; abschließender DB-Preflight bestanden  
+**Status:** Release abgeschlossen. DB-Pakete und Frontend sind seit 18.11.2026 in PROD, die PROD-Sichtprüfung ist bestanden (Nachtrag 12.12.2026).  
 **Ziel:** Supabase PROD `qdugtpzgefpswnnqbusd`  
 **DEV-Referenz:** `pzazqvvoruqnqhcorbwx`  
 **GitHub-Quelle:** `develop`  
-**PROD-/main-Änderung:** keine
+**PROD-/main-Änderung:** zum Zeitpunkt der Vorbereitung keine; Frontend-Deploy siehe Abschnitt 7
 
 ## 1. Releaseumfang
 
@@ -89,3 +89,16 @@ Nach vollständiger DB-Ausführung und Verifikation:
 - GitHub-Vergleich `main...develop`: `develop` liegt 126 Commits vor `main`, ohne Commits auf `main`, die in `develop` fehlen. Der vereinbarte reguläre Deploy ist der vollständige Stand `develop` → `main`; damit werden neben E23 auch die weiteren Änderungen des Branches Teil des PROD-Releases.
 - Security-/Performance-Advisor wurden geprüft. Die Hinweise sind im Release-Preflight dokumentiert; sie umfassen projektweite bestehende Warnungen und sind nicht alle durch E23 verursacht.
 - PROD-Deploy, PROD-Frontend-Smoke-Test und Veröffentlichung der Release Notes sind noch nicht erfolgt.
+
+## 7. Nachtrag 12.12.2026 – tatsächlicher PROD-Deploy und Abschluss
+
+Abschnitt 6 beschreibt den Stand vor dem Frontend-Deploy. Der Deploy wurde damals ausgeführt, aber nicht nachgetragen. Das holt dieser Abschnitt nach.
+
+- **PROD-Deploy Frontend:** 18.11.2026, 13:01 Uhr (12:01 UTC). GitHub-Workflow „Deploy PROD“, Run `44300010235`, Ergebnis: success.
+- **Ausgelieferter Commit:** `f4a84b72843e8b78964e235908c935b98a6eb6fa` („Finalize E23 PROD database preflight documentation“). Das ist der `develop`-Stand direkt nach dem abschließenden DB-Preflight. Der Workflow hat `main` per Fast-Forward auf diesen Stand gesetzt.
+- **Enthaltene E23-Frontend-Commits:** `ce54b42`, `9ade1cb`, `e9ae7a4`, `c9486f9`, `af099d8` (geprüft per `git merge-base --is-ancestor`).
+- **Spätere PROD-Deploys** (20.11.2026 Run `44835320716`, 09.12.2026 Run `48403618824`, 10.12.2026 Run `48530712487`) enthalten diese Commits ebenfalls. E23 ist damit seit dem 18.11.2026 ununterbrochen in PROD.
+- **DEV-Abnahme:** vollständig. Die zuletzt offenen Punkte A–D wurden am 12.12.2026 nachgetestet und bestanden, siehe `docs/E23_FRONTEND_KORREKTUREN_2026-11-17.md`, Abschnitt „Nachtest der nicht dokumentierten Abnahmepunkte“.
+- **PROD-Sichtprüfung (ohne Datenänderung):** 12.12.2026, iPhone, `https://kadassist.de`. Bei einem kommenden Spieltag zeigt das Spieler-Optionenmenü „Nominierung vormerken“. Das Menü wurde ohne Aktion geschlossen. **Ergebnis:** bestanden.
+- **Release Notes:** finalisiert, `docs/prod-release/RELEASE_NOTES_E23_2026-11-18.md`.
+- Keine SQL-, Supabase- oder `main`-Änderung im Rahmen dieses Nachtrags.

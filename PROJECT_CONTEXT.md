@@ -580,7 +580,7 @@ Der Feature-Branch `feature/dev-single-team-membership-guard-review` ist ein his
 - **Abschluss/Rücknahme:** tatsächliche spätere Nominierung erfüllt die Vormerkung. Trainer können offene Vormerkungen mit Pflichtbegründung zurücknehmen. Erfüllte und zurückgenommene Einträge bleiben historisch erhalten.
 - **UI:** Kachelhinweis „Nominierung vorgemerkt“, ohne Begründung; Optionen-Menü mit „Vormerkung zurücknehmen“.
 - **Technische Vorbereitung:** Datenmodell, RLS/RPC/Trigger, Empfehlungssortierung, Backup-Version 13 und Testfälle werden vorbereitet. Spezifikation: [Epic 23 – Nominierung vormerken](docs/FEATURE_NOMINIERUNGSVORMERKUNG_2026-11-17.md).
-- **Freigabegrenze:** keine SQL-Ausführung, keine DB-/Frontendänderung, keine PROD-/main-Änderung. Umsetzung erst nach separater Freigabe.
+- **Status (Nachtrag 12.12.2026):** abgeschlossen. Umgesetzt, in DEV vollständig abgenommen und seit 18.11.2026 in PROD. Siehe `docs/prod-release/E23_PROD_RELEASE_PREPARATION_2026-11-18.md`, Abschnitt 7.
 
 
 ---

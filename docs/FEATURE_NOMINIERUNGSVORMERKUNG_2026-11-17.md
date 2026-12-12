@@ -2,7 +2,7 @@
 
 **Stand:** 17.11.2026  
 **Backlog-Zuordnung:** Themenbereich „Kaderplanung“ → Epic 23 „Nominierung vormerken“
-**Status:** Fachlich abgestimmt – technische Vorbereitung, keine Umsetzung  
+**Status:** Umgesetzt und abgeschlossen; in PROD seit 18.11.2026 (Nachtrag 12.12.2026). Die folgenden Abschnitte dokumentieren den Planungsstand.  
 **Zielbranch:** `develop`  
 **Zielumgebung:** Supabase DEV  
 **PROD:** unverändert

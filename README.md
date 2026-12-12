@@ -11,7 +11,7 @@
 - [KadAssist Datenschutz-Entscheidungsregister und Löschfristenmatrix](docs/legal/README.md) – T01/T02 und D07 Version 1.0 (fachlich freigegeben am 17.11.2026; Umsetzung offen)
 
 ## Releases und fachliche Dokumentation
-- [Epic 23 – Nominierung vormerken (17.11.2026)](docs/FEATURE_NOMINIERUNGSVORMERKUNG_2026-11-17.md) – fachlich abgestimmt, technische Vorbereitung; keine Umsetzung freigegeben
+- [Epic 23 – Nominierung vormerken (17.11.2026)](docs/FEATURE_NOMINIERUNGSVORMERKUNG_2026-11-17.md) – abgeschlossen, in PROD seit 18.11.2026 ([Release Notes](docs/prod-release/RELEASE_NOTES_E23_2026-11-18.md))
 - [E05 – Frontend-Vereinfachung der Sperrenlogik (12.11.2026)](docs/E05_FRONTEND_SPIELARTEN_ENTKOPPELN_2026-11-12.md)
 - [Release Notes 1.5.2](RELEASE_NOTES_1.5.2_PROD_2026-11-02.md)\n- [Hotfix 09.11.2026 – Spielerstatistiken ab Mannschaftsbeitritt und Main Deploy](docs/HOTFIX_PLAYER_STATS_JOIN_DATE_2026-11-09.md)
 - [AP01–AP03 Release-Katalog](docs/AP01-03_RELEASE_KATALOG_2026-11-01.md)

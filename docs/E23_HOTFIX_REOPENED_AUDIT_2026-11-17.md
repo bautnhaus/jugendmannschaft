@@ -3,7 +3,7 @@
 **Zielumgebung:** Supabase DEV (`pzazqvvoruqnqhcorbwx`)  
 **PROD:** ausdrücklich ausgeschlossen; unverändert  
 **Freigabe:** Nutzerfreigabe im Chat am 17.11.2026  
-**Status:** SQL vorbereitet; Ausführung noch nicht erfolgt
+**Status:** In DEV ausgeführt (17.11.2026), in PROD als Paket 6 am 18.11.2026. Praxistest Wiederöffnung am 12.12.2026 bestanden (erste `reopened`-Audit-Zeile in DEV).
 
 ## Ursache
 

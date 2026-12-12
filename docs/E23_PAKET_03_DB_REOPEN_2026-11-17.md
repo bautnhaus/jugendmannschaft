@@ -20,7 +20,11 @@
 - EXECUTE: Read-API nur `authenticated`; Triggerfunktion weder `authenticated` noch `anon`.
 - Keine PROD-Änderung.
 
-## Noch ausstehende fachliche End-to-End-Tests
+## Fachliche End-to-End-Tests
+
+**Nachtrag 12.12.2026:** Sichtbarkeit am Ausgangsspieltag, Erfüllung durch spätere Nominierung, Wiederöffnung nach Abwahl und Audit (`created` → `fulfilled` → `reopened`) wurden in DEV bestanden, siehe `docs/E23_FRONTEND_KORREKTUREN_2026-11-17.md`. Nicht gesondert getestet wurde der Fall „weitere spätere Nominierung, Vormerkung bleibt erfüllt“.
+
+Ursprüngliche Liste:
 
 - Vormerkung am Ausgangsspieltag sichtbar, sofern Spieler dort nicht nominiert ist.
 - Nominierung auf späterem Spieltag erfüllt Vormerkung.

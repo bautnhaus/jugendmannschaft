@@ -1,6 +1,6 @@
 # KADAssist – Release Notes E23: Nominierungsvormerkung
 
-**Release-Status:** vorbereitet, noch nicht veröffentlicht  
+**Release-Status:** veröffentlicht – in PROD seit 18.11.2026 (Deploy-Commit `f4a84b7`)  
 **Ziel:** PROD  
 **Feature:** E23 – Nominierung für einen kommenden Spieltag vormerken
 
@@ -22,6 +22,7 @@ Trainer können Spieler, die an einem Spieltag verfügbar waren, aber aufgrund d
 - Vormerkungskennzeichnung mit Unterstützung aller vier Theme-Kombinationen (System-Hell/Dunkel und manuell Hell/Dunkel).
 - Dialogdarstellung auf dem iPhone geprüft.
 - Anzeige beim Wechsel zwischen Spieltagen geprüft.
+- Vollständige Abnahme in DEV (zuletzt 12.12.2026) und Sichtprüfung in PROD (12.12.2026).
 
 ## Hinweise
 
@@ -31,4 +32,8 @@ Trainer können Spieler, die an einem Spieltag verfügbar waren, aber aufgrund d
 
 ## Veröffentlichung
 
-Diese Release Notes sind vorbereitet. Sie dürfen erst nach erfolgreicher PROD-Datenbankmigration, gezieltem Frontend-Deploy und PROD-Smoke-Test veröffentlicht werden.
+- **Datenbank PROD:** sechs Migrationen am 18.11.2026 ausgeführt, Preflight bestanden.
+- **Frontend PROD:** Deploy am 18.11.2026 (GitHub „Deploy PROD“, Run `44300010235`, Commit `f4a84b7`).
+- **PROD-Sichtprüfung:** 12.12.2026 bestanden.
+
+Diese Release Notes sind final (Stand 12.12.2026).
