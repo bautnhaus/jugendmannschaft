@@ -402,7 +402,7 @@ Anlass: Deine Bildschirmaufnahme (12.12.2026, iPhone, dunkel). Als Superadmin un
 
 Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 
-### Etappe C6 · Plan: Gestaltungsblöcke zusammenführen (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Etappe C6 · Plan: Gestaltungsblöcke zusammenführen (12.12.2026, Plan freigegeben laut Deiner Rückmeldung „Ja“)
 
 **Bestand (gemessen):** 42 `<style>`-Blöcke. Davon ist 1 der Token-Block (bleibt unverändert und getrennt, er muss gleich `tokens/tokens.css` sein). Die anderen 41 Blöcke haben zusammen rund 150 KB, darunter 32 Bildschirmbreiten-Regeln (`@media`). 14 Blöcke stehen mitten im `<body>`, 28 im `<head>`. Viele sind kleine Einzelkorrekturen („DEV-Korrektur“, „E05: …“), die frühere Regeln wieder überschreiben. Einziges `!important`: `.hidden` (erlaubt). Kein `@import`.
 
@@ -422,3 +422,12 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 **Für Dich:** Pro Schritt nur ein kurzer Rundgang auf DEV (ein paar Seiten in Hell und Dunkel ansehen), weil sich nichts ändern soll.
 
 **Danach (eigene Etappe, nicht Teil von C6):** 75 feste Farbwerte (Hex) außerhalb des Token-Blocks prüfen. Ein Teil ist erlaubt (Spielerkarten-Kacheln, Karten Gelb/Rot, Kreisdiagramme, Dialog-Abdunklung, §1), der Rest wird auf Tokens umgestellt.
+
+### Etappe C6-1 · Zusammenlegen (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+- Die 41 Gestaltungsblöcke (ohne Token-Block) werden in unveränderter Reihenfolge zu einem Block `appStyles` direkt nach dem Token-Block zusammengelegt. Jeder frühere Block beginnt mit einer Kommentar-Überschrift „Abschnitt (früher eigener Block …)“.
+- Danach hat die Datei 2 Gestaltungsblöcke: Tokens und App. Keiner steht mehr mitten im Seitencode.
+- Kontrolle: Der neue Block enthält Zeichen für Zeichen dieselben Regeln in derselben Reihenfolge; der übrige Seitencode ist unverändert; kein Block wird von JavaScript angesprochen; kein Block lag in einem Skript.
+- Messung (Kopie, hell und dunkel): 97 Messansichten (Hauptseiten, Spielerkarte, Training, Spieltag, Mehr-Seiten, Verwaltung, Superadmin, Dialoge, Anmeldung). **0 Unterschiede** bei Position, Größe und Gestaltungswerten. In 6 Ansichten mit Spielerliste steht die Liste in anderer Reihenfolge (bekannte Zufallsreihenfolge im Messaufbau); dieselben Elemente mit denselben Werten.
+- Prüfliste §10: keine neuen Werte, Farben oder `!important`; Token-Block unverändert.
+- Umbau-Skript: `mockup/C6-1_zusammenlegen.py`.
