@@ -232,7 +232,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Getestet in der Testumgebung: vorher leer, nachher 2 Einträge. Alle anderen Ansichten unverändert (0 Unterschiede).
 
 
-### Etappe C5-4 · Dialog-Formulare (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C5-4 · Dialog-Formulare (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“)
 
 - Messung erweitert (`mockup/messung/cov_dialoge.cjs`): Training bearbeiten, Serie bearbeiten, Spieltag bearbeiten, Teamliste, Einladen, Rollen ändern, Positionen, Backup Verein (inkl. „Ausgewählte Mannschaften“), Vereinsmitglieder, Mitglied bearbeiten, Mitglied in den Verein einladen. 45 der 51 Stellen sind jetzt messbar; die übrigen 6 (2 Statusmeldungen, Teamliste-Datum, Super-Admin-Backup, Mannschaftsfeld beim Vereins-Einladen) nutzen dieselben Regeln.
 - Umbau: 51 Inline-Stile → sechs Regeln mit Tokens: `formField` (Feld-Abstand 10), `formLead` (Auswahl unter Überschrift 8), `formSection` (Abschnitt 16), `formStack` (Liste mit Abstand 8), `formBlock` (Karte im Formular, Abstand 8), `formScrollList` (Höhe = 6 × 44). Dazu Rollen-Auswahl innen und Farbfeld Position (44 × 44). Dialog-Fuß nutzt die vorhandene Regel (16); die zwei älteren Regeln mit 14px für den Fuß werden ebenfalls auf 16 gestellt.
