@@ -55,7 +55,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
-| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c 🟣 In DEV, d offen | `bilder/E-31_heute_*.png` |
+| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, d offen | `bilder/E-31_heute_*.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -848,7 +848,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 - Gemessen (hell): nur Texte und Menüeinträge ändern sich, keine Abstände oder Farben.
 - Bilder (heute | neu): `bilder/E-31b_mehr_verwaltung.png`, `bilder/E-31b_kadergroesse_mitglieder.png` (links „heute“ ist der Zwischenschritt „Mannschaften“ zu sehen), `bilder/E-31b_verein_konto.png`. Umbau-Skript: `mockup/E-31b_umbau.py`.
 
-**E-31c Konto (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 in DEV, wartet auf Deine Prüfung):**
+**E-31c Konto (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“):**
 - Befund ergänzt: „Mein Konto löschen“ ist in der App abgeschaltet. Der rote Knopf zeigt beim Antippen nur die Fehlermeldung „Die Kontolöschung ist vorübergehend deaktiviert …“. Regel E-23: Ein Knopf, der nicht geht, ist sichtbar deaktiviert, der Grund steht als Hilfetext darunter.
 - „Abmelden“ steht allein als normaler Knopf über die volle Breite in der Karte „Profil“.
 - Neuer Abschnitt (Karte) „Konto löschen“ unten auf der Seite: ein Satz „Dein Konto wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.“, danger-Knopf „Konto löschen“ deaktiviert, darunter „Zurzeit nicht möglich. Bitte wende dich an den Systemadministrator.“
