@@ -305,3 +305,9 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 
 - Ein Kopf je Seite, keine Seitenkarte, keine doppelten Titel. Details und Messung in `ENTSCHEIDUNGEN.md` E-31.
 - Bilder: `bilder/E-31a_start_konto.png`, `bilder/E-31a_kadergroesse_positionen.png`, `bilder/E-31a_mitglieder_daten.png`.
+
+### Etappe E-31b · Vorschlag Namen und Wege (12.12.2026, wartet auf Deine Freigabe)
+
+- Ein Name „Kadergröße“, ein Titel „Mitglieder und Rollen“, Verwaltung zeigt die Einstellungen der ausgewählten Mannschaft direkt, Technikwörter ersetzt. Details in `ENTSCHEIDUNGEN.md` E-31.
+- Zurück-Wege geprüft. Nur Texte und Menüeinträge ändern sich.
+- Bilder: `bilder/E-31b_mehr_verwaltung.png`, `bilder/E-31b_kadergroesse_mitglieder.png`, `bilder/E-31b_verein_konto.png`.

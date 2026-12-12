@@ -815,7 +815,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 | M1 | **Zwei Köpfe übereinander:** unter dem Seitenkopf (Zurück, Titel, Untertitel) steht noch ein alter Abschnittskopf mit Icon. Auf allen Verwaltungs-Unterseiten heißt er „Verwaltung – Mannschaft und App verwalten. Dieser Bereich ist nur für Admins sichtbar.“, auch auf „Daten & Sicherung“. In „Dein Bereich“ steht „Mein Konto“ doppelt zum Seitentitel. | Dein Bereich, Mitglieder und Rollen, Kadergröße, Positionen, Trainerverwaltung, Daten & Sicherung | E-26 (ein Seitenkopf) |
 | M2 | **Seitenkarte mit wiederholtem Titel:** Der Inhalt steckt in einer Karte, deren Titel den Seitentitel wiederholt („Kaderplanung“ auf „Kadergröße“, „Positionen“ auf „Positionen“, „Daten“ auf „Daten & Sicherung“, „Mitglieder und Rollen der Mannschaft“ auf „Mitglieder und Rollen“). Spieler, Trainings, Spieltage und seit E-30 die Vereinsliste haben keine Seitenkarte. | 4 Seiten | E-09, E-26 |
 | M3 | **Drei Namen für eine Sache:** „Kadergröße“ (Menü, Titel), „Kader-Zielgröße“ (Feld, Knopf), „Kaderplanung“ (Karte). | Kadergröße | §9 |
-| M4 | **Falscher Titel für Mannschaftsadmins:** „Mitglieder und Rollen“ öffnet bei Mannschaftsadmins die Seite „Trainerverwaltung“ (gleicher Inhalt, anderer Titel). | Mitglieder und Rollen | §9 |
+| M4 | **Zwei Titel für eine Seite:** „Trainerverwaltung“ statt „Mitglieder und Rollen“ (Korrektur siehe E-31b: betrifft nur die Superadmin-Mannschaftsansicht). | Mitglieder und Rollen | §9 |
 | M5 | **Umweg in der Verwaltung:** Verwaltung → „Mannschaften“ → Kadergröße bzw. Positionen. „Mannschaften“ enthält für Mannschaftsadmins nur die Einstellungen der eigenen Mannschaft (Mehrzahl passt nicht). | Verwaltung | Wege kurz halten |
 | M6 | **Technikwörter und alter Name:** „Arbeitskontext“, „im ausgewählten Kontext“, „Aktueller Kontext“; in „Darstellung“ steht noch „Kaderkompass“ statt „KADAssist“. | Start, Verein / Mannschaft, Mitglieder und Rollen, Dein Bereich | §9 |
 | M7 | **Startseite „Mehr“** hat als einzige Hauptseite einen Kopf mit Icon-Kasten; Spieler, Trainings, Spieltage haben nur den Titel. | Start | E-26 |
@@ -838,6 +838,15 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 - „Dein Bereich“: „Profil“ und „Darstellung“ bleiben Karten (echte Abschnitte).
 - Gemessen (hell und dunkel): nur diese Stellen ändern sich. Nebeneffekt: Die Rollen-Filter unter „Mitglieder und Rollen“ bekommen die Abstände der Filter auf „Spieler“ (oben/unten 4, darunter 12). Gilt auch dort, wo Superadmins diese Einstellungen in der Mannschaftsansicht öffnen.
 - Bilder (je Seite heute | neu): `bilder/E-31a_start_konto.png`, `bilder/E-31a_kadergroesse_positionen.png`, `bilder/E-31a_mitglieder_daten.png`. Umbau-Skript: `mockup/E-31a_umbau.py`.
+
+**E-31b Vorschlag Namen und Wege (12.12.2026, wartet auf Deine Freigabe zur Umsetzung):**
+- Korrektur zu M4: Mannschaftsadmins sehen über „Mitglieder und Rollen“ den richtigen Titel. „Trainerverwaltung“ erscheint nur, wenn Superadmins bei einer Mannschaft die Einstellungen öffnen, und auf einem praktisch nicht erreichbaren Weg. Beide Stellen heißen künftig „Mitglieder und Rollen“.
+- Ein Name „Kadergröße“: Feld „Kadergröße (1–60)“, Knopf „Kadergröße speichern“, Meldungen, Mannschafts-Info, Kurzinfo der Mannschaft, Schritt in der Wiederherstellung, Hinweis „unter Mehr → Verwaltung → Kadergröße“ (statt „Kaderplanung“).
+- Kürzerer Weg: Ist eine Mannschaft ausgewählt, zeigt „Verwaltung“ direkt „Mitglieder und Rollen“, „Kadergröße“, „Positionen“. Ohne ausgewählte Mannschaft (Superadmin, Vereinsadmin) bleibt „Mannschaften“. Zurück von Kadergröße und Positionen führt zu „Verwaltung“ (geprüft: Kadergröße → Verwaltung, Positionen → Verwaltung, Mitglieder und Rollen → Verwaltung, Verwaltung → Mehr).
+- Zeile mit Plus-Knopf: „Mitglieder“ statt „Mitglieder und Rollen der Mannschaft“.
+- Technikwörter: „Infos zu Verein und Mannschaft“ statt „Informationen/Vereinsinformationen und Arbeitskontext“; Auswahlfeld „Mannschaft“ bzw. „Mannschaft öffnen“ statt „Mannschaft für Arbeitskontext“; Startseite „Deine Mannschaft“, „Keine Mannschaft ausgewählt“, „Verein“, „Alle Vereine“ statt „…Arbeitskontext…“, „Vereinskontext“, „Plattformverwaltung“; „Ausgewählt:“ statt „Aktueller Kontext:“; Untertitel „Mitglieder der Mannschaft und ihre Rollen.“; „KADAssist“ statt „Kaderkompass“.
+- Gemessen (hell): nur Texte und Menüeinträge ändern sich, keine Abstände oder Farben.
+- Bilder (heute | neu): `bilder/E-31b_mehr_verwaltung.png`, `bilder/E-31b_kadergroesse_mitglieder.png` (links „heute“ ist der Zwischenschritt „Mannschaften“ zu sehen), `bilder/E-31b_verein_konto.png`. Umbau-Skript: `mockup/E-31b_umbau.py`.
 
 ---
 
