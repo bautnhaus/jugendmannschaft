@@ -1,6 +1,6 @@
 {
-  "name": "Jugendmannschaft",
-  "short_name": "Jugendmannschaft",
+  "name": "KADAssist",
+  "short_name": "KADAssist",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f7fb",
