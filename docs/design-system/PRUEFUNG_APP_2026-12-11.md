@@ -154,3 +154,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 - **Zahlen:** feste Farbwerte außerhalb des Tokens-Blocks 240 → 75. Der Rest sind erlaubte Ausnahmen (Kacheln, Karten-Symbole, Kreisdiagramme, Schatten) und die in C2 ausgelassenen Stellen.
 - `DESIGN_SYSTEM.md` §1: Kreisdiagramme sowie Schatten und Abdunklung als erlaubte Ausnahmen ergänzt.
 
+### Nachtrag Randstärke Spielerliste (12.12.2026) – 🟣 auf DEV, wartet auf Deine Prüfung
+
+- Laut Deiner Rückmeldung: Spielerliste informativ = dünner Rand (1px), Spieltags-Kader wirksam = dicker Rand (2px).
+- Kaderempfehlung in der Spielerliste jetzt 1px `--accent-fill` wie Sperre und Verwarnung. Höhe gleich (81px), hell und dunkel gemessen. Details: `ENTSCHEIDUNGEN.md` E-29, Regel in `DESIGN_SYSTEM.md` §4.
