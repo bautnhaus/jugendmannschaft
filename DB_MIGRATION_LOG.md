@@ -2146,3 +2146,12 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Freigabe des Nutzers:** „Ja“ auf die Frage nach einer Zählabfrage pro Mannschaft (nur Anzahlen, keine Namen, keine Änderungen).
 - **Abfrage:** pro Mannschaft Anzahl `team_members`, Personen mit `team_member_roles`, Rollen ohne Mitglied-Eintrag, Mitglieder ohne Rolle. Ausgegeben wurden nur Mannschaftsnamen und Zahlen.
 - **Befund:** Bei allen echten Mannschaften passen beide Tabellen zusammen (z. B. G-Junioren 4/4, DEV Mannschaft 2/2, keine Lücken). Nur zwei Temp-Testmannschaften (E23 RACE TEMP, E23 RACE2 TEMP) haben je 1 Rolle ohne Mitglied-Eintrag. Die vermutete Ursache (fehlende Einträge) ist damit **widerlegt**.
+
+### DB-READ-2026-12-12-03 – DEV: Mitgliederabfrage als Superadmin nachgespielt (12.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, die Mitgliederabfrage für „DEV Mannschaft“ mit seinem Konto nachzuspielen (nur Zahlen, ohne Änderungen).
+- **Vorgehen:** Benutzerkennung nur innerhalb einer Abfrage per `set_config(..., true)` gesetzt (gilt nur für diese eine Abfrage, nichts gespeichert). Ausgegeben wurden nur Wahr/Falsch-Werte, Anzahlen sowie Mannschaftsname und Rollenname.
+- **Hinweis:** Der erste Durchlauf lief versehentlich mit einem anderen Konto des Nutzers (kein Superadmin; nur Zahlen ausgegeben: Mannschaftsauswahl ungültig, 2 Einträge über die eigene Adminrolle). Danach Abfrage mit dem einzigen Superadmin-Konto auf DEV.
+- **Befund Superadmin:** Superadmin ja, gespeicherte Mannschaft = DEV Mannschaft, Auswahl gültig, Teamadmin-Prüfung bestanden, `get_team_trainers_v2` liefert **2 Einträge**. Das Konto hat selbst **eine Rolle „trainer“ in DEV Mannschaft**.
+- **Ursache (App, nicht Datenbank):** `loadApp` setzt die Rolle aus der eigenen Mitgliedschaft auf „trainer“ und lädt die Mitgliederliste nur bei Rolle „admin“. Die Seite zeigt die Liste für Superadmins aber trotzdem an → leer. Reparatur nur in `index.html`, keine Datenbankänderung.

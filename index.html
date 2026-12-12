@@ -2124,7 +2124,9 @@ async function loadApp(){
   }
   const availableTeams=[...new Set(members.map(m=>m.team_id))];if(availableTeams.length>1)throw new Error('Dein Konto gehört zu mehreren Mannschaften. Die sichere Mannschaftsauswahl ist noch nicht verfügbar. Bitte nutze die App erst wieder, wenn eine Mannschaft explizit ausgewählt werden kann.');team=availableTeams[0];currentTeamRoles=[...new Set(members.filter(m=>m.team_id===team).map(m=>m.role))];role=currentTeamRoles.includes('admin')?'admin':'trainer';const currentRoleLabel=currentTeamRoles.map(r=>r==='admin'?'Admin':'Trainer').join(' + ')||'Trainer';
   state.trainers=[];
-  if(role==='admin'){
+  // Superadmins sehen die Mitgliederliste im gewählten Mannschaftskontext auch dann,
+  // wenn sie in dieser Mannschaft selbst nur als Trainer eingetragen sind (gleiche Bedingung wie renderTrainerList).
+  if(role==='admin'||(isSuperAdmin&&contextReadOnly)){
     const {data:trainerRows,error:trainerError}=await c.rpc('get_team_trainers_v2',{p_team_id:team});
     if(trainerError){
       console.warn('Trainerdaten konnten nicht vollständig geladen werden:',trainerError.message);

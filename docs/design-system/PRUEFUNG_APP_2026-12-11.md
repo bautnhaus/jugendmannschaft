@@ -224,3 +224,10 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - **Gemessen:** 31 Ansichten, 15 echte Zustände und 16 neue Verwaltungs-Ansichten, hell und dunkel: 0 Unterschiede (der Kreis-Radius steht als 999px statt 50%, gleiches Bild).
 - Zahlen: `style="…"` 151 → 145, Stil-Texte für Bilder 5 → 0.
 
+### Nebenbefund · Mitgliederliste im Superadmin-Kontext leer (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+- Laut Deiner Rückmeldung (Bildschirmvideo): Superadmin öffnet „DEV Mannschaft“ über Mehr → Verein / Mannschaft → TuS Hoberge; unter Verwaltung → Mitglieder und Rollen steht „Alle (0)“.
+- Ursache: Das Superadmin-Konto ist in DEV Mannschaft selbst als Trainer eingetragen. Die App setzte deshalb die Rolle „Trainer“ und lud die Mitgliederliste nicht, zeigte sie aber an. Details: `DB_MIGRATION_LOG.md` DB-READ-2026-12-12-01 bis -03.
+- Reparatur (nur App): Die Liste wird jetzt geladen, wenn die Rolle Admin ist **oder** ein Superadmin eine Mannschaft ausgewählt hat – dieselbe Bedingung wie bei der Anzeige. Der Server erlaubt das (geprüft).
+- Getestet in der Testumgebung: vorher leer, nachher 2 Einträge. Alle anderen Ansichten unverändert (0 Unterschiede).
+
