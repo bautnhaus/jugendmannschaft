@@ -231,3 +231,10 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Reparatur (nur App): Die Liste wird jetzt geladen, wenn die Rolle Admin ist **oder** ein Superadmin eine Mannschaft ausgewählt hat – dieselbe Bedingung wie bei der Anzeige. Der Server erlaubt das (geprüft).
 - Getestet in der Testumgebung: vorher leer, nachher 2 Einträge. Alle anderen Ansichten unverändert (0 Unterschiede).
 
+
+### Etappe C5-4 · Vorschlag Dialog-Formulare (12.12.2026, wartet auf Deine Freigabe)
+
+- Messung erweitert (`mockup/messung/cov_dialoge.cjs`): Training bearbeiten, Serie bearbeiten, Spieltag bearbeiten, Teamliste, Einladen, Rollen ändern, Positionen, Backup Verein (inkl. „Ausgewählte Mannschaften“), Vereinsmitglieder, Mitglied bearbeiten, Mitglied in den Verein einladen. 45 der 51 Stellen sind jetzt messbar; die übrigen 6 (2 Statusmeldungen, Teamliste-Datum, Super-Admin-Backup, Mannschaftsfeld beim Vereins-Einladen) nutzen dieselben Regeln.
+- Umbau: 51 Inline-Stile → sechs Regeln mit Tokens: `formField` (Feld-Abstand 10), `formLead` (Auswahl unter Überschrift 8), `formSection` (Abschnitt 16), `formStack` (Liste mit Abstand 8), `formBlock` (Karte im Formular, Abstand 8), `formScrollList` (Höhe = 6 × 44). Dazu Rollen-Auswahl innen und Farbfeld Position (44 × 44). Dialog-Fuß nutzt die vorhandene Regel (16); die zwei älteren Regeln mit 14px für den Fuß werden ebenfalls auf 16 gestellt.
+- Sichtbar (gemessen): Feldabstände 9/12 → 10, Auswahl-Raster 7 → 8, Dialog-Fuß 12/14 → 16, Abschnitt 14 → 16, Mannschaftskarte in „Mitglied bearbeiten“ Innenabstand 10 → 12 und Abstand 7 → 8, Backup: Karte 12 → 8, Häkchen-Zeilen wie überall (Abstand 12, ohne Extra-Rand), Farbfeld Positionen 58 → 44 breit. Sonst 0 Unterschiede.
+- Bilder: `bilder/C5-4_spieler_anlegen.png`, `bilder/C5-4_mitglied_bearbeiten.png`, `bilder/C5-4_backup_verein.png`, `bilder/C5-4_einladen.png`.
