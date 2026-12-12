@@ -55,7 +55,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-28 | Icon-Katalog | Icons | ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-28_icons_fragen_{hell,dunkel}.png`, `DESIGN_SYSTEM.md` §7 |
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
-| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b 🟣 In DEV, c–d offen | `bilder/E-31_heute_*.png` |
+| E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | 🟡 in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, c–d offen | `bilder/E-31_heute_*.png` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -839,7 +839,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 - Gemessen (hell und dunkel): nur diese Stellen ändern sich. Nebeneffekt: Die Rollen-Filter unter „Mitglieder und Rollen“ bekommen die Abstände der Filter auf „Spieler“ (oben/unten 4, darunter 12). Gilt auch dort, wo Superadmins diese Einstellungen in der Mannschaftsansicht öffnen.
 - Bilder (je Seite heute | neu): `bilder/E-31a_start_konto.png`, `bilder/E-31a_kadergroesse_positionen.png`, `bilder/E-31a_mitglieder_daten.png`. Umbau-Skript: `mockup/E-31a_umbau.py`.
 
-**E-31b Namen und Wege (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 in DEV, wartet auf Deine Prüfung):**
+**E-31b Namen und Wege (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“):**
 - Korrektur zu M4: Mannschaftsadmins sehen über „Mitglieder und Rollen“ den richtigen Titel. „Trainerverwaltung“ erscheint nur, wenn Superadmins bei einer Mannschaft die Einstellungen öffnen, und auf einem praktisch nicht erreichbaren Weg. Beide Stellen heißen künftig „Mitglieder und Rollen“.
 - Ein Name „Kadergröße“: Feld „Kadergröße (1–60)“, Knopf „Kadergröße speichern“, Meldungen, Mannschafts-Info, Kurzinfo der Mannschaft, Schritt in der Wiederherstellung, Hinweis „unter Mehr → Verwaltung → Kadergröße“ (statt „Kaderplanung“).
 - Kürzerer Weg: Ist eine Mannschaft ausgewählt, zeigt „Verwaltung“ direkt „Mitglieder und Rollen“, „Kadergröße“, „Positionen“. Ohne ausgewählte Mannschaft (Superadmin, Vereinsadmin) bleibt „Mannschaften“. Zurück von Kadergröße und Positionen führt zu „Verwaltung“ (geprüft: Kadergröße → Verwaltung, Positionen → Verwaltung, Mitglieder und Rollen → Verwaltung, Verwaltung → Mehr).
