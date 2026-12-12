@@ -180,5 +180,5 @@ Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher 
 
 - 284 überflüssige `!important` gestrichen. Die zwei Rand-Regeln der Ausnahme-Kachel, die gegeneinander stehen, behalten ihr `!important` vorerst und werden in C4-4 aufgelöst (damit 286 → 284 + 2).
 - Gemessen: 31 Ansichten und 15 echte Zustände, App hell/dunkel × Handy hell/dunkel: 0 Unterschiede. Spieltags-Kader hell und dunkel pixelgleich. Nicht gemessene Zustände geprüft: keine betroffenen Regeln für Tippen/Fokus; Platzhalter-Farbe im Dunkelmodus kommt weiter aus derselben Farbe `--muted`.
-- Zahlen: `!important` in der Datei 337 → 54 (25 im CSS, 28 in der Rollen-Auswahl im HTML, 1 im Tokens-Block, der bleibt unverändert).
+- Zahlen: `!important` in der Datei 337 → 54 (25 im CSS, 28 in der Rollen-Auswahl im HTML, 1 nur als Wort in einem Kommentar des Tokens-Blocks).
 - Werkzeuge: `mockup/messung/c4_liste.cjs` (Liste aller `!important`), `mockup/messung/c4_strip.cjs` (streicht ausgewählte).
