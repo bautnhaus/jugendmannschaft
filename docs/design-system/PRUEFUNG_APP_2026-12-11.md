@@ -358,7 +358,7 @@ Betrifft: Mehr → Verein / Mannschaft für Trainer und Mannschaftsadmins (Verei
 - Hinweis zum Bild: Das Wappen lädt im Messaufbau nicht (dort steht nur der Ersatztext). In der App steht dort das Wappen oder das Schild-Symbol.
 - Bild (heute | neu, hell und dunkel): `bilder/C5-8_mannschafts_info.png`. Umbau-Skript: `mockup/C5-8_umbau.py`.
 
-### Nebenbefund · Kopfbereich scrollt weg (aus E22, 12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung auf dem iPhone)
+### Nebenbefund · Kopfbereich scrollt weg (aus E22, 12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV auf dem iPhone geprüft laut Deiner Rückmeldung „Ja“)
 
 Anlass: Befund aus E22 (Benachrichtigungen), Kriterium AK-19 in `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md`. Der Kopfbereich „KADAssist“ scrollt beim Scrollen weg (laut Deiner Rückmeldung auf dem iPhone bestätigt). Für die Glocke muss er stehen bleiben.
 
@@ -378,5 +378,6 @@ Anlass: Befund aus E22 (Benachrichtigungen), Kriterium AK-19 in `docs/E22_BENACH
 - Abstand oben (Notch/Statusleiste): Der Kopf wird nicht verändert. Die App nutzt die Statusleiste „default“, der Inhalt beginnt also unter der Statusleiste, daran ändert sich nichts.
 - Sonst keine Verschiebung: Hauptseiten, Verwaltung und Dialoge sind vorher und nachher gleich (nur die bekannte zufällige Reihenfolge der Spielerliste).
 - Nicht prüfbar in meiner Umgebung: echtes iPhone (Safari und Home-Bildschirm-App). Das prüfst Du bitte auf DEV, hell und dunkel.
+- iPhone auf DEV: Kopf bleibt stehen laut Deiner Rückmeldung „Ja“ (12.12.2026). Damit ist die Voraussetzung für E22 AK-19 erfüllt; die Glocke selbst kommt mit E22.
 
 Umbau-Skript: `mockup/Kopfbereich_sticky_umbau.py`.
