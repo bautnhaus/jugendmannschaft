@@ -343,3 +343,17 @@ Anlass laut Deiner Rückmeldung (Bild der Anmeldeseite): Die App heißt nicht me
 
 - In der Vereins- und Mannschaftsverwaltung gibt es nur noch den Pfeil im Seitenkopf. Er geht immer eine Ebene zurück. Details in `ENTSCHEIDUNGEN.md` E-32.
 - Bild: `bilder/E-32_ein_zurueck_pfeil.png`.
+
+### Etappe C5-8 · Mannschafts-Info (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+Betrifft: Mehr → Verein / Mannschaft für Trainer und Mannschaftsadmins (Vereinsadmins sehen die Vereinsansicht aus E-31d).
+
+- Heute: eine große Karte mit eigenem Innenabstand, Wappen-Zeile, Trennlinien und Zwischentiteln, Kadergröße als große Zahl, Saison und Rolle als graue Sätze. 12 Formatierungen stehen direkt im Seitencode.
+- Neu, wie die Vereinsansicht (E-31d):
+  - Kopf mit Wappen, Mannschaftsname und darunter der Verein.
+  - Abschnitt „Mannschaft“ als Liste (E-22): Kadergröße, Saison, Deine Rolle. Ohne aktive Saison steht „Keine aktive Saison hinterlegt“.
+  - Abschnitt „Verein“ als Liste: Kurzname (falls vorhanden), Heimspielstätte („Nicht hinterlegt“, falls leer), Trainingsort („Wie Heimspielstätte“, falls nicht abweichend). Ohne Verein entfällt der Abschnitt, im Kopf steht „Kein Verein zugeordnet“.
+- Keine Formatierung mehr im Seitencode (12 → 0). Nicht mehr genutzte Regeln (`teamInfo…`, `clubCrestBox`, `clubCrestPlaceholder`) entfallen. Keine neuen Regeln, Farben oder Größen.
+- Messung (Kopie): Es ändert sich nur diese Seite. Verwaltung, Dialoge und die übrigen Mehr-Seiten bleiben gleich.
+- Hinweis zum Bild: Das Wappen lädt im Messaufbau nicht (dort steht nur der Ersatztext). In der App steht dort das Wappen oder das Schild-Symbol.
+- Bild (heute | neu, hell und dunkel): `bilder/C5-8_mannschafts_info.png`. Umbau-Skript: `mockup/C5-8_umbau.py`.
