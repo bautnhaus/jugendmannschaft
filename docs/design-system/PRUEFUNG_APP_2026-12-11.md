@@ -182,3 +182,14 @@ Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher 
 - Gemessen: 31 Ansichten und 15 echte Zustände, App hell/dunkel × Handy hell/dunkel: 0 Unterschiede. Spieltags-Kader hell und dunkel pixelgleich. Nicht gemessene Zustände geprüft: keine betroffenen Regeln für Tippen/Fokus; Platzhalter-Farbe im Dunkelmodus kommt weiter aus derselben Farbe `--muted`.
 - Zahlen: `!important` in der Datei 337 → 54 (25 im CSS, 28 in der Rollen-Auswahl im HTML, 1 nur als Wort in einem Kommentar des Tokens-Blocks).
 - Werkzeuge: `mockup/messung/c4_liste.cjs` (Liste aller `!important`), `mockup/messung/c4_strip.cjs` (streicht ausgewählte).
+
+### Etappe C4-2 bis C4-6 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+
+- Neu gemessen nach C4-1: Von den 25 restlichen `!important` im CSS wurden nur noch 3 gebraucht (die anderen hatten nur gegen inzwischen entfernte `!important` gekämpft). 22 gestrichen, 0 Unterschiede.
+- **C4-2** `.hidden` bleibt mit `!important`, als einzige erlaubte Ausnahme in `DESIGN_SYSTEM.md` §1 eingetragen.
+- **C4-3 / C4-4** Spielerfoto-Größen und Spieltags-Kacheln: brauchten nach C4-1 kein `!important` mehr. Nominierte Kachel: Mindesthöhe 104px jetzt über einen genaueren Selektor (`.playerListRow.matchdaySquadTile.isNominated`) statt `!important`.
+- **C4-5** Positions-Chips: Die Farbe aus den Positionsdaten stand als Inline-Hintergrund im Markup, im Dunkelmodus per `!important` überstimmt. Jetzt kommt sie als Variable `--pos-bg`, hell nutzt sie, dunkel bleibt `--surface-2`. Gleiches Aussehen.
+- **C4-6** Rollen-Auswahl (Mitglied einladen / bearbeiten): 4 Inline-Stile mit 28 `!important` ersetzt durch eine CSS-Regel mit Tokens. Einzige sichtbare Änderung: Innenabstand links/rechts 14px → 16px (`--space-6`, 14px gibt es nicht als Token), Text dadurch 2px weiter rechts. Höhe unverändert. Bild: `bilder/C4_rollenauswahl_vorher-nachher.png`.
+- Gemessen: 31 Ansichten und 15 echte Zustände, alle 4 Kombinationen App/Handy hell/dunkel: 0 Unterschiede außer der Rollen-Auswahl (12 Werte, nur der Abstand). Spieltags-Kader pixelgleich.
+- Zahlen: `!important` in der Datei 54 → 2 (`.hidden` und das Wort in einem Kommentar). Gesamt C4: 337 → 1 echtes.
+

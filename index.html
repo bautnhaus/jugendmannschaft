@@ -354,7 +354,7 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .playerCardPositions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;width:100%}
 .playerCardPosition{display:inline-flex;flex:0 0 auto;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;align-items:center}
 .playerCardLevel{display:flex;align-items:center;gap:7px;margin-top:0;flex-wrap:wrap}
-@media(max-width:380px){.playerCardHeader{grid-template-columns:88px minmax(0,1fr);column-gap:10px}.playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:88px!important;height:88px!important;min-width:88px}.playerCardHero .playerAvatar .material-symbols-outlined{font-size:50px}.playerCardMeta{font-size:12px}.playerCardPosition{font-size:12px;padding:4px 6px}.playerCardPosition .material-symbols-outlined{font-size:17px}.playerCardStars{font-size:17px}}
+@media(max-width:380px){.playerCardHeader{grid-template-columns:88px minmax(0,1fr);column-gap:10px}.playerCardHero .playerPhoto,.playerCardHero .playerAvatar{width:88px;height:88px;min-width:88px}.playerCardHero .playerAvatar .material-symbols-outlined{font-size:50px}.playerCardMeta{font-size:12px}.playerCardPosition{font-size:12px;padding:4px 6px}.playerCardPosition .material-symbols-outlined{font-size:17px}.playerCardStars{font-size:17px}}
 
 /* Kaderempfehlung als rundes Badge am Avatar */
 .playerCardAvatarWrap{position:relative;display:inline-flex;flex:0 0 auto;align-self:flex-start;overflow:visible;line-height:0}
@@ -444,7 +444,7 @@ button:disabled{opacity:.5;cursor:default}.card{margin:10px 0}.toolbar{display:f
 .playerListTrainingLabel{color:var(--muted)}
 .playerListChevron{font-size:20px;color:var(--muted);flex:0 0 16px}
 .playerListFooter{display:flex;justify-content:space-between;gap:8px;padding:10px 2px 0;color:var(--muted);font-size:var(--fs-micro)}
-@media(max-width:600px) and (orientation:portrait){.playerSortWrap{width:42px;max-width:42px;justify-content:center;padding:0}.playerSortWrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.playerSortWrap .material-symbols-outlined{font-size:21px;margin:0}}@media(max-width:600px) and (orientation:landscape){.playerSortWrap{max-width:48%;padding:0 7px}}@media(max-width:380px){.clubCrestAvatar{width:60px;height:60px;flex-basis:60px}.clubCrestAvatar .playerCardAvatarWrap,.clubCrestAvatar .playerAvatar{width:60px;height:60px;min-width:60px}.playerListRow{gap:7px}.playerListRow.isRecommended{padding:7px}.playerListAvatar{width:48px;flex-basis:48px}.playerListAvatar .playerCardAvatarWrap{width:44px;height:44px}.playerListAvatar .playerPhoto,.playerListAvatar .playerAvatar{width:44px!important;height:44px!important;min-width:44px!important}.playerListTraining{width:43px;flex-basis:43px}.playerListDonut{width:39px;height:39px}.playerSortWrap{max-width:46%}}
+@media(max-width:600px) and (orientation:portrait){.playerSortWrap{width:42px;max-width:42px;justify-content:center;padding:0}.playerSortWrap select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.playerSortWrap .material-symbols-outlined{font-size:21px;margin:0}}@media(max-width:600px) and (orientation:landscape){.playerSortWrap{max-width:48%;padding:0 7px}}@media(max-width:380px){.clubCrestAvatar{width:60px;height:60px;flex-basis:60px}.clubCrestAvatar .playerCardAvatarWrap,.clubCrestAvatar .playerAvatar{width:60px;height:60px;min-width:60px}.playerListRow{gap:7px}.playerListRow.isRecommended{padding:7px}.playerListAvatar{width:48px;flex-basis:48px}.playerListAvatar .playerCardAvatarWrap{width:44px;height:44px}.playerListAvatar .playerPhoto,.playerListAvatar .playerAvatar{width:44px;height:44px;min-width:44px}.playerListTraining{width:43px;flex-basis:43px}.playerListDonut{width:39px;height:39px}.playerSortWrap{max-width:46%}}
 
 
 /* E07 training UI */
@@ -1012,7 +1012,7 @@ html[data-theme="dark"] .playerCardTileMetric strong {
 
   
 html[data-theme="dark"] .playerListPosition {
-    background:var(--surface-2) !important;
+    background:var(--surface-2);
     color:var(--text-soft);
     border-color:var(--line);
   }
@@ -1157,9 +1157,9 @@ html[data-theme="dark"] .playerCardTileIcon { background:var(--surface-3); color
 
   
 html[data-theme="dark"] .playerCardSquadIcon {
-    background:var(--tone-success-bg) !important;
+    background:var(--tone-success-bg);
     border-color:var(--card);
-    color:var(--tone-success-fg) !important;
+    color:var(--tone-success-fg);
   }
 
   
@@ -1271,11 +1271,11 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
 .matchdaySquadTileWrap .matchdaySquadTile{position:relative}
 /* Hellmodus: Sperrstatus bleibt deutlich, aber als helle Kachel passend zum übrigen Kader. */
 html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated){background-color:var(--tone-danger-bg);
-  box-shadow:0 1px 3px #0f172a08!important;
+  box-shadow:0 1px 3px #0f172a08;
 }
-html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListName{color:var(--tone-danger-fg)!important}
+html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListName{color:var(--tone-danger-fg)}
 html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListPositions,
-html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListLevel{color:var(--tone-danger-fg)!important}
+html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListLevel{color:var(--tone-danger-fg)}
 
 </style>
 
@@ -1330,7 +1330,7 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
  position:absolute;top:auto;bottom:8px;right:9px;
  margin:0;z-index:2;max-width:calc(100% - 18px);
 }
-.matchdaySquadTile.isNominated{min-height:104px!important}
+.playerListRow.matchdaySquadTile.isNominated{min-height:104px}
 </style>
 
 <style id="e05-matchday-suspension-system-dark-fix">
@@ -1358,15 +1358,15 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) {
   background:var(--card);
   background-color:var(--card);
-  border:2px solid var(--line)!important;
+  border:2px solid var(--line);
   color:var(--text);
   box-shadow:none;
 }
 html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) {
   background:var(--card);
   background-color:var(--card);
-  border:2px solid var(--line)!important;
-  color:var(--text)!important;
+  border:2px solid var(--line);
+  color:var(--text);
   box-shadow:none;
 }
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) .playerListName,
@@ -2421,7 +2421,7 @@ function renderPlayers(){
   });
   const rows=filtered.map(p=>{
     const a=attendanceStats(p),top=rankMap.get(p.id)<Math.max(1,Number(recommendedSquadSize)||16);
-    const positions=orderedPositions(p.positions||[]).map(name=>{const pr=state.positionRows.find(x=>x.name===name);const bg=/^#[0-9a-f]{6}$/i.test(pr?.color||'')?pr.color:'#e2e8f0';return `<span class="playerListPosition" style="background:${esc(bg)}">${esc(name)}</span>`;}).join('');
+    const positions=orderedPositions(p.positions||[]).map(name=>{const pr=state.positionRows.find(x=>x.name===name);const bg=/^#[0-9a-f]{6}$/i.test(pr?.color||'')?pr.color:'#e2e8f0';return `<span class="playerListPosition" style="--pos-bg:${esc(bg)}">${esc(name)}</span>`;}).join('');
     const stars=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'–';
     const pct=Math.round(a.rate*100),x=playerEventStats[p.id]||{yellow:0,red:0,stars:0,suspensions:0};
     const isSuspended=x.suspensions>0,isWarning=x.yellow>=4&&!isSuspended;
@@ -3365,8 +3365,8 @@ window.openTeamMemberInvite=()=>{
   <label style="display:block;margin-top:12px">E-Mail-Adresse<input id="teamInviteEmail" type="email" placeholder="trainer@beispiel.de" autocomplete="email"></label>
   <div id="teamInviteStatus" class="status" role="status" aria-live="polite" style="margin-top:12px"></div>
   <div style="margin-top:14px"><b>Rollen in dieser Mannschaft</b>
-  <label class="choiceButton teamMemberRoleChoice" style="display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;gap:12px!important;margin-top:8px;padding:12px 14px!important;min-height:72px"><input type="radio" name="teamInviteRole" id="teamInviteRoleAdmin" value="admin" style="flex:0 0 auto;margin:0"> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Mannschaftsadmin</b><br><span class="muted small">Verwaltung der Mannschaft</span></span></label>
-  <label class="choiceButton teamMemberRoleChoice" style="display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;gap:12px!important;margin-top:8px;padding:12px 14px!important;min-height:72px"><input type="radio" name="teamInviteRole" id="teamInviteRoleTrainer" value="trainer" checked style="flex:0 0 auto;margin:0"> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Trainer</b><br><span class="muted small">Trainings und Spieltage verwalten</span></span></label></div>
+  <label class="choiceButton teamMemberRoleChoice"><input type="radio" name="teamInviteRole" id="teamInviteRoleAdmin" value="admin" style="flex:0 0 auto;margin:0"> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Mannschaftsadmin</b><br><span class="muted small">Verwaltung der Mannschaft</span></span></label>
+  <label class="choiceButton teamMemberRoleChoice"><input type="radio" name="teamInviteRole" id="teamInviteRoleTrainer" value="trainer" checked style="flex:0 0 auto;margin:0"> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Trainer</b><br><span class="muted small">Trainings und Spieltage verwalten</span></span></label></div>
   <div class="toolbar"><button type="button" class="primary" onclick="submitTeamMemberInvite()">Einladung senden</button></div>`);
 };
 window.submitTeamMemberInvite=async()=>{
@@ -3417,8 +3417,8 @@ window.openTeamMemberRoleEditor=userId=>{
   <label>Persönlicher Name<input id="memberProfileName" type="text" value="${esc(target.display_name||'')}" autocomplete="name" placeholder="Dein Name"></label>
   <div class="sportSection" style="margin-top:16px"><div class="sportLabel">Anmeldedaten</div><label>E-Mail-Adresse<input type="email" value="${esc(target.email||'')}" readonly></label><p class="muted small">Die E-Mail-Adresse kann hier nicht geändert werden.</p></div>
   <div class="sportSection" style="margin-top:16px"><div class="sportLabel">Rollen in dieser Mannschaft</div>
-  <label class="choiceButton teamMemberRoleChoice" style="display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;gap:12px!important;margin-top:8px;padding:12px 14px!important;min-height:72px"><input type="checkbox" id="editTeamRoleAdmin" style="flex:0 0 auto;margin:0" ${roles.includes('admin')?'checked':''} ${userId===currentUser?.id?'disabled':''}> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Mannschaftsadmin</b><br><span class="muted small">Verwaltung der Mannschaft</span></span></label>
-  <label class="choiceButton teamMemberRoleChoice" style="display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;text-align:left!important;gap:12px!important;margin-top:8px;padding:12px 14px!important;min-height:72px"><input type="checkbox" id="editTeamRoleTrainer" style="flex:0 0 auto;margin:0" ${roles.includes('trainer')?'checked':''} ${userId===currentUser?.id?'disabled':''}> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Trainer</b><br><span class="muted small">Trainings und Spieltage verwalten</span></span></label>
+  <label class="choiceButton teamMemberRoleChoice"><input type="checkbox" id="editTeamRoleAdmin" style="flex:0 0 auto;margin:0" ${roles.includes('admin')?'checked':''} ${userId===currentUser?.id?'disabled':''}> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Mannschaftsadmin</b><br><span class="muted small">Verwaltung der Mannschaft</span></span></label>
+  <label class="choiceButton teamMemberRoleChoice"><input type="checkbox" id="editTeamRoleTrainer" style="flex:0 0 auto;margin:0" ${roles.includes('trainer')?'checked':''} ${userId===currentUser?.id?'disabled':''}> <span style="display:block;flex:1;min-width:0;text-align:left"><b>Trainer</b><br><span class="muted small">Trainings und Spieltage verwalten</span></span></label>
   ${userId===currentUser?.id?'<p class="muted small">Du kannst deine eigenen Mannschaftsrollen nicht ändern.</p>':''}</div>
   <div class="toolbar" style="margin-top:16px"><button type="button" class="primary" onclick="saveTeamMemberProfile('${esc(userId)}')">Änderungen speichern</button></div>`);
   $('memberProfilePhotoInput')?.addEventListener('change',async ev=>{const file=ev.target.files?.[0];if(!file)return;try{const data=await resizePhoto(file);const p=$('memberProfilePhotoPreview');p.dataset.photo=data;p.innerHTML='<img src="'+data+'" alt="Vorschau Profilbild">';}catch(e){showStatus(e.message||String(e),'error')}finally{ev.target.value='';}});
@@ -5082,7 +5082,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.
 .matchdaySquadTile .playerListLevel{display:flex;align-items:center;gap:5px}
 .matchdaySquadTile .playerListChevron{color:var(--muted);font-size:22px;flex:0 0 auto}
 .matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);color:var(--tone-success-fg)}
-.matchdaySquadTile .matchdayNominationBadge{margin-top:2px}html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no)!important;color:var(--text)!important}html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no)!important;color:var(--tone-danger-fg)!important}
+.matchdaySquadTile .matchdayNominationBadge{margin-top:2px}html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no);color:var(--text)}html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no);color:var(--tone-danger-fg)}
 </style>
 
 <style>
@@ -5095,8 +5095,8 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.
 .matchdayDetail .matchdayActionRow,.matchdayDetail .matchdayBulkSelect{display:flex;gap:var(--space-3);align-items:stretch}
 .matchdayDetail .matchdayActionRow button,.matchdayDetail .matchdayBulkSelect button{flex:1;min-width:0;margin:0}
 
-.playerListRow.matchdaySquadTile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px!important;min-height:74px}
-.playerListRow.matchdaySquadTile.isRecommended{padding:9px!important}
+.playerListRow.matchdaySquadTile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px;min-height:74px}
+.playerListRow.matchdaySquadTile.isRecommended{padding:9px}
 .playerListRow.matchdaySquadTile.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg);padding:9px}
 .playerListRow.matchdaySquadTile.isRecommended.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg)}
 .matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);border-color:var(--card);color:var(--yes)}
@@ -5309,7 +5309,7 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominat
   
 html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon {
     background: var(--tone-success-bg);
-    border-color: var(--tone-success-border) !important;
+    border-color: var(--tone-success-border);
     color: var(--tone-success-fg);
   }
 
@@ -5335,12 +5335,12 @@ html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
   }
   html[data-theme="dark"] .trainingNextCard .trainingCardName,
   html[data-theme="dark"] .trainingNextCard .trainingInfoLine {
-    color: var(--text-soft) !important;
+    color: var(--text-soft);
   }
   
   html[data-theme="dark"] .trainingNextCard .trainingResponseHeader,
   html[data-theme="dark"] .trainingNextCard .trainingResponseCounts span {
-    color: var(--text-soft) !important;
+    color: var(--text-soft);
   }
   html[data-theme="dark"] .trainingNextCard .trainingResponseCounts > div {
     border-right-color: var(--line);
@@ -5744,4 +5744,7 @@ html[data-theme] .starIcon{font-size:1.15em;line-height:1;vertical-align:-0.18em
 html[data-theme] .starIcon.isFilled{font-variation-settings:'FILL' 1}
 html[data-theme] :is(.playerListStars,.playerCardStars,.trainingLevelStars,.levelStars){display:inline-flex;align-items:center;letter-spacing:0}
 html[data-theme] .choiceButton .choiceCheck > .material-symbols-outlined{font-size:var(--fs-body-s);font-weight:var(--fw-bold)}
+
+html[data-theme="light"] .playerListPosition{background:var(--pos-bg)}
+html[data-theme] .choiceButton.teamMemberRoleChoice{flex-direction:row;justify-content:flex-start;text-align:left;gap:var(--space-5);margin-top:var(--space-3);padding:var(--space-5) var(--space-6)}
 </style>
