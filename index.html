@@ -253,7 +253,9 @@ html[data-theme="dark"]{
   --toast-border: var(--line-strong);
 }
 </style>
-<style id="componentButton">
+<style id="appStyles">
+/* App-Gestaltung (C6-1, 12.12.2026): alle früheren Einzelblöcke in unveränderter Reihenfolge. */
+/* ===== Abschnitt (früher eigener Block „componentButton“) ===== */
 /* Component: Button (E-04, E-23) – Form und Größe.
    Steht bewusst vor den übrigen Regeln: kompakte Sonderfälle (Listen, Kacheln, Spieltag) dürfen die Größe später überschreiben.
    Farben je Variante stehen am Ende des letzten Style-Blocks („Component: Button – Varianten“). */
@@ -270,8 +272,8 @@ button.busy .material-symbols-outlined{animation:btnSpin 1s linear infinite}
 @keyframes btnSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){button.busy .material-symbols-outlined{animation:none}}
 .btnHelp{margin:var(--space-1) 0 0;font-size:var(--fs-caption);line-height:var(--lh-body);color:var(--muted);text-align:center}
-</style>
-<style>
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 html{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
 body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:var(--fs-body)/var(--lh-body) system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body.auth-checking #loginView{visibility:hidden}
@@ -536,8 +538,8 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 .backupVerifyStatus dl{margin:10px 0 0;display:grid;grid-template-columns:minmax(110px,auto) minmax(0,1fr);gap:7px}
 .backupVerifyStatus dt{color:inherit;font-weight:600}
 .backupVerifyStatus dd{margin:0;overflow-wrap:anywhere}
-</style>
-<style>
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 .iconAddButton{display:inline-flex;align-items:center;justify-content:center}
 
 
@@ -550,8 +552,8 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 .trainingPlayerSortWrap select{width:auto;min-width:0;padding:6px 0;min-height:38px;outline:0}
 .trainingSummary.trainingAttendanceSummary{grid-template-columns:1fr 1fr;padding-right:10px}.trainingAttendanceSummary .yesText{color:var(--yes)}.trainingAttendanceSummary .noText{color:var(--no)}
 .trainingAttendanceSummary>div{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-</style>
-<style>
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 /* Einheitliche Höhe der Kennzahlenkarten in allen drei Trainings-Tabs */
 .trainingSummary,
 .trainingTeamAttendanceSummary{
@@ -581,8 +583,8 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
     top:auto;
   }
 }
-</style>
-<style>
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 /* E07.1 Teambildung – auf Basis des bestehenden Trainings-UI */
 .trainingTeamAttendanceSummary{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 10px 9px;margin:0 0 9px;box-sizing:border-box}
 .trainingTeamAttendanceSummary strong{color:var(--ok)}
@@ -645,8 +647,8 @@ html[data-theme="dark"] .dashboardEventIcon {color:var(--tone-info-fg);backgroun
 /* E08 visual alignment: matchdays reuse the compact training detail design system */
 .matchdayDetail{padding-top:2px}.matchdayDetail .trainingDetailHeader{margin-bottom:4px}.matchdayDetail .trainingDetailTitle h2{font-size:var(--fs-title-l);line-height:1.2}.matchdayDetail .trainingDetailInfo{padding-top:6px}.matchdayDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))}.matchdayDetailTabs button{white-space:nowrap}.matchdayDetailBody{min-width:0}.matchdaySectionIntro{display:flex;gap:10px;align-items:flex-start;margin:10px 2px 12px}.matchdaySectionIntro h3{margin:0 0 3px}.matchdaySectionIntro p{font-size:13px;color:var(--muted);margin:0;line-height:1.4}.matchdayActionStack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}.matchdayActionStack button.trainingBulkAction{margin:0;min-width:0}.matchdayActionStack button:disabled{opacity:.5}.matchdaySnapshotNote{display:flex;align-items:flex-start;gap:5px;margin:10px 2px}.matchdaySnapshotNote .material-symbols-outlined{font-size:17px;flex:0 0 auto}.matchdayActionRow{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.matchdayDetail .playerRecordMeta{flex:1;min-width:0}.matchdayChoiceButtons{display:flex;gap:5px;align-items:center;flex:0 0 auto}.matchdayChoiceButtons button{min-height:36px;padding:6px 10px;font-size:12px}.matchdayPlayedChoices button{padding:6px 8px}.matchdayNoteBlock{margin:8px 0 3px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:13px;line-height:1.5;overflow-wrap:anywhere}.matchdayNoteLabel{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--text-soft);margin-bottom:5px}.matchdayNoteLabel .material-symbols-outlined{font-size:17px}.matchdayDetail .trainingDetailActions button{display:inline-flex;align-items:center;gap:5px}.matchdayDetail .trainingDetailActions .material-symbols-outlined{font-size:17px}
 @media(max-width:600px){.matchdayDetail .playerRecordRow{gap:8px}.matchdayDetail .playerRecordAvatar,.matchdayDetail .playerRecordAvatar .playerPhoto,.matchdayDetail .playerRecordAvatar .playerAvatar{width:40px;height:40px;flex-basis:40px}.matchdayChoiceButtons button{min-height:34px;padding:5px 8px}.matchdayPlayedChoices{max-width:55%;flex-wrap:wrap;justify-content:flex-end}.matchdayPlayedChoices button{font-size:var(--fs-micro)}}
-</style>
-<style>
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 /* E09 Darkmode-Harmonisierung: zentrale Farben und komponentenweise Oberflächen */
 
   
@@ -1171,9 +1173,7 @@ html[data-theme="dark"] a { color:var(--tone-info-fg); }
   
 html[data-theme="dark"] :focus-visible { outline-color:var(--accent-fill); }
 
-</style>
-
-<style id="training-detail-darkmode-final-adjustments">
+/* ===== Abschnitt (früher eigener Block „training-detail-darkmode-final-adjustments“) ===== */
 /* E09: Detailansicht – Angleichung an die bereits korrigierte Spielerliste.
    Nur Darkmode; keine Änderung an Übersicht, JavaScript oder Datenlogik. */
   html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu {
@@ -1186,9 +1186,8 @@ html[data-theme="dark"] :focus-visible { outline-color:var(--accent-fill); }
   }
   html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button .material-symbols-outlined { color: var(--muted); }
   html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button.dangerText, html[data-theme="dark"] .trainingDetail .matchdayOptionsMenu button.dangerText .material-symbols-outlined { color: var(--no); }
-</style>
 
-<style id="dev-training-forms-navigation-fix">
+/* ===== Abschnitt (früher eigener Block „dev-training-forms-navigation-fix“) ===== */
 /* DEV-Korrektur: Serien-Toggle im Darkmode und Formulare über der fixierten Navigation */
   html[data-theme="dark"] .trainingSeriesToggle { background:var(--surface-2); border-color:var(--line-strong); color:var(--text); }
   html[data-theme="dark"] .trainingSeriesToggle .trainingSeriesToggleText { color:var(--text); }
@@ -1209,9 +1208,8 @@ html[data-theme="dark"] :focus-visible { outline-color:var(--accent-fill); }
 body { padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px)); }
 main { padding-bottom:calc(28px + env(safe-area-inset-bottom, 0px)); }
 .modalbox .toolbar:last-child { padding-bottom:4px; }
-</style>
 
-<style id="training-series-modal-theme-fix">
+/* ===== Abschnitt (früher eigener Block „training-series-modal-theme-fix“) ===== */
 /* DEV-Korrektur: Serien-Dialoge folgen dem aktiven Theme, auch bei manueller Theme-Wahl.
    Ausschließlich Darstellung; keine Termin-, Serien- oder Datenbanklogik geändert. */
 html[data-theme="dark"] .modalbox .seriesScope input[type="radio"] { accent-color:var(--accent-fill); }
@@ -1237,9 +1235,8 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
   html[data-theme="dark"] .modalbox textarea { color-scheme:dark}
   html[data-theme="dark"] .modalbox input::placeholder,
   html[data-theme="dark"] .modalbox textarea::placeholder { color:var(--muted); }
-</style>
 
-<style id="admin-creation-dialog-design">
+/* ===== Abschnitt (früher eigener Block „admin-creation-dialog-design“) ===== */
 /* Match existing player/training/matchday controls: 16px type, 10px padding and 42px minimum height. */
 .modalbox .adminCreationForm{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:transparent;border:0;padding:0;margin:0;box-shadow:none}
 .modalbox .adminCreationForm h2{margin-top:0}
@@ -1258,15 +1255,12 @@ html[data-theme="dark"] .modalbox .seriesScope .seriesActionRow button:not(.dang
 .modalbox .adminCreationForm .adminFormPhoto input[type=file]{display:none}
 .modalbox .adminCreationForm .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:var(--space-6)}
 .modalbox .adminCreationForm .toolbar button{flex:1 1 100%;width:100%;min-width:0;min-height:44px;white-space:normal}
-</style>
 
-<style>
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 /* Phase 2.1: Mehr-Navigation mit eigenständigen Seiten statt aufgeklappten Kacheln. */
 .mehrView{min-width:0}.mehrContext{margin:0 0 12px;padding:8px 2px}.mehrMenu{display:flex;flex-direction:column;gap:8px}.mehrPageHeader{margin:4px 0 16px;align-items:center}.mehrMenu .playerListRow{width:100%;text-align:left;cursor:pointer}.mehrMenu .playerListIdentity{min-width:0}.mehrMenu .playerListName{display:block}
-</style>
 
-
-<style id="e05-matchday-options-and-light-suspension-fix">
+/* ===== Abschnitt (früher eigener Block „e05-matchday-options-and-light-suspension-fix“) ===== */
 /* E05: Optionsbutton mittig rechts; Kader-Chip bleibt separat oben rechts sichtbar. */
 .matchdaySquadTileWrap .matchdaySquadTile{position:relative}
 /* Hellmodus: Sperrstatus bleibt deutlich, aber als helle Kachel passend zum übrigen Kader. */
@@ -1277,22 +1271,17 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListPositions,
 html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) .playerListLevel{color:var(--tone-danger-fg)}
 
-</style>
-
-<style id="e23-nomination-reminder-tile">
+/* ===== Abschnitt (früher eigener Block „e23-nomination-reminder-tile“) ===== */
 /* E23: Sichtbarer, neutral-blauer Hinweis auf eine offene Nominierungsvormerkung. */
 .playerListRow.matchdaySquadTile .matchdayStatusChip.nominationReminder{
   display:inline-flex;align-items:center;width:max-content;max-width:100%;
   margin-top:4px}
 
-</style>
-
-<style id="e05-dialog-reason-spacing">
+/* ===== Abschnitt (früher eigener Block „e05-dialog-reason-spacing“) ===== */
 .modalbox .e05DialogReason{display:block;margin-top:10px}
 .modalbox .e05DialogReason textarea{margin-top:8px}
-</style>
 
-<style id="e23-nomination-reminder-dialog-layout">
+/* ===== Abschnitt (früher eigener Block „e23-nomination-reminder-dialog-layout“) ===== */
 /* E23: Gleiche Feld- und Buttonabstände wie in den Sperrdialogen; beide Aktionen bleiben einzeilig nebeneinander. */
 
 
@@ -1302,21 +1291,15 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
 .modalbox .e23NominationReminderDialog label.matchdayCreateField>textarea{display:block;min-width:0;box-sizing:border-box;margin-top:8px}
 .modalbox .e05DialogReason textarea{display:block;box-sizing:border-box;margin-top:8px}
 .modalbox .e05DialogReason+.toolbar{margin-top:var(--space-6)}
-</style>
 
-<style id="e05-exception-revoke-dialog-layout">
+/* ===== Abschnitt (früher eigener Block „e05-exception-revoke-dialog-layout“) ===== */
 /* Nur der Dialog „Ausnahme zurücknehmen“ erhält die 40/60-Buttonaufteilung. */
 
-
-
-
-</style>
-<style id="e05-exception-tile-outline">
+/* ===== Abschnitt (früher eigener Block „e05-exception-tile-outline“) ===== */
 /* E05: Ausnahme hebt die Sperrfarbe auf, nicht aber die Kachelkontur. */
 .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isSuspended):not(.isRecommended):not(.isNominated){border:2px solid var(--line);}
-</style>
 
-<style id="e05-matchday-tile-actions-layout">
+/* ===== Abschnitt (früher eigener Block „e05-matchday-tile-actions-layout“) ===== */
 /* E05: Drei-Punkte-Menü oben rechts ohne Buttonfläche; Kader-Chip darunter. */
 .matchdaySquadTileWrap .matchdaySquadTile{padding-right:76px;}
 /* Drei Punkte mit gleichmäßigem Abstand zur oberen und rechten Rundung. */
@@ -1331,9 +1314,8 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
  margin:0;z-index:2;max-width:calc(100% - 18px);
 }
 .playerListRow.matchdaySquadTile.isNominated{min-height:104px}
-</style>
 
-<style id="e05-matchday-suspension-system-dark-fix">
+/* ===== Abschnitt (früher eigener Block „e05-matchday-suspension-system-dark-fix“) ===== */
 /* E05: System-Darkmode für gesperrte Spieltagskacheln.
    Greift nur bei Systemmodus ohne explizite Theme-Auswahl. */
   html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated) {
@@ -1348,11 +1330,8 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNom
     border-color:var(--line-strong);
     color:var(--text);
   }
-</style>
 
-
-
-<style id="e05-exception-tile-theme-parity">
+/* ===== Abschnitt (früher eigener Block „e05-exception-tile-theme-parity“) ===== */
 /* E05: Ausnahme ohne Empfehlung/Nominierung ist eine normale Kachel.
    Überschreibt ältere Theme-Regeln, die Ausnahme fälschlich wie Sperre einfärben. */
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) {
@@ -1377,16 +1356,14 @@ html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException
 html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isRecommended):not(.isNominated) .playerListLevel {
   color:var(--text);
 }
-</style>
 
-<style id="e05-exception-chip-darkmode">
+/* ===== Abschnitt (früher eigener Block „e05-exception-chip-darkmode“) ===== */
 /* E05: Ausnahme-Kachel bleibt im Grundstil; nur ihr Status-Chip wird im Darkmode dunkelrot. */
-</style>
 
-<style id="e05-early-suspension-reset-chip">
+/* ===== Abschnitt (früher eigener Block „e05-early-suspension-reset-chip“) ===== */
 /* E05: Vormerkung bleibt eine normale Kaderkachel; nur ein gelber Hinweis-Chip kennzeichnet sie. */
-</style>
-<style id="matchday-nomination-dark-text-contrast">
+
+/* ===== Abschnitt (früher eigener Block „matchday-nomination-dark-text-contrast“) ===== */
 /* Korrektur: alle Textanteile der dunkelgrünen Nominierungskachel bleiben kontrastreich. */
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel span:not(.playerListStars),
@@ -1396,31 +1373,24 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel span:not(.playerListStars),
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListPositions,
 html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListPositions * { color:var(--text); }
-</style>
 
-<style id="e23-nomination-reminder-final-layout">
+/* ===== Abschnitt (früher eigener Block „e23-nomination-reminder-final-layout“) ===== */
 /* E23: Dialogaktionen wie bei den Sperrdialogen (40/60), mit sicherem Abstand zum Textfeld. */
 .modalbox .e23NominationReminderDialog .matchdayCreateField{display:block;margin-top:10px}
 .modalbox .e23NominationReminderDialog .matchdayCreateField textarea{display:block;min-width:0;box-sizing:border-box;margin-top:8px}
 
-
-
-
-</style>
-<style id="e23-nomination-reminder-theme-final">
+/* ===== Abschnitt (früher eigener Block „e23-nomination-reminder-theme-final“) ===== */
 /* E23: Blaues Vormerkungslabel in allen Theme-Varianten – auch bei System-Darkmode. */
 
-</style>
-<script src="./vendor/zipjs/2.25.0/zip.min.js"></script>
-<style>
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
 /* Mobile dialog action order: secondary/cancel left, primary action right (thumb reach). */
 
 /* AP-BR02 file picker: only the visible chooser opens the file dialog; filename is informational. */
 .backupVerifyPicker{position:relative;display:inline-flex;margin:2px 0 8px}
 .backupVerifyFileLabel{margin-bottom:5px}
 .backupVerifyFileInput:focus-visible+.backupVerifyChooseButton{outline:2px solid var(--accent);outline-offset:3px}
-</style>
-<style id="ap-br02-restore-review">
+
+/* ===== Abschnitt (früher eigener Block „ap-br02-restore-review“) ===== */
 /* AP-BR02 Restore V1 – Restore-Ansicht (High-Fidelity-Entwurf „KADAssist – Restore-Ansicht“, 08.12.2026) */
 .rrView{display:flex;flex-direction:column;gap:10px}
 .rrCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -1439,7 +1409,923 @@ html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerList
 .rrTimer{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:var(--muted)}.rrTimer .material-symbols-outlined{font-size:18px}
 .rrConsent{display:flex;gap:12px;align-items:flex-start;padding:14px;background:var(--card);border:2px solid var(--line);border-radius:14px;cursor:pointer}.rrConsent.on{border-color:var(--accent)}.rrConsent input{margin:1px 0 0;flex:0 0 22px;accent-color:var(--accent)}
 .rrBullets{display:flex;flex-direction:column;gap:6px}.rrBullets div{display:flex;gap:8px}.rrBullets .material-symbols-outlined{font-size:18px}html[data-theme="dark"] .rrIdentity .rrAvatar{background:var(--surface-2);color:var(--text-soft)}html[data-theme="dark"] .rrDiff .new{color:var(--tone-info-fg)}
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* DEV-Anpassung: Kaderempfehlung auf der Spielercard ist blau, nicht grün. */
+.playerCardHero .playerCardSquadIcon{background:var(--tone-info-bg);color:var(--tone-info-fg)}
+.playerCardHero .playerCardSquadIcon .material-symbols-outlined{color:var(--tone-info-fg)}
+
+/* DEV UI correction: im hellen Modus erhalten Trainings-Positions-Chips die helle Optik der Spielerliste. */
+
+html[data-theme="light"] .trainingDetail .trainingInactiveChip {
+  background: var(--tone-warning-bg); border: 1px solid var(--tone-warning-border); color: var(--tone-warning-fg);
+}
+/* Inaktiv-Button bleibt rot; Reaktivieren bleibt grün. */
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* E09 Spieltag-Darkmode: Empfehlung und tatsächliche Kaderauswahl klar trennen.
+   Nur Darstellung; keine Änderung an Nominierungs- oder Einsatzlogik. */
+  
+/* Empfehlung: blaue Darstellung wie die Empfehlung in der Spielerliste. */
+
+  
+
+
+  
+/* Nominierung: dunkelgrüne Fläche mit gut lesbarem Text und grünem Kader-Badge. */
+
+  
+
+
+  
+/* Bulk-Aktionen: keine hellen Flächen im Darkmode. */
+/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
+
+  
+/* Empfehlung: blaue Darstellung wie die Empfehlung in der Spielerliste. */
+
+  
+
+
+  
+/* Nominierung: dunkelgrüne Fläche mit gut lesbarem Text und grünem Kader-Badge. */
+
+  
+
+
+  
+/* Bulk-Aktionen: keine hellen Flächen im Darkmode. */
+
+  
+
+
+  
+
+
+/* Fix: Trainings-Positionschips folgen auch im Systemmodus zuverlässig dem tatsächlich aktiven Farbschema. */
+
+/* ===== Abschnitt (früher eigener Block „dev-club-crest-transparent“) ===== */
+/* DEV: Vereinswappen in Kachel und Detail direkt auf dem App-Hintergrund.
+   Bewusst nur .clubCrestAvatar; allgemeine Spieler-Avatare bleiben unverändert. */
+.playerListAvatar.clubCrestAvatar,
+.clubCrestAvatar .playerCardAvatarWrap,
+.clubCrestAvatar .playerAvatar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+.clubCrestAvatar .playerAvatar {
+  overflow: visible;
+}
+.clubCrestAvatar .playerAvatar img {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  object-fit: contain;
+}
+html[data-theme="dark"] .playerListAvatar.clubCrestAvatar,
+html[data-theme="dark"] .clubCrestAvatar .playerCardAvatarWrap,
+html[data-theme="dark"] .clubCrestAvatar .playerAvatar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* KADAssist: kompakter App-Header und persönlicher Kontextblock */
+header{padding:12px 16px}
+header h1{margin:0}
+header #headerSub{display:none}
+.tabs{top:52px}
+.dashboardWelcome{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:6px 2px 14px}
+.dashboardWelcome h2{margin:0}
+.dashboardContextRow{display:flex;align-items:stretch;gap:12px;min-width:0}
+.dashboardClubCrest{width:70px;height:auto;min-height:70px;flex:0 0 70px;align-self:stretch;display:flex;align-items:center;justify-content:center;overflow:visible;border:0;border-radius:0;background:transparent;color:var(--muted)}
+.dashboardClubCrest img{display:block;width:100%;height:100%;object-fit:contain;padding:0}
+.dashboardClubCrest .material-symbols-outlined{font-size:42px;line-height:1}
+.dashboardContextInfo{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px}
+.dashboardClubName{max-width:100%;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboardTeamSeason{max-width:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboardContextRoles{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;margin-top:1px}
+.dashboardRolePill{display:inline-flex;align-items:center;white-space:nowrap}
+  html[data-theme="dark"] .dashboardClubCrest{background:transparent;border-color:transparent;color:var(--muted)}
+@media(max-width:360px){
+  .dashboardContextRow{gap:9px}
+  .dashboardClubCrest{width:60px;min-height:66px;flex-basis:60px}
+  
+  
+}
+@media(min-width:700px){}
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* E05 Phase 1 – Trainingsereignisse */
+.trainingEventIntro{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 9px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.trainingEventIntro strong{font-size:22px;color:var(--accent)}
+.trainingEventIntro span{font-size:13px;font-weight:600}
+.trainingEventIntro small{font-size:12px;color:var(--muted);line-height:1.35}
+.trainingEventSearch{margin:0 0 9px}
+.trainingEventPlayerRow{gap:8px}
+.trainingEventPlayerRow .trainingPlayerIdentity{min-width:0;flex:1 1 auto}
+.trainingEventPlayerRow .trainingPlayerMeta{min-width:0}
+.trainingEventChips{display:flex;align-items:center;gap:5px;margin-top:4px;min-height:18px}
+.trainingEventChip{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;font-size:13px;line-height:1}
+.trainingEventChip.star{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+.trainingEventEmpty{font-size:var(--fs-micro);color:var(--muted)}
+.trainingEventActions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto}
+.trainingEventAction{width:34px;min-width:34px;height:36px;min-height:36px;padding:3px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+.trainingEventAction.yellow{background:#fffbeb;border-color:#fcd34d}
+.trainingEventAction.red{background:var(--tone-danger-bg);border-color:#fca5a5}
+.trainingEventAction.star{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--star);font-size:20px}
+.trainingEventTaken{font-size:var(--fs-micro);color:var(--muted);white-space:nowrap;padding:0 3px}
+.trainingEventReasonLabel{display:block;margin:14px 0 6px;font-weight:var(--fw-semibold)}
+#trainingEventReason{display:block;width:100%;min-height:88px;resize:vertical}
+.trainingEventRetry{display:inline;border:0;background:transparent;color:var(--accent);padding:0;min-height:0;text-decoration:underline}
+@media(max-width:390px){
+ 
+ .trainingEventAction{width:30px;min-width:30px;height:34px;min-height:34px}
+ .trainingEventTaken{font-size:var(--fs-micro)}
+}
+
+html[data-theme="dark"] .trainingEventAction.yellow,html[data-theme="dark"] .trainingEventAction.star{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--tone-warning-fg)}
+html[data-theme="dark"] .trainingEventAction.red{background:#450a0a;border-color:#991b1b;color:var(--tone-danger-fg)}
+html[data-theme="dark"] .trainingEventChip.yellow,html[data-theme="dark"] .trainingEventChip.star{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+.trainingEventAction .material-symbols-outlined,.trainingEventChip .material-symbols-outlined{font-size:18px;line-height:1}
+
+/* ===== Abschnitt (früher eigener Block „e05-suspension-chip-manual-darkmode-final“) ===== */
+/* E05: Im expliziten Darkmode muss auch der Sperr-Chip dunkelrot mit heller Schrift erscheinen. */
+
+/* ===== Abschnitt (früher eigener Block „e05-exception-nominated-green-parity“) ===== */
+/* E05: Eine nominierte Ausnahme folgt immer der grünen Kaderdarstellung,
+   auch wenn die gespeicherte Empfehlung zusätzlich isRecommended setzt. */
+html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated {
+  background:var(--tone-success-bg);
+  background-color:var(--tone-success-bg);
+  border:2px solid var(--yes);
+  color:var(--text);
+  box-shadow:none;
+}
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated {
+  background:var(--tone-success-bg);
+  background-color:var(--tone-success-bg);
+  border:2px solid var(--yes);
+  color:var(--text);
+  box-shadow:none;
+}
+.playerListRow.matchdaySquadTile.hasSuspensionException.isNominated .playerListName,
+.playerListRow.matchdaySquadTile.hasSuspensionException.isNominated .playerListLevel {
+  color:inherit;
+}
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* E08.3 – konsolidierte Angleichung der Spieltagsverwaltung */
+.matchdayControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:8px 0 10px}.matchdayControls .playerSearchWrap{min-width:0}.matchdayControls .playerSortWrap{margin:0;min-width:42px}.matchdayControls .playerSortWrap select{max-width:135px}
+.matchdaySquadPlayerRow{cursor:pointer;border:1px solid transparent;border-radius:11px;padding:9px;margin:4px 0;transition:background .12s,border-color .12s}.matchdaySquadPlayerRow.matchdayNominatedRow{box-shadow:inset 3px 0 0 var(--accent-fill)}.matchdaySquadPlayerRow .matchdayNominationControl{pointer-events:none}.matchdayNominationBadge{display:inline-flex;align-items:center;margin-top:4px}
+.matchdayBulkSelect{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.matchdayBulkSelect:has(button:only-child){grid-template-columns:1fr}.matchdayNoteLine{width:100%;cursor:pointer}.matchdayNoteLine .material-symbols-outlined:last-child{margin-left:auto;color:var(--accent)}.matchdayDetail .trainingDetailTitle{min-width:0}.matchdayDetail .trainingDetailHeader{align-items:center}.matchdayPlayedSelect{min-width:130px;max-width:150px}.matchdayDetail .trainingNoteLine{display:flex;align-items:flex-start;gap:7px;text-align:left}.matchdayDetail .trainingNoteText{-webkit-line-clamp:3;line-clamp:3}
+@media(max-width:600px){.matchdayControls .playerSortWrap select{max-width:112px}.matchdayPlayedSelect{min-width:116px;max-width:126px;font-size:12px}}
+
+/* DEV v20: Spieltagskader nutzt dieselbe Kachel-Komponente wie die Spielerliste. */
+.playerListRow.matchdaySquadTile{cursor:pointer;text-align:left;color:var(--text);margin:5px 0;padding:9px}
+.playerListRow.matchdaySquadTile.isRecommended{padding:9px}
+.playerListRow.matchdaySquadTile.isSuspended{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.45)}.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge{display:inline-flex;align-items:center;width:max-content;margin-top:4px}.matchdaySquadTile.isNominated{border:2px solid var(--accent-fill);background:var(--tone-info-bg);padding:9px}
+.playerListRow.matchdaySquadTile.isRecommended.isNominated{border-color:var(--accent-fill);background:var(--tone-info-bg)}
+.matchdaySquadTileList{display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.matchdaySquadTile .playerListIdentity{align-items:flex-start}
+.matchdaySquadTile .playerListPositions .positionBadge{display:inline-flex}
+.matchdaySquadTile .playerListLevel{display:flex;align-items:center;gap:5px}
+.matchdaySquadTile .playerListChevron{color:var(--muted);font-size:22px;flex:0 0 auto}
+.matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);color:var(--tone-success-fg)}
+.matchdaySquadTile .matchdayNominationBadge{margin-top:2px}html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no);color:var(--text)}html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no);color:var(--tone-danger-fg)}
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* DEV v21: gezielte visuelle Angleichung an die vorhandenen Trainingskomponenten. */
+
+
+#matchday>.card>.toolbar 
+
+.matchdayDetail .matchdaySectionIntro p{display:none}
+.matchdayDetail .matchdayActionRow,.matchdayDetail .matchdayBulkSelect{display:flex;gap:var(--space-3);align-items:stretch}
+.matchdayDetail .matchdayActionRow button,.matchdayDetail .matchdayBulkSelect button{flex:1;min-width:0;margin:0}
+
+.playerListRow.matchdaySquadTile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px;min-height:74px}
+.playerListRow.matchdaySquadTile.isRecommended{padding:9px}
+.playerListRow.matchdaySquadTile.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg);padding:9px}
+.playerListRow.matchdaySquadTile.isRecommended.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg)}
+.matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);border-color:var(--card);color:var(--yes)}
+.matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined{color:var(--yes)}
+.matchdaySquadTile .matchdayNominationBadge{align-self:center;margin:0 0 0 4px;white-space:nowrap}
+.matchdayDetail .trainingPlayerIdentity{align-items:center}
+.matchdayDetail .trainingPlayerTags{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
+/* Team-Kacheln: Positions-Badges wie im Trainingsbereich nebeneinander */
+.matchdayDetail .trainingTeamPlayerRow .trainingPlayerTags{display:flex;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}
+/* Anwesenheitsliste: Tags wie in der Trainings-Anwesenheitsliste nebeneinander darstellen */
+.matchdayDetail .matchdayTrainingPlayerList .trainingPlayerTags{display:flex;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}
+.matchdayDetail .trainingPlayerTags .positionBadge{margin:0}
+@media(max-width:380px){.playerListRow.matchdaySquadTile{grid-template-columns:44px minmax(0,1fr) auto;gap:7px}}
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* E09 Darkmode – Trainingsdetailansicht: gezielte Ergänzungen, Übersicht unverändert */
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary,
+html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary {
+    background: var(--surface-2);
+    border-color: var(--line);
+  }
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+
+  
+/* E09 Darkmode – Filter und Segmentsteuerung der Trainingsdetailansicht */
+/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
+
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary,
+html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary{color: var(--text)}
+
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary > div { border-right-color: var(--line); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary span,
+html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary span { color: var(--muted); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary .yesText,
+html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .yesText { color: var(--yes); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary .noText,
+html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .noText { color: var(--no); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: var(--text); }
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+html[data-theme="dark"] .trainingDetail .trainingTeamPanel{color: var(--text)}
+
+  
+html[data-theme="dark"] .trainingDetail .trainingGoalkeeperRow { border-bottom-color: var(--line); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel { color: var(--text); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel .material-symbols-outlined { color: var(--tone-info-fg); }
+
+  
+
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+  
+
+
+  
+html[data-theme="dark"] .trainingDetail .trainingNoteLine,
+html[data-theme="dark"] .trainingDetail .trainingTrainerRow { color: var(--muted); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingNoteLine .material-symbols-outlined:last-child { color: var(--tone-info-fg); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingNoteFull {
+    background: var(--surface-2); color: var(--text); border-color: var(--line);
+  }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingNoteFullLabel { color: var(--muted); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingNoteFullText,
+html[data-theme="dark"] .trainingDetail .trainingNoteText { color: var(--text); }
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+
+  
+/* E09 Darkmode – Filter und Segmentsteuerung der Trainingsdetailansicht */
+
+  
+html[data-theme="dark"] .trainingDetail .trainingFilterChips {
+    background: transparent;
+    border-color: var(--line);
+  }
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+
+
+  
+html[data-theme="dark"] .trainingDetail .playerSearchWrap,
+html[data-theme="dark"] .trainingDetail .playerSortWrap {
+    color: var(--text)}
+
+  
+
+
+  
+html[data-theme="dark"] .trainingDetail .playerSearchWrap input::placeholder { color: var(--muted); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingPlayerList { border-top-color: var(--line); }
+
+  
+html[data-theme="dark"] .trainingDetail .trainingPlayerRow { border-bottom-color: var(--line); }
+
+  
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* E09 DEV v2: Kaderauswahl kontrastreich; Empfehlung bleibt blau.
+   Ausschließlich Darstellung im Darkmode, keine Änderung der Auswahl-Logik. */
+/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
+
+  
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated {
+    background: var(--tone-success-bg);
+    border: 2px solid var(--yes);
+    color: var(--text);
+  }
+
+  
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListName,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerCardName,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .muted,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerListName,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerCardName,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerListLevel,
+html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .muted {
+    color: var(--text);
+  }
+
+  
+
+
+  
+html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon {
+    background: var(--tone-success-bg);
+    border-color: var(--tone-success-border);
+    color: var(--tone-success-fg);
+  }
+
+  
+html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined { color: var(--tone-success-fg); }
+
+  
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* E09 Fix 2026-10-20: preserve next-event highlight in explicit and system dark themes.
+   Presentation-only overrides; no event or selection logic changes. */
+html[data-theme="dark"] .trainingNextCard .trainingCardTop strong,
+html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
+  color: var(--tone-info-fg);
+}
+  html[data-theme="dark"] .trainingNextCard,
+  html[data-theme="dark"] .dashboardPage .trainingNextCard{color: var(--text)}
+  html[data-theme="dark"] .trainingNextCard .trainingCardTop strong {
+    color: var(--tone-info-fg);
+  }
+  html[data-theme="dark"] .trainingNextCard .trainingCardName,
+  html[data-theme="dark"] .trainingNextCard .trainingInfoLine {
+    color: var(--text-soft);
+  }
+  
+  html[data-theme="dark"] .trainingNextCard .trainingResponseHeader,
+  html[data-theme="dark"] .trainingNextCard .trainingResponseCounts span {
+    color: var(--text-soft);
+  }
+  html[data-theme="dark"] .trainingNextCard .trainingResponseCounts > div {
+    border-right-color: var(--line);
+  }
+  html[data-theme="dark"] .dashboardEventIcon {
+    background: var(--tone-info-bg);
+    color: var(--tone-info-fg);
+  }
+
+/* ===== Abschnitt (früher eigener Block „ohne Namen“) ===== */
+/* KADAssist: Detailanpassung aus dem iPhone-Praxistest */
+.dashboardPage #dashboardStatsCard{padding:8px 10px;margin:6px 0 8px}
+.dashboardPage #dashboardStatsCard .statsGrid{gap:4px}
+.dashboardPage #dashboardStatsCard .statsGrid>div>.muted{font-size:12px;line-height:1.2}
+.dashboardPage #dashboardStatsCard .statsGrid .stat{margin-top:2px}
+.dashboardRoleNote{display:inline-flex;align-items:center;min-height:21px;color:var(--muted);font-size:var(--fs-micro);font-weight:500;line-height:1.2;white-space:normal}
+@media(max-width:600px){
+  .dashboardPage #dashboardStatsCard{padding:8px 10px;margin:6px 0 8px}
+  
+}
+
+/* E05 Phase 1 – shared event dialog and compact tab labels */
+.trainingDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.trainingDetailTabs button{min-width:0;white-space:nowrap}
+.trainingEventActions{min-width:38px}
+.trainingEventAction.add{width:var(--icbtn-sm);min-width:var(--icbtn-sm);height:var(--icbtn-sm);min-height:var(--icbtn-sm);border-radius:var(--icbtn-r);background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-size:21px}
+.trainingEventMark{display:block;width:13px;height:17px;border-radius:2px;background:currentColor}
+.trainingEventDialog{display:flex;flex-direction:column;gap:12px}
+.trainingEventDialogHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.trainingEventDialogHeader h2{margin:0}
+.trainingEventDialogHeader p{margin:4px 0 0}
+.trainingEventDialogHint{margin:0;color:var(--muted);font-size:14px}
+.trainingEventChoices{display:flex;flex-direction:column;gap:8px}
+.trainingEventChoice{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.trainingEventChoice:has(input:checked){background:var(--tone-info-bg);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.trainingEventChoice input{position:absolute;opacity:0;pointer-events:none}
+.trainingEventChoiceIcon{width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;border-radius:9px}
+.trainingEventChoiceIcon.star{background:var(--tone-warning-bg);color:var(--star);font-size:24px}
+.trainingEventChoiceIcon.yellow{background:#fff7df}
+.trainingEventChoiceIcon.red{background:#ffeded}
+.trainingEventChoiceIcon.yellow:after,.trainingEventChoiceIcon.red:after{content:"";display:block;width:15px;height:21px;border-radius:3px;background:currentColor}
+.trainingEventChoiceIcon.yellow:after{color:#eab308}
+.trainingEventChoiceIcon.red:after{color:#dc2626}
+.trainingEventChoiceText{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.trainingEventChoiceText strong{font-size:14px}
+.trainingEventChoiceText small{font-size:12px;line-height:1.35;color:var(--muted)}
+.trainingEventChoice.disabled{opacity:.55;cursor:not-allowed}
+.trainingEventChoiceCheck{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border:1.5px solid var(--line);border-radius:50%;color:transparent}
+.trainingEventChoice:has(input:checked) .trainingEventChoiceCheck{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+.trainingEventDialogActions{display:flex;gap:8px;margin-top:4px}
+.trainingEventDialogActions button{flex:1}
+  html[data-theme="dark"] .trainingEventChoice{background:var(--card);border-color:var(--line);color:var(--text)}
+  html[data-theme="dark"] .trainingEventChoice:has(input:checked){background:var(--tone-info-bg);border-color:var(--accent-fill);box-shadow:0 0 0 1px var(--accent-fill)}
+  html[data-theme="dark"] .trainingEventChoiceIcon.star,
+  html[data-theme="dark"] .trainingEventChoiceIcon.yellow{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
+  html[data-theme="dark"] .trainingEventChoiceIcon.red{background:#450a0a;color:var(--tone-danger-fg)}
+  html[data-theme="dark"] .trainingEventChoiceText small{color:var(--text-soft)}
+@media(max-width:390px){.trainingEventChoice{padding:9px;gap:8px}.trainingEventChoiceText small{font-size:var(--fs-micro)}}
+
+
+/* E05 Phase 1 – keep player event chips consistent with summary colors */
+.trainingEventChip.yellow{background:#FFF4BF;color:#A16207}
+.trainingEventChip.yellow .trainingEventMark{background:#FACC15}
+.trainingEventChip.red{background:#FEE2E2;color:var(--tone-danger-fg)}
+.trainingEventChip.red .trainingEventMark{background:#B91C1C}
+html[data-theme="dark"] .trainingEventChip.yellow{background:var(--tone-warning-bg);color:#FACC15}
+html[data-theme="dark"] .trainingEventChip.yellow .trainingEventMark{background:#FACC15}
+html[data-theme="dark"] .trainingEventChip.red{background:#450A0A;color:var(--no)}
+html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:#F87171}
+/* E05 Phase 1 – training event counters */
+.trainingEventSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+.trainingEventStat{min-width:0;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.trainingEventStatIcon{height:23px;display:flex;align-items:center;justify-content:center}
+.trainingEventStatIcon .material-symbols-outlined{font-size:23px}
+.trainingEventStat strong{color:var(--text)}
+.trainingEventStat small{font-size:var(--fs-caption);line-height:1.2;text-align:center;color:var(--muted)}
+
+.trainingEventStat.star .trainingEventStatIcon{color:var(--star)}
+
+.trainingEventStat.yellow .trainingEventStatMark{background:#FACC15}
+
+.trainingEventStatMark{display:block;width:13px;height:19px;border-radius:2px;background:currentColor}
+@media(max-width:390px){.trainingEventSummary{gap:6px}.trainingEventStat{min-height:80px}.trainingEventStat small{font-size:var(--fs-caption)}}
+
+
+
+
+/* E05 Phase 2 – player event/suspension history */
+.e05HistoryItem{padding:10px 0;border-top:1px solid var(--line)}.e05HistoryItem:first-of-type{border-top:0}
+.e05HistoryTop{display:flex;align-items:flex-start;gap:10px}.e05EventSymbol{width:30px;min-width:30px;display:flex;align-items:center;justify-content:center;min-height:28px}.e05EventSymbol .material-symbols-outlined{font-size:23px}.e05CardMark{display:block;width:13px;height:19px;border-radius:3px}.e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}.e05EventSymbol.red_card .e05CardMark{background:#B91C1C}.e05EventSymbol.positive_star{color:var(--star)}
+.e05HistoryMain{display:flex;flex-direction:column;gap:3px;min-width:0}.e05HistoryMain>span{font-size:13px;color:var(--muted)}.e05HistoryReason{font-size:13px;margin:7px 0 0;color:var(--muted);white-space:pre-wrap}.e05HistoryActions{display:flex;gap:8px;margin-top:8px}.e05HistoryActions button{min-height:36px;padding:7px 11px}.e05AuditDetails{margin-top:8px}.e05AuditRow{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.e05AuditRow span{color:var(--muted)}.e05AuditSnapshot{display:block;font-size:var(--fs-micro);overflow-wrap:anywhere}.e05AuditRow p{margin:0;white-space:pre-wrap}.e05SuspensionDot{width:13px;height:13px;min-width:13px;border-radius:50%;margin:4px 8px;background:var(--chev)}.e05SuspensionDot.open{background:var(--no)}.e05SuspensionDot.served{background:var(--yes)}.e05SuspensionDot.voided{background:var(--chev)}
+html[data-theme="dark"] .e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}html[data-theme="dark"] .e05EventSymbol.red_card .e05CardMark{background:#F87171}html[data-theme="dark"] .e05EventSymbol.positive_star{color:var(--star)}
+
+.matchdaySuspensionExceptionBadge{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:4px 0 2px}
+
+/* ===== Abschnitt (früher eigener Block „e05-suspension-tile-visual-priority“) ===== */
+/* E05: Sperre nur ohne Ausnahme rot markieren. Ausnahme ist spieltagbezogen und stellt normale Kacheldarstellung wieder her. */
+.playerListRow.matchdaySquadTile.isSuspended{
+  background:#63343a;background-color:#63343a;
+  border:2px solid #d97777;color:#fff1f2;
+  box-shadow:inset 0 0 0 1px rgba(248,113,113,.10);
+}
+.playerListRow.matchdaySquadTile.isSuspended .playerListName{color:var(--text)}
+.playerListRow.matchdaySquadTile.isSuspended .playerListPositions{color:var(--text)}
+/* Ausnahme erteilt: normale Grund-/Empfehlungs-/Nominierungsdarstellung statt Sperrrot. */
+.playerListRow.matchdaySquadTile.hasSuspensionException:not(.isSuspended){
+  background:transparent;
+  border-color:transparent;color:var(--text);box-shadow:none;
+}
+
+.playerListRow.matchdaySquadTile.hasSuspensionException.isNominated:not(.isSuspended){
+  background:var(--tone-info-bg);border:2px solid var(--accent-fill);color:var(--text);
+}
+.playerListRow.matchdaySquadTile.hasSuspensionException .playerListName{color:var(--text)}
+.playerListRow.matchdaySquadTile.hasSuspensionException .playerListPositions{color:var(--muted)}
+/* Einheitliche Chip-Geometrie für beide Texte. */
+.matchdayStatusChip{
+ display:inline-flex;align-items:center;box-sizing:border-box;width:max-content;max-width:100%;
+ margin:4px 0 2px;
+ white-space:normal}
+
+/* E05 zentrale Ereignisansicht – Darkmode: nur expliziter oder systembedingter Darkmode */
+html[data-theme="dark"] .playerListRow.hasOpenSuspension{background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--text)}
+html[data-theme="dark"] .playerListRow.hasYellowWarning{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--text)}
+
+/* E05: einheitliche Tabs und Kartenstruktur der Spielerliste */
+.playerListModeTabs{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 10px}
+
+/* E05: identische Ereigniskarten-Farben in manuellem und systembedingtem Lightmode */
+html[data-theme="light"] .playerListRow.hasOpenSuspension,
+html[data-theme="light"] .playerListRow.hasYellowWarning {
+  color:var(--text);
+}
+html[data-theme="light"] .playerListRow.hasOpenSuspension {
+  background:var(--tone-danger-bg);
+  border-color:var(--tone-danger-border);
+}
+html[data-theme="light"] .playerListRow.hasYellowWarning {
+  background:var(--tone-warning-bg);
+  border-color:var(--tone-warning-border);
+}
+
+/* Component: Button – Varianten (E-04). Je Theme genau ein Wertesatz, nur Tokens. */
+html[data-theme] :is(button,.btn).primary{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:var(--btn-primary-fg)}
+html[data-theme] :is(button,.btn):is(.secondary,.photoSheetCancel){background:var(--btn-neutral-bg);border-color:var(--btn-neutral-border);color:var(--btn-neutral-fg)}
+html[data-theme] :is(button,.btn).accent{background:var(--btn-tonal-bg);border-color:var(--btn-tonal-border);color:var(--btn-tonal-fg)}
+html[data-theme] :is(button,.btn).danger{background:var(--btn-danger-bg);border-color:var(--btn-danger-bg);color:var(--btn-danger-fg)}
+
+/* Component: Segmented Control (E-03). Gilt für alle Tab-Leisten; nur Tokens. */
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs){gap:var(--seg-gap);padding:var(--seg-pad);border:1px solid var(--seg-border);border-radius:var(--seg-r);background:var(--seg-bg)}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button{border:0;border-radius:var(--seg-r);min-height:var(--seg-h);padding:var(--space-2) var(--space-3);font-size:var(--seg-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);color:var(--seg-fg);background:transparent;box-shadow:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button.active{background:var(--seg-active-bg);color:var(--seg-active-fg);font-weight:var(--fw-semibold);box-shadow:var(--seg-active-shadow)}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs):has(>button:nth-child(4)){display:flex}
+html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs):has(>button:nth-child(4))>button{font-size:var(--seg-fs-4);padding:var(--space-2) 3px;flex:1 1 auto}
+
+/* Component: Chip (E-05) – auswählbar. Nur Tokens. */
+:where(.playerFilterChip,.trainingFilterChip,.weekdayChip,.trainingTrainerChip){display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1)}
+html[data-theme] :is(.playerFilterChip,.trainingFilterChip,.weekdayChip,.trainingTrainerChip){box-sizing:border-box;min-height:var(--chip-h);height:auto;padding:0 var(--space-5);border:1px solid var(--chip-border);border-radius:var(--radius-pill);background:var(--chip-bg);color:var(--chip-fg);font-size:var(--chip-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);box-shadow:none}
+html[data-theme] :is(.playerFilterChip,.trainingFilterChip,.weekdayChip).active{background:var(--chip-active-bg);border-color:var(--chip-active-bg);color:var(--chip-active-fg);font-weight:var(--fw-semibold)}
+html[data-theme] .trainingTrainerChip.trainerYes{background:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg);font-weight:var(--fw-semibold)}
+/* Component: Badge (E-05) – nur Anzeige, Ton über Zustandsklassen. Level-Farben (.badge.strong/.medium/.weak/.outstanding) bewusst ausgeklammert. */
+:where(.badge,.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker,.positionBadge,.trainingPosition){display:inline-flex;align-items:center;gap:var(--space-1)}
+html[data-theme] :is(.badge,.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker){box-sizing:border-box;min-height:var(--badge-h);height:auto;padding:0 var(--space-3);border:1px solid transparent;border-radius:var(--radius-pill);font-size:var(--badge-fs);font-weight:var(--fw-semibold);line-height:var(--lh-ui);white-space:nowrap;box-shadow:none}
+html[data-theme] :is(.positionBadge,.trainingPosition){box-sizing:border-box;min-height:var(--tag-h);height:auto;padding:0 var(--space-2);border:1px solid var(--tone-neutral-border);border-radius:var(--radius-pill);font-size:var(--tag-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);white-space:nowrap;box-shadow:none;background:var(--tone-neutral-bg);color:var(--tone-neutral-fg)}
+html[data-theme] :is(.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker,.badge:not(.strong,.medium,.weak,.outstanding)){background:var(--tone-neutral-bg);border-color:var(--tone-neutral-border);color:var(--tone-neutral-fg)}
+html[data-theme] :is(.dashboardRolePill,.matchdayStatusChip.nominationReminder,.trainingStatus.planned,.badge.goalkeeperBadge){background:var(--tone-info-bg);border-color:var(--tone-info-border);color:var(--tone-info-fg)}
+html[data-theme] :is(.matchdayNominationBadge,.trainingStatus.done){background:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg)}
+html[data-theme] :is(.matchdayStatusChip.earlyReset,.hasYellowWarning .playerEventMarker.warning){background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--tone-warning-fg)}
+html[data-theme] :is(.matchdayStatusChip:not(.nominationReminder):not(.earlyReset),.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.trainingStatus.cancelled,.hasOpenSuspension .playerEventMarker.suspension){background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--tone-danger-fg)}
+html[data-theme] :is(.playerEventMarker,.matchdayStatusChip,.trainingStatus,.dashboardRolePill) .material-symbols-outlined{font-size:14px;color:inherit}
+
+html[data-theme] .trainingEventAction.add .material-symbols-outlined{font-size:var(--icbtn-icon-sm)}
+/* Component: Icon Button (E-07). ghost (Standard), filled (.primary), overlay-danger (.photoRemoveButton); md 40 / sm 32. Nur Tokens. */
+html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0;width:var(--icbtn-md);min-width:var(--icbtn-md);height:var(--icbtn-md);min-height:var(--icbtn-md);border:0;border-radius:var(--icbtn-r);background:transparent;color:var(--icbtn-fg);box-shadow:none;font-size:var(--icbtn-icon-md);line-height:1}
+html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:var(--icbtn-icon-md);color:inherit}
+html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton):is(:hover,:active,[aria-expanded="true"]):not(.primary){background:var(--icbtn-hover)}
+html[data-theme] button:is(.playerSearchClear,.matchdayPlayerOptionsButton){width:var(--icbtn-sm);min-width:var(--icbtn-sm);height:var(--icbtn-sm);min-height:var(--icbtn-sm)}
+html[data-theme] button:is(.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:var(--icbtn-icon-sm)}
+html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton).primary{background:var(--accent-fill);color:var(--on-accent)}
+html[data-theme] button.photoRemoveButton{box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;width:var(--icbtn-overlay-size);min-width:var(--icbtn-overlay-size);height:var(--icbtn-overlay-size);min-height:var(--icbtn-overlay-size);border:2px solid var(--on-danger);border-radius:var(--radius-pill);background:var(--danger-fill);color:var(--on-danger);box-shadow:var(--overlay-shadow)}
+html[data-theme] button.photoRemoveButton .material-symbols-outlined{font-size:18px;color:inherit}
+
+/* Component: Field (E-10). md 44 / sm 36, immer 16px, ein Fokus. Nur Tokens; der Pfeil im Auswahlfeld ist ein SVG (Ausnahme, Farbe = --muted-Grau). */
+html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *){box-sizing:border-box;width:100%;max-width:100%;min-height:var(--field-h);height:var(--field-h);padding:0 var(--field-pad);border:1px solid var(--field-border);border-radius:var(--field-r);background-color:var(--field-bg);color:var(--text);font-family:var(--font-sans);font-size:var(--field-fs);font-weight:var(--fw-regular);line-height:var(--lh-title);box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
+html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *):is(textarea){height:auto;min-height:88px;padding:var(--space-4) var(--field-pad);line-height:var(--lh-body);resize:vertical}
+html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *):is(select){padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%2364748b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+html[data-theme] input:is([type=date],[type=time]){--dt-lh:24px;line-height:var(--dt-lh);padding-top:calc((var(--field-h) - 2px - var(--dt-lh)) / 2);padding-bottom:calc((var(--field-h) - 2px - var(--dt-lh)) / 2)}html[data-theme] input:is([type=date],[type=time])::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;min-height:var(--dt-lh);line-height:var(--dt-lh)}
+html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *):focus{border-color:var(--field-focus);box-shadow:var(--field-ring)}
+/* Feld sm in Listen (36px, 16px/600), Ton aus E-05 */
+html[data-theme] select:is(.trainingStatusSelect,.trainingTeamMoveSelect){box-sizing:border-box;min-width:96px;width:auto;min-height:var(--field-h-sm);height:var(--field-h-sm);padding:0 24px 0 10px;border:1px solid var(--field-border);border-radius:var(--field-r);background-color:var(--field-bg);color:var(--text);font-family:var(--font-sans);font-size:var(--field-fs);font-weight:var(--fw-regular);line-height:1;outline:0;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%2364748b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center}
+html[data-theme] select.trainingStatusSelect.yes{background-color:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg)}
+html[data-theme] select.trainingStatusSelect.no{background-color:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--tone-danger-fg)}
+html[data-theme] select.trainingStatusSelect.open{background-color:var(--tone-neutral-bg);border-color:var(--tone-neutral-border);color:var(--tone-neutral-fg)}
+html[data-theme] select:is(.trainingStatusSelect,.trainingTeamMoveSelect):focus{box-shadow:var(--field-ring)}
+/* Such-/Sortierfeld = Feld md */
+html[data-theme] :is(.playerSearchWrap,.playerSortWrap,.trainingPlayerSortWrap){box-sizing:border-box;min-height:var(--field-h);height:var(--field-h);border:1px solid var(--field-border);border-radius:var(--field-r);background:var(--field-bg);box-shadow:none}
+html[data-theme] :is(.playerSearchWrap,.playerSortWrap,.trainingPlayerSortWrap):focus-within{border-color:var(--field-focus);box-shadow:var(--field-ring)}
+html[data-theme] :is(.playerSearchWrap,.playerSortWrap,.trainingPlayerSortWrap) :is(input,select){border:0;outline:0;box-shadow:none;background-color:transparent;font-size:var(--field-fs);color:var(--text)}
+/* Label (E-10): 14/600 über dem Feld; nicht für Auswahl-, Checkbox- und Radio-Zeilen */
+html[data-theme] .modalbox label:not(:has(input[type=checkbox],input[type=radio])):not(.choiceButton,.chip,.btn,.seriesSwitch,.rrConsent,.trainingEventChoice){font-size:var(--label-fs);font-weight:var(--label-fw);color:var(--text)}
+/* Component: Checkbox (E-18) */
+html[data-theme] input[type=checkbox]:not(.seriesSwitch input){width:var(--check-size);height:var(--check-size);min-height:0;margin:0;flex:0 0 var(--check-size);accent-color:var(--accent-fill)}
+html[data-theme] .modalbox label:has(>input[type=checkbox]):not(.chip,.seriesSwitch,.rrConsent,.choiceButton){display:flex;align-items:center;gap:var(--space-5);min-height:var(--size-lg);font-size:var(--fs-body);font-weight:var(--fw-regular);color:var(--text)}
+html[data-theme] .rrConsent{border:2px solid var(--line-strong);border-radius:var(--radius-card)}
+html[data-theme] .rrConsent:has(input:checked){border-color:var(--accent)}
+/* Component: Datei-Auswahl (E-19): Dateiname als schreibgeschütztes Feld md */
+html[data-theme] .backupVerifyFileName{box-sizing:border-box;display:block;min-height:var(--field-h);height:var(--field-h);line-height:calc(var(--field-h) - 2px);padding:0 var(--field-pad);border:1px solid var(--field-border);border-radius:var(--field-r);background:var(--surface-2);color:var(--muted);font-size:var(--field-fs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Component: Card (E-09). Ebene 1 Karte r14/12, Ebene 2 Box r10 gefüllt, Seitencontainer ohne Rahmen. Basis mit :where(), damit Zustandsklassen (z. B. .isRecommended) gewinnen. Nur Tokens. */
+html[data-theme] :where(.card,.matchdayTeam,.trainingNextCard,.trainingCompactCard,.playerListRow,.dashboardEventEmpty,.playerCardSection){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);box-shadow:none}
+html[data-theme] :where(.card,.matchdayTeam,.dashboardEventEmpty,.playerCardSection,.playerListRow){padding:var(--card-pad)}
+html[data-theme] :where(.trainingNextCard,.trainingCompactCard){padding:var(--card-pad) calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5)) var(--card-pad) var(--card-pad)}
+html[data-theme] .trainingNextCard{background:var(--tone-info-bg);border-color:var(--tone-info-border)}
+html[data-theme] :where(.playerCardTile){background:var(--tile-bg);border:1px solid var(--tile-border);border-radius:var(--card-r);padding:var(--card-pad);box-shadow:none}
+html[data-theme] .card.trainingPageCard{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+html[data-theme] :where(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--box-bg);border:0;border-radius:var(--box-r);box-shadow:none}
+html[data-theme] .trainingNextCard :where(.trainingResponseCard,.trainingSummary){background:var(--card)}
+/* Ohne umgebende Karte (Detailansicht liegt direkt auf dem Hintergrund) sind diese Boxen Ebene 1. */
+html[data-theme] .trainingDetail :where(.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r)}
+html[data-theme] :is(.trainingCardArrow,.playerListChevron,.playerCardTileArrow,.playerCardNotesArrow){color:var(--chev)}
+html[data-theme] .trainingCardArrow{font-size:var(--icbtn-icon-md);line-height:1;right:var(--space-5)}
+html[data-theme] :is(strong,b).yesText{color:var(--yes)}
+html[data-theme] :is(strong,b).noText{color:var(--no)}
+/* Seitenaufbau (E-26): Kopf → Steuerung 8, Steuerung untereinander 8, Steuerung → Inhalt 16, Abschnitt 16, Titel → Inhalt 8, Einträge 8. */
+html[data-theme] .trainingPageCard > .trainingPageHeader{margin:0 0 var(--space-3)}
+html[data-theme] .trainingPageCard :is(.rosterViewTabs,.playerListModeTabs,.playerListControls){margin:0 0 var(--space-3)}
+html[data-theme] .trainingPageCard .playerFilterChips{margin:0 0 var(--space-5);padding:var(--space-1) 0}
+html[data-theme] .trainingPageCard .trainingOverviewTabs{margin:0 0 var(--space-6)}
+html[data-theme] .trainingOverviewSection{margin:0 0 var(--space-6)}
+html[data-theme] .trainingOverviewSection > h3{margin:0 0 var(--space-3)}
+html[data-theme] .trainingOverviewSection .trainingCompactCard{margin:0 0 var(--space-3)}
+
+/* Component: Hinweis (E-12). Eine Komponente für .notice, .rrBox und .backupVerifyStatus; Töne über Klassen. Nur Tokens. */
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus){--nt-bg:var(--tone-info-bg);--nt-border:var(--tone-info-border);--nt-fg:var(--tone-info-fg);display:block;padding:var(--space-4) var(--space-5);border:1px solid var(--nt-border);border-radius:var(--radius-control);background:var(--nt-bg);color:var(--text);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:none}
+html[data-theme] .rrBox{display:flex;gap:var(--space-3);align-items:flex-start}
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus) > .material-symbols-outlined{color:var(--nt-fg);font-size:20px;flex:0 0 auto}
+html[data-theme] :is(.notice,.rrBox) > div > b:first-child,html[data-theme] .notice > strong:first-child{display:block;margin:0 0 2px;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrBox .rrLi{margin-top:var(--space-2)}
+html[data-theme] .rrBox .rrConflict{margin-top:var(--space-3)}
+html[data-theme] .rrBox .rrConflict > b{font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
+html[data-theme] :is(.notice.ok,.notice.success,.rrBox.rrOk){--nt-bg:var(--tone-success-bg);--nt-border:var(--tone-success-border);--nt-fg:var(--tone-success-fg)}
+html[data-theme] :is(.notice.warning,.rrBox.rrWarn){--nt-bg:var(--tone-warning-bg);--nt-border:var(--tone-warning-border);--nt-fg:var(--tone-warning-fg)}
+html[data-theme] :is(.notice.error,.notice.danger){--nt-bg:var(--tone-danger-bg);--nt-border:var(--tone-danger-border);--nt-fg:var(--tone-danger-fg)}
+html[data-theme] :is(.notice.neutral,.rrBox.rrNeutral){--nt-bg:var(--tone-neutral-bg);--nt-border:var(--tone-neutral-border);--nt-fg:var(--tone-neutral-fg)}
+html[data-theme] .notice h3{margin:var(--space-5) 0 var(--space-3);font-size:var(--fs-title-s);font-weight:var(--fw-semibold)}
+/* Schlüssel/Wert (E-22) */
+html[data-theme] :is(.notice dl,.backupVerifyStatus dl,dl.kvList){margin:var(--space-3) 0 0;display:grid;grid-template-columns:1fr;gap:var(--space-1) var(--space-3)}
+html[data-theme] :is(.notice dt,.backupVerifyStatus dt,dl.kvList dt){font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
+html[data-theme] :is(.notice dd,.backupVerifyStatus dd,dl.kvList dd){margin:0 0 var(--space-2);font-size:var(--fs-body-s);color:var(--text);overflow-wrap:anywhere}
+@media(min-width:480px){html[data-theme] :is(.notice dl,.backupVerifyStatus dl,dl.kvList){grid-template-columns:140px minmax(0,1fr);row-gap:var(--space-3)}html[data-theme] :is(.notice dd,.backupVerifyStatus dd,dl.kvList dd){margin:0}}
+/* Textfarben im Ton (für Icons und Zahlen, statt Inline-Farben) */
+html[data-theme] .fg-success{color:var(--tone-success-fg)}
+html[data-theme] .fg-info{color:var(--tone-info-fg)}
+html[data-theme] .fg-warning{color:var(--tone-warning-fg)}
+html[data-theme] .fg-danger{color:var(--tone-danger-fg)}
+html[data-theme] .fg-neutral{color:var(--tone-neutral-fg)}
+html[data-theme] .fg-chev{color:var(--chev)}
+/* Component: Kennzahl-Kachel (E-13): .rrTile, .trainingEventStat */
+html[data-theme] :is(.rrTile,.trainingEventStat){--st-bg:var(--tone-neutral-bg);--st-border:var(--tone-neutral-border);--st-fg:var(--tone-neutral-fg);padding:var(--space-4);border:1px solid var(--st-border);border-radius:var(--radius-control);background:var(--st-bg);color:var(--st-fg);text-align:center;box-shadow:none}
+html[data-theme] .rrTile.ins{--st-bg:var(--tone-success-bg);--st-border:var(--tone-success-border);--st-fg:var(--tone-success-fg)}
+html[data-theme] .rrTile.upd{--st-bg:var(--tone-info-bg);--st-border:var(--tone-info-border);--st-fg:var(--tone-info-fg)}
+html[data-theme] :is(.rrTile,.trainingEventStat) strong{display:block;font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight);color:inherit}
+html[data-theme] .rrTile > span,html[data-theme] .trainingEventStat small{font-size:var(--fs-caption);line-height:1.3;color:inherit}
+html[data-theme] .rrTiles{gap:var(--space-3)}
+html[data-theme] .trainingEventStat.red .trainingEventStatMark{background:var(--no)}
+/* Component: Listengruppe (E-15): .rrList / .rrRow */
+html[data-theme] .rrList{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden}
+html[data-theme] .rrRow{min-height:var(--size-lg);padding:var(--space-5);gap:var(--space-5);border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);box-shadow:none;font:inherit}
+html[data-theme] .rrList > .rrRow:first-child,html[data-theme] .rrList > summary.rrRow{border-top:0}
+html[data-theme] summary.rrRow{cursor:pointer}
+html[data-theme] .rrRow > .material-symbols-outlined{font-size:24px}
+html[data-theme] .rrRow .rrRowTitle{font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
+html[data-theme] .rrRow .rrRowSub{font-size:var(--fs-caption);color:var(--muted);line-height:1.35;margin-top:2px}
+html[data-theme] .rrRow .rrCount,html[data-theme] .rrRowSub .rrCount{font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
+html[data-theme] .rrRowNote{margin:0 var(--space-5) var(--space-3) 48px;font-size:var(--fs-caption);color:var(--muted)}
+html[data-theme] .rrRowNote .material-symbols-outlined{font-size:14px;vertical-align:-2px}
+/* Abschnittstitel (E-16) */
+html[data-theme] .rrSecTitle,html[data-theme] .rrCardTitle{display:block;margin:var(--space-1) 0 0;font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrSection{margin:var(--space-1) 0 0;display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrSection .material-symbols-outlined{font-size:20px}
+html[data-theme] .rrSection.ins{color:var(--tone-success-fg)}
+html[data-theme] .rrSection.upd{color:var(--tone-info-fg)}
+html[data-theme] .rrSection.warn{color:var(--tone-warning-fg)}
+html[data-theme] .rrSection.keep{color:var(--tone-neutral-fg)}
+html[data-theme] .rrLabel{font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
+html[data-theme] .rrLine{display:flex;gap:var(--space-4)}
+/* Component: Vergleich (E-17): .rrDiff */
+html[data-theme] .rrDiff{margin:0 var(--space-5) var(--space-5) 48px;padding:var(--space-2) var(--space-4);border:0;border-radius:var(--radius-control);background:var(--box-bg);font-size:var(--fs-body-s)}
+html[data-theme] .rrDiff > div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);padding:6px 0;border-top:1px solid var(--line)}
+html[data-theme] .rrDiff > div:first-child{border-top:0;font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
+html[data-theme] .rrDiff .new{font-weight:var(--fw-semibold);color:var(--accent);overflow-wrap:anywhere}
+html[data-theme] .rrDiff .old{font-weight:var(--fw-regular);color:var(--muted);overflow-wrap:anywhere}
+html[data-theme] .rrDiff.keep .new{color:var(--text)}
+
+/* Component: Dialog (E-08). Kopf: Titel 18/700 + ✕ (E-07 ghost md). Fuß: ein Button volle Breite, zwei gleich breit. Bestätigung eigene Ebene über dem Dialog. */
+html[data-theme] .modalbox h2{font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title);margin:0}
+html[data-theme] .modalbox .dlgHead{display:flex;align-items:center;gap:var(--space-1);min-height:var(--size-md);margin:0 0 var(--space-5)}
+html[data-theme] .modalbox .dlgHead > h2,html[data-theme] .modalbox .dlgHead > div:has(> h2){flex:1;min-width:0}
+html[data-theme] .modalbox .dlgHead > .dlgClose{margin-left:auto;margin-right:calc(var(--space-3) * -1)}
+html[data-theme] .modalbox > .dlgCloseFloat{float:right;margin:0 calc(var(--space-3) * -1) 0 var(--space-3);position:relative;z-index:1}
+html[data-theme] .modalbox :is(.toolbar,.dlgFoot){display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
+html[data-theme] .modalbox :is(.toolbar,.dlgFoot) > :is(button,.btn){flex:1 1 0;min-width:0}
+html[data-theme] .modalbox .toolbar > :is(button,.btn).danger{flex:1 1 100%;order:1}
+.confirmLayer{z-index:60}
+html[data-theme] .confirmBox .confirmText{margin:var(--space-3) 0 0;color:var(--text-soft);font-size:var(--fs-body);white-space:pre-line}
+html[data-theme] .confirmBox label{display:block;margin-top:var(--space-5)}
+html[data-theme] .confirmBox .dlgFoot{flex-wrap:nowrap}
+/* Component: Ablauf (E-20) – Kopf mit Zurück links und ✕ rechts, Fuß gestapelt */
+html[data-theme] .modalbox .rrHeader.dlgHead{margin:0}
+html[data-theme] .rrHeader > .iconBack{margin-left:-8px}
+html[data-theme] .rrHeader h2{flex:1 1 auto;min-width:0}
+html[data-theme] .rrActions{display:flex;flex-direction:column;gap:var(--dlg-foot-gap);margin-top:var(--space-1)}
+html[data-theme] .rrActions > button{width:100%}
+/* Component: Ergebnis (E-14) */
+html[data-theme] .rrCard.rrHero{align-items:center;text-align:center;padding:24px var(--space-6)}
+html[data-theme] .rrHeroIcon{--hi-bg:var(--tone-success-bg);--hi-border:var(--tone-success-border);--hi-fg:var(--tone-success-fg);width:var(--hero-icon);height:var(--hero-icon);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--hi-border);background:var(--hi-bg);color:var(--hi-fg)}
+html[data-theme] .rrHeroIcon.warning{--hi-bg:var(--tone-warning-bg);--hi-border:var(--tone-warning-border);--hi-fg:var(--tone-warning-fg)}
+html[data-theme] .rrHeroIcon .material-symbols-outlined{font-size:32px;color:inherit}
+html[data-theme] .rrHero h3{margin:0;font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title);color:var(--text)}
+html[data-theme] .rrHeroText{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-soft)}
+html[data-theme] .rrHeroText b{color:var(--text)}
+/* Component: Aufklappbereich (E-21) */
+html[data-theme] details.rrTech{background:var(--surface-2);border:0;border-radius:var(--radius-control);padding:0 var(--space-5)}
+html[data-theme] :is(details.rrTech,details.rrList) > summary{list-style:none;cursor:pointer}
+html[data-theme] :is(details.rrTech,details.rrList) > summary::-webkit-details-marker{display:none}
+html[data-theme] details.rrTech > summary{display:flex;align-items:center;gap:var(--space-3);min-height:var(--size-lg);font-size:var(--fs-body-s);font-weight:var(--fw-semibold);color:var(--text)}
+html[data-theme] details.rrTech > summary > .material-symbols-outlined{font-size:20px;color:var(--text-soft)}
+html[data-theme] .rrTechTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] :is(details.rrTech,details.rrList) > summary > .fg-chev{transition:transform .15s}
+html[data-theme] :is(details.rrTech,details.rrList)[open] > summary > .fg-chev{transform:rotate(180deg)}
+html[data-theme] details.rrTech pre{font:12px/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 var(--space-5);color:var(--text-soft)}
+@media (prefers-reduced-motion:reduce){html[data-theme] :is(details.rrTech,details.rrList) > summary > .fg-chev{transition:none}}
+/* Component: Fortschritt und Toast (E-24). Toast über Dialogen (.modal = 70), damit Meldungen aus Dialogen sichtbar sind. */
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus)[hidden]{display:none}
+html[data-theme] .notice.withIcon{display:flex;gap:var(--space-3);align-items:flex-start}
+html[data-theme] .notice.withIcon > div{flex:1 1 auto;min-width:0}
+html[data-theme] .progress{height:var(--progress-h);border-radius:var(--radius-pill);background:var(--tone-info-border);overflow:hidden;margin-top:var(--space-3)}
+html[data-theme] .progress > i{display:block;width:calc(var(--progress,0) * 1%);height:100%;background:var(--accent-fill);border-radius:inherit;transition:width .3s}
+html[data-theme] .status{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;display:none;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-5);border:1px solid var(--toast-border);border-radius:var(--radius-control);background:var(--toast-bg);color:var(--toast-fg);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:var(--overlay-shadow)}
+html[data-theme] .status.show{display:flex}
+html[data-theme] .status.error{cursor:pointer}
+html[data-theme] .status .toastText{flex:1 1 auto;min-width:0}
+html[data-theme] .status .material-symbols-outlined{font-size:20px;flex:0 0 auto}
+html[data-theme] .status .tYes{color:var(--yes)}
+html[data-theme] .status .tNo{color:var(--no)}
+html[data-theme] .status .tClose{color:inherit;opacity:.7}
+html[data-theme] .backupVerifyPicker{display:flex}
+html[data-theme] .backupVerifyPicker > .backupVerifyChooseButton{flex:1 1 auto;width:100%}
+/* E-11 Typografie: Mannschaftsseite (vorher Inline-Größen 28/21/24) */
+
+
+
+/* Component: Typografie-Rollen (E-11) – Größe, Stärke und Zeilenhöhe nur hier; alte Angaben dieser Rollen entfernt. */
+html[data-theme] :is(.stat,.trainingResponseCounts strong,.trainingSummary strong,.trainingEventStat strong,.trainingTeamAttendanceSummary strong,.rrTile strong){font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight)}
+html[data-theme] :is(.dashboardWelcome h2,.trainingPageHeader h2,.playerCardName,.playerCardIdentity h2,.trainingTitleLine h2,.mehrPageHeader h2){font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+html[data-theme] :is(header h1,.dashboardEventHeading h3,.trainingOverviewSection h3,.matchdaySectionIntro h3,.sectionHeading h2,.matchdayTeamTitle,.playerCardDonutValue,.playerCardTilePercent,.playerCardEventMetric strong){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+html[data-theme] :is(.trainingCardTop strong,.trainingCompactCard strong,.playerListName,.playerCardTileTitle,.dashboardClubName,.playerCardSectionTitle){font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
+html[data-theme] .playerCardTileMetric strong{font-size:var(--fs-title-s);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+html[data-theme] :is(.dashboardTeamSeason,.statsGrid .muted,.trainingResponseCounts span,.trainingResponseHeader span,.trainingSummary small,.trainingTeamAttendanceSummary span,.trainingTeamAttendanceSummary small){font-size:var(--fs-caption);font-weight:var(--fw-regular);line-height:var(--lh-caption)}
+html[data-theme] :is(.trainingResponseHeader b){font-size:var(--fs-caption);font-weight:var(--fw-semibold);line-height:var(--lh-caption)}
+html[data-theme] .appBottomNav button{font-size:var(--fs-micro);font-weight:var(--fw-semibold);line-height:var(--lh-ui)}
+html[data-theme] :is(.playerListPosition,.playerListLevel,.trainingLevel){font-size:var(--fs-micro);font-weight:var(--fw-medium);line-height:var(--lh-ui)}
+html[data-theme] :is(.playerListNoPosition,.playerCardTileCaption,.playerCardDonutTotal,.playerCardTileMetric span,.playerCardEventMetric span,.playerListTrainingLabel){font-size:var(--fs-micro);line-height:var(--lh-ui)}
+/* E-04 Ausnahme (laut Rückmeldung 11.12.2026): Sammel-Knöpfe am Spieltag nebeneinander, Symbol über dem Text, Text bis zwei Zeilen. */
+html[data-theme] .matchdayActionStack > button.trainingBulkAction{flex-direction:column;gap:var(--space-1);padding:var(--space-3) var(--space-2);white-space:normal}
+/* E-26 Detailansichten (Training, Spieltag): Steuerelemente untereinander 8, letzte Steuerung → Liste 16. */
+html[data-theme] :is(.trainingPageCard,body) :is(.trainingDetail,.matchdayDetailBody) > *{margin-top:0;margin-bottom:0}
+html[data-theme] :is(.trainingPageCard,body) :is(.trainingDetail,.matchdayDetailBody) > * + *{margin-top:var(--space-3)}
+html[data-theme] :is(.trainingPageCard,body) .trainingDetail > .trainingDetailInfo{margin-top:0}
+html[data-theme] :is(.trainingPageCard,body) :is(.trainingDetail,.matchdayDetailBody) > :is(.trainingPlayerList,.matchdaySquadTileList){margin-top:var(--space-6)}
+
+/* E-29 · Auswahl „Wie viele Teams?“: Karten, Empfehlung umrandet (wie Kaderempfehlung, ohne Etikett) */
+html[data-theme] .teamCountOptions{display:grid;gap:var(--space-3);margin:var(--space-6) 0}
+html[data-theme] .teamCountOption{display:flex;align-items:center;gap:var(--space-5);width:100%;min-height:var(--size-lg);padding:var(--space-5);text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);color:var(--text);font:inherit;box-shadow:none}
+html[data-theme] .teamCountOption.isRecommended{border:2px solid var(--accent-fill);padding:calc(var(--space-5) - 1px);background:var(--tone-info-bg)}
+html[data-theme] .teamCountOption .teamCountMain{flex:1;min-width:0}
+html[data-theme] .teamCountOption .teamCountTitle{display:block;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
+html[data-theme] .teamCountOption .teamCountSub{display:block;font-size:var(--fs-caption);color:var(--muted);line-height:var(--lh-caption);margin-top:2px}
+
+/* Kaderempfehlung in der Spielerliste: wie E-29 (Rand --accent-fill, Fläche --tone-info-bg), hell und dunkel gleich. Spieltags-Kacheln haben eigene Zustände. */
+html[data-theme] .playerListRow.isRecommended:not(.matchdaySquadTile){border:1px solid var(--accent-fill);background:var(--tone-info-bg);padding:8px}
+
+/* Prüfbericht 11.12.2026, Teil A – Angleichungen an bestehende Regeln. Nur Tokens. */
+html[data-theme] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated):not(.isSuspended){border:2px solid var(--accent-fill);background:var(--tone-info-bg);color:var(--text)}
+
+
+
+html[data-theme] :where(.card) h3:where(:not([class]),.formSection){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+html[data-theme] :where(small){font-size:var(--fs-caption)}
+:where(html[data-theme] button){color:var(--text)}
+html[data-theme] .playerCardStars{font-size:var(--fs-title-s)}
+html[data-theme] :is(.playerAvatar,.playerCardSectionTitle,.dashboardClubCrest) > .material-symbols-outlined:not(.playerCardNotesArrow){color:var(--muted)}
+html[data-theme] .appBottomNav button:not(.active){color:var(--muted)}
+html[data-theme] :is(.choiceButton,.playerCardPosition):not(.active){background:var(--surface-2)}
+html[data-theme] .sectionIcon{background:var(--tone-info-bg)}
+html[data-theme] .trainingCardName{color:var(--text)}
+html[data-theme] .trainingCompactCard.past{background:var(--card)}
+/* B1: Sterne der Leistungsstufe als Material-Symbol (gefüllt/leer), Farbe --star. B3: Haken als Symbol. */
+html[data-theme] .starIcon{font-size:1.15em;line-height:1;vertical-align:-0.18em;color:var(--star);font-style:normal}
+html[data-theme] .starIcon.isFilled{font-variation-settings:'FILL' 1}
+html[data-theme] :is(.playerListStars,.playerCardStars,.trainingLevelStars,.levelStars){display:inline-flex;align-items:center;letter-spacing:0}
+html[data-theme] .choiceButton .choiceCheck > .material-symbols-outlined{font-size:var(--fs-body-s);font-weight:var(--fw-bold)}
+
+html[data-theme="light"] .playerListPosition{background:var(--pos-bg)}
+html[data-theme] .choiceButton.teamMemberRoleChoice{flex-direction:row;justify-content:flex-start;text-align:left;gap:var(--space-5);margin-top:var(--space-3);padding:var(--space-5) var(--space-6)}
+
+html[data-theme] img.imgFill{width:100%;height:100%;object-fit:contain;background-color:transparent;mix-blend-mode:normal}
+html[data-theme] img.imgFill.isCover{object-fit:cover;border-radius:var(--radius-pill)}
+
+/* C5-4 Dialog-Formulare (12.12.2026): ersetzt Inline-Abstände */
+html[data-theme] .formField{margin-top:var(--space-4)}
+html[data-theme] label.formField{display:block}
+html[data-theme] .formLead{margin-top:var(--space-3)}
+html[data-theme] .formLead.isThree{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-theme] .formLeadBelow{margin-bottom:var(--space-5)}
+html[data-theme] .formSection{margin-top:var(--space-6)}
+html[data-theme] .formStack{display:grid;gap:var(--space-3);margin-top:var(--space-3)}
+html[data-theme] .formStack.isFlush{margin-top:0}
+html[data-theme] .formBlock{margin:var(--space-3) 0}
+html[data-theme] .formScrollList{max-height:calc(6 * var(--size-lg));overflow:auto}
+html[data-theme] .positionColorInput{width:var(--size-lg);height:var(--size-lg)}
+html[data-theme] .teamMemberRoleChoice > input{flex:0 0 auto;margin:0}
+html[data-theme] .teamMemberRoleChoice > span{display:block;flex:1;min-width:0;text-align:left}
+/* C5-5 Seitenköpfe und Überschriften (12.12.2026): ersetzt Inline-Abstände */
+html[data-theme] .trainingPageHeader > :is(h2,h3){margin:0;flex:1;min-width:0}
+html[data-theme] .trainingPageHeader.isFlush{margin:0}
+html[data-theme] .pageHeaderSub{margin:var(--space-1) 0 0}
+html[data-theme] .detailHeader.isSpaced{margin-top:var(--space-5)}
+html[data-theme] .detailHeaderText{flex:1;min-width:0}
+html[data-theme] .themePreferenceCard{margin-top:var(--space-5)}
+html[data-theme] .themePreferenceCard select{width:100%;margin-top:var(--space-2)}
+html[data-theme] .formHelp{margin:var(--space-3) 0 0}
+/* C5-6 Verwaltung (12.12.2026): ersetzt Inline-Abstände und -Größen */
+html[data-theme] :is(button,.btn).isBlock{width:100%}
+html[data-theme] .adminAction{margin:var(--space-4) 0}
+html[data-theme] label.adminAction,html[data-theme] label.formLead{display:block}
+html[data-theme] .card.isSpaced{margin-top:var(--space-5)}
+html[data-theme] .adminListAction{margin:var(--space-1) 0 var(--space-5)}
+html[data-theme] .formRowAction{display:flex;align-items:end}
+html[data-theme] .teamContextFacts{display:block;white-space:normal;margin-top:var(--space-1);line-height:var(--lh-caption)}
+html[data-theme] .teamContextFacts > span{display:block}
+html[data-theme] .adminTeamRow{display:flex;gap:var(--space-3);align-items:center}
+html[data-theme] .adminTeamRowOpen{display:flex;flex:1;min-width:0;align-items:center;gap:var(--space-4);text-align:left;border:0;background:transparent;color:inherit;padding:0}
+html[data-theme] .adminTeamRowEdit{flex:0 0 auto}
+html[data-theme] .matchdayOptionsMenu.isBelowHeader{top:var(--size-lg);right:0;left:auto}
+html[data-theme] .memberCardHead{display:flex;gap:var(--space-4);align-items:center}
+html[data-theme] .memberCardHead > .profileAvatarPreview{width:var(--size-lg);height:var(--size-lg);flex:0 0 var(--size-lg)}
+html[data-theme] .memberCardText{min-width:0;overflow-wrap:anywhere}
+html[data-theme] .toolbar.isEven > button{flex:1 1 0}
+html[data-theme] .clubPlayerGroup{margin:var(--space-5) 0 var(--space-2)}
+html[data-theme] .clubPlayerRow{padding:var(--space-3) var(--space-1);border-bottom:1px solid var(--line)}
+/* E-31a Bereich Mehr (12.12.2026): ein Seitenkopf, keine Seitenkarte */
+html[data-theme] .mehrHomeHeader{margin:0 0 var(--space-3)}
+
+html[data-theme] #loginCard h1{margin:0 0 var(--space-2);font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+html[data-theme] #loginCard > p.muted{margin:0 0 var(--space-5)}
+html[data-theme] #loginCard hr{border:0;border-top:1px solid var(--line);margin:var(--space-6) 0}
+html[data-theme] #inviteSetup h2{margin:0 0 var(--space-2);font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
 </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="./vendor/zipjs/2.25.0/zip.min.js"></script>
 </head>
 <body>
 <div id="loginView">
@@ -4864,64 +5750,8 @@ try{
 }catch(e){console.error(e);document.body.classList.remove('auth-checking');}
 </script>
 
-<style>
-/* DEV-Anpassung: Kaderempfehlung auf der Spielercard ist blau, nicht grün. */
-.playerCardHero .playerCardSquadIcon{background:var(--tone-info-bg);color:var(--tone-info-fg)}
-.playerCardHero .playerCardSquadIcon .material-symbols-outlined{color:var(--tone-info-fg)}
-
-/* DEV UI correction: im hellen Modus erhalten Trainings-Positions-Chips die helle Optik der Spielerliste. */
-
-html[data-theme="light"] .trainingDetail .trainingInactiveChip {
-  background: var(--tone-warning-bg); border: 1px solid var(--tone-warning-border); color: var(--tone-warning-fg);
-}
-/* Inaktiv-Button bleibt rot; Reaktivieren bleibt grün. */
 
 
-</style>
-
-
-<style>
-/* E09 Spieltag-Darkmode: Empfehlung und tatsächliche Kaderauswahl klar trennen.
-   Nur Darstellung; keine Änderung an Nominierungs- oder Einsatzlogik. */
-  
-/* Empfehlung: blaue Darstellung wie die Empfehlung in der Spielerliste. */
-
-  
-
-
-  
-/* Nominierung: dunkelgrüne Fläche mit gut lesbarem Text und grünem Kader-Badge. */
-
-  
-
-
-  
-/* Bulk-Aktionen: keine hellen Flächen im Darkmode. */
-/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
-
-  
-/* Empfehlung: blaue Darstellung wie die Empfehlung in der Spielerliste. */
-
-  
-
-
-  
-/* Nominierung: dunkelgrüne Fläche mit gut lesbarem Text und grünem Kader-Badge. */
-
-  
-
-
-  
-/* Bulk-Aktionen: keine hellen Flächen im Darkmode. */
-
-  
-
-
-  
-
-
-/* Fix: Trainings-Positionschips folgen auch im Systemmodus zuverlässig dem tatsächlich aktiven Farbschema. */
-</style>
 
 <script>
 (function(){
@@ -4958,862 +5788,14 @@ html[data-theme="light"] .trainingDetail .trainingInactiveChip {
 </script>
 
 
-<style id="dev-club-crest-transparent">
-/* DEV: Vereinswappen in Kachel und Detail direkt auf dem App-Hintergrund.
-   Bewusst nur .clubCrestAvatar; allgemeine Spieler-Avatare bleiben unverändert. */
-.playerListAvatar.clubCrestAvatar,
-.clubCrestAvatar .playerCardAvatarWrap,
-.clubCrestAvatar .playerAvatar {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  border-radius: 0;
-}
-.clubCrestAvatar .playerAvatar {
-  overflow: visible;
-}
-.clubCrestAvatar .playerAvatar img {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  object-fit: contain;
-}
-html[data-theme="dark"] .playerListAvatar.clubCrestAvatar,
-html[data-theme="dark"] .clubCrestAvatar .playerCardAvatarWrap,
-html[data-theme="dark"] .clubCrestAvatar .playerAvatar {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-</style>
-
-<style>
-/* KADAssist: kompakter App-Header und persönlicher Kontextblock */
-header{padding:12px 16px}
-header h1{margin:0}
-header #headerSub{display:none}
-.tabs{top:52px}
-.dashboardWelcome{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:6px 2px 14px}
-.dashboardWelcome h2{margin:0}
-.dashboardContextRow{display:flex;align-items:stretch;gap:12px;min-width:0}
-.dashboardClubCrest{width:70px;height:auto;min-height:70px;flex:0 0 70px;align-self:stretch;display:flex;align-items:center;justify-content:center;overflow:visible;border:0;border-radius:0;background:transparent;color:var(--muted)}
-.dashboardClubCrest img{display:block;width:100%;height:100%;object-fit:contain;padding:0}
-.dashboardClubCrest .material-symbols-outlined{font-size:42px;line-height:1}
-.dashboardContextInfo{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px}
-.dashboardClubName{max-width:100%;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dashboardTeamSeason{max-width:100%;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dashboardContextRoles{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;margin-top:1px}
-.dashboardRolePill{display:inline-flex;align-items:center;white-space:nowrap}
-  html[data-theme="dark"] .dashboardClubCrest{background:transparent;border-color:transparent;color:var(--muted)}
-@media(max-width:360px){
-  .dashboardContextRow{gap:9px}
-  .dashboardClubCrest{width:60px;min-height:66px;flex-basis:60px}
-  
-  
-}
-@media(min-width:700px){}
-</style>
-<style>
-/* E05 Phase 1 – Trainingsereignisse */
-.trainingEventIntro{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 9px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.trainingEventIntro strong{font-size:22px;color:var(--accent)}
-.trainingEventIntro span{font-size:13px;font-weight:600}
-.trainingEventIntro small{font-size:12px;color:var(--muted);line-height:1.35}
-.trainingEventSearch{margin:0 0 9px}
-.trainingEventPlayerRow{gap:8px}
-.trainingEventPlayerRow .trainingPlayerIdentity{min-width:0;flex:1 1 auto}
-.trainingEventPlayerRow .trainingPlayerMeta{min-width:0}
-.trainingEventChips{display:flex;align-items:center;gap:5px;margin-top:4px;min-height:18px}
-.trainingEventChip{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 4px;border-radius:6px;font-size:13px;line-height:1}
-.trainingEventChip.star{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
-.trainingEventEmpty{font-size:var(--fs-micro);color:var(--muted)}
-.trainingEventActions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto}
-.trainingEventAction{width:34px;min-width:34px;height:36px;min-height:36px;padding:3px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
-.trainingEventAction.yellow{background:#fffbeb;border-color:#fcd34d}
-.trainingEventAction.red{background:var(--tone-danger-bg);border-color:#fca5a5}
-.trainingEventAction.star{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--star);font-size:20px}
-.trainingEventTaken{font-size:var(--fs-micro);color:var(--muted);white-space:nowrap;padding:0 3px}
-.trainingEventReasonLabel{display:block;margin:14px 0 6px;font-weight:var(--fw-semibold)}
-#trainingEventReason{display:block;width:100%;min-height:88px;resize:vertical}
-.trainingEventRetry{display:inline;border:0;background:transparent;color:var(--accent);padding:0;min-height:0;text-decoration:underline}
-@media(max-width:390px){
- 
- .trainingEventAction{width:30px;min-width:30px;height:34px;min-height:34px}
- .trainingEventTaken{font-size:var(--fs-micro)}
-}
-
-html[data-theme="dark"] .trainingEventAction.yellow,html[data-theme="dark"] .trainingEventAction.star{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--tone-warning-fg)}
-html[data-theme="dark"] .trainingEventAction.red{background:#450a0a;border-color:#991b1b;color:var(--tone-danger-fg)}
-html[data-theme="dark"] .trainingEventChip.yellow,html[data-theme="dark"] .trainingEventChip.star{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
-.trainingEventAction .material-symbols-outlined,.trainingEventChip .material-symbols-outlined{font-size:18px;line-height:1}
-</style>
-
-<style id="e05-suspension-chip-manual-darkmode-final">
-/* E05: Im expliziten Darkmode muss auch der Sperr-Chip dunkelrot mit heller Schrift erscheinen. */
-
-</style>
-
-<style id="e05-exception-nominated-green-parity">
-/* E05: Eine nominierte Ausnahme folgt immer der grünen Kaderdarstellung,
-   auch wenn die gespeicherte Empfehlung zusätzlich isRecommended setzt. */
-html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated {
-  background:var(--tone-success-bg);
-  background-color:var(--tone-success-bg);
-  border:2px solid var(--yes);
-  color:var(--text);
-  box-shadow:none;
-}
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException.isNominated {
-  background:var(--tone-success-bg);
-  background-color:var(--tone-success-bg);
-  border:2px solid var(--yes);
-  color:var(--text);
-  box-shadow:none;
-}
-.playerListRow.matchdaySquadTile.hasSuspensionException.isNominated .playerListName,
-.playerListRow.matchdaySquadTile.hasSuspensionException.isNominated .playerListLevel {
-  color:inherit;
-}
 
 
-</style>
+
 </body></html>
 
-<style>
-/* E08.3 – konsolidierte Angleichung der Spieltagsverwaltung */
-.matchdayControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin:8px 0 10px}.matchdayControls .playerSearchWrap{min-width:0}.matchdayControls .playerSortWrap{margin:0;min-width:42px}.matchdayControls .playerSortWrap select{max-width:135px}
-.matchdaySquadPlayerRow{cursor:pointer;border:1px solid transparent;border-radius:11px;padding:9px;margin:4px 0;transition:background .12s,border-color .12s}.matchdaySquadPlayerRow.matchdayNominatedRow{box-shadow:inset 3px 0 0 var(--accent-fill)}.matchdaySquadPlayerRow .matchdayNominationControl{pointer-events:none}.matchdayNominationBadge{display:inline-flex;align-items:center;margin-top:4px}
-.matchdayBulkSelect{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}.matchdayBulkSelect:has(button:only-child){grid-template-columns:1fr}.matchdayNoteLine{width:100%;cursor:pointer}.matchdayNoteLine .material-symbols-outlined:last-child{margin-left:auto;color:var(--accent)}.matchdayDetail .trainingDetailTitle{min-width:0}.matchdayDetail .trainingDetailHeader{align-items:center}.matchdayPlayedSelect{min-width:130px;max-width:150px}.matchdayDetail .trainingNoteLine{display:flex;align-items:flex-start;gap:7px;text-align:left}.matchdayDetail .trainingNoteText{-webkit-line-clamp:3;line-clamp:3}
-@media(max-width:600px){.matchdayControls .playerSortWrap select{max-width:112px}.matchdayPlayedSelect{min-width:116px;max-width:126px;font-size:12px}}
 
-/* DEV v20: Spieltagskader nutzt dieselbe Kachel-Komponente wie die Spielerliste. */
-.playerListRow.matchdaySquadTile{cursor:pointer;text-align:left;color:var(--text);margin:5px 0;padding:9px}
-.playerListRow.matchdaySquadTile.isRecommended{padding:9px}
-.playerListRow.matchdaySquadTile.isSuspended{background:rgba(220,38,38,.10);border-color:rgba(220,38,38,.45)}.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge{display:inline-flex;align-items:center;width:max-content;margin-top:4px}.matchdaySquadTile.isNominated{border:2px solid var(--accent-fill);background:var(--tone-info-bg);padding:9px}
-.playerListRow.matchdaySquadTile.isRecommended.isNominated{border-color:var(--accent-fill);background:var(--tone-info-bg)}
-.matchdaySquadTileList{display:flex;flex-direction:column;gap:3px;margin-top:8px}
-.matchdaySquadTile .playerListIdentity{align-items:flex-start}
-.matchdaySquadTile .playerListPositions .positionBadge{display:inline-flex}
-.matchdaySquadTile .playerListLevel{display:flex;align-items:center;gap:5px}
-.matchdaySquadTile .playerListChevron{color:var(--muted);font-size:22px;flex:0 0 auto}
-.matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);color:var(--tone-success-fg)}
-.matchdaySquadTile .matchdayNominationBadge{margin-top:2px}html[data-theme="dark"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="dark"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no);color:var(--text)}html[data-theme="light"] .playerListRow.matchdaySquadTile.isSuspended:not(.isNominated),html[data-theme="light"] .playerListRow.matchdaySquadTile.hasSuspensionException:not(.isNominated){background:var(--tone-danger-bg);border:2px solid var(--no);color:var(--tone-danger-fg)}
-</style>
 
-<style>
-/* DEV v21: gezielte visuelle Angleichung an die vorhandenen Trainingskomponenten. */
 
 
-#matchday>.card>.toolbar 
 
-.matchdayDetail .matchdaySectionIntro p{display:none}
-.matchdayDetail .matchdayActionRow,.matchdayDetail .matchdayBulkSelect{display:flex;gap:var(--space-3);align-items:stretch}
-.matchdayDetail .matchdayActionRow button,.matchdayDetail .matchdayBulkSelect button{flex:1;min-width:0;margin:0}
 
-.playerListRow.matchdaySquadTile{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;padding:10px;min-height:74px}
-.playerListRow.matchdaySquadTile.isRecommended{padding:9px}
-.playerListRow.matchdaySquadTile.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg);padding:9px}
-.playerListRow.matchdaySquadTile.isRecommended.isNominated{border:2px solid var(--yes);background:var(--tone-success-bg)}
-.matchdaySquadTile .playerCardSquadIcon{background:var(--tone-success-bg);border-color:var(--card);color:var(--yes)}
-.matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined{color:var(--yes)}
-.matchdaySquadTile .matchdayNominationBadge{align-self:center;margin:0 0 0 4px;white-space:nowrap}
-.matchdayDetail .trainingPlayerIdentity{align-items:center}
-.matchdayDetail .trainingPlayerTags{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px}
-/* Team-Kacheln: Positions-Badges wie im Trainingsbereich nebeneinander */
-.matchdayDetail .trainingTeamPlayerRow .trainingPlayerTags{display:flex;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}
-/* Anwesenheitsliste: Tags wie in der Trainings-Anwesenheitsliste nebeneinander darstellen */
-.matchdayDetail .matchdayTrainingPlayerList .trainingPlayerTags{display:flex;flex-direction:row;align-items:center;gap:4px;flex-wrap:wrap;margin-top:3px}
-.matchdayDetail .trainingPlayerTags .positionBadge{margin:0}
-@media(max-width:380px){.playerListRow.matchdaySquadTile{grid-template-columns:44px minmax(0,1fr) auto;gap:7px}}</style>
-
-<style>
-/* E09 Darkmode – Trainingsdetailansicht: gezielte Ergänzungen, Übersicht unverändert */
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary,
-html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary {
-    background: var(--surface-2);
-    border-color: var(--line);
-  }
-
-  
-
-
-  
-
-
-  
-
-
-  
-
-
-
-  
-/* E09 Darkmode – Filter und Segmentsteuerung der Trainingsdetailansicht */
-/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
-
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary,
-html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary{color: var(--text)}
-
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary > div { border-right-color: var(--line); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary span,
-html[data-theme="dark"] .trainingDetail .trainingTeamAttendanceSummary span { color: var(--muted); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary .yesText,
-html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .yesText { color: var(--yes); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary .noText,
-html[data-theme="dark"] .trainingDetail .trainingAttendanceSummary .noText { color: var(--no); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingSummary .openText { color: var(--text); }
-
-
-  
-
-
-  
-
-
-  
-
-
-  
-html[data-theme="dark"] .trainingDetail .trainingTeamPanel{color: var(--text)}
-
-  
-html[data-theme="dark"] .trainingDetail .trainingGoalkeeperRow { border-bottom-color: var(--line); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel { color: var(--text); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingGoalkeeperLabel .material-symbols-outlined { color: var(--tone-info-fg); }
-
-  
-
-
-
-  
-
-
-  
-
-
-  
-
-
-  
-
-  
-
-
-  
-html[data-theme="dark"] .trainingDetail .trainingNoteLine,
-html[data-theme="dark"] .trainingDetail .trainingTrainerRow { color: var(--muted); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingNoteLine .material-symbols-outlined:last-child { color: var(--tone-info-fg); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingNoteFull {
-    background: var(--surface-2); color: var(--text); border-color: var(--line);
-  }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingNoteFullLabel { color: var(--muted); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingNoteFullText,
-html[data-theme="dark"] .trainingDetail .trainingNoteText { color: var(--text); }
-
-  
-
-
-  
-
-
-  
-
-
-  
-
-
-
-  
-/* E09 Darkmode – Filter und Segmentsteuerung der Trainingsdetailansicht */
-
-  
-html[data-theme="dark"] .trainingDetail .trainingFilterChips {
-    background: transparent;
-    border-color: var(--line);
-  }
-
-  
-
-
-  
-
-
-  
-
-
-  
-
-
-  
-
-
-  
-html[data-theme="dark"] .trainingDetail .playerSearchWrap,
-html[data-theme="dark"] .trainingDetail .playerSortWrap {
-    color: var(--text)}
-
-  
-
-
-  
-html[data-theme="dark"] .trainingDetail .playerSearchWrap input::placeholder { color: var(--muted); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingPlayerList { border-top-color: var(--line); }
-
-  
-html[data-theme="dark"] .trainingDetail .trainingPlayerRow { border-bottom-color: var(--line); }
-
-  
-
-
-</style>
-
-
-<style>
-/* E09 DEV v2: Kaderauswahl kontrastreich; Empfehlung bleibt blau.
-   Ausschließlich Darstellung im Darkmode, keine Änderung der Auswahl-Logik. */
-/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
-
-  
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated {
-    background: var(--tone-success-bg);
-    border: 2px solid var(--yes);
-    color: var(--text);
-  }
-
-  
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerCardName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .playerListLevel,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isNominated .muted,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerListName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerCardName,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .playerListLevel,
-html[data-theme="dark"] .playerListRow.matchdaySquadTile.isRecommended.isNominated .muted {
-    color: var(--text);
-  }
-
-  
-
-
-  
-html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon {
-    background: var(--tone-success-bg);
-    border-color: var(--tone-success-border);
-    color: var(--tone-success-fg);
-  }
-
-  
-html[data-theme="dark"] .matchdaySquadTile .playerCardSquadIcon .material-symbols-outlined { color: var(--tone-success-fg); }
-
-  
-
-
-</style>
-
-<style>
-/* E09 Fix 2026-10-20: preserve next-event highlight in explicit and system dark themes.
-   Presentation-only overrides; no event or selection logic changes. */
-html[data-theme="dark"] .trainingNextCard .trainingCardTop strong,
-html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
-  color: var(--tone-info-fg);
-}
-  html[data-theme="dark"] .trainingNextCard,
-  html[data-theme="dark"] .dashboardPage .trainingNextCard{color: var(--text)}
-  html[data-theme="dark"] .trainingNextCard .trainingCardTop strong {
-    color: var(--tone-info-fg);
-  }
-  html[data-theme="dark"] .trainingNextCard .trainingCardName,
-  html[data-theme="dark"] .trainingNextCard .trainingInfoLine {
-    color: var(--text-soft);
-  }
-  
-  html[data-theme="dark"] .trainingNextCard .trainingResponseHeader,
-  html[data-theme="dark"] .trainingNextCard .trainingResponseCounts span {
-    color: var(--text-soft);
-  }
-  html[data-theme="dark"] .trainingNextCard .trainingResponseCounts > div {
-    border-right-color: var(--line);
-  }
-  html[data-theme="dark"] .dashboardEventIcon {
-    background: var(--tone-info-bg);
-    color: var(--tone-info-fg);
-  }
-</style>
-<style>
-/* KADAssist: Detailanpassung aus dem iPhone-Praxistest */
-.dashboardPage #dashboardStatsCard{padding:8px 10px;margin:6px 0 8px}
-.dashboardPage #dashboardStatsCard .statsGrid{gap:4px}
-.dashboardPage #dashboardStatsCard .statsGrid>div>.muted{font-size:12px;line-height:1.2}
-.dashboardPage #dashboardStatsCard .statsGrid .stat{margin-top:2px}
-.dashboardRoleNote{display:inline-flex;align-items:center;min-height:21px;color:var(--muted);font-size:var(--fs-micro);font-weight:500;line-height:1.2;white-space:normal}
-@media(max-width:600px){
-  .dashboardPage #dashboardStatsCard{padding:8px 10px;margin:6px 0 8px}
-  
-}
-
-/* E05 Phase 1 – shared event dialog and compact tab labels */
-.trainingDetailTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
-.trainingDetailTabs button{min-width:0;white-space:nowrap}
-.trainingEventActions{min-width:38px}
-.trainingEventAction.add{width:var(--icbtn-sm);min-width:var(--icbtn-sm);height:var(--icbtn-sm);min-height:var(--icbtn-sm);border-radius:var(--icbtn-r);background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent);font-size:21px}
-.trainingEventMark{display:block;width:13px;height:17px;border-radius:2px;background:currentColor}
-.trainingEventDialog{display:flex;flex-direction:column;gap:12px}
-.trainingEventDialogHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.trainingEventDialogHeader h2{margin:0}
-.trainingEventDialogHeader p{margin:4px 0 0}
-.trainingEventDialogHint{margin:0;color:var(--muted);font-size:14px}
-.trainingEventChoices{display:flex;flex-direction:column;gap:8px}
-.trainingEventChoice{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
-.trainingEventChoice:has(input:checked){background:var(--tone-info-bg);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.trainingEventChoice input{position:absolute;opacity:0;pointer-events:none}
-.trainingEventChoiceIcon{width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;border-radius:9px}
-.trainingEventChoiceIcon.star{background:var(--tone-warning-bg);color:var(--star);font-size:24px}
-.trainingEventChoiceIcon.yellow{background:#fff7df}
-.trainingEventChoiceIcon.red{background:#ffeded}
-.trainingEventChoiceIcon.yellow:after,.trainingEventChoiceIcon.red:after{content:"";display:block;width:15px;height:21px;border-radius:3px;background:currentColor}
-.trainingEventChoiceIcon.yellow:after{color:#eab308}
-.trainingEventChoiceIcon.red:after{color:#dc2626}
-.trainingEventChoiceText{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.trainingEventChoiceText strong{font-size:14px}
-.trainingEventChoiceText small{font-size:12px;line-height:1.35;color:var(--muted)}
-.trainingEventChoice.disabled{opacity:.55;cursor:not-allowed}
-.trainingEventChoiceCheck{display:flex;align-items:center;justify-content:center;width:23px;height:23px;border:1.5px solid var(--line);border-radius:50%;color:transparent}
-.trainingEventChoice:has(input:checked) .trainingEventChoiceCheck{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
-.trainingEventDialogActions{display:flex;gap:8px;margin-top:4px}
-.trainingEventDialogActions button{flex:1}
-  html[data-theme="dark"] .trainingEventChoice{background:var(--card);border-color:var(--line);color:var(--text)}
-  html[data-theme="dark"] .trainingEventChoice:has(input:checked){background:var(--tone-info-bg);border-color:var(--accent-fill);box-shadow:0 0 0 1px var(--accent-fill)}
-  html[data-theme="dark"] .trainingEventChoiceIcon.star,
-  html[data-theme="dark"] .trainingEventChoiceIcon.yellow{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
-  html[data-theme="dark"] .trainingEventChoiceIcon.red{background:#450a0a;color:var(--tone-danger-fg)}
-  html[data-theme="dark"] .trainingEventChoiceText small{color:var(--text-soft)}
-@media(max-width:390px){.trainingEventChoice{padding:9px;gap:8px}.trainingEventChoiceText small{font-size:var(--fs-micro)}}
-
-
-/* E05 Phase 1 – keep player event chips consistent with summary colors */
-.trainingEventChip.yellow{background:#FFF4BF;color:#A16207}
-.trainingEventChip.yellow .trainingEventMark{background:#FACC15}
-.trainingEventChip.red{background:#FEE2E2;color:var(--tone-danger-fg)}
-.trainingEventChip.red .trainingEventMark{background:#B91C1C}
-html[data-theme="dark"] .trainingEventChip.yellow{background:var(--tone-warning-bg);color:#FACC15}
-html[data-theme="dark"] .trainingEventChip.yellow .trainingEventMark{background:#FACC15}
-html[data-theme="dark"] .trainingEventChip.red{background:#450A0A;color:var(--no)}
-html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:#F87171}
-/* E05 Phase 1 – training event counters */
-.trainingEventSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-.trainingEventStat{min-width:0;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.trainingEventStatIcon{height:23px;display:flex;align-items:center;justify-content:center}
-.trainingEventStatIcon .material-symbols-outlined{font-size:23px}
-.trainingEventStat strong{color:var(--text)}
-.trainingEventStat small{font-size:var(--fs-caption);line-height:1.2;text-align:center;color:var(--muted)}
-
-.trainingEventStat.star .trainingEventStatIcon{color:var(--star)}
-
-.trainingEventStat.yellow .trainingEventStatMark{background:#FACC15}
-
-.trainingEventStatMark{display:block;width:13px;height:19px;border-radius:2px;background:currentColor}
-@media(max-width:390px){.trainingEventSummary{gap:6px}.trainingEventStat{min-height:80px}.trainingEventStat small{font-size:var(--fs-caption)}}
-
-
-
-
-/* E05 Phase 2 – player event/suspension history */
-.e05HistoryItem{padding:10px 0;border-top:1px solid var(--line)}.e05HistoryItem:first-of-type{border-top:0}
-.e05HistoryTop{display:flex;align-items:flex-start;gap:10px}.e05EventSymbol{width:30px;min-width:30px;display:flex;align-items:center;justify-content:center;min-height:28px}.e05EventSymbol .material-symbols-outlined{font-size:23px}.e05CardMark{display:block;width:13px;height:19px;border-radius:3px}.e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}.e05EventSymbol.red_card .e05CardMark{background:#B91C1C}.e05EventSymbol.positive_star{color:var(--star)}
-.e05HistoryMain{display:flex;flex-direction:column;gap:3px;min-width:0}.e05HistoryMain>span{font-size:13px;color:var(--muted)}.e05HistoryReason{font-size:13px;margin:7px 0 0;color:var(--muted);white-space:pre-wrap}.e05HistoryActions{display:flex;gap:8px;margin-top:8px}.e05HistoryActions button{min-height:36px;padding:7px 11px}.e05AuditDetails{margin-top:8px}.e05AuditRow{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.e05AuditRow span{color:var(--muted)}.e05AuditSnapshot{display:block;font-size:var(--fs-micro);overflow-wrap:anywhere}.e05AuditRow p{margin:0;white-space:pre-wrap}.e05SuspensionDot{width:13px;height:13px;min-width:13px;border-radius:50%;margin:4px 8px;background:var(--chev)}.e05SuspensionDot.open{background:var(--no)}.e05SuspensionDot.served{background:var(--yes)}.e05SuspensionDot.voided{background:var(--chev)}
-html[data-theme="dark"] .e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}html[data-theme="dark"] .e05EventSymbol.red_card .e05CardMark{background:#F87171}html[data-theme="dark"] .e05EventSymbol.positive_star{color:var(--star)}
-
-.matchdaySuspensionExceptionBadge{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:4px 0 2px}
-</style>
-
-<style id="e05-suspension-tile-visual-priority">
-/* E05: Sperre nur ohne Ausnahme rot markieren. Ausnahme ist spieltagbezogen und stellt normale Kacheldarstellung wieder her. */
-.playerListRow.matchdaySquadTile.isSuspended{
-  background:#63343a;background-color:#63343a;
-  border:2px solid #d97777;color:#fff1f2;
-  box-shadow:inset 0 0 0 1px rgba(248,113,113,.10);
-}
-.playerListRow.matchdaySquadTile.isSuspended .playerListName{color:var(--text)}
-.playerListRow.matchdaySquadTile.isSuspended .playerListPositions{color:var(--text)}
-/* Ausnahme erteilt: normale Grund-/Empfehlungs-/Nominierungsdarstellung statt Sperrrot. */
-.playerListRow.matchdaySquadTile.hasSuspensionException:not(.isSuspended){
-  background:transparent;
-  border-color:transparent;color:var(--text);box-shadow:none;
-}
-
-.playerListRow.matchdaySquadTile.hasSuspensionException.isNominated:not(.isSuspended){
-  background:var(--tone-info-bg);border:2px solid var(--accent-fill);color:var(--text);
-}
-.playerListRow.matchdaySquadTile.hasSuspensionException .playerListName{color:var(--text)}
-.playerListRow.matchdaySquadTile.hasSuspensionException .playerListPositions{color:var(--muted)}
-/* Einheitliche Chip-Geometrie für beide Texte. */
-.matchdayStatusChip{
- display:inline-flex;align-items:center;box-sizing:border-box;width:max-content;max-width:100%;
- margin:4px 0 2px;
- white-space:normal}
-
-/* E05 zentrale Ereignisansicht – Darkmode: nur expliziter oder systembedingter Darkmode */
-html[data-theme="dark"] .playerListRow.hasOpenSuspension{background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--text)}
-html[data-theme="dark"] .playerListRow.hasYellowWarning{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--text)}
-
-/* E05: einheitliche Tabs und Kartenstruktur der Spielerliste */
-.playerListModeTabs{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 10px}
-
-/* E05: identische Ereigniskarten-Farben in manuellem und systembedingtem Lightmode */
-html[data-theme="light"] .playerListRow.hasOpenSuspension,
-html[data-theme="light"] .playerListRow.hasYellowWarning {
-  color:var(--text);
-}
-html[data-theme="light"] .playerListRow.hasOpenSuspension {
-  background:var(--tone-danger-bg);
-  border-color:var(--tone-danger-border);
-}
-html[data-theme="light"] .playerListRow.hasYellowWarning {
-  background:var(--tone-warning-bg);
-  border-color:var(--tone-warning-border);
-}
-
-/* Component: Button – Varianten (E-04). Je Theme genau ein Wertesatz, nur Tokens. */
-html[data-theme] :is(button,.btn).primary{background:var(--btn-primary-bg);border-color:var(--btn-primary-bg);color:var(--btn-primary-fg)}
-html[data-theme] :is(button,.btn):is(.secondary,.photoSheetCancel){background:var(--btn-neutral-bg);border-color:var(--btn-neutral-border);color:var(--btn-neutral-fg)}
-html[data-theme] :is(button,.btn).accent{background:var(--btn-tonal-bg);border-color:var(--btn-tonal-border);color:var(--btn-tonal-fg)}
-html[data-theme] :is(button,.btn).danger{background:var(--btn-danger-bg);border-color:var(--btn-danger-bg);color:var(--btn-danger-fg)}
-
-/* Component: Segmented Control (E-03). Gilt für alle Tab-Leisten; nur Tokens. */
-html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs){gap:var(--seg-gap);padding:var(--seg-pad);border:1px solid var(--seg-border);border-radius:var(--seg-r);background:var(--seg-bg)}
-html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button{border:0;border-radius:var(--seg-r);min-height:var(--seg-h);padding:var(--space-2) var(--space-3);font-size:var(--seg-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);color:var(--seg-fg);background:transparent;box-shadow:none;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs)>button.active{background:var(--seg-active-bg);color:var(--seg-active-fg);font-weight:var(--fw-semibold);box-shadow:var(--seg-active-shadow)}
-html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs):has(>button:nth-child(4)){display:flex}
-html[data-theme] :is(.trainingOverviewTabs,.trainingSegmented,.trainingTeamTabs):has(>button:nth-child(4))>button{font-size:var(--seg-fs-4);padding:var(--space-2) 3px;flex:1 1 auto}
-
-/* Component: Chip (E-05) – auswählbar. Nur Tokens. */
-:where(.playerFilterChip,.trainingFilterChip,.weekdayChip,.trainingTrainerChip){display:inline-flex;align-items:center;justify-content:center;gap:var(--space-1)}
-html[data-theme] :is(.playerFilterChip,.trainingFilterChip,.weekdayChip,.trainingTrainerChip){box-sizing:border-box;min-height:var(--chip-h);height:auto;padding:0 var(--space-5);border:1px solid var(--chip-border);border-radius:var(--radius-pill);background:var(--chip-bg);color:var(--chip-fg);font-size:var(--chip-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);box-shadow:none}
-html[data-theme] :is(.playerFilterChip,.trainingFilterChip,.weekdayChip).active{background:var(--chip-active-bg);border-color:var(--chip-active-bg);color:var(--chip-active-fg);font-weight:var(--fw-semibold)}
-html[data-theme] .trainingTrainerChip.trainerYes{background:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg);font-weight:var(--fw-semibold)}
-/* Component: Badge (E-05) – nur Anzeige, Ton über Zustandsklassen. Level-Farben (.badge.strong/.medium/.weak/.outstanding) bewusst ausgeklammert. */
-:where(.badge,.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker,.positionBadge,.trainingPosition){display:inline-flex;align-items:center;gap:var(--space-1)}
-html[data-theme] :is(.badge,.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker){box-sizing:border-box;min-height:var(--badge-h);height:auto;padding:0 var(--space-3);border:1px solid transparent;border-radius:var(--radius-pill);font-size:var(--badge-fs);font-weight:var(--fw-semibold);line-height:var(--lh-ui);white-space:nowrap;box-shadow:none}
-html[data-theme] :is(.positionBadge,.trainingPosition){box-sizing:border-box;min-height:var(--tag-h);height:auto;padding:0 var(--space-2);border:1px solid var(--tone-neutral-border);border-radius:var(--radius-pill);font-size:var(--tag-fs);font-weight:var(--fw-medium);line-height:var(--lh-ui);white-space:nowrap;box-shadow:none;background:var(--tone-neutral-bg);color:var(--tone-neutral-fg)}
-html[data-theme] :is(.trainingStatus,.inactiveStatusChip,.dashboardRolePill,.matchdayNominationBadge,.matchdayStatusChip,.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.playerEventMarker,.badge:not(.strong,.medium,.weak,.outstanding)){background:var(--tone-neutral-bg);border-color:var(--tone-neutral-border);color:var(--tone-neutral-fg)}
-html[data-theme] :is(.dashboardRolePill,.matchdayStatusChip.nominationReminder,.trainingStatus.planned,.badge.goalkeeperBadge){background:var(--tone-info-bg);border-color:var(--tone-info-border);color:var(--tone-info-fg)}
-html[data-theme] :is(.matchdayNominationBadge,.trainingStatus.done){background:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg)}
-html[data-theme] :is(.matchdayStatusChip.earlyReset,.hasYellowWarning .playerEventMarker.warning){background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--tone-warning-fg)}
-html[data-theme] :is(.matchdayStatusChip:not(.nominationReminder):not(.earlyReset),.matchdaySuspensionBadge,.matchdaySuspensionExceptionBadge,.trainingStatus.cancelled,.hasOpenSuspension .playerEventMarker.suspension){background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--tone-danger-fg)}
-html[data-theme] :is(.playerEventMarker,.matchdayStatusChip,.trainingStatus,.dashboardRolePill) .material-symbols-outlined{font-size:14px;color:inherit}
-
-html[data-theme] .trainingEventAction.add .material-symbols-outlined{font-size:var(--icbtn-icon-sm)}
-/* Component: Icon Button (E-07). ghost (Standard), filled (.primary), overlay-danger (.photoRemoveButton); md 40 / sm 32. Nur Tokens. */
-html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0;width:var(--icbtn-md);min-width:var(--icbtn-md);height:var(--icbtn-md);min-height:var(--icbtn-md);border:0;border-radius:var(--icbtn-r);background:transparent;color:var(--icbtn-fg);box-shadow:none;font-size:var(--icbtn-icon-md);line-height:1}
-html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:var(--icbtn-icon-md);color:inherit}
-html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton):is(:hover,:active,[aria-expanded="true"]):not(.primary){background:var(--icbtn-hover)}
-html[data-theme] button:is(.playerSearchClear,.matchdayPlayerOptionsButton){width:var(--icbtn-sm);min-width:var(--icbtn-sm);height:var(--icbtn-sm);min-height:var(--icbtn-sm)}
-html[data-theme] button:is(.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:var(--icbtn-icon-sm)}
-html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton).primary{background:var(--accent-fill);color:var(--on-accent)}
-html[data-theme] button.photoRemoveButton{box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0;width:var(--icbtn-overlay-size);min-width:var(--icbtn-overlay-size);height:var(--icbtn-overlay-size);min-height:var(--icbtn-overlay-size);border:2px solid var(--on-danger);border-radius:var(--radius-pill);background:var(--danger-fill);color:var(--on-danger);box-shadow:var(--overlay-shadow)}
-html[data-theme] button.photoRemoveButton .material-symbols-outlined{font-size:18px;color:inherit}
-
-/* Component: Field (E-10). md 44 / sm 36, immer 16px, ein Fokus. Nur Tokens; der Pfeil im Auswahlfeld ist ein SVG (Ausnahme, Farbe = --muted-Grau). */
-html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *){box-sizing:border-box;width:100%;max-width:100%;min-height:var(--field-h);height:var(--field-h);padding:0 var(--field-pad);border:1px solid var(--field-border);border-radius:var(--field-r);background-color:var(--field-bg);color:var(--text);font-family:var(--font-sans);font-size:var(--field-fs);font-weight:var(--fw-regular);line-height:var(--lh-title);box-shadow:none;outline:0;-webkit-appearance:none;appearance:none}
-html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *):is(textarea){height:auto;min-height:88px;padding:var(--space-4) var(--field-pad);line-height:var(--lh-body);resize:vertical}
-html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *):is(select){padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%2364748b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
-html[data-theme] input:is([type=date],[type=time]){--dt-lh:24px;line-height:var(--dt-lh);padding-top:calc((var(--field-h) - 2px - var(--dt-lh)) / 2);padding-bottom:calc((var(--field-h) - 2px - var(--dt-lh)) / 2)}html[data-theme] input:is([type=date],[type=time])::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;min-height:var(--dt-lh);line-height:var(--dt-lh)}
-html[data-theme] :is(input:is([type=text],[type=email],[type=password],[type=number],[type=date],[type=time],[type=search],[type=tel],[type=url],:not([type])),select,textarea):not(.trainingStatusSelect,.trainingTeamMoveSelect,.playerSearchWrap *,.playerSortWrap *,.trainingPlayerSortWrap *):focus{border-color:var(--field-focus);box-shadow:var(--field-ring)}
-/* Feld sm in Listen (36px, 16px/600), Ton aus E-05 */
-html[data-theme] select:is(.trainingStatusSelect,.trainingTeamMoveSelect){box-sizing:border-box;min-width:96px;width:auto;min-height:var(--field-h-sm);height:var(--field-h-sm);padding:0 24px 0 10px;border:1px solid var(--field-border);border-radius:var(--field-r);background-color:var(--field-bg);color:var(--text);font-family:var(--font-sans);font-size:var(--field-fs);font-weight:var(--fw-regular);line-height:1;outline:0;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%2364748b'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center}
-html[data-theme] select.trainingStatusSelect.yes{background-color:var(--tone-success-bg);border-color:var(--tone-success-border);color:var(--tone-success-fg)}
-html[data-theme] select.trainingStatusSelect.no{background-color:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--tone-danger-fg)}
-html[data-theme] select.trainingStatusSelect.open{background-color:var(--tone-neutral-bg);border-color:var(--tone-neutral-border);color:var(--tone-neutral-fg)}
-html[data-theme] select:is(.trainingStatusSelect,.trainingTeamMoveSelect):focus{box-shadow:var(--field-ring)}
-/* Such-/Sortierfeld = Feld md */
-html[data-theme] :is(.playerSearchWrap,.playerSortWrap,.trainingPlayerSortWrap){box-sizing:border-box;min-height:var(--field-h);height:var(--field-h);border:1px solid var(--field-border);border-radius:var(--field-r);background:var(--field-bg);box-shadow:none}
-html[data-theme] :is(.playerSearchWrap,.playerSortWrap,.trainingPlayerSortWrap):focus-within{border-color:var(--field-focus);box-shadow:var(--field-ring)}
-html[data-theme] :is(.playerSearchWrap,.playerSortWrap,.trainingPlayerSortWrap) :is(input,select){border:0;outline:0;box-shadow:none;background-color:transparent;font-size:var(--field-fs);color:var(--text)}
-/* Label (E-10): 14/600 über dem Feld; nicht für Auswahl-, Checkbox- und Radio-Zeilen */
-html[data-theme] .modalbox label:not(:has(input[type=checkbox],input[type=radio])):not(.choiceButton,.chip,.btn,.seriesSwitch,.rrConsent,.trainingEventChoice){font-size:var(--label-fs);font-weight:var(--label-fw);color:var(--text)}
-/* Component: Checkbox (E-18) */
-html[data-theme] input[type=checkbox]:not(.seriesSwitch input){width:var(--check-size);height:var(--check-size);min-height:0;margin:0;flex:0 0 var(--check-size);accent-color:var(--accent-fill)}
-html[data-theme] .modalbox label:has(>input[type=checkbox]):not(.chip,.seriesSwitch,.rrConsent,.choiceButton){display:flex;align-items:center;gap:var(--space-5);min-height:var(--size-lg);font-size:var(--fs-body);font-weight:var(--fw-regular);color:var(--text)}
-html[data-theme] .rrConsent{border:2px solid var(--line-strong);border-radius:var(--radius-card)}
-html[data-theme] .rrConsent:has(input:checked){border-color:var(--accent)}
-/* Component: Datei-Auswahl (E-19): Dateiname als schreibgeschütztes Feld md */
-html[data-theme] .backupVerifyFileName{box-sizing:border-box;display:block;min-height:var(--field-h);height:var(--field-h);line-height:calc(var(--field-h) - 2px);padding:0 var(--field-pad);border:1px solid var(--field-border);border-radius:var(--field-r);background:var(--surface-2);color:var(--muted);font-size:var(--field-fs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* Component: Card (E-09). Ebene 1 Karte r14/12, Ebene 2 Box r10 gefüllt, Seitencontainer ohne Rahmen. Basis mit :where(), damit Zustandsklassen (z. B. .isRecommended) gewinnen. Nur Tokens. */
-html[data-theme] :where(.card,.matchdayTeam,.trainingNextCard,.trainingCompactCard,.playerListRow,.dashboardEventEmpty,.playerCardSection){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r);box-shadow:none}
-html[data-theme] :where(.card,.matchdayTeam,.dashboardEventEmpty,.playerCardSection,.playerListRow){padding:var(--card-pad)}
-html[data-theme] :where(.trainingNextCard,.trainingCompactCard){padding:var(--card-pad) calc(var(--space-5) + var(--icbtn-icon-md) + var(--space-5)) var(--card-pad) var(--card-pad)}
-html[data-theme] .trainingNextCard{background:var(--tone-info-bg);border-color:var(--tone-info-border)}
-html[data-theme] :where(.playerCardTile){background:var(--tile-bg);border:1px solid var(--tile-border);border-radius:var(--card-r);padding:var(--card-pad);box-shadow:none}
-html[data-theme] .card.trainingPageCard{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-html[data-theme] :where(.trainingResponseCard,.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--box-bg);border:0;border-radius:var(--box-r);box-shadow:none}
-html[data-theme] .trainingNextCard :where(.trainingResponseCard,.trainingSummary){background:var(--card)}
-/* Ohne umgebende Karte (Detailansicht liegt direkt auf dem Hintergrund) sind diese Boxen Ebene 1. */
-html[data-theme] .trainingDetail :where(.trainingSummary,.trainingTeamAttendanceSummary,.trainingTeamPanel){background:var(--card);border:1px solid var(--line);border-radius:var(--card-r)}
-html[data-theme] :is(.trainingCardArrow,.playerListChevron,.playerCardTileArrow,.playerCardNotesArrow){color:var(--chev)}
-html[data-theme] .trainingCardArrow{font-size:var(--icbtn-icon-md);line-height:1;right:var(--space-5)}
-html[data-theme] :is(strong,b).yesText{color:var(--yes)}
-html[data-theme] :is(strong,b).noText{color:var(--no)}
-/* Seitenaufbau (E-26): Kopf → Steuerung 8, Steuerung untereinander 8, Steuerung → Inhalt 16, Abschnitt 16, Titel → Inhalt 8, Einträge 8. */
-html[data-theme] .trainingPageCard > .trainingPageHeader{margin:0 0 var(--space-3)}
-html[data-theme] .trainingPageCard :is(.rosterViewTabs,.playerListModeTabs,.playerListControls){margin:0 0 var(--space-3)}
-html[data-theme] .trainingPageCard .playerFilterChips{margin:0 0 var(--space-5);padding:var(--space-1) 0}
-html[data-theme] .trainingPageCard .trainingOverviewTabs{margin:0 0 var(--space-6)}
-html[data-theme] .trainingOverviewSection{margin:0 0 var(--space-6)}
-html[data-theme] .trainingOverviewSection > h3{margin:0 0 var(--space-3)}
-html[data-theme] .trainingOverviewSection .trainingCompactCard{margin:0 0 var(--space-3)}
-
-/* Component: Hinweis (E-12). Eine Komponente für .notice, .rrBox und .backupVerifyStatus; Töne über Klassen. Nur Tokens. */
-html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus){--nt-bg:var(--tone-info-bg);--nt-border:var(--tone-info-border);--nt-fg:var(--tone-info-fg);display:block;padding:var(--space-4) var(--space-5);border:1px solid var(--nt-border);border-radius:var(--radius-control);background:var(--nt-bg);color:var(--text);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:none}
-html[data-theme] .rrBox{display:flex;gap:var(--space-3);align-items:flex-start}
-html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus) > .material-symbols-outlined{color:var(--nt-fg);font-size:20px;flex:0 0 auto}
-html[data-theme] :is(.notice,.rrBox) > div > b:first-child,html[data-theme] .notice > strong:first-child{display:block;margin:0 0 2px;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}
-html[data-theme] .rrBox .rrLi{margin-top:var(--space-2)}
-html[data-theme] .rrBox .rrConflict{margin-top:var(--space-3)}
-html[data-theme] .rrBox .rrConflict > b{font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
-html[data-theme] :is(.notice.ok,.notice.success,.rrBox.rrOk){--nt-bg:var(--tone-success-bg);--nt-border:var(--tone-success-border);--nt-fg:var(--tone-success-fg)}
-html[data-theme] :is(.notice.warning,.rrBox.rrWarn){--nt-bg:var(--tone-warning-bg);--nt-border:var(--tone-warning-border);--nt-fg:var(--tone-warning-fg)}
-html[data-theme] :is(.notice.error,.notice.danger){--nt-bg:var(--tone-danger-bg);--nt-border:var(--tone-danger-border);--nt-fg:var(--tone-danger-fg)}
-html[data-theme] :is(.notice.neutral,.rrBox.rrNeutral){--nt-bg:var(--tone-neutral-bg);--nt-border:var(--tone-neutral-border);--nt-fg:var(--tone-neutral-fg)}
-html[data-theme] .notice h3{margin:var(--space-5) 0 var(--space-3);font-size:var(--fs-title-s);font-weight:var(--fw-semibold)}
-/* Schlüssel/Wert (E-22) */
-html[data-theme] :is(.notice dl,.backupVerifyStatus dl,dl.kvList){margin:var(--space-3) 0 0;display:grid;grid-template-columns:1fr;gap:var(--space-1) var(--space-3)}
-html[data-theme] :is(.notice dt,.backupVerifyStatus dt,dl.kvList dt){font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
-html[data-theme] :is(.notice dd,.backupVerifyStatus dd,dl.kvList dd){margin:0 0 var(--space-2);font-size:var(--fs-body-s);color:var(--text);overflow-wrap:anywhere}
-@media(min-width:480px){html[data-theme] :is(.notice dl,.backupVerifyStatus dl,dl.kvList){grid-template-columns:140px minmax(0,1fr);row-gap:var(--space-3)}html[data-theme] :is(.notice dd,.backupVerifyStatus dd,dl.kvList dd){margin:0}}
-/* Textfarben im Ton (für Icons und Zahlen, statt Inline-Farben) */
-html[data-theme] .fg-success{color:var(--tone-success-fg)}
-html[data-theme] .fg-info{color:var(--tone-info-fg)}
-html[data-theme] .fg-warning{color:var(--tone-warning-fg)}
-html[data-theme] .fg-danger{color:var(--tone-danger-fg)}
-html[data-theme] .fg-neutral{color:var(--tone-neutral-fg)}
-html[data-theme] .fg-chev{color:var(--chev)}
-/* Component: Kennzahl-Kachel (E-13): .rrTile, .trainingEventStat */
-html[data-theme] :is(.rrTile,.trainingEventStat){--st-bg:var(--tone-neutral-bg);--st-border:var(--tone-neutral-border);--st-fg:var(--tone-neutral-fg);padding:var(--space-4);border:1px solid var(--st-border);border-radius:var(--radius-control);background:var(--st-bg);color:var(--st-fg);text-align:center;box-shadow:none}
-html[data-theme] .rrTile.ins{--st-bg:var(--tone-success-bg);--st-border:var(--tone-success-border);--st-fg:var(--tone-success-fg)}
-html[data-theme] .rrTile.upd{--st-bg:var(--tone-info-bg);--st-border:var(--tone-info-border);--st-fg:var(--tone-info-fg)}
-html[data-theme] :is(.rrTile,.trainingEventStat) strong{display:block;font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight);color:inherit}
-html[data-theme] .rrTile > span,html[data-theme] .trainingEventStat small{font-size:var(--fs-caption);line-height:1.3;color:inherit}
-html[data-theme] .rrTiles{gap:var(--space-3)}
-html[data-theme] .trainingEventStat.red .trainingEventStatMark{background:var(--no)}
-/* Component: Listengruppe (E-15): .rrList / .rrRow */
-html[data-theme] .rrList{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);overflow:hidden}
-html[data-theme] .rrRow{min-height:var(--size-lg);padding:var(--space-5);gap:var(--space-5);border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);box-shadow:none;font:inherit}
-html[data-theme] .rrList > .rrRow:first-child,html[data-theme] .rrList > summary.rrRow{border-top:0}
-html[data-theme] summary.rrRow{cursor:pointer}
-html[data-theme] .rrRow > .material-symbols-outlined{font-size:24px}
-html[data-theme] .rrRow .rrRowTitle{font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
-html[data-theme] .rrRow .rrRowSub{font-size:var(--fs-caption);color:var(--muted);line-height:1.35;margin-top:2px}
-html[data-theme] .rrRow .rrCount,html[data-theme] .rrRowSub .rrCount{font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
-html[data-theme] .rrRowNote{margin:0 var(--space-5) var(--space-3) 48px;font-size:var(--fs-caption);color:var(--muted)}
-html[data-theme] .rrRowNote .material-symbols-outlined{font-size:14px;vertical-align:-2px}
-/* Abschnittstitel (E-16) */
-html[data-theme] .rrSecTitle,html[data-theme] .rrCardTitle{display:block;margin:var(--space-1) 0 0;font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title);color:var(--text)}
-html[data-theme] .rrSection{margin:var(--space-1) 0 0;display:flex;align-items:center;gap:var(--space-2);font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}
-html[data-theme] .rrSection .material-symbols-outlined{font-size:20px}
-html[data-theme] .rrSection.ins{color:var(--tone-success-fg)}
-html[data-theme] .rrSection.upd{color:var(--tone-info-fg)}
-html[data-theme] .rrSection.warn{color:var(--tone-warning-fg)}
-html[data-theme] .rrSection.keep{color:var(--tone-neutral-fg)}
-html[data-theme] .rrLabel{font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
-html[data-theme] .rrLine{display:flex;gap:var(--space-4)}
-/* Component: Vergleich (E-17): .rrDiff */
-html[data-theme] .rrDiff{margin:0 var(--space-5) var(--space-5) 48px;padding:var(--space-2) var(--space-4);border:0;border-radius:var(--radius-control);background:var(--box-bg);font-size:var(--fs-body-s)}
-html[data-theme] .rrDiff > div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);padding:6px 0;border-top:1px solid var(--line)}
-html[data-theme] .rrDiff > div:first-child{border-top:0;font-size:var(--fs-caption);font-weight:var(--fw-semibold);color:var(--muted)}
-html[data-theme] .rrDiff .new{font-weight:var(--fw-semibold);color:var(--accent);overflow-wrap:anywhere}
-html[data-theme] .rrDiff .old{font-weight:var(--fw-regular);color:var(--muted);overflow-wrap:anywhere}
-html[data-theme] .rrDiff.keep .new{color:var(--text)}
-
-/* Component: Dialog (E-08). Kopf: Titel 18/700 + ✕ (E-07 ghost md). Fuß: ein Button volle Breite, zwei gleich breit. Bestätigung eigene Ebene über dem Dialog. */
-html[data-theme] .modalbox h2{font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title);margin:0}
-html[data-theme] .modalbox .dlgHead{display:flex;align-items:center;gap:var(--space-1);min-height:var(--size-md);margin:0 0 var(--space-5)}
-html[data-theme] .modalbox .dlgHead > h2,html[data-theme] .modalbox .dlgHead > div:has(> h2){flex:1;min-width:0}
-html[data-theme] .modalbox .dlgHead > .dlgClose{margin-left:auto;margin-right:calc(var(--space-3) * -1)}
-html[data-theme] .modalbox > .dlgCloseFloat{float:right;margin:0 calc(var(--space-3) * -1) 0 var(--space-3);position:relative;z-index:1}
-html[data-theme] .modalbox :is(.toolbar,.dlgFoot){display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
-html[data-theme] .modalbox :is(.toolbar,.dlgFoot) > :is(button,.btn){flex:1 1 0;min-width:0}
-html[data-theme] .modalbox .toolbar > :is(button,.btn).danger{flex:1 1 100%;order:1}
-.confirmLayer{z-index:60}
-html[data-theme] .confirmBox .confirmText{margin:var(--space-3) 0 0;color:var(--text-soft);font-size:var(--fs-body);white-space:pre-line}
-html[data-theme] .confirmBox label{display:block;margin-top:var(--space-5)}
-html[data-theme] .confirmBox .dlgFoot{flex-wrap:nowrap}
-/* Component: Ablauf (E-20) – Kopf mit Zurück links und ✕ rechts, Fuß gestapelt */
-html[data-theme] .modalbox .rrHeader.dlgHead{margin:0}
-html[data-theme] .rrHeader > .iconBack{margin-left:-8px}
-html[data-theme] .rrHeader h2{flex:1 1 auto;min-width:0}
-html[data-theme] .rrActions{display:flex;flex-direction:column;gap:var(--dlg-foot-gap);margin-top:var(--space-1)}
-html[data-theme] .rrActions > button{width:100%}
-/* Component: Ergebnis (E-14) */
-html[data-theme] .rrCard.rrHero{align-items:center;text-align:center;padding:24px var(--space-6)}
-html[data-theme] .rrHeroIcon{--hi-bg:var(--tone-success-bg);--hi-border:var(--tone-success-border);--hi-fg:var(--tone-success-fg);width:var(--hero-icon);height:var(--hero-icon);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--hi-border);background:var(--hi-bg);color:var(--hi-fg)}
-html[data-theme] .rrHeroIcon.warning{--hi-bg:var(--tone-warning-bg);--hi-border:var(--tone-warning-border);--hi-fg:var(--tone-warning-fg)}
-html[data-theme] .rrHeroIcon .material-symbols-outlined{font-size:32px;color:inherit}
-html[data-theme] .rrHero h3{margin:0;font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title);color:var(--text)}
-html[data-theme] .rrHeroText{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);color:var(--text-soft)}
-html[data-theme] .rrHeroText b{color:var(--text)}
-/* Component: Aufklappbereich (E-21) */
-html[data-theme] details.rrTech{background:var(--surface-2);border:0;border-radius:var(--radius-control);padding:0 var(--space-5)}
-html[data-theme] :is(details.rrTech,details.rrList) > summary{list-style:none;cursor:pointer}
-html[data-theme] :is(details.rrTech,details.rrList) > summary::-webkit-details-marker{display:none}
-html[data-theme] details.rrTech > summary{display:flex;align-items:center;gap:var(--space-3);min-height:var(--size-lg);font-size:var(--fs-body-s);font-weight:var(--fw-semibold);color:var(--text)}
-html[data-theme] details.rrTech > summary > .material-symbols-outlined{font-size:20px;color:var(--text-soft)}
-html[data-theme] .rrTechTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html[data-theme] :is(details.rrTech,details.rrList) > summary > .fg-chev{transition:transform .15s}
-html[data-theme] :is(details.rrTech,details.rrList)[open] > summary > .fg-chev{transform:rotate(180deg)}
-html[data-theme] details.rrTech pre{font:12px/1.5 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 var(--space-5);color:var(--text-soft)}
-@media (prefers-reduced-motion:reduce){html[data-theme] :is(details.rrTech,details.rrList) > summary > .fg-chev{transition:none}}
-/* Component: Fortschritt und Toast (E-24). Toast über Dialogen (.modal = 70), damit Meldungen aus Dialogen sichtbar sind. */
-html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus)[hidden]{display:none}
-html[data-theme] .notice.withIcon{display:flex;gap:var(--space-3);align-items:flex-start}
-html[data-theme] .notice.withIcon > div{flex:1 1 auto;min-width:0}
-html[data-theme] .progress{height:var(--progress-h);border-radius:var(--radius-pill);background:var(--tone-info-border);overflow:hidden;margin-top:var(--space-3)}
-html[data-theme] .progress > i{display:block;width:calc(var(--progress,0) * 1%);height:100%;background:var(--accent-fill);border-radius:inherit;transition:width .3s}
-html[data-theme] .status{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:80;display:none;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-5);border:1px solid var(--toast-border);border-radius:var(--radius-control);background:var(--toast-bg);color:var(--toast-fg);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:var(--overlay-shadow)}
-html[data-theme] .status.show{display:flex}
-html[data-theme] .status.error{cursor:pointer}
-html[data-theme] .status .toastText{flex:1 1 auto;min-width:0}
-html[data-theme] .status .material-symbols-outlined{font-size:20px;flex:0 0 auto}
-html[data-theme] .status .tYes{color:var(--yes)}
-html[data-theme] .status .tNo{color:var(--no)}
-html[data-theme] .status .tClose{color:inherit;opacity:.7}
-html[data-theme] .backupVerifyPicker{display:flex}
-html[data-theme] .backupVerifyPicker > .backupVerifyChooseButton{flex:1 1 auto;width:100%}
-/* E-11 Typografie: Mannschaftsseite (vorher Inline-Größen 28/21/24) */
-
-
-
-/* Component: Typografie-Rollen (E-11) – Größe, Stärke und Zeilenhöhe nur hier; alte Angaben dieser Rollen entfernt. */
-html[data-theme] :is(.stat,.trainingResponseCounts strong,.trainingSummary strong,.trainingEventStat strong,.trainingTeamAttendanceSummary strong,.rrTile strong){font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight)}
-html[data-theme] :is(.dashboardWelcome h2,.trainingPageHeader h2,.playerCardName,.playerCardIdentity h2,.trainingTitleLine h2,.mehrPageHeader h2){font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] :is(header h1,.dashboardEventHeading h3,.trainingOverviewSection h3,.matchdaySectionIntro h3,.sectionHeading h2,.matchdayTeamTitle,.playerCardDonutValue,.playerCardTilePercent,.playerCardEventMetric strong){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] :is(.trainingCardTop strong,.trainingCompactCard strong,.playerListName,.playerCardTileTitle,.dashboardClubName,.playerCardSectionTitle){font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
-html[data-theme] .playerCardTileMetric strong{font-size:var(--fs-title-s);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] :is(.dashboardTeamSeason,.statsGrid .muted,.trainingResponseCounts span,.trainingResponseHeader span,.trainingSummary small,.trainingTeamAttendanceSummary span,.trainingTeamAttendanceSummary small){font-size:var(--fs-caption);font-weight:var(--fw-regular);line-height:var(--lh-caption)}
-html[data-theme] :is(.trainingResponseHeader b){font-size:var(--fs-caption);font-weight:var(--fw-semibold);line-height:var(--lh-caption)}
-html[data-theme] .appBottomNav button{font-size:var(--fs-micro);font-weight:var(--fw-semibold);line-height:var(--lh-ui)}
-html[data-theme] :is(.playerListPosition,.playerListLevel,.trainingLevel){font-size:var(--fs-micro);font-weight:var(--fw-medium);line-height:var(--lh-ui)}
-html[data-theme] :is(.playerListNoPosition,.playerCardTileCaption,.playerCardDonutTotal,.playerCardTileMetric span,.playerCardEventMetric span,.playerListTrainingLabel){font-size:var(--fs-micro);line-height:var(--lh-ui)}
-/* E-04 Ausnahme (laut Rückmeldung 11.12.2026): Sammel-Knöpfe am Spieltag nebeneinander, Symbol über dem Text, Text bis zwei Zeilen. */
-html[data-theme] .matchdayActionStack > button.trainingBulkAction{flex-direction:column;gap:var(--space-1);padding:var(--space-3) var(--space-2);white-space:normal}
-/* E-26 Detailansichten (Training, Spieltag): Steuerelemente untereinander 8, letzte Steuerung → Liste 16. */
-html[data-theme] :is(.trainingPageCard,body) :is(.trainingDetail,.matchdayDetailBody) > *{margin-top:0;margin-bottom:0}
-html[data-theme] :is(.trainingPageCard,body) :is(.trainingDetail,.matchdayDetailBody) > * + *{margin-top:var(--space-3)}
-html[data-theme] :is(.trainingPageCard,body) .trainingDetail > .trainingDetailInfo{margin-top:0}
-html[data-theme] :is(.trainingPageCard,body) :is(.trainingDetail,.matchdayDetailBody) > :is(.trainingPlayerList,.matchdaySquadTileList){margin-top:var(--space-6)}
-
-/* E-29 · Auswahl „Wie viele Teams?“: Karten, Empfehlung umrandet (wie Kaderempfehlung, ohne Etikett) */
-html[data-theme] .teamCountOptions{display:grid;gap:var(--space-3);margin:var(--space-6) 0}
-html[data-theme] .teamCountOption{display:flex;align-items:center;gap:var(--space-5);width:100%;min-height:var(--size-lg);padding:var(--space-5);text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);color:var(--text);font:inherit;box-shadow:none}
-html[data-theme] .teamCountOption.isRecommended{border:2px solid var(--accent-fill);padding:calc(var(--space-5) - 1px);background:var(--tone-info-bg)}
-html[data-theme] .teamCountOption .teamCountMain{flex:1;min-width:0}
-html[data-theme] .teamCountOption .teamCountTitle{display:block;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
-html[data-theme] .teamCountOption .teamCountSub{display:block;font-size:var(--fs-caption);color:var(--muted);line-height:var(--lh-caption);margin-top:2px}
-
-/* Kaderempfehlung in der Spielerliste: wie E-29 (Rand --accent-fill, Fläche --tone-info-bg), hell und dunkel gleich. Spieltags-Kacheln haben eigene Zustände. */
-html[data-theme] .playerListRow.isRecommended:not(.matchdaySquadTile){border:1px solid var(--accent-fill);background:var(--tone-info-bg);padding:8px}
-
-/* Prüfbericht 11.12.2026, Teil A – Angleichungen an bestehende Regeln. Nur Tokens. */
-html[data-theme] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated):not(.isSuspended){border:2px solid var(--accent-fill);background:var(--tone-info-bg);color:var(--text)}
-
-
-
-html[data-theme] :where(.card) h3:where(:not([class]),.formSection){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] :where(small){font-size:var(--fs-caption)}
-:where(html[data-theme] button){color:var(--text)}
-html[data-theme] .playerCardStars{font-size:var(--fs-title-s)}
-html[data-theme] :is(.playerAvatar,.playerCardSectionTitle,.dashboardClubCrest) > .material-symbols-outlined:not(.playerCardNotesArrow){color:var(--muted)}
-html[data-theme] .appBottomNav button:not(.active){color:var(--muted)}
-html[data-theme] :is(.choiceButton,.playerCardPosition):not(.active){background:var(--surface-2)}
-html[data-theme] .sectionIcon{background:var(--tone-info-bg)}
-html[data-theme] .trainingCardName{color:var(--text)}
-html[data-theme] .trainingCompactCard.past{background:var(--card)}
-/* B1: Sterne der Leistungsstufe als Material-Symbol (gefüllt/leer), Farbe --star. B3: Haken als Symbol. */
-html[data-theme] .starIcon{font-size:1.15em;line-height:1;vertical-align:-0.18em;color:var(--star);font-style:normal}
-html[data-theme] .starIcon.isFilled{font-variation-settings:'FILL' 1}
-html[data-theme] :is(.playerListStars,.playerCardStars,.trainingLevelStars,.levelStars){display:inline-flex;align-items:center;letter-spacing:0}
-html[data-theme] .choiceButton .choiceCheck > .material-symbols-outlined{font-size:var(--fs-body-s);font-weight:var(--fw-bold)}
-
-html[data-theme="light"] .playerListPosition{background:var(--pos-bg)}
-html[data-theme] .choiceButton.teamMemberRoleChoice{flex-direction:row;justify-content:flex-start;text-align:left;gap:var(--space-5);margin-top:var(--space-3);padding:var(--space-5) var(--space-6)}
-
-html[data-theme] img.imgFill{width:100%;height:100%;object-fit:contain;background-color:transparent;mix-blend-mode:normal}
-html[data-theme] img.imgFill.isCover{object-fit:cover;border-radius:var(--radius-pill)}
-
-/* C5-4 Dialog-Formulare (12.12.2026): ersetzt Inline-Abstände */
-html[data-theme] .formField{margin-top:var(--space-4)}
-html[data-theme] label.formField{display:block}
-html[data-theme] .formLead{margin-top:var(--space-3)}
-html[data-theme] .formLead.isThree{grid-template-columns:repeat(3,minmax(0,1fr))}
-html[data-theme] .formLeadBelow{margin-bottom:var(--space-5)}
-html[data-theme] .formSection{margin-top:var(--space-6)}
-html[data-theme] .formStack{display:grid;gap:var(--space-3);margin-top:var(--space-3)}
-html[data-theme] .formStack.isFlush{margin-top:0}
-html[data-theme] .formBlock{margin:var(--space-3) 0}
-html[data-theme] .formScrollList{max-height:calc(6 * var(--size-lg));overflow:auto}
-html[data-theme] .positionColorInput{width:var(--size-lg);height:var(--size-lg)}
-html[data-theme] .teamMemberRoleChoice > input{flex:0 0 auto;margin:0}
-html[data-theme] .teamMemberRoleChoice > span{display:block;flex:1;min-width:0;text-align:left}
-/* C5-5 Seitenköpfe und Überschriften (12.12.2026): ersetzt Inline-Abstände */
-html[data-theme] .trainingPageHeader > :is(h2,h3){margin:0;flex:1;min-width:0}
-html[data-theme] .trainingPageHeader.isFlush{margin:0}
-html[data-theme] .pageHeaderSub{margin:var(--space-1) 0 0}
-html[data-theme] .detailHeader.isSpaced{margin-top:var(--space-5)}
-html[data-theme] .detailHeaderText{flex:1;min-width:0}
-html[data-theme] .themePreferenceCard{margin-top:var(--space-5)}
-html[data-theme] .themePreferenceCard select{width:100%;margin-top:var(--space-2)}
-html[data-theme] .formHelp{margin:var(--space-3) 0 0}
-/* C5-6 Verwaltung (12.12.2026): ersetzt Inline-Abstände und -Größen */
-html[data-theme] :is(button,.btn).isBlock{width:100%}
-html[data-theme] .adminAction{margin:var(--space-4) 0}
-html[data-theme] label.adminAction,html[data-theme] label.formLead{display:block}
-html[data-theme] .card.isSpaced{margin-top:var(--space-5)}
-html[data-theme] .adminListAction{margin:var(--space-1) 0 var(--space-5)}
-html[data-theme] .formRowAction{display:flex;align-items:end}
-html[data-theme] .teamContextFacts{display:block;white-space:normal;margin-top:var(--space-1);line-height:var(--lh-caption)}
-html[data-theme] .teamContextFacts > span{display:block}
-html[data-theme] .adminTeamRow{display:flex;gap:var(--space-3);align-items:center}
-html[data-theme] .adminTeamRowOpen{display:flex;flex:1;min-width:0;align-items:center;gap:var(--space-4);text-align:left;border:0;background:transparent;color:inherit;padding:0}
-html[data-theme] .adminTeamRowEdit{flex:0 0 auto}
-html[data-theme] .matchdayOptionsMenu.isBelowHeader{top:var(--size-lg);right:0;left:auto}
-html[data-theme] .memberCardHead{display:flex;gap:var(--space-4);align-items:center}
-html[data-theme] .memberCardHead > .profileAvatarPreview{width:var(--size-lg);height:var(--size-lg);flex:0 0 var(--size-lg)}
-html[data-theme] .memberCardText{min-width:0;overflow-wrap:anywhere}
-html[data-theme] .toolbar.isEven > button{flex:1 1 0}
-html[data-theme] .clubPlayerGroup{margin:var(--space-5) 0 var(--space-2)}
-html[data-theme] .clubPlayerRow{padding:var(--space-3) var(--space-1);border-bottom:1px solid var(--line)}
-/* E-31a Bereich Mehr (12.12.2026): ein Seitenkopf, keine Seitenkarte */
-html[data-theme] .mehrHomeHeader{margin:0 0 var(--space-3)}
-
-html[data-theme] #loginCard h1{margin:0 0 var(--space-2);font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] #loginCard > p.muted{margin:0 0 var(--space-5)}
-html[data-theme] #loginCard hr{border:0;border-top:1px solid var(--line);margin:var(--space-6) 0}
-html[data-theme] #inviteSetup h2{margin:0 0 var(--space-2);font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-</style>
