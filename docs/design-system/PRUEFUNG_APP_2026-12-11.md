@@ -325,7 +325,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Hinweis zum Bild: Das Vereinswappen links neben „Testverein“ lädt im Messaufbau nicht. In der App steht dort das Wappen (oder das Schild-Symbol).
 - Bilder: `bilder/E-31d_verein.png`, `bilder/E-31d_texte.png`. Details in `ENTSCHEIDUNGEN.md` E-31.
 
-### Etappe C5-7 · Anmeldeseite und Name „KADAssist“ (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C5-7 · Anmeldeseite und Name „KADAssist“ (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“)
 
 Anlass laut Deiner Rückmeldung (Bild der Anmeldeseite): Die App heißt nicht mehr „Jugendmannschaft“, sondern KADAssist.
 
@@ -339,7 +339,7 @@ Anlass laut Deiner Rückmeldung (Bild der Anmeldeseite): Die App heißt nicht me
 - Messung (Kopie, hell und dunkel, alle Verwaltungsansichten, Dialoge, Mehr-Seiten): Es ändert sich nur die Anmeldeseite (und die Pfeile aus E-32).
 - Bild (heute | neu, hell und dunkel, Anmelden und Einladung): `bilder/C5-7_anmeldung.png`.
 
-### Etappe E-32 · Ein Zurück-Pfeil je Seite (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe E-32 · Ein Zurück-Pfeil je Seite (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“)
 
 - In der Vereins- und Mannschaftsverwaltung gibt es nur noch den Pfeil im Seitenkopf. Er geht immer eine Ebene zurück. Details in `ENTSCHEIDUNGEN.md` E-32.
 - Bild: `bilder/E-32_ein_zurueck_pfeil.png`.
