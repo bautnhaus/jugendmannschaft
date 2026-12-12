@@ -77,7 +77,7 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 
 **Noch offen für Teil C:** restliche Hex-Werte auf Tokens, `!important` abbauen, Inline-Styles, `<style>`-Blöcke zusammenführen.
 
-### Etappe C2 (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C2 (12.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung)
 
 **Was gemacht wurde** (Werkzeug: `mockup/messung/c2_tokens.cjs`):
 - 188 feste Farbwerte ersetzt durch `var(--token)`, jeweils nur, wo der Wert im passenden Modus **genau** einem Token entspricht. Hell-Regeln wurden mit hellen Werten verglichen, Dunkel-Regeln mit dunklen. Bei mehreren passenden Tokens entscheidet die Art der Angabe: Fläche zuerst `--card`/`--surface-*`/`--tone-*-bg`, Text zuerst `--text`/`--muted`/`--text-soft`, Rand zuerst `--line`/`--line-strong`.
