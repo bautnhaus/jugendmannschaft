@@ -240,7 +240,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Bilder: `bilder/C5-4_spieler_anlegen.png`, `bilder/C5-4_mitglied_bearbeiten.png`, `bilder/C5-4_backup_verein.png`, `bilder/C5-4_einladen.png`.
 - Umgesetzt wie im Vorschlag gemessen (hell und dunkel gleiche Abweichungen). `style="…"` 145 → 94.
 
-### Etappe C5-5 · Seitenköpfe und Überschriften (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C5-5 · Seitenköpfe und Überschriften (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Ja“)
 
 - Messung erweitert (`mockup/messung/cov_verwaltung.cjs`): neu sind die Superadmin-Ansichten „Vereinsmitglieder“ und „Mannschaften“. Damit sind alle 29 Stellen gemessen (hell und dunkel). Neue Klassennamen werden beim Vergleich herausgerechnet (`mockup/messung/klassen_normieren.py`), damit nur echte Änderungen übrig bleiben.
 - Umbau: 29 Inline-Stile → Regeln mit Tokens:
