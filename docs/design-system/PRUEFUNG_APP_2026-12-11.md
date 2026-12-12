@@ -158,3 +158,20 @@ Vorschlag: in Etappen je Bereich aufräumen, jeweils mit Vorher/Nachher-Messung,
 
 - Laut Deiner Rückmeldung: Spielerliste informativ = dünner Rand (1px), Spieltags-Kader wirksam = dicker Rand (2px).
 - Kaderempfehlung in der Spielerliste jetzt 1px `--accent-fill` wie Sperre und Verwarnung. Höhe gleich (81px), hell und dunkel gemessen. Details: `ENTSCHEIDUNGEN.md` E-29, Regel in `DESIGN_SYSTEM.md` §4.
+
+### Etappe C4 · Vorschlag `!important` abbauen (12.12.2026, wartet auf Deine Freigabe)
+
+Ausgangslage: 309 `!important` im CSS und 28 in 4 Rollen-Auswahlfeldern im HTML (Mitglied einladen / bearbeiten).
+
+Gemessen: Ich habe jedes `!important` testweise entfernt (31 Ansichten und 15 echte Zustände, hell und dunkel) und geprüft, ob sich etwas ändert.
+
+| Gruppe | Anzahl | Ergebnis der Messung | Vorschlag |
+|---|---|---|---|
+| **C4-1** Überflüssig | 286 | Entfernen ändert nichts. Ausnahme: zwei Regeln für den Rand der Ausnahme-Kachel stehen gegeneinander. Davon bleibt nur eine. | `!important` streichen, nichts sichtbar |
+| **C4-2** Hilfsklasse „versteckt“ (`.hidden`) | 1 | Wird gebraucht (sonst erscheint z. B. die Anmeldung) | behalten, im Design-System als erlaubte Ausnahme eintragen |
+| **C4-3** Spielerfoto-Größen (Karte 88, Liste 44) | 5 | Wird gebraucht, weil ältere Regeln dagegen stehen | ältere Gegenregeln entfernen, dann `!important` streichen |
+| **C4-4** Spieltags-Kacheln (Innenabstand, Mindesthöhe, Farben gesperrt / Ausnahme) | 11 | Wird gebraucht, gleiche Ursache | Regeln der Kachel an einer Stelle zusammenführen, dann streichen |
+| **C4-5** Dunkelmodus-Farben (Positions-Chip, Kader-Symbol, Texte Trainingskarte) | 6 | Wird gebraucht, gleiche Ursache | Gegenregeln entfernen, dann streichen |
+| **C4-6** Rollen-Auswahl im HTML | 28 | Feste Werte direkt im HTML | in eine CSS-Regel verschieben, Werte aus Tokens |
+
+Ziel: von 337 auf 1 (`.hidden`). Jede Gruppe einzeln mit Messung vorher/nachher (Ziel 0 Unterschiede), dann auf DEV. Die App soll danach genau gleich aussehen.
