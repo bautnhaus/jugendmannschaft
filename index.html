@@ -4688,26 +4688,18 @@ window.openMehrPage=(page)=>{
           const venue=[clubInfo?.home_venue_name,clubInfo?.home_venue_street,[clubInfo?.home_venue_postal_code,clubInfo?.home_venue_city].filter(Boolean).join(' '),clubInfo?.home_venue_country].filter(Boolean).join(', ');
           const trainingVenue=[clubInfo?.training_venue_name,clubInfo?.training_venue_street,[clubInfo?.training_venue_postal_code,clubInfo?.training_venue_city].filter(Boolean).join(' '),clubInfo?.training_venue_country].filter(Boolean).join(', ');
           const details=[
-            '<div class="card" style="padding:20px">',
-            '<h2 class="teamInfoTitle">'+esc(teamInfo.name||'Mannschaft')+'</h2>',
-            '<div style="display:flex;align-items:center;gap:16px;margin-bottom:22px">',
-            crestUrl?'<div class="clubCrestBox">'+crestUrl+'</div>':'<div class="clubCrestPlaceholder"><span class="material-symbols-outlined" aria-hidden="true">groups</span></div>',
-            '<div style="min-width:0"><h3 class="teamInfoClub">'+esc(clubInfo?.name||'Kein Verein zugeordnet')+'</h3>',
-            clubInfo?.short_name?'<p class="muted" style="margin:0">Kurzname: '+esc(clubInfo.short_name)+'</p>':'',
-            '</div></div>',
-            '<div style="border-top:1px solid var(--line);padding-top:14px">',
-            '<h4 style="margin:0 0 8px">Vereinsinformationen</h4>',
-            venue.length?'<p style="margin:6px 0"><strong>Heimspielstätte</strong><br>'+esc(venue)+'</p>':'',
-            clubInfo?.training_location_differs&&trainingVenue.length?'<p style="margin:6px 0"><strong>Trainingsort</strong><br>'+esc(trainingVenue)+'</p>':'',
-            !venue.length&&!trainingVenue.length?'<p class="muted small">Für den Verein sind keine weiteren Standortinformationen hinterlegt.</p>':'',
-            '</div>',
-            '<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">',
-            '<h4 style="margin:0 0 4px">Kadergröße</h4>',
-            '<p class="teamInfoNumber">'+esc(String(teamInfo.recommended_squad_size??'—'))+'</p>',
-            '</div>',
-            activeSeason?'<p class="muted small" style="margin-top:16px">Aktive Saison: '+esc(activeSeason.name||'—')+'</p>':'<p class="muted small" style="margin-top:16px">Für diese Mannschaft ist keine aktive Saison hinterlegt.</p>',
-            '<p class="muted small">Deine Rolle: '+esc(currentTeamRoles.includes('admin')?'Mannschaftsadmin':'Trainer')+'.</p>',
-            '</div>'
+            '<div class="detailHeader isSpaced"><div class="playerListAvatar clubCrestAvatar"><span class="playerAvatar">'+(crestUrl||'<span class="material-symbols-outlined" aria-hidden="true">shield</span>')+'</span></div>',
+            '<div class="detailHeaderText"><h2>'+esc(teamInfo.name||'Mannschaft')+'</h2><p class="muted small pageHeaderSub">'+esc(clubInfo?.name||'Kein Verein zugeordnet')+'</p></div></div>',
+            '<div class="card isSpaced"><h3>Mannschaft</h3><dl class="kvList">',
+            '<dt>Kadergröße</dt><dd>'+esc(String(teamInfo.recommended_squad_size??'—'))+'</dd>',
+            '<dt>Saison</dt><dd>'+(activeSeason?esc(activeSeason.name||'—'):'Keine aktive Saison hinterlegt')+'</dd>',
+            '<dt>Deine Rolle</dt><dd>'+esc(currentTeamRoles.includes('admin')?'Mannschaftsadmin':'Trainer')+'</dd>',
+            '</dl></div>',
+            clubInfo?'<div class="card isSpaced"><h3>Verein</h3><dl class="kvList">'
+              +(clubInfo.short_name?'<dt>Kurzname</dt><dd>'+esc(clubInfo.short_name)+'</dd>':'')
+              +'<dt>Heimspielstätte</dt><dd>'+(venue.length?esc(venue):'Nicht hinterlegt')+'</dd>'
+              +'<dt>Trainingsort</dt><dd>'+(clubInfo.training_location_differs&&trainingVenue.length?esc(trainingVenue):'Wie Heimspielstätte')+'</dd>'
+              +'</dl></div>':''
           ].join('');
           if(window.mehrCurrentPage==='club')content.innerHTML=details;
         }catch(error){
@@ -5713,9 +5705,9 @@ html[data-theme] .status .tClose{color:inherit;opacity:.7}
 html[data-theme] .backupVerifyPicker{display:flex}
 html[data-theme] .backupVerifyPicker > .backupVerifyChooseButton{flex:1 1 auto;width:100%}
 /* E-11 Typografie: Mannschaftsseite (vorher Inline-Größen 28/21/24) */
-html[data-theme] .teamInfoTitle{margin:0 0 var(--space-6);font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] .teamInfoClub{margin:0 0 var(--space-1);font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
-html[data-theme] .teamInfoNumber{margin:0;font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight)}
+
+
+
 /* Component: Typografie-Rollen (E-11) – Größe, Stärke und Zeilenhöhe nur hier; alte Angaben dieser Rollen entfernt. */
 html[data-theme] :is(.stat,.trainingResponseCounts strong,.trainingSummary strong,.trainingEventStat strong,.trainingTeamAttendanceSummary strong,.rrTile strong){font-size:var(--fs-display);font-weight:var(--fw-bold);line-height:var(--lh-tight)}
 html[data-theme] :is(.dashboardWelcome h2,.trainingPageHeader h2,.playerCardName,.playerCardIdentity h2,.trainingTitleLine h2,.mehrPageHeader h2){font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title)}
@@ -5748,9 +5740,9 @@ html[data-theme] .playerListRow.isRecommended:not(.matchdaySquadTile){border:1px
 
 /* Prüfbericht 11.12.2026, Teil A – Angleichungen an bestehende Regeln. Nur Tokens. */
 html[data-theme] .playerListRow.matchdaySquadTile.isRecommended:not(.isNominated):not(.isSuspended){border:2px solid var(--accent-fill);background:var(--tone-info-bg);color:var(--text)}
-html[data-theme] :is(.clubCrestPlaceholder,.clubCrestBox){display:flex;align-items:center;justify-content:center;width:76px;height:76px;flex:0 0 76px;border-radius:var(--radius-card);background:var(--surface-2);overflow:hidden}
-html[data-theme] .clubCrestBox > img{width:100%;height:100%;object-fit:contain}
-html[data-theme] .clubCrestPlaceholder > .material-symbols-outlined{font-size:40px;color:var(--muted)}
+
+
+
 html[data-theme] :where(.card) h3:where(:not([class]),.formSection){font-size:var(--fs-title-m);font-weight:var(--fw-bold);line-height:var(--lh-title)}
 html[data-theme] :where(small){font-size:var(--fs-caption)}
 :where(html[data-theme] button){color:var(--text)}

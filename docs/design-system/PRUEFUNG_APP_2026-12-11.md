@@ -344,7 +344,7 @@ Anlass laut Deiner Rückmeldung (Bild der Anmeldeseite): Die App heißt nicht me
 - In der Vereins- und Mannschaftsverwaltung gibt es nur noch den Pfeil im Seitenkopf. Er geht immer eine Ebene zurück. Details in `ENTSCHEIDUNGEN.md` E-32.
 - Bild: `bilder/E-32_ein_zurueck_pfeil.png`.
 
-### Etappe C5-8 · Mannschafts-Info (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Etappe C5-8 · Mannschafts-Info (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 Betrifft: Mehr → Verein / Mannschaft für Trainer und Mannschaftsadmins (Vereinsadmins sehen die Vereinsansicht aus E-31d).
 
