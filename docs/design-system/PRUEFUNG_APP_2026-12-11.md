@@ -430,4 +430,14 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 - Kontrolle: Der neue Block enthält Zeichen für Zeichen dieselben Regeln in derselben Reihenfolge; der übrige Seitencode ist unverändert; kein Block wird von JavaScript angesprochen; kein Block lag in einem Skript.
 - Messung (Kopie, hell und dunkel): 97 Messansichten (Hauptseiten, Spielerkarte, Training, Spieltag, Mehr-Seiten, Verwaltung, Superadmin, Dialoge, Anmeldung). **0 Unterschiede** bei Position, Größe und Gestaltungswerten. In 6 Ansichten mit Spielerliste steht die Liste in anderer Reihenfolge (bekannte Zufallsreihenfolge im Messaufbau); dieselben Elemente mit denselben Werten.
 - Prüfliste §10: keine neuen Werte, Farben oder `!important`; Token-Block unverändert.
-- Umbau-Skript: `mockup/C6-1_zusammenlegen.py`.
+- Umbau-Skript: `mockup/C6/C6-1_zusammenlegen.py`.
+
+### Etappe C6-2 · Tote Regeln (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+- Geprüft: alle 526 Klassen, die im App-Gestaltungsblock als Pflichtbestandteil eines Selektors vorkommen (nicht nur innerhalb von `:not()`, `:is()` o. Ä.).
+- Als „tot“ gilt eine Klasse, die außerhalb der Gestaltungsblöcke nirgends vorkommt: weder im Markup noch im JavaScript, auch nicht zusammengesetzt (z. B. `'matchday'+name` oder `${…}Badge`). Eine Klasse mit möglichem zusammengesetzten Fund bleibt vorsichtshalber (`matchdayPlayerName`).
+- Ergebnis: **72 tote Klassen**. Betroffen sind 123 Regeln: 111 fallen ganz weg, bei 12 fällt nur der tote Teil der Selektorliste weg. Insgesamt 131 Selektoren, rund 9,5 KB. Leere `@media`-Blöcke entfallen.
+- Tote Klassen: .
+- Kontrolle: Seitencode außerhalb des Gestaltungsblocks unverändert; danach findet die Prüfung keine tote Klasse mehr.
+- Messung (Kopie, hell und dunkel, 194 Messansichten): **0 Unterschiede** bei Position, Größe und Gestaltungswerten (nur die bekannte Zufallsreihenfolge der Spielerliste).
+- Umbau-Skript: `mockup/C6/C6-2_tote_regeln.py` (mit `mockup/C6/css.py`).
