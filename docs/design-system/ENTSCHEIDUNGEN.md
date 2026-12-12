@@ -56,6 +56,7 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | E-29 | Auswahl „Wie viele Teams?“ + Kaderempfehlung Spielerliste | Komponenten-Nutzung | ✅ Umgesetzt (11.12.2026, Teamanzahl, Spielerliste und Spieltags-Kader auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-29_teamanzahl_vorschlag_{hell,dunkel}.png`, `bilder/E-29_teamanzahl_umsetzung.png` |
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
 | E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | ✅ in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d ✅ (auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-31_heute_*.png` |
+| E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | 🟡 Vorschlag, wartet auf Deine Freigabe | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -865,7 +866,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
   - Darstellung: „Hell, dunkel oder wie dein Gerät. Gilt nur auf diesem Gerät.“
   - Mitglieder und Rollen: „Lade Mitglieder ein und ändere ihre Rollen.“ (heute „Füge Trainer hinzu und verwalte ihre Mannschaftsrolle direkt in der Mitglieder- und Rollenverwaltung.“)
 - Bilder (heute | neu): `bilder/E-31d_verein.png` (hell und dunkel), `bilder/E-31d_texte.png` (Kadergröße, Mitglieder und Rollen, Dein Bereich). Umbau-Skript: `mockup/E-31d_umbau.py`.
-- Offen für später (nicht Teil von E-31d): In den Superadmin-Unteransichten (Verein → Mannschaft) stehen weiterhin zwei Zurück-Pfeile mit verschiedenen Zielen (Seitenkopf → „Mehr“, Unterkopf → eine Ebene zurück).
+- Offen für später (nicht Teil von E-31d): In den Superadmin-Unteransichten (Verein → Mannschaft) stehen weiterhin zwei Zurück-Pfeile mit verschiedenen Zielen (Seitenkopf → „Mehr“, Unterkopf → eine Ebene zurück). → wird mit E-32 gelöst.
 
 ---
 
@@ -952,3 +953,20 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 **Nachtrag Randstärke (12.12.2026, laut Deiner Rückmeldung „die blauen Konturen der Kaderempfehlung in der Spielerliste auch dünn … wie bei den Sperren und Verwarnungen“):** Regel: In der **Spielerliste** sind Hervorhebungen informativ und haben **1px Rand**. Im **Spieltags-Kader** wirken sie sich auf den Kader aus und haben **2px Rand**. Umgesetzt: `.playerListRow.isRecommended` in der Spielerliste Rand 2px → 1px `--accent-fill`, Innenabstand 7px → 8px (gleicht den dünneren Rand aus). Spieltags-Kacheln bleiben 2px. Gemessen hell und dunkel: Höhe 81px vorher und nachher, Inhalt an gleicher Stelle, sonst 0 Unterschiede, 0 Seitenfehler. Status: ✅ auf DEV geprüft laut Deiner Rückmeldung.
 
 **Umgesetzt (11.12.2026, „Ja, gleiche den Spieltags-Kader an“, auf DEV geprüft laut Deiner Rückmeldung):** empfohlene, nicht nominierte Kacheln im Spieltags-Kader mit denselben Tokens. Siehe `PRUEFUNG_APP_2026-12-11.md` A1.
+
+---
+
+## E-32 · Ein Zurück-Pfeil je Seite
+
+**Stand:** 12.12.2026, Vorschlag, wartet auf Deine Freigabe.
+
+**Befund:** In der Vereins- und Mannschaftsverwaltung (Superadmin: Vereinsliste → Verein → Mannschaften → Mannschaft → Einstellung; Vereinsadmin: Mitglieder und Rollen) stehen zwei Zurück-Pfeile untereinander. Der obere im Seitenkopf springt ganz zurück zu „Mehr“ bzw. „Verwaltung“, der untere nur eine Ebene. Man sieht nicht, welcher wohin führt.
+
+**Regel:** Jede Seite hat genau einen Zurück-Pfeil, links im Seitenkopf. Er geht immer genau eine Ebene zurück, also dahin, wo man vorher war.
+
+**Umsetzung:**
+- Die vier Pfeile in den Unterköpfen (Verein, Mannschaften/Mitglieder, Mannschaft, Mannschafts-Einstellung) werden ausgeblendet. Die Überschriften (z. B. „Testverein“, „Mannschaften“) bleiben.
+- Der Pfeil im Seitenkopf merkt sich, auf welcher Ebene die Seite geöffnet wurde. Ist man tiefer, geht er eine Ebene zurück: Einstellung → Mannschaft → Verein → Vereinsliste → „Mehr“. Unter „Mitglieder und Rollen“ (Superadmin): Vereinsmitglieder → Vereinsliste → „Verwaltung“.
+- Keine neuen Farben, Größen oder Komponenten.
+- Geprüft im Test (Kopie): alle Wege für Superadmin und Vereinsadmin, jeweils Schritt für Schritt zurück.
+- Bild (heute | neu): `bilder/E-32_ein_zurueck_pfeil.png`. Umbau-Skript (zusammen mit C5-7): `mockup/C5-7_E-32_umbau.py`.

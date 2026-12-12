@@ -324,3 +324,22 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Messung (Kopie, 360 px, hell und dunkel; Hauptseiten, Verwaltung, Dialoge, Mehr-Seiten): Es ändern sich nur die gewollten Stellen: Vereinsansicht des Vereinsadmins (ein Pfeil weniger, Liste statt Zeile), die drei Erklärtexte und der Text „Mitglieder und Rollen“. Superadmin-Ansichten behalten ihre Zurück-Pfeile. Dialoge unverändert. Die übrigen Abweichungen in den Hauptseiten sind die bekannte, zufällige Reihenfolge der Spielerliste im Messaufbau.
 - Hinweis zum Bild: Das Vereinswappen links neben „Testverein“ lädt im Messaufbau nicht. In der App steht dort das Wappen (oder das Schild-Symbol).
 - Bilder: `bilder/E-31d_verein.png`, `bilder/E-31d_texte.png`. Details in `ENTSCHEIDUNGEN.md` E-31.
+
+### Etappe C5-7 · Anmeldeseite und Name „KADAssist“ (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+Anlass laut Deiner Rückmeldung (Bild der Anmeldeseite): Die App heißt nicht mehr „Jugendmannschaft“, sondern KADAssist.
+
+- Titel „KADAssist“ statt „Jugendmannschaft“, in der Größe aus dem Design System (24 statt 32).
+- Untertitel „Melde dich mit deiner E-Mail an.“ statt „Anmeldung für Trainer“ (auch Admins melden sich hier an).
+- Beispiel im E-Mail-Feld „name@beispiel.de“ statt „trainer@example.de“.
+- Einladung: Überschrift „Deine Einladung“ statt „Einladung als Trainer“ (Einladungen gibt es auch für Admins), Text „Lege jetzt dein Passwort fest. Danach kannst du KADAssist direkt nutzen.“
+- Die 7 Formatierungen im Seitencode entfallen. Stattdessen gelten Klassen und Regeln mit Tokens (`formLead`, `isBlock formField`, Trennlinie mit `--line`).
+- Name auf dem Startbildschirm des Handys (App-Datei `manifest.json`): „KADAssist“ statt „Jugendmannschaft“. Hinweis: Wer die App schon auf dem Startbildschirm hat, sieht den neuen Namen erst, wenn das Handy die App-Datei neu lädt oder die App neu hinzugefügt wird.
+- Fehlt der Name einer Mannschaft, steht intern „Mannschaft“ statt „Jugendmannschaft“.
+- Messung (Kopie, hell und dunkel, alle Verwaltungsansichten, Dialoge, Mehr-Seiten): Es ändert sich nur die Anmeldeseite (und die Pfeile aus E-32).
+- Bild (heute | neu, hell und dunkel, Anmelden und Einladung): `bilder/C5-7_anmeldung.png`.
+
+### Etappe E-32 · Ein Zurück-Pfeil je Seite (12.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+- In der Vereins- und Mannschaftsverwaltung gibt es nur noch den Pfeil im Seitenkopf. Er geht immer eine Ebene zurück. Details in `ENTSCHEIDUNGEN.md` E-32.
+- Bild: `bilder/E-32_ein_zurueck_pfeil.png`.
