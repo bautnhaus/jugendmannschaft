@@ -215,7 +215,7 @@ Abstände ohne Token werden auf die Skala 4 · 6 · 8 · 10 · 12 · 16 gebracht
 
 Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8. Ab C5-4 jeweils mit Vorher/Nachher-Bildern. Nicht Teil von C5: Stellen, an denen JavaScript beim Bedienen ein Aussehen setzt (`element.style…`), die kommen bei Bedarf in einem eigenen Schritt.
 
-### Etappe C5-1 bis C5-3 · Umsetzung (12.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C5-1 bis C5-3 · Umsetzung (12.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung)
 
 - **Messung erweitert:** neue Ansichten für Anmeldung, Super-Admin (Vereinsliste, Verein, Mannschaft), Vereinsverwaltung mit Mitgliederliste, Mitglied bearbeiten/einladen, Verein/Mannschaft bearbeiten, Rolle ändern, Teamliste Spieltag, Spieltag bearbeiten, Backup für Verein, Mehr-Seiten. Abgedeckt sind jetzt 110 statt 43 der 151 Stellen. Werkzeug: `mockup/messung/cov_verwaltung.cjs` mit `cov_stub.js` (Testdaten ohne Datenbank).
 - **C5-1** Werte aus Daten (`--pos-bg`, `--progress`): bleiben, laut §1 erlaubt.
