@@ -415,7 +415,7 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 | **C6-1** Zusammenlegen | Die 41 Blöcke werden in **genau derselben Reihenfolge** zu einem Block im `<head>` zusammengelegt. Die alten Namen bleiben als Kommentar-Überschriften stehen. | Bei gleicher Reihenfolge rechnet der Browser genau gleich. Kein Block wird von JavaScript angesprochen (geprüft). |
 | **C6-2** Tote Regeln | Regeln für Klassen, die in der App nirgends mehr vorkommen. Heute ca. 75 Kandidaten (z. B. alte Tabellen-Ansicht `tablewrap`, `sortHeaderBtn`, alte Spielerkarten-Statistik `playerCardStat…`). Jeder Kandidat wird einzeln geprüft, auch auf zusammengesetzte Klassennamen im JavaScript. | Was nirgends vorkommt, kann nichts anzeigen. |
 | **C6-3** Doppelte Regeln | Wird eine Eigenschaft später für denselben Selektor im selben Bildschirmbereich wieder gesetzt, fällt der frühere Wert weg. | Der frühere Wert wirkt heute schon nicht mehr. |
-| **C6-4** Ordnen (optional) | Abschnitte in der Reihenfolge Grundlagen → Komponenten → Seiten → Dunkel, mit Überschriften. Nur dort, wo sich Regeln nicht gegenseitig beeinflussen. | Wird nur gemacht, wenn die Messung keinen Unterschied zeigt; sonst bleibt die Reihenfolge. |
+| **C6-4** Ordnen (optional, ⏭ übersprungen am 13.12.2026 laut Deiner Rückmeldung „Überspringen. Wenn es nicht wichtig ist“) | Abschnitte in der Reihenfolge Grundlagen → Komponenten → Seiten → Dunkel, mit Überschriften. Nur dort, wo sich Regeln nicht gegenseitig beeinflussen. | Wird nur gemacht, wenn die Messung keinen Unterschied zeigt; sonst bleibt die Reihenfolge. |
 
 **Messung bei jedem Schritt:** alle Messansichten (Hauptseiten, Spielerkarte, Training, Spieltag, Mehr-Seiten, Verwaltung, Superadmin, Dialoge, Anmeldung), hell und dunkel, 360 px. Verglichen werden für jedes sichtbare Element Position, Größe und rund 35 Gestaltungswerte (Farben, Abstände, Schrift, Rahmen). Ziel: **0 Unterschiede**. Dazu die Prüfliste aus §10. Vorher/Nachher-Bilder gibt es nur, falls doch ein Unterschied auftaucht.
 
@@ -473,3 +473,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 - Messung: Versatz Sternmitte zu Textmitte vorher 2,7–3,7 Punkte, nachher 0–1 Punkt (bei Wörtern mit Unterlänge wie „Fortgeschritten“ etwas mehr, weil das „g“ mitgezählt wird). 194 Messansichten hell und dunkel: Änderungen nur in Ansichten mit Level-Anzeige (Spielerliste, Spielerkarte, Training Rückmeldung/Anwesenheit/Ereignisse, Spieltag Kader).
 - Bild: `bilder/Level_Zeile.png` (Training, dunkel, 390 px).
 - Umbau-Skript: `mockup/Level_Zeile_umbau.py`.
+
+### Etappe C6-4 · Ordnen (13.12.2026, ⏭ übersprungen)
+
+- Übersprungen laut Deiner Rückmeldung „Überspringen. Wenn es nicht wichtig ist“. Das Ordnen hätte nichts Sichtbares verbessert und birgt ein Restrisiko, weil in den Gestaltungsregeln die Reihenfolge zählt. Die Abschnitte bleiben in der heutigen Reihenfolge mit ihren Überschriften aus C6-1.
