@@ -452,3 +452,12 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 - Drei Regeln mit vorhandenen Werten, keine neuen Farben oder Größen. Kachel „Ereignisse“ unverändert.
 - Messung (Kopie): Es ändern sich nur die beiden Kacheln in der Spielerkarte, alle anderen Ansichten gleich.
 - Bild (heute | neu, hell und dunkel): `bilder/Spielerkarte_kacheln.png`. Umbau-Skript: `mockup/Spielerkarte_kacheln_umbau.py`.
+
+### Etappe C6-3 · Überschriebene Angaben (13.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+- Regel für das Entfernen: Eine Angabe fällt nur weg, wenn **weiter hinten** im Gestaltungsblock für **genau denselben Selektor** (Zeichen für Zeichen, also gleiche Stärke) im **selben Bildschirmbereich** (gleiche `@media`-Bedingung) dieselbe Eigenschaft wieder gesetzt wird, auch über eine Sammelangabe (z. B. `margin` statt `margin-top`). Bei einer Selektorliste muss das für jeden Selektor der Liste gelten.
+- Nicht angefasst: Variablen (`--…`), Angaben innerhalb derselben Regel (bewusste Rückfälle für ältere Browser) und frühere Angaben, deren späterer Wert neuere Technik nutzt (`color-mix`, `clip`, `dvh`, `env()` usw.), damit ältere Browser ihren Rückfall behalten. Eine `!important`-Angabe wird nur durch eine ebensolche ersetzt.
+- Ergebnis: **41 Angaben** fallen weg, dadurch werden 18 Regeln ganz leer und entfallen. Beispiele: `.modal { z-index:30 }`, `.playerCardHero .playerPhoto { width:88px; height:88px }`, `.iconAddButton { display:inline-flex … }`, `.trainingSummary small { position:absolute; right:10px; top:10px }`.
+- Weil die spätere Angabe heute schon gewinnt, ändert sich auch bei Antippen, Fokus oder anderen Zuständen nichts.
+- Messung (Kopie, hell und dunkel, 194 Messansichten): **0 Unterschiede** bei Position, Größe und Gestaltungswerten (nur die bekannte Zufallsreihenfolge der Spielerliste).
+- Umbau-Skript: `mockup/C6/C6-3_ueberschriebene_angaben.py`.
