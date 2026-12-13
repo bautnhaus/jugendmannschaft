@@ -39,6 +39,7 @@ Die Matrix konkretisiert den Grundsatz der Speicherbegrenzung aus Art. 5 Abs. 1 
 6. Anonymisierung ist nur zulässig, wenn eine Re-Identifizierung mit vernünftigerweise verfügbaren Mitteln nicht mehr möglich ist. Pseudonymisierung oder das bloße Ausblenden eines Namens genügt nicht.
 7. Für heruntergeladene JSON-Exporte auf privaten Geräten kann KadAssist die Löschung nicht technisch erzwingen. Nutzer und Vereine sind über sichere Ablage, Zweckbindung und eigenständige Löschung zu informieren.
 8. Sicherungskopien dürfen nur innerhalb des festgelegten Backup-Zyklus fortbestehen. Nach einer Wiederherstellung ist ein Abgleich mit zwischenzeitlich wirksam gewordenen Löschungen vorzusehen.
+9. **Mannschaftswechsel innerhalb desselben Vereins (Ergänzung 13.12.2026, E24):** Wechselt ein Spieler in eine andere Mannschaft desselben Vereins, ist das kein Ausscheiden. Die an das Ausscheiden geknüpften Fristen – Spieler-Stammdaten, Spielerfotos und Profilbilder sowie „spätestens 30 Tage nach Ausscheiden“ bei Notizen – beginnen durch den Wechsel nicht. Die saisonbezogenen Daten aus der Zeit in der bisherigen Mannschaft unterliegen weiterhin ihren saisonbezogenen Fristen. Notizen, die bei der bisherigen Mannschaft verbleiben, unterliegen weiterhin der Frist von 12 Monaten ab der letzten relevanten Aktualisierung.
 
 ## 4. Technische Abnahmekriterien
 
@@ -58,3 +59,5 @@ Handels- und steuerrechtliche Aufbewahrungspflichten gelten nur für die jeweils
 ## 6. Freigabestatus
 
 Die fachlichen Standardfristen wurden am 17.11.2026 freigegeben. Die Matrix ist damit die fachliche Zielvorgabe für alle KadAssist-Vereine. Eine abschließende juristische Prüfung, technische Implementierung und DEV-Abnahme stehen noch aus. Bis dahin dürfen die Fristen nicht als automatisiert umgesetzt oder abschließend rechtlich geprüft dargestellt werden.
+
+Zusatzregel 9 (Mannschaftswechsel innerhalb desselben Vereins) wurde am 13.12.2026 als fachliche Klarstellung ergänzt; sie ändert keine Standardfrist.
