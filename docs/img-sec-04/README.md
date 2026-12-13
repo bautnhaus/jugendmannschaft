@@ -1,6 +1,6 @@
 # IMG-SEC-04 – Spielerfotos für Vereinsadmins im Mannschaftskontext
 
-**Status:** Entwurf, nicht ausgeführt (weder DEV noch PROD).
+**Status:** In DEV ausgeführt am 13.12.2026 (Ledger `20261213210658`, DB-MIG-2026-IMG-SEC-04). PROD nicht ausgeführt.
 
 ## Problem
 Ein Vereinsadmin öffnet über **Mehr → Verein / Mannschaft** eine Mannschaft seines Vereins. Er sieht die Spieler, aber deren Fotos nicht: Statt des Fotos erscheint ein leerer Kreis. Er kann dort auch keine Fotos hochladen, ändern oder löschen.

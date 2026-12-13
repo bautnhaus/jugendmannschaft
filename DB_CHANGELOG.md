@@ -1161,3 +1161,11 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Unverändert: Rückgabe, Rechte, alle Tabellen. PROD unverändert.
 - Rollback-Quelle: `supabase/rollback/20261213200000_e24_paket_3a_club_players_without_duplicates_dev_rollback.sql` (nicht ausgeführt).
 - **Wirkung für Nutzer:** keine sichtbare Änderung, solange es keine Wechsel gibt.
+
+## 13.12.2026 – IMG-SEC-04: Spielerfotos für Vereinsadmins im Mannschaftskontext in DEV ausgeführt
+
+- Migration `20261213210658_img_sec_04_player_photos_club_admin_context_dev` (Datei `20261213210000_…_dev.sql`) in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-IMG-SEC-04 in `DB_MIGRATION_LOG.md`.
+- Geändert: `private.can_manage_player_photo` erlaubt zusätzlich Vereinsadmins (und Superadmins) mit geöffneter Mannschaft (`has_selected_team_context`).
+- Unverändert: Storage-Policies, Buckets, Dateien, `is_team_member`, `has_selected_team_context`, Rechte. PROD unverändert.
+- Rollback-Quelle: `supabase/rollback/20261213210000_img_sec_04_player_photos_club_admin_context_dev_rollback.sql` (nicht ausgeführt).
+- **Wirkung für Nutzer:** Vereinsadmins sehen und bearbeiten Spielerfotos in geöffneten Mannschaften ihres Vereins.
