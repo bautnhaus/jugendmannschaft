@@ -2184,3 +2184,12 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Anlass/Freigabe:** Nutzer: „Ich habe einen Spieler in der DEV Mannschaft angelegt“ – zuvor angekündigte lesende Prüfung der Automatik.
 - **Abfrage:** Anzahlen aus `players` und `player_team_memberships`; für Spieler mit Anlage nach der Migration nur Wahr/Falsch-Werte (Mannschaft stimmt, Beginn = `created_at`, offen, Anlass, Auslöser gesetzt). Keine Namen oder Kennungen ausgegeben.
 - **Befund:** 47 Spieler = 47 Zeiträume, 0 Abweichungen. Genau 1 Spieler nach der Migration angelegt; sein Zeitraum: Mannschaft stimmt, Beginn = Anlagezeitpunkt, offen, `initial`, `created_by` gesetzt. Automatik über den App-Anlageweg (`save_player_with_positions`) damit in DEV bestätigt.
+
+### DB-READ-2026-12-13-03 – PROD: Vorprüfung E24 Paket 1a (P1, 13.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die drei Release-Dateien gepusht und die lesende Vorprüfung P1 in PROD ausgeführt werden darf.
+- **Abfrage:** wörtlich wie `docs/prod-release/E24_PAKET_1_PROD_RELEASE_PREPARATION_2026-12-13.md` Abschnitt 4 (nur Systemkatalog, Ledger und Anzahlen; keine Personendaten).
+- **Befund:** Tabelle `player_team_memberships` nicht vorhanden; 42 Spieler, 0 ohne `team_id`/`created_at`; dieselben 4 Trigger auf `players` wie DEV; `is_team_member(uuid)`, `has_selected_team_context(uuid)`, `auth.users` vorhanden; Policies auf `players` gleich aufgebaut wie DEV (SELECT über `is_team_member` bzw. `has_selected_team_context`); letzte Ledger-Version `20261210072722`.
+- **Funktions-md5 PROD ≠ DEV** bei `prevent_player_team_change` (`0f489e93…`), `has_selected_team_context` (`e57fcd33…`, bereits als PROD-Stand in AP04 Paket 12 festgehalten), `is_team_member` (`344c879b…`, `6cd77c23…`), `protect_player_active_status` (`f6ae30d5…`, Logik-Abweichung bekannt aus AP-BR02 B2), `cleanup_matchday_recommendations_before_player_delete` (`a23c7be9…`); `set_updated_at` gleich. Ältere, bekannte Abweichungen zwischen DEV und PROD.
+- **Bewertung: bestanden.** Paket 1a ruft keine dieser Funktionen auf und ändert keine. Die neuen Leserechte nutzen dieselben PROD-Hilfsfunktionen wie die bestehenden Leserechte auf `players`; damit sieht in PROD jeder genau die Zeiträume der Spieler, die er heute schon sieht. Die Migration prüft beim Ausführen erneut selbst.

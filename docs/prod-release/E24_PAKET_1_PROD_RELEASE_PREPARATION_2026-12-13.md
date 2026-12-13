@@ -52,6 +52,8 @@ select
 
 Vergleichswerte DEV (Funktions-md5, 13.12.2026): `prevent_player_team_change` `2a795fdf…`, `has_selected_team_context` `9670d25a…`, `is_team_member` `001e9061…` und `b5bacb86…` (zwei Signaturen), `protect_player_active_status` `3b060256…`, `set_updated_at` `4a0f39f0…`, `cleanup_matchday_recommendations_before_player_delete` `ed67a5d1…`. Abweichungen werden bewertet, bevor es weitergeht; sie sind kein automatischer Abbruch, aber ein Haltepunkt.
 
+**Ergebnis P1 (13.12.2026): bestanden**, siehe `DB_MIGRATION_LOG.md` DB-READ-2026-12-13-03. Tabelle fehlt, 42 Spieler vollständig, gleiche Trigger und gleich aufgebaute Leserechte wie DEV, Ledger `20261210072722`. Einige Funktions-md5 weichen ab; das sind ältere, bekannte DEV/PROD-Unterschiede, die Paket 1a weder nutzt noch ändert. Die neuen Leserechte stützen sich auf dieselben PROD-Hilfsfunktionen wie die heutigen Leserechte auf `players`.
+
 ## 5. Schritt P2 – Sicherung
 
 Supabase Free bietet keine bestätigte Point-in-Time-Wiederherstellung (dokumentierte Plan-Einschränkung). Empfehlung wie beim AP-BR02-Release (B3): vor P3 ein frisches Backup der PROD-Mannschaften über die App-Sicherung erstellen. Paket 1a verändert keine bestehenden Daten; die Sicherung ist reine Vorsicht.
@@ -104,7 +106,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 
 | Schritt | Freigabe |
 |---|---|
-| P1 PROD-Vorprüfung (lesend) | offen |
+| P1 PROD-Vorprüfung (lesend) | erteilt und bestanden (13.12.2026) |
 | P2 Sicherung erstellt | offen (durch Product Owner) |
 | P3 1a in PROD | offen |
 | P4 1b Deploy PROD | offen |
