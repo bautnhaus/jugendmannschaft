@@ -23,7 +23,7 @@ Benutzer werden in der App über relevante Ereignisse und Änderungen in ihrer M
 ## 3. Empfängergruppen
 
 - **Team-Verantwortliche:** alle Personen mit Rolle Trainer oder Mannschaftsadmin in der betroffenen Mannschaft. Ein Mannschaftsadmin ohne Trainerrolle erhält dieselben Benachrichtigungen wie ein Trainer.
-- **Vereinsadmin:** erhält in v1 nur Ereignis 8 (wenn er selbst eingeladen hat) und Ereignis 9. Keine Trainings-, Spieltags- oder Spielerereignisse aller Mannschaften.
+- **Vereinsadmin:** erhält in v1 nur Ereignis 9 (eigene Rolle). Keine Trainings-, Spieltags- oder Spielerereignisse aller Mannschaften. Lädt er selbst ein, ist er Auslöser von Ereignis 8 und erhält nach R1 keine Meldung.
 - **Superadmin:** bleibt neutral; erhält in v1 nur Ereignis 9, wenn er persönlich betroffen ist.
 - **Mannschaftsbezug:** Jede Benachrichtigung speichert die Mannschaft zum Zeitpunkt des Ereignisses. Ein späterer Spielerwechsel zwischen Mannschaften (Idee, noch ohne Epic-ID) verändert bestehende Benachrichtigungen nicht.
 
@@ -40,7 +40,7 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | 5 | Kader nominiert oder geändert | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat den Kader für den Spieltag am 19.12. festgelegt (11 Spieler).“ | Spieltag → Kader | v1 |
 | 6 | Spieler gesperrt (automatisch oder manuell) | Trainer, der Karte bzw. Sperre gesetzt hat | Team-Verantwortliche | „Max M. ist für den Spieltag am 19.12. gesperrt (5. gelbe Karte, vergeben von Anna K.).“ | Spielercard → Ereignisse | v1 |
 | 7 | Spieler aufgenommen oder ausgeschieden/deaktiviert | Trainer / Mannschaftsadmin / Vereinsadmin | Team-Verantwortliche | „Anna K. hat Max M. in die Mannschaft aufgenommen.“ | Spieler | v1 |
-| 8 | Neues Mitglied (Einladung angenommen) | eingeladene Person | Team-Verantwortliche; einladender Vereinsadmin | „Tom B. ist der Mannschaft als Trainer beigetreten.“ | Einstellungen → Mitglieder | v1 |
+| 8 | Neues Mitglied (beim Einladen/Hinzufügen) | einladende Person (Mannschafts-/Vereinsadmin) | Team-Verantwortliche | „Tom B. wurde der Mannschaft als Trainer hinzugefügt.“ | Einstellungen → Mitglieder | v1 |
 | 9 | Eigene Rolle geändert | Mannschafts- oder Vereinsadmin | nur betroffene Person | „Anna K. hat dir die Rolle Mannschaftsadmin gegeben.“ | Einstellungen / Profil | v1 |
 | 10 | Nominierung vorgemerkt / Vormerkung zurückgenommen (E23) | Trainer | Team-Verantwortliche | „Anna K. hat Max M. für den Spieltag am 26.12. vorgemerkt.“ | Spieltag → Kader | v1 |
 | 11 | Hinweis: Spieltag naht, Kader noch nicht nominiert | System (zeitgesteuert) | Team-Verantwortliche | „Für den Spieltag am 19.12. ist noch kein Kader nominiert.“ | Spieltag → Kaderempfehlung | später |
@@ -52,7 +52,7 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 **Hinweise:**
 - Die reine Anwesenheitserfassung ohne Abschluss des Trainings wird nicht gemeldet (später).
 - Führt ein Ereignis (15) zu einer Sperre, wird zusätzlich Ereignis 6 erzeugt.
-- Ob jedes Ereignis technisch sauber erkannt werden kann, wird im technischen Konzept geprüft (insbesondere Ereignis 8).
+- Ob jedes Ereignis technisch sauber erkannt werden kann, wird im technischen Konzept geprüft (Ergebnis der DEV-Prüfung: `docs/E22_TECHNISCHES_KONZEPT.md`, Abschnitt 1a).
 
 ## 5. Regeln gegen zu viele Benachrichtigungen
 
@@ -93,7 +93,7 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | AK-05 | Antippen öffnet den Zielbereich und markiert die Benachrichtigung als gelesen. |
 | AK-06 | „Alle als gelesen markieren“ markiert alle Benachrichtigungen; das Badge verschwindet sofort. |
 | AK-07 | Trainer und Mannschaftsadmins sehen nur Benachrichtigungen ihrer eigenen Mannschaft. |
-| AK-08 | Vereinsadmin erhält nur Ereignisse 8 und 9, Superadmin nur Ereignis 9 – auch im gewählten Mannschaftskontext. |
+| AK-08 | Vereinsadmin und Superadmin erhalten nur Ereignis 9 – auch im gewählten Mannschaftskontext. |
 | AK-09 | Nach Verlust von Rolle oder Mannschaft sind die Benachrichtigungen dieser Mannschaft sofort nicht mehr sichtbar. |
 | AK-10 | Nach einem späteren Mannschaftswechsel eines Spielers bleiben bestehende Benachrichtigungen der ursprünglichen Mannschaft zugeordnet. |
 | AK-11 | R1: Eigene Aktionen erzeugen keine Benachrichtigung für den Auslöser. |
@@ -151,3 +151,4 @@ Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, o
 | 12.12.2026 | Akzeptanzkriterien AK-01 bis AK-18; Verhalten bei fehlendem Ziel, Aktualität (keine Echtzeit in v1) und Gelesen-Logik (nur Antippen oder „Alle als gelesen“). |
 | 12.12.2026 | Userflow/Wireframe v1 abgestimmt (Glocke im Kopfbereich, Liste als eigene Seite, Gruppierung Heute/Gestern/Älter). Kopfbereich soll beim Scrollen sichtbar bleiben (AK-19); Fehlerbehebung durch den Design-System-Chat. |
 | 12.12.2026 | High-Fidelity-UI v1 freigegeben: blauer Zähler, Toast bei fehlendem Ziel, Symbolzuordnung gemäß Abschnitt 9. |
+| 13.12.2026 | Ereignis 8 entsteht beim Einladen/Hinzufügen (die Datenbank kennt keinen Zeitpunkt „Einladung angenommen“); die einladende Person erhält nach R1 keine Meldung. Sonderregel „einladender Vereinsadmin erhält Ereignis 8“ entfällt; AK-08 angepasst. |

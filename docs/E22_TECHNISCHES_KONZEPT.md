@@ -1,7 +1,7 @@
 # E22 – Benachrichtigungen: Technisches Konzept (Entwurf)
 
 - **Stand:** 12.12.2026
-- **Status:** Entwurf, nur aus dem Repository abgeleitet (Migrationen in `supabase/migrations/`, Frontend `index.html`). **Noch nicht gegen die Datenbank geprüft.** Offene Prüfpunkte siehe Abschnitt 9.
+- **Status:** Entwurf. Aus dem Repository abgeleitet und am 12.12.2026 durch eine **lesende** Strukturprüfung in Supabase DEV (`pzazqvvoruqnqhcorbwx`) ergänzt (Abfragen A0–A7: Tabellen, Spalten, Check-Constraints, Trigger, Policies, Funktionsdefinitionen, Erweiterungen; keine personenbezogenen Daten, keine Änderung). Ergebnisse in Abschnitt 1a.
 - **Fachliche Grundlage:** `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md`
 - **Grenzen:** Dieses Dokument genehmigt keine SQL-Ausführung, Migration, Supabase-Änderung, Codeänderung und keine Änderung an PROD oder `main`.
 
@@ -12,6 +12,22 @@
 - **Audit-Tabellen** (`training_behavior_event_audit`, `training_suspension_audit`, `matchday_nomination_reminder_audit` …) decken nur Sperren, Ereignisse und Vormerkungen ab, nicht Trainings, Spieltage, Kader, Spieler oder Rollen. Sie reichen als alleinige Quelle nicht aus.
 - **Kein `pg_cron`** im Repository erkennbar.
 - **Rollenwerte uneinheitlich im Repo:** sowohl `('team_admin','trainer')` als auch `('trainer','admin')` kommen vor. Muss in DEV geklärt werden.
+
+## 1a. Ergebnis der lesenden DEV-Prüfung (12.12.2026)
+
+| Prüfpunkt | Ergebnis | Folge für E22 |
+|---|---|---|
+| Rollenwerte | `team_member_roles.role` ∈ {`trainer`, `admin`} (Mannschaftsadmin = `admin`). Vereinsadmin über `club_member_roles.role = 'club_admin'`, Superadmin über `global_user_roles.role = 'super_admin'`. | Team-Verantwortliche = alle Zeilen in `team_member_roles` der Mannschaft. |
+| Statuswerte | `trainings.status` und `matchdays.status` ∈ {`planned`, `done`, `cancelled`}; Zeit: `trainings.start_time`, `matchdays.kickoff_time`; Datum `training_date` / `match_date`. `training_behavior_events.event_type` ∈ {`yellow_card`, `red_card`, `positive_star`}, Storno über `status = 'voided'`. `training_suspensions.status` ∈ {`open`, `served`, `expired`, `voided`}. Vormerkung `status` ∈ {`pending`, `fulfilled`, `cancelled`}. | Trigger-Bedingungen gemäß Abschnitt 4 sind umsetzbar. |
+| Kader | Nominierung = Zeile in `matchday_players`; Updates betreffen `played`, `goalkeeper`, `team_number`, `available`. Bestehende Trigger (Sperrprüfung, Vormerkung erfüllen/wieder öffnen, Frühausgleich) bleiben unberührt. | Ereignis 5 nur bei INSERT/DELETE, als Statement-Trigger. |
+| Spieler | `players.team_id` kann nicht geändert werden (`prevent_player_team_change`); `active` ist geschützt (`protect_player_active_status`). | Mannschafts-Snapshot bleibt trotzdem nötig (späterer Spielerwechsel). |
+| Einladung (Ereignis 8) | `admin_complete_member_invitation` legt `club_members`, `team_members` und `team_member_roles` **bereits beim Einladen** an, mit der einladenden Person als `auth.uid()`. Ein eigener Zeitpunkt „Einladung angenommen“ existiert in der Datenbank nicht. | Ereignis 8 entsteht beim Hinzufügen/Einladen. **Fachliche Entscheidung nötig** (siehe Abschnitt 9). |
+| Rollen (Ereignis 9) | Teamrollen über `admin_add_team_role` / `admin_remove_team_role` (Einträge in `team_member_roles`, bereits protokolliert in `team_role_change_log`); Vereinsadmin über `admin_set_club_member_role` (`club_member_roles`). Eigene Rollen können nicht selbst geändert werden. | Trigger an `team_member_roles` und `club_member_roles`. |
+| Wiederherstellung (R7) | Restore-Funktionen laufen als `service_role`, setzen aber `request.jwt.claim.sub` auf den auslösenden Benutzer. `auth.uid()` ist dabei **nicht leer**. | R7 wird über die JWT-Rolle erkannt: kein Eintrag, wenn `service_role`. Die Prüfung „`auth.uid()` leer“ allein reicht nicht. |
+| Saisonabschluss | `close_team_season` ändert nur Sperren (`expired`) und Saisonstatus. | Löst keine E22-Ereignisse aus; kein Unterdrücken nötig. |
+| Profile | Anzeigename in `profiles.display_name`. | Quelle für `actor_name`. |
+| `pg_cron` | in DEV **verfügbar, aber nicht installiert** (Version 1.6.4). | Installation wäre eine Supabase-Änderung und braucht eine eigene Freigabe (Paket P5). |
+| Altpfad Backup-Import | `index.html` enthält noch Code, der `matchday_players` aus einem Backup per Insert schreibt. Ob er erreichbar ist, wird vor P3 geprüft. | Falls erreichbar: würde Kader-Meldungen erzeugen. |
 
 ## 2. Grundsatzentscheidung: Wie entstehen Benachrichtigungen?
 
@@ -51,7 +67,7 @@ Eine Tabelle, **eine Zeile je Empfänger** (Teams haben wenige Verantwortliche; 
 
 `private.e22_notify(event_type, club_id, team_id, target_type, target_id, group_key, params)` (SECURITY DEFINER, fester `search_path`, für `authenticated` nicht direkt aufrufbar):
 
-1. Auslöser = `auth.uid()`. **Ist `auth.uid()` leer** (Service-Rolle, Edge Function, Backup-Wiederherstellung, Wartungs-SQL), wird nichts erzeugt (**R7**). Zusätzlich respektiert die Funktion eine Transaktions-Einstellung `kadassist.suppress_notifications = on` für Systemvorgänge, die mit Benutzerkonto laufen (z. B. Saisonabschluss).
+1. Auslöser = `auth.uid()`. **Es wird nichts erzeugt (R7), wenn** `auth.uid()` leer ist **oder** die JWT-Rolle `service_role` ist (Backup-Wiederherstellung, Edge Functions, Wartungs-SQL). Zusätzlich respektiert die Funktion eine Transaktions-Einstellung `kadassist.suppress_notifications = on` für künftige Systemvorgänge.
 2. Empfänger ermitteln (Abschnitt 5) und den Auslöser entfernen (**R1**).
 3. Je Empfänger: Gibt es eine ungelesene Zeile mit gleichem `group_key`, wird sie aktualisiert (`params`, `actor_id/actor_name`, `updated_at`) (**R2/R3/R4**); sonst wird eine neue Zeile angelegt.
 
@@ -66,8 +82,8 @@ Eine Tabelle, **eine Zeile je Empfänger** (Teams haben wenige Verantwortliche; 
 | 5 | Kader geändert | `matchday_players` INSERT/DELETE (Statement-Trigger) | Nur Nominierung; `played`/`goalkeeper`-Updates lösen nichts aus. Anzahl = aktuelle Kadergröße. `group_key` je Spieltag → viele Zeilenänderungen ergeben eine Meldung |
 | 6 | Spieler gesperrt | `training_suspensions` INSERT | R6: spätere Neuzuordnungen (UPDATE) lösen nichts aus |
 | 7 | Spieler aufgenommen/ausgeschieden | `players` INSERT, UPDATE `active`, DELETE | |
-| 8 | Neues Mitglied | `team_member_roles` INSERT bei neuer Teamzugehörigkeit | Zeitpunkt der Einladungsannahme in DEV prüfen |
-| 9 | Eigene Rolle geändert | `team_member_roles` / `club_members` Rollenänderung | Empfänger = betroffene Person |
+| 8 | Neues Mitglied | `team_member_roles` INSERT bei neuer Teamzugehörigkeit | entsteht beim Einladen/Hinzufügen (siehe 1a) |
+| 9 | Eigene Rolle geändert | `team_member_roles` INSERT/DELETE, `club_member_roles` INSERT/DELETE | Empfänger = betroffene Person |
 | 10 | Vormerkung angelegt/zurückgenommen | `matchday_nomination_reminders` INSERT bzw. UPDATE auf zurückgenommen | R6: „erfüllt“ löst nichts aus |
 | 15 | Ereignisse erfasst | `training_behavior_events` INSERT | `group_key` je Training → Sammelmeldung mit Zählung nach Art |
 
@@ -76,7 +92,7 @@ Die genauen Spalten- und Statuswerte werden vor dem SQL-Entwurf in DEV gelesen.
 ## 5. Empfänger
 
 - **Team-Verantwortliche:** alle Benutzer mit Rolle Trainer oder Mannschaftsadmin in `team_member_roles` der betroffenen Mannschaft zum Ereigniszeitpunkt.
-- **Ereignis 8:** zusätzlich der einladende Vereinsadmin (Quelle in DEV klären).
+- **Ereignis 8:** Die einladende Person ist der Auslöser und erhält nach R1 keine Meldung (siehe Abschnitt 9).
 - **Ereignis 9:** nur die betroffene Person, auch wenn sie Vereinsadmin oder Superadmin ist.
 - **Superadmin im gewählten Mannschaftskontext** ist kein Empfänger von Mannschaftsereignissen (kein Mitglied, neutral).
 
@@ -103,16 +119,11 @@ Die genauen Spalten- und Statuswerte werden vor dem SQL-Entwurf in DEV gelesen.
 - Laden beim App-Start, bei `visibilitychange` (zurück in die App) und beim Öffnen der Liste; keine Echtzeit.
 - Antippen: `mark_notifications_read`, dann Navigation zum Ziel; fehlt das Ziel, Toast „Dieser Eintrag ist nicht mehr vorhanden“.
 
-## 9. Offene Prüfpunkte (lesend in DEV, jeweils nach Freigabe)
+## 9. Offene Punkte nach der DEV-Prüfung
 
-1. Spalten, Statuswerte, bestehende Trigger und Policies von `trainings`, `matchdays`, `matchday_players`, `players`, `attendance`, `training_behavior_events`, `training_suspensions`, `matchday_nomination_reminders`.
-2. `team_members`, `team_member_roles`, `club_members`: Spalten und tatsächliche Rollenwerte (`team_admin` oder `admin`).
-3. Definitionen von `is_team_member`, `has_selected_team_context`, `is_team_admin`, `is_super_admin`.
-4. Wann bei einer Einladung die Teamrolle entsteht (Ereignis 8) und wer als Einladender erkennbar ist.
-5. Wie Trainingsserien gespeichert und abgesagt werden (R4).
-6. Ob `pg_cron` verfügbar ist.
-7. Welche Systemvorgänge mit Benutzerkonto laufen (Saisonabschluss, Restore-RPCs), damit R7 sicher greift.
-8. Wo ein Anzeigename des Auslösers liegt (`profiles`).
+1. **Ereignis 8 (fachlich):** Da es keinen Zeitpunkt „Einladung angenommen“ gibt, entsteht die Meldung beim Einladen/Hinzufügen. Die einladende Person ist Auslöser und erhält keine Meldung (R1). Bestätigung durch den Product Owner ausstehend.
+2. **`pg_cron`:** Installation in DEV (und später PROD) gesondert freigeben, sonst Rückfallebene aus Abschnitt 7.
+3. **Altpfad Backup-Import im Frontend:** Erreichbarkeit vor Paket P3 prüfen.
 
 ## 10. Vorgeschlagene Umsetzungspakete (je eigene Freigabe)
 
