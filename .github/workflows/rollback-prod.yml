@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Früherer PROD-Stand (Tag oder Commit), z. B. prod-2026-12-10"
+        description: "Früherer PROD-Stand (Tag oder Commit), Standard: PROD-Stand vom 10.12.2026 vor dem Design System"
         required: true
-        default: "prod-2026-12-10"
+        default: "2a6758bbdf5189c0bf21c17158255c432403f97c"
 
 permissions:
   contents: read

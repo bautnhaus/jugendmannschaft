@@ -60,13 +60,13 @@ Stand: Übersicht zur Entscheidung. **Nichts ausgeführt.** PROD wird nur nach D
 | P5 | Kurzprüfung in PROD: Anmelden, Training, Spieltag, Spielerkarte, Mehr, hell und dunkel | Du |
 | P6 | Dokumentation (`ENTSCHEIDUNGEN.md` Status, diese Datei) | Claude |
 
-## 6 · Rückweg (Vorschlag, 13.12.2026, wartet auf Deine Freigabe)
+## 6 · Rückweg (13.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, Ablauf in `develop`)
 
 **Problem heute:** „Deploy PROD“ veröffentlicht immer den aktuellen `develop`, „Main Deploy“ immer `main`. Nach dem Schritt zeigt `main` auf den neuen Stand. Ein Zurück ginge nur, wenn man `main` gewaltsam zurücksetzt. Das ist riskant und wird von GitHub vermutlich abgelehnt (nur Vorspulen erlaubt).
 
 **Vorschlag:**
 1. **Merkzeichen (Tag) `prod-2026-12-10`** auf den heutigen PROD-Stand `2a6758b` setzen. Damit ist der alte Stand dauerhaft auffindbar.
-2. **Neuer Ablauf „Rollback PROD“** (`.github/workflows/rollback-prod.yml`, Entwurf: `docs/prod-release/VORSCHLAG_rollback-prod.yml`):
+2. **Neuer Ablauf „Rollback PROD“** (`.github/workflows/rollback-prod.yml`):
    - startet nur von Hand, mit dem Merkzeichen als Vorgabe;
    - holt genau diesen früheren Stand, setzt die PROD-Verbindung (gleiche Prüfung wie „Deploy PROD“) und veröffentlicht ihn;
    - **ändert weder `main` noch `develop` noch die Datenbank**;
@@ -78,3 +78,7 @@ Stand: Übersicht zur Entscheidung. **Nichts ausgeführt.** PROD wird nur nach D
 **Geprüft (lokal, ohne GitHub-Lauf):** Datei ist gültiges YAML. Auf `2a6758b`: Stand liegt in `main`, `CNAME` = `kadassist.de`, DEV-Verbindung vorhanden und damit ersetzbar. `develop` würde (richtig) abgelehnt, weil er nicht in `main` liegt. Ein echter Probelauf ist vorher nicht möglich, ohne PROD zu berühren. Er würde aber heute genau den laufenden PROD-Stand neu veröffentlichen.
 
 **Freigabe nötig für:** Merkzeichen setzen und pushen; Ablaufdatei nach `develop` (löst nur „Deploy DEV“ aus, ohne Wirkung auf die App).
+
+**Umsetzung (13.12.2026):**
+- Merkzeichen `prod-2026-12-10`: Hochladen von GitHub hier abgelehnt (HTTP 403, Tags dürfen aus dieser Arbeitsumgebung nicht gepusht werden). Nicht erneut versucht. Stattdessen ist die feste Commit-Kennung `2a6758bbdf5189c0bf21c17158255c432403f97c` die Vorgabe im Ablauf. Das Merkzeichen kannst Du bei Bedarf selbst auf GitHub anlegen (Releases → Tag), nötig ist es nicht.
+- `.github/workflows/rollback-prod.yml` liegt in `develop`. Er wird mit „Deploy PROD“ nach `main` übernommen und ist ab dann in GitHub unter Actions → „Rollback PROD“ startbar.
