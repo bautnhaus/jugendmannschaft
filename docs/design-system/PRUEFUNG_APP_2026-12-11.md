@@ -504,7 +504,11 @@ Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu 
 | Ereignis-Knöpfe Gelb / Rot (Fläche, Rand) | `#fffbeb`, `#fcd34d`, `#fca5a5`, dunkel `#450a0a`, `#991b1b` | Töne Warnung / Gefahr | kaum |
 | Gesperrter Spieler, der zugleich nominiert ist (Spieltag-Kader) | Fläche `#63343a`, Rand `#d97777`, Text `#fff1f2` | `--tone-danger-bg`, Rand `--no`, Text `--text` | **ja, hell**: bisher dunkelrote Kachel mit dunkler Schrift (kaum lesbar), jetzt hellrot wie ein gesperrter Spieler. Dunkel unverändert, dort gilt eine andere Regel. |
 
-**Offen (1), braucht Deine Entscheidung:** Der feine Rand der Positions-Chips in der Spielerliste (`#0000000a`, 4 % Schwarz) liegt auf der Positionsfarbe aus den Daten. Dafür gibt es keine passende Design-System-Farbe. Vorschlag: als Ausnahme in §1 aufnehmen („feiner Rand auf Positionsfarbe“).
+**Offen (1), braucht Deine Entscheidung:** Der feine Rand der Positions-Chips in der Spielerliste (`#0000000a`, 4 % Schwarz) liegt auf der Positionsfarbe aus den Daten. Deine Frage: Kann der Rand nach einer Regel aus der Positionsfarbe entstehen („x % dunkler“)? Ja, mit `border-color:color-mix(in srgb, var(--pos-bg, var(--card)), var(--text) x%)`. Davor steht `border-color:var(--line)` als Rückfall für ältere Browser. Gilt nur hell; dunkel haben die Chips schon `--line`. Stufen zur Wahl, Bild `bilder/C7-1_rand_positionen.png`:
+- A · 10 % dunkler (Empfehlung: etwas deutlicher als heute, bleibt ruhig)
+- B · 20 % dunkler
+- C · 30 % dunkler
+- Nebenbefund: Bei dunklen Positionsfarben (z. B. `#6b7280`, die Standardfarbe beim Wiederherstellen) ist die dunkle Schrift schlecht lesbar. Das ist unabhängig vom Rand und wird hier nicht geändert.
 
 **Programmcode (13), bleiben:** 8 Vorschlagsfarben für Positionen, 3× die Standardfarbe einer neuen Position (`#e2e8f0`), 1× Standardfarbe beim Wiederherstellen (`#6b7280`) – das sind Daten, keine Gestaltung (§1, C4). Dazu 1× `theme-color` im Seitenkopf (`#0f172a` = `--header-bg`), dort kann der Browser keine Variablen lesen.
 
