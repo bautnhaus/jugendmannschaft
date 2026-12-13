@@ -295,7 +295,7 @@ Reihenfolge: erst C5-1 bis C5-3 (nichts sichtbar), dann C5-4, dann C5-5 bis C5-8
 - Geprüft und als Vorschlag E-30 in `ENTSCHEIDUNGEN.md` beschrieben: Karte in Karte, Text-Knopf statt Plus im Kopf, doppelte Erklärung mit blauem Hinweis, überflüssiger Zeilen-Untertitel, Technikwort „Plattformverwaltung“.
 - Bilder: `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`.
 
-### Gesamtprüfung · Bereich „Mehr“ (12.12.2026, Befund E-31, wartet auf Deine Freigabe)
+### Gesamtprüfung · Bereich „Mehr“ (12.12.2026, Befund E-31; umgesetzt in E-31a bis E-31d, siehe ENTSCHEIDUNGEN.md)
 
 - Anlass: Deine Rückmeldung nach E-30. Alle 10 Mehr-Seiten nachgestellt und gegen das Design System geprüft.
 - 10 Befunde (M1–M10) und ein Vorschlag in vier Etappen (E-31a–d): siehe `ENTSCHEIDUNGEN.md` E-31.
