@@ -23,7 +23,7 @@
 
 | Themenbereich | Zugeordnete Epics | Schwerpunkt |
 |---|---|---|
-| Vereins- und Mannschaftsverwaltung | E04a, E04 | Vereinsstruktur, Mannschaften, Saisonverwaltung und Saisonübergänge |
+| Vereins- und Mannschaftsverwaltung | E04a, E04, E24 | Vereinsstruktur, Mannschaften, Saisonverwaltung und Saisonübergänge, Spielerwechsel zwischen Mannschaften |
 | Benutzer-, Trainer- und Rechteverwaltung | E02, E16, E12 | Benutzer, Trainer, Rollen, Berechtigungen; perspektivisch Elternkonten |
 | Spielerverwaltung | E03, E20 | Spielerstammdaten, Profile und perspektivisch Spielerentwicklung |
 | Kaderplanung und Kaderempfehlung | E05, E23 | Kaderauswahl, Empfehlungen und Vormerkung für kommende Spieltage |
@@ -40,6 +40,7 @@
 
 **Hinweise zur Einordnung:**
 - E04a (Vereins- und Mannschaftsmodell) ist bereits in PROD; E04 (Saisonverwaltung und Saisonübergänge) bleibt ein eigenständiges Epic.
+- E24 „Spielerwechsel zwischen Mannschaften innerhalb eines Vereins“ ist am 13.12.2026 als eigenständiges Epic beschlossen (kein Unterpunkt von E04). Status: fachlich spezifiziert, nicht umgesetzt. Spezifikation: `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md`. Abhängigkeit: Ein Wechsel zu einem geplanten Stichtag gehört zu E04, das dafür den E24-Mechanismus nutzen soll; weitere Abhängigkeiten (E05/E23, E10, E17, E22, AP-BR02, D07) sind in der Spezifikation, Abschnitt 7, dokumentiert.
 - E12 (Elternkonten) ist eine perspektivische Idee und nicht Bestandteil der aktuellen ersten Benachrichtigungs- oder Funktionsiteration.
 - E22 (Benachrichtigungen) ist neu und fachlich noch in Ausarbeitung. Die erste Iteration soll sich auf den aktuellen KADAssist-Umfang konzentrieren; Push und E-Mail sind zunächst nicht vorgesehen.
 - E23 „Nominierung für einen kommenden Spieltag vormerken“ ist **abgeschlossen**: umgesetzt, in DEV vollständig abgenommen (12.12.2026) und seit 18.11.2026 in PROD (PROD-Sichtprüfung 12.12.2026). Details: `docs/prod-release/E23_PROD_RELEASE_PREPARATION_2026-11-18.md`, Abschnitt 7.

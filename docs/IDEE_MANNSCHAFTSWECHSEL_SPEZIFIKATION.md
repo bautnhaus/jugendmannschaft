@@ -1,7 +1,8 @@
-# Idee: Spielerwechsel zwischen Mannschaften innerhalb eines Vereins – fachliche Spezifikation
+# E24 – Spielerwechsel zwischen Mannschaften innerhalb eines Vereins – fachliche Spezifikation
 
 - **Themenbereich:** Vereins- und Mannschaftsverwaltung
-- **Status:** Idee – in fachlicher Konkretisierung (keine Epic-ID; „E24“ ist nicht beschlossen)
+- **Epic:** E24 (beschlossen am 13.12.2026)
+- **Status:** fachlich spezifiziert, nicht umgesetzt
 - **Abgrenzung:** kein Unterpunkt von E04 (Saisonverwaltung)
 - **Aufgenommen:** 10.12.2026 · dieses Dokument: ab 13.12.2026
 - **Grenzen:** nur Fachspezifikation. Kein Code, keine Datenbankänderung, kein Wireframe. Die Folgenabschätzung ist keine technische Lösung.
@@ -195,5 +196,5 @@ Diese Abhängigkeiten ändern nicht den Status der genannten Epics.
 
 ## 8. Noch offen
 
-- Entscheidung über die Epic-ID (nur durch den Product Owner).
+- Epic-ID E24 am 13.12.2026 durch den Product Owner vergeben.
 - Regeln, Akzeptanzkriterien und Folgenabschätzung sind fachlich abgestimmt (13.12.2026); technische Lösung, SQL und Wireframes sind nicht Bestandteil und benötigen eine eigene Freigabe.
