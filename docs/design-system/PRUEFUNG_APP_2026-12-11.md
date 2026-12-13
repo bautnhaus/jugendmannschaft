@@ -486,9 +486,9 @@ Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu 
 
 **Bleiben, weil erlaubte Ausnahmen nach DESIGN_SYSTEM.md §1 (43):**
 - Spielerkarten-Kacheln `--tile-*` (24, hell und dunkel).
-- Karten-Symbole Gelb (7: `#facc15` 6×, `#eab308` 1× in der Ereignis-Auswahl).
+- Karten-Symbole Gelb (6: `#facc15` 5×, `#eab308` 1× in der Ereignis-Auswahl).
 - Kreisdiagramme der Spielerliste (2).
-- Schatten und Abdunklung hinter Dialogen (10).
+- Schatten und Abdunklung hinter Dialogen (11).
 
 **Werden ersetzt oder entfallen (36):**
 
