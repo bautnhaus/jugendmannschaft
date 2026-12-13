@@ -1,0 +1,22 @@
+name: E24 Paket 3b photo move check
+# Prüft den Foto-Dienst e24-move-player-photo ohne Zugriff auf Supabase DEV oder PROD:
+# Typprüfung des Dienstes und Tests der Entscheidungslogik.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'supabase/functions/e24-move-player-photo/**'
+      - '.github/workflows/e24-paket-3b-check.yml'
+  workflow_dispatch:
+jobs:
+  deno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check edge function
+        run: deno check supabase/functions/e24-move-player-photo/index.ts
+      - name: Test photo move decisions
+        run: deno test supabase/functions/e24-move-player-photo/photo-move-plan_test.ts
