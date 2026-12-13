@@ -522,7 +522,7 @@ Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu 
 - Bild: `bilder/C7-1_farben.png`.
 - Umbau-Skript: `mockup/C7/C7-1_farben_tokens.py`.
 
-### Auswahlfeld Zusage/Absage: „g“ abgeschnitten (13.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Auswahlfeld Zusage/Absage: „g“ abgeschnitten (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 - Befund (iPhone, Training → Rückmeldungen): Beim „g“ in „Zusage“ und „Absage“ ist die Unterlänge unten abgeschnitten.
 - Ursache: Das Auswahlfeld (`select.trainingStatusSelect`, auch `.trainingTeamMoveSelect`) hat `line-height:1`. Die Textzeile ist damit genau 16 px hoch, und Safari schneidet alles ab, was darunter hinausragt, also die Unterlänge. Chrome zeichnet sie trotzdem, deshalb fiel es in den Messungen nicht auf (WebKit steht hier nicht zur Verfügung).
