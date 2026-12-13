@@ -480,7 +480,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 
 ## Etappe C7 · Feste Farbwerte (13.12.2026)
 
-### C7-1 · Farben aus dem Design System (Vorschlag, wartet auf Deine Freigabe)
+### C7-1 · Farben aus dem Design System (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu **13 Hex-Werte im Programmcode**.
 
@@ -512,7 +512,9 @@ Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu 
 
 **Programmcode (13), bleiben:** 8 Vorschlagsfarben für Positionen, 3× die Standardfarbe einer neuen Position (`#e2e8f0`), 1× Standardfarbe beim Wiederherstellen (`#6b7280`) – das sind Daten, keine Gestaltung (§1, C4). Dazu 1× `theme-color` im Seitenkopf (`#0f172a` = `--header-bg`), dort kann der Browser keine Variablen lesen.
 
-**Ergebnis:** In `appStyles` sinken die festen Farbangaben von 80 auf 44 (43 erlaubte Ausnahmen + 1 offen).
+**Entscheidung Rand der Positions-Chips:** 15 % dunkler als die Positionsfarbe, laut Deiner Rückmeldung „Ja“ auf diesen Vorschlag. Begründung: so deutlich wie der Rand normaler Karten (Kontrast etwa 1,3:1). Signal-Ränder (nominiert, empfohlen, gesperrt) bleiben bewusst deutlicher (volle Signalfarbe, 2 px, etwa 4,5:1). Regel: `border:1px solid var(--line);border-color:color-mix(in srgb,var(--pos-bg,var(--card)),var(--text) 15%)`.
+
+**Ergebnis:** In `appStyles` sinken die festen Farbangaben von 80 auf 43, alle sind erlaubte Ausnahmen.
 
 **Messung (Kopie, hell und dunkel):**
 - 194 Messansichten: Unterschiede nur bei den Kästchen der Ereignis-Auswahl (hell Gelb `#fff7df`→`#fef3c7`, Rot `#ffeded`→`#fef2f2`; dunkel Rot `#450a0a`→`#451a1a`). Sonst nur die bekannte Zufallsreihenfolge der Spielerliste.

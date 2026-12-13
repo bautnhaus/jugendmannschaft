@@ -373,7 +373,7 @@ table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}th,td{b
 .playerCardTileIcon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tile-main) 13%,white);color:var(--tile-main);flex:0 0 30px}
 .playerCardTileIcon .material-symbols-outlined{font-size:18px}
 .playerCardTileTitle{min-width:0;flex:1}
-.playerCardTileArrow{color:#64748b;font-size:20px;flex:0 0 auto}
+.playerCardTileArrow{font-size:20px;flex:0 0 auto}
 .playerCardTileBody{display:flex;align-items:center;gap:8px;min-width:0}
 .playerCardDonut{width:72px;height:72px;flex:0 0 72px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--tile-main) calc(var(--progress)*1%),var(--tile-track) 0);position:relative}
 .playerCardDonut:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--tile-bg)}
@@ -386,7 +386,7 @@ table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}th,td{b
 .playerCardTileMetric{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:5px;font-size:var(--fs-micro);line-height:1.2;min-width:0}
 .playerCardTileMetric strong{font-variant-numeric:tabular-nums}
 .playerCardTileMetric span{color:var(--text-soft);overflow-wrap:anywhere}
-.playerCardTile:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.playerCardTile:focus-visible{outline:3px solid var(--focus-color);outline-offset:2px}
 @media(max-width:380px){.playerCardStatsTiles{gap:7px}.playerCardTileHead{gap:5px;margin-bottom:8px}.playerCardTileBody{gap:5px}.playerCardDonut{width:58px;height:58px;flex-basis:58px}.playerCardDonut:before{inset:6px}.playerCardTileMetric{font-size:var(--fs-micro)}}
 .playerCardTile.events{grid-column:1/-1;position:relative;margin-top:9px;margin-bottom:9px;padding-right:10px;--tile-bg:#f5f1ff;--tile-border:#ddd2f5;--tile-main:#7653b5;--tile-track:#e5dcf5}
 .playerCardTile.events .playerCardTileHead{margin-bottom:10px}
@@ -435,7 +435,7 @@ table{border-collapse:collapse;width:100%;min-width:0;table-layout:fixed}th,td{b
 .playerListIdentity{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px}.memberEmailEllipsis{display:block;width:100%;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .playerListName{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .playerListPositions{display:flex;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%}
-.playerListPosition{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;white-space:nowrap;color:var(--text);border:1px solid #0000000a}
+.playerListPosition{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;white-space:nowrap;color:var(--text);border:1px solid var(--line);border-color:color-mix(in srgb,var(--pos-bg,var(--card)),var(--text) 15%)}
 .playerListNoPosition{color:var(--muted)}
 .playerListLevel{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .playerListStars{font-size:12px;white-space:nowrap}
@@ -672,29 +672,8 @@ html[data-theme="dark"] span { }
 /* Serien-Icon nutzt denselben hellblauen Akzent wie das Datum */
 
   
-html[data-theme="dark"] .playerCardTile.training {
-    --tile-bg:#14291f;
-    --tile-border:#28533d;
-    --tile-main:#4ade80;
-    --tile-track:#244b37;
-  }
-
   
-html[data-theme="dark"] .playerCardTile.events {
-    --tile-bg:#241d35;
-    --tile-border:#51406f;
-    --tile-main:#b99be8;
-    --tile-track:#403253;
-  }
-
-  html[data-theme="dark"] .playerCardTile.matchday {
-    --tile-bg:#14243a;
-    --tile-border:#294b75;
-    --tile-main:#60a5fa;
-    --tile-track:#263f5e;
-  }
-
-/* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
+  /* E09: explizite Dunkel-Darstellung unabhängig von der Systemeinstellung */
 
   
 
@@ -1511,8 +1490,8 @@ header #headerSub{display:none}
 .trainingEventEmpty{font-size:var(--fs-micro);color:var(--muted)}
 .trainingEventActions{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto}
 .trainingEventAction{width:34px;min-width:34px;height:36px;min-height:36px;padding:3px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
-.trainingEventAction.yellow{background:#fffbeb;border-color:#fcd34d}
-.trainingEventAction.red{background:var(--tone-danger-bg);border-color:#fca5a5}
+.trainingEventAction.yellow{background:var(--tone-warning-bg);border-color:var(--tone-warning-border)}
+.trainingEventAction.red{background:var(--tone-danger-bg);border-color:var(--tone-danger-border)}
 .trainingEventAction.star{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--star);font-size:20px}
 .trainingEventTaken{font-size:var(--fs-micro);color:var(--muted);white-space:nowrap;padding:0 3px}
 .trainingEventReasonLabel{display:block;margin:14px 0 6px;font-weight:var(--fw-semibold)}
@@ -1525,7 +1504,7 @@ header #headerSub{display:none}
 }
 
 html[data-theme="dark"] .trainingEventAction.yellow,html[data-theme="dark"] .trainingEventAction.star{background:var(--tone-warning-bg);border-color:var(--tone-warning-border);color:var(--tone-warning-fg)}
-html[data-theme="dark"] .trainingEventAction.red{background:#450a0a;border-color:#991b1b;color:var(--tone-danger-fg)}
+html[data-theme="dark"] .trainingEventAction.red{background:var(--tone-danger-bg);border-color:var(--tone-danger-border);color:var(--tone-danger-fg)}
 html[data-theme="dark"] .trainingEventChip.yellow,html[data-theme="dark"] .trainingEventChip.star{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
 .trainingEventAction .material-symbols-outlined,.trainingEventChip .material-symbols-outlined{font-size:18px;line-height:1}
 
@@ -1860,11 +1839,11 @@ html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
 .trainingEventChoice input{position:absolute;opacity:0;pointer-events:none}
 .trainingEventChoiceIcon{width:36px;height:36px;flex:0 0 36px;display:flex;align-items:center;justify-content:center;border-radius:9px}
 .trainingEventChoiceIcon.star{background:var(--tone-warning-bg);color:var(--star);font-size:24px}
-.trainingEventChoiceIcon.yellow{background:#fff7df}
-.trainingEventChoiceIcon.red{background:#ffeded}
+.trainingEventChoiceIcon.yellow{background:var(--tone-warning-bg)}
+.trainingEventChoiceIcon.red{background:var(--tone-danger-bg)}
 .trainingEventChoiceIcon.yellow:after,.trainingEventChoiceIcon.red:after{content:"";display:block;width:15px;height:21px;border-radius:3px;background:currentColor}
 .trainingEventChoiceIcon.yellow:after{color:#eab308}
-.trainingEventChoiceIcon.red:after{color:#dc2626}
+.trainingEventChoiceIcon.red:after{color:var(--danger-fill)}
 .trainingEventChoiceText{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
 .trainingEventChoiceText strong{font-size:14px}
 .trainingEventChoiceText small{font-size:12px;line-height:1.35;color:var(--muted)}
@@ -1877,20 +1856,20 @@ html[data-theme="dark"] .trainingNextCard .trainingCompactCard strong {
   html[data-theme="dark"] .trainingEventChoice:has(input:checked){background:var(--tone-info-bg);border-color:var(--accent-fill);box-shadow:0 0 0 1px var(--accent-fill)}
   html[data-theme="dark"] .trainingEventChoiceIcon.star,
   html[data-theme="dark"] .trainingEventChoiceIcon.yellow{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
-  html[data-theme="dark"] .trainingEventChoiceIcon.red{background:#450a0a;color:var(--tone-danger-fg)}
+  html[data-theme="dark"] .trainingEventChoiceIcon.red{background:var(--tone-danger-bg);color:var(--tone-danger-fg)}
   html[data-theme="dark"] .trainingEventChoiceText small{color:var(--text-soft)}
 @media(max-width:390px){.trainingEventChoice{padding:9px;gap:8px}.trainingEventChoiceText small{font-size:var(--fs-micro)}}
 
 
 /* E05 Phase 1 – keep player event chips consistent with summary colors */
-.trainingEventChip.yellow{background:#FFF4BF;color:#A16207}
+.trainingEventChip.yellow{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
 .trainingEventChip.yellow .trainingEventMark{background:#FACC15}
-.trainingEventChip.red{background:#FEE2E2;color:var(--tone-danger-fg)}
-.trainingEventChip.red .trainingEventMark{background:#B91C1C}
-html[data-theme="dark"] .trainingEventChip.yellow{background:var(--tone-warning-bg);color:#FACC15}
+.trainingEventChip.red{background:var(--tone-danger-bg);color:var(--tone-danger-fg)}
+.trainingEventChip.red .trainingEventMark{background:var(--tone-danger-fg)}
+html[data-theme="dark"] .trainingEventChip.yellow{background:var(--tone-warning-bg);color:var(--tone-warning-fg)}
 html[data-theme="dark"] .trainingEventChip.yellow .trainingEventMark{background:#FACC15}
-html[data-theme="dark"] .trainingEventChip.red{background:#450A0A;color:var(--no)}
-html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:#F87171}
+html[data-theme="dark"] .trainingEventChip.red{background:var(--tone-danger-bg);color:var(--no)}
+html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:var(--no)}
 /* E05 Phase 1 – training event counters */
 .trainingEventSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
 .trainingEventStat{min-width:0;min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -1911,17 +1890,17 @@ html[data-theme="dark"] .trainingEventChip.red .trainingEventMark{background:#F8
 
 /* E05 Phase 2 – player event/suspension history */
 .e05HistoryItem{padding:10px 0;border-top:1px solid var(--line)}.e05HistoryItem:first-of-type{border-top:0}
-.e05HistoryTop{display:flex;align-items:flex-start;gap:10px}.e05EventSymbol{width:30px;min-width:30px;display:flex;align-items:center;justify-content:center;min-height:28px}.e05EventSymbol .material-symbols-outlined{font-size:23px}.e05CardMark{display:block;width:13px;height:19px;border-radius:3px}.e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}.e05EventSymbol.red_card .e05CardMark{background:#B91C1C}.e05EventSymbol.positive_star{color:var(--star)}
+.e05HistoryTop{display:flex;align-items:flex-start;gap:10px}.e05EventSymbol{width:30px;min-width:30px;display:flex;align-items:center;justify-content:center;min-height:28px}.e05EventSymbol .material-symbols-outlined{font-size:23px}.e05CardMark{display:block;width:13px;height:19px;border-radius:3px}.e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}.e05EventSymbol.red_card .e05CardMark{background:var(--tone-danger-fg)}.e05EventSymbol.positive_star{color:var(--star)}
 .e05HistoryMain{display:flex;flex-direction:column;gap:3px;min-width:0}.e05HistoryMain>span{font-size:13px;color:var(--muted)}.e05HistoryReason{font-size:13px;margin:7px 0 0;color:var(--muted);white-space:pre-wrap}.e05HistoryActions{display:flex;gap:8px;margin-top:8px}.e05HistoryActions button{min-height:36px;padding:7px 11px}.e05AuditDetails{margin-top:8px}.e05AuditRow{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line);font-size:12px}.e05AuditRow span{color:var(--muted)}.e05AuditSnapshot{display:block;font-size:var(--fs-micro);overflow-wrap:anywhere}.e05AuditRow p{margin:0;white-space:pre-wrap}.e05SuspensionDot{width:13px;height:13px;min-width:13px;border-radius:50%;margin:4px 8px;background:var(--chev)}.e05SuspensionDot.open{background:var(--no)}.e05SuspensionDot.served{background:var(--yes)}.e05SuspensionDot.voided{background:var(--chev)}
-html[data-theme="dark"] .e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}html[data-theme="dark"] .e05EventSymbol.red_card .e05CardMark{background:#F87171}html[data-theme="dark"] .e05EventSymbol.positive_star{color:var(--star)}
+html[data-theme="dark"] .e05EventSymbol.yellow_card .e05CardMark{background:#FACC15}html[data-theme="dark"] .e05EventSymbol.red_card .e05CardMark{background:var(--no)}html[data-theme="dark"] .e05EventSymbol.positive_star{color:var(--star)}
 
 
 
 /* ===== Abschnitt (früher eigener Block „e05-suspension-tile-visual-priority“) ===== */
 /* E05: Sperre nur ohne Ausnahme rot markieren. Ausnahme ist spieltagbezogen und stellt normale Kacheldarstellung wieder her. */
 .playerListRow.matchdaySquadTile.isSuspended{
-  background:#63343a;background-color:#63343a;
-  border:2px solid #d97777;color:#fff1f2;
+  background:var(--tone-danger-bg);
+  border:2px solid var(--no);color:var(--text);
   box-shadow:inset 0 0 0 1px rgba(248,113,113,.10);
 }
 .playerListRow.matchdaySquadTile.isSuspended .playerListName{color:var(--text)}

@@ -59,5 +59,8 @@ rep('.e05EventSymbol.red_card .e05CardMark{background:#F87171}','.e05EventSymbol
 rep('''  background:#63343a;background-color:#63343a;
   border:2px solid #d97777;color:#fff1f2;''','''  background:var(--tone-danger-bg);
   border:2px solid var(--no);color:var(--text);''')
+# 7 · Rand der Positions-Chips: 15 % dunkler als die Positionsfarbe (so deutlich wie der Rand normaler Karten);
+#     davor --line als Rückfall für Browser ohne color-mix
+rep('white-space:nowrap;color:var(--text);border:1px solid #0000000a}','white-space:nowrap;color:var(--text);border:1px solid var(--line);border-color:color-mix(in srgb,var(--pos-bg,var(--card)),var(--text) 15%)}')
 s=s[:i]+css+s[j:]
 open(p,'w').write(s)
