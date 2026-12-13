@@ -132,6 +132,7 @@ Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materi
 | Mitglieder und Rollen | `manage_accounts` | |
 | Backup erstellen | `download` | |
 | Backup prüfen / einspielen | `upload` | |
+| Mannschaftswechsel | `sync_alt` | E24, Ergänzung zu E-28 (13.12.2026): Knopf „Spieler wechseln“, Wechsel-Hinweise auf der Spielerkarte |
 
 Bewusst **nicht** genutzt: `recommend` (Kaderempfehlung, laut Deiner Entscheidung vom 11.12.2026).
 
