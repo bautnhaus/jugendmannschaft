@@ -442,7 +442,7 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 - Messung (Kopie, hell und dunkel, 194 Messansichten): **0 Unterschiede** bei Position, Größe und Gestaltungswerten (nur die bekannte Zufallsreihenfolge der Spielerliste).
 - Umbau-Skript: `mockup/C6/C6-2_tote_regeln.py` (mit `mockup/C6/css.py`).
 
-### Nebenbefund · Spielerkarte: Kacheln „Training“ und „Spieltage“ uneinheitlich (13.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Nebenbefund · Spielerkarte: Kacheln „Training“ und „Spieltage“ uneinheitlich (13.12.2026, freigegeben laut Deiner Rückmeldung „Ja“, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“)
 
 Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Training“ steht tiefer als „Spieltage“, die Inhalte der beiden Kacheln sind nicht auf einer Linie.
 
