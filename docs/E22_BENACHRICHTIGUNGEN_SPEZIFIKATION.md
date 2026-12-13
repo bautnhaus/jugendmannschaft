@@ -25,7 +25,7 @@ Benutzer werden in der App über relevante Ereignisse und Änderungen in ihrer M
 - **Team-Verantwortliche:** alle Personen mit Rolle Trainer oder Mannschaftsadmin in der betroffenen Mannschaft. Ein Mannschaftsadmin ohne Trainerrolle erhält dieselben Benachrichtigungen wie ein Trainer.
 - **Vereinsadmin:** erhält in v1 nur Ereignis 9 (eigene Rolle). Keine Trainings-, Spieltags- oder Spielerereignisse aller Mannschaften. Lädt er selbst ein, ist er Auslöser von Ereignis 8 und erhält nach R1 keine Meldung.
 - **Superadmin:** bleibt neutral; erhält in v1 nur Ereignis 9, wenn er persönlich betroffen ist.
-- **Mannschaftsbezug:** Jede Benachrichtigung speichert die Mannschaft zum Zeitpunkt des Ereignisses. Ein späterer Spielerwechsel zwischen Mannschaften (Idee, noch ohne Epic-ID) verändert bestehende Benachrichtigungen nicht.
+- **Mannschaftsbezug:** Jede Benachrichtigung speichert die Mannschaft zum Zeitpunkt des Ereignisses. Ein späterer Spielerwechsel zwischen Mannschaften (E24, `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md`) verändert bestehende Benachrichtigungen nicht (AK-10; in E24 als R-04 übernommen).
 
 ## 4. Ereignistypen
 
@@ -48,6 +48,7 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | 13 | Vereinsereignisse (neue Mannschaft, neuer Vereinsadmin) | Vereinsadmin / Superadmin | Vereinsadmins | „Lisa S. hat die Mannschaft D2-Junioren angelegt.“ | Vereinsverwaltung | später |
 | 14 | Spieltag als durchgeführt abgeschlossen | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat den Spieltag am 19.12. als durchgeführt abgeschlossen.“ | Spieltag (Detail) | v1 |
 | 15 | Ereignis erfasst (Karten und Sterne), auch nachträglich | Trainer / Mannschaftsadmin | Team-Verantwortliche | „Anna K. hat beim Training am 15.12. 3 Ereignisse erfasst (2 Sterne, 1 gelbe Karte).“ | Training bzw. Spielercard → Ereignisse | v1 |
+| 16 | Spieler zu anderer Mannschaft gewechselt (E24) | Vereinsadmin / Superadmin | Team-Verantwortliche der abgebenden **und** der aufnehmenden Mannschaft | abgebend: „Lena S. ist zu U11 B gewechselt.“ · aufnehmend: „Lena S. ist neu in eurer Mannschaft (vorher U11 A).“ · Sammelwechsel: „12 Spieler sind gewechselt (8 zu U13 I, 4 zu U13 II).“ | abgebend: Spieler unter „Inaktive Spieler“ mit Vermerk; aufnehmend: Spieler im aktiven Kader | mit E24 |
 
 **Hinweise:**
 - Die reine Anwesenheitserfassung ohne Abschluss des Trainings wird nicht gemeldet (später).
@@ -57,11 +58,11 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 ## 5. Regeln gegen zu viele Benachrichtigungen
 
 - **R1 – Eigene Aktionen:** Der Auslöser erhält keine Benachrichtigung über seine eigene Aktion.
-- **R2 – Eine Aktion, eine Meldung:** Eine Aktion erzeugt pro Empfänger höchstens eine Benachrichtigung, nicht eine pro Spieler.
+- **R2 – Eine Aktion, eine Meldung:** Eine Aktion erzeugt pro Empfänger höchstens eine Benachrichtigung, nicht eine pro Spieler. Beispiel Sammelwechsel (E24): Die abgebende Mannschaft erhält eine Meldung, auch wenn Spieler in mehrere Mannschaften gehen; jede aufnehmende Mannschaft erhält ihre eigene Sammelmeldung.
 - **R3 – Aktualisieren statt verdoppeln:** Besteht für denselben Gegenstand (Training, Spieltag, Kader) bereits eine ungelesene Benachrichtigung derselben Art, wird diese aktualisiert und rückt wieder nach oben. Angezeigt wird der letzte Auslöser („zuletzt von …“).
 - **R4 – Serien:** Betrifft eine Aktion mehrere Trainings einer Serie, entsteht eine Sammelmeldung („… hat 6 Trainings der Serie ‚Dienstagstraining‘ abgesagt.“).
 - **R5 – Terminkorrekturen in der Vergangenheit:** Nachträgliche Korrekturen von Datum, Uhrzeit oder Absage an bereits vergangenen Trainings oder Spieltagen erzeugen keine Benachrichtigung. Alle anderen Ereignisse werden auch für vergangene Termine gemeldet, insbesondere das Abschließen als durchgeführt (12, 14), nachgetragene Ereignisse (15) und daraus entstehende Sperren (6).
-- **R6 – Automatische Folgeschritte:** Automatische Folgeschritte erzeugen keine eigene Benachrichtigung, z. B. die automatische Neuzuordnung einer Sperre zu einem anderen Spieltag oder die Erfüllung einer Vormerkung durch die tatsächliche Nominierung (abgedeckt durch Ereignis 5).
+- **R6 – Automatische Folgeschritte:** Automatische Folgeschritte erzeugen keine eigene Benachrichtigung, z. B. die automatische Neuzuordnung einer Sperre zu einem anderen Spieltag oder die Erfüllung einer Vormerkung durch die tatsächliche Nominierung (abgedeckt durch Ereignis 5). Ebenso die Folgen eines Mannschaftswechsels (E24): umgewandelte Zusagen und Teilnahmen, entfernte Nominierungen, durch Wechsel beendete Vormerkungen; ein Wechsel erzeugt kein zusätzliches Ereignis 7.
 - **R7 – Systemvorgänge:** Backup-Wiederherstellung, Saisonabschluss und Datenreparaturen erzeugen keine Benachrichtigungen.
 
 ## 6. Aufbewahrung und Datenschutz
@@ -105,6 +106,10 @@ Die Nummern sind feste Kennungen und werden nicht neu vergeben.
 | AK-17 | Keine Benachrichtigung enthält eine Begründung. |
 | AK-18 | Ein Antippen einer Benachrichtigung, deren Ziel nicht mehr existiert, zeigt „Dieser Eintrag ist nicht mehr vorhanden“. |
 | AK-19 | Der Kopfbereich mit der Glocke bleibt beim Scrollen auf allen Seiten sichtbar, auch auf dem iPhone. |
+| AK-20 | (mit E24) Ein Einzelwechsel ergibt je eine Meldung bei der abgebenden und der aufnehmenden Mannschaft. |
+| AK-21 | (mit E24) Ein Sammelwechsel ergibt je Mannschaft eine Sammelmeldung. |
+| AK-22 | (mit E24) Der auslösende Vereinsadmin/Superadmin erhält keine Meldung. |
+| AK-23 | (mit E24) Umgewandelte Absagen, entfernte Nominierungen und beendete Vormerkungen erzeugen keine Meldung; ein Wechsel erzeugt kein zusätzliches Ereignis 7. |
 
 ## 8. Userflow und Wireframe
 
@@ -129,7 +134,7 @@ Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, o
 - **„Alle als gelesen“:** Button accent md mit `done_all`, daneben „n ungelesen“; beides nur sichtbar, wenn Ungelesenes vorhanden ist.
 - **Leere Liste:** Hinweis `neutral` mit Symbol `notifications`.
 - **Ziel nicht mehr vorhanden:** Toast (E-24) statt Dialog (Abweichung vom Wireframe, vom Product Owner bestätigt).
-- **Symbole je Ereignis:** Sperre `block`; abgesagt `event_busy`; verschoben `edit_calendar`; Spieltag angelegt `emoji_events`; Kader `apparel`; durchgeführt `check_circle`; Vormerkung `bookmark_add`; Ereignisse erfasst `flag` (`star` ist für die Leistungsstufe vergeben); Spieler aufgenommen/ausgeschieden `person_add`/`person_remove`; Mitglied und Rolle `manage_accounts`.
+- **Symbole je Ereignis:** Sperre `block`; abgesagt `event_busy`; verschoben `edit_calendar`; Spieltag angelegt `emoji_events`; Kader `apparel`; durchgeführt `check_circle`; Vormerkung `bookmark_add`; Ereignisse erfasst `flag` (`star` ist für die Leistungsstufe vergeben); Spieler aufgenommen/ausgeschieden `person_add`/`person_remove`; Wechsel (16): aufnehmend `person_add`, abgebend `person_remove`; Mitglied und Rolle `manage_accounts`.
 - **Design-System-Eintrag (offen):** Glocke mit Zähler, Benachrichtigungszeile (Variante der Listengruppe) und neue Symbole (`notifications`, `done_all`, `block`, `event_busy`, `edit_calendar`, `bookmark_add`, `flag`, `person_add`, `person_remove`) werden als ein Vorschlag `E-xx` in `docs/design-system/ENTSCHEIDUNGEN.md` und im Icon-Katalog (E-28) eingetragen. Nummer und Eintrag werden mit dem Design-System-Chat abgestimmt.
 
 ## 10. Offene Punkte
@@ -152,3 +157,4 @@ Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, o
 | 12.12.2026 | Userflow/Wireframe v1 abgestimmt (Glocke im Kopfbereich, Liste als eigene Seite, Gruppierung Heute/Gestern/Älter). Kopfbereich soll beim Scrollen sichtbar bleiben (AK-19); Fehlerbehebung durch den Design-System-Chat. |
 | 12.12.2026 | High-Fidelity-UI v1 freigegeben: blauer Zähler, Toast bei fehlendem Ziel, Symbolzuordnung gemäß Abschnitt 9. |
 | 13.12.2026 | Ereignis 8 entsteht beim Einladen/Hinzufügen (die Datenbank kennt keinen Zeitpunkt „Einladung angenommen“); die einladende Person erhält nach R1 keine Meldung. Sonderregel „einladender Vereinsadmin erhält Ereignis 8“ entfällt; AK-08 angepasst. |
+| 13.12.2026 | Übergabe aus E24 übernommen: eigenes Ereignis 16 „Spieler zu anderer Mannschaft gewechselt“ (Priorität „mit E24“); Sammelwechsel über R2; R6 um Wechselfolgen ergänzt; AK-20 bis AK-23; Verweis auf E24 in Abschnitt 3. |

@@ -86,8 +86,16 @@ Eine Tabelle, **eine Zeile je Empfänger** (Teams haben wenige Verantwortliche; 
 | 9 | Eigene Rolle geändert | `team_member_roles` INSERT/DELETE, `club_member_roles` INSERT/DELETE | Empfänger = betroffene Person |
 | 10 | Vormerkung angelegt/zurückgenommen | `matchday_nomination_reminders` INSERT bzw. UPDATE auf zurückgenommen | R6: „erfüllt“ löst nichts aus |
 | 15 | Ereignisse erfasst | `training_behavior_events` INSERT | `group_key` je Training → Sammelmeldung mit Zählung nach Art |
+| 16 | Mannschaftswechsel (E24) | wird von der Wechselfunktion aus E24 **gezielt** erzeugt, nicht über allgemeine Tabellen-Trigger | Siehe Abschnitt 4a |
 
 Die genauen Spalten- und Statuswerte werden vor dem SQL-Entwurf in DEV gelesen.
+
+## 4a. Zusammenspiel mit E24 (Mannschaftswechsel)
+
+- Die Wechselfunktion aus E24 löst Folgeschritte aus, die sonst E22-Trigger treffen würden: entfernte Nominierungen (`matchday_players` DELETE → Ereignis 5), beendete Vormerkungen (→ Ereignis 10) und ggf. die Inaktiv-Darstellung in der abgebenden Mannschaft (→ Ereignis 7).
+- **Vereinbarung:** Die Wechselfunktion setzt für ihre Folgeschritte `set_config('kadassist.suppress_notifications','on',true)` (gilt nur für die laufende Transaktion). Danach ruft sie `private.e22_notify` gezielt für Ereignis 16 auf, getrennt für abgebende und aufnehmende Mannschaft (Sammelwechsel: eine Meldung je Mannschaft).
+- `e22_notify` muss für Ereignis 16 trotz gesetzter Unterdrückung erzeugen dürfen (expliziter Parameter), damit nur die Folgeschritte stumm bleiben.
+- Reihenfolge: E24 kann vor E22 umgesetzt werden. Sobald beide verfügbar sind, ergänzt E24-Paket 5 bzw. ein E22-Paket den Aufruf. Hängt E22 vor E24, wird die Unterdrückung in E24-Paket 2 von Anfang an eingebaut.
 
 ## 5. Empfänger
 
