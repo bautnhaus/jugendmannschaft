@@ -453,7 +453,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 - Messung (Kopie): Es ändern sich nur die beiden Kacheln in der Spielerkarte, alle anderen Ansichten gleich.
 - Bild (heute | neu, hell und dunkel): `bilder/Spielerkarte_kacheln.png`. Umbau-Skript: `mockup/Spielerkarte_kacheln_umbau.py`.
 
-### Etappe C6-3 · Überschriebene Angaben (13.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Etappe C6-3 · Überschriebene Angaben (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 - Regel für das Entfernen: Eine Angabe fällt nur weg, wenn **weiter hinten** im Gestaltungsblock für **genau denselben Selektor** (Zeichen für Zeichen, also gleiche Stärke) im **selben Bildschirmbereich** (gleiche `@media`-Bedingung) dieselbe Eigenschaft wieder gesetzt wird, auch über eine Sammelangabe (z. B. `margin` statt `margin-top`). Bei einer Selektorliste muss das für jeden Selektor der Liste gelten.
 - Nicht angefasst: Variablen (`--…`), Angaben innerhalb derselben Regel (bewusste Rückfälle für ältere Browser) und frühere Angaben, deren späterer Wert neuere Technik nutzt (`color-mix`, `clip`, `dvh`, `env()` usw.), damit ältere Browser ihren Rückfall behalten. Eine `!important`-Angabe wird nur durch eine ebensolche ersetzt.
