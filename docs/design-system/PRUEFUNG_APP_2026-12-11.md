@@ -441,3 +441,14 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 - Kontrolle: Seitencode außerhalb des Gestaltungsblocks unverändert; danach findet die Prüfung keine tote Klasse mehr.
 - Messung (Kopie, hell und dunkel, 194 Messansichten): **0 Unterschiede** bei Position, Größe und Gestaltungswerten (nur die bekannte Zufallsreihenfolge der Spielerliste).
 - Umbau-Skript: `mockup/C6/C6-2_tote_regeln.py` (mit `mockup/C6/css.py`).
+
+### Nebenbefund · Spielerkarte: Kacheln „Training“ und „Spieltage“ uneinheitlich (13.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Training“ steht tiefer als „Spieltage“, die Inhalte der beiden Kacheln sind nicht auf einer Linie.
+
+- **Nicht durch C6:** Die Spielerkarte ist vor C6 und nach C6-2 in der Messung identisch. Der Fehler bestand schon vorher.
+- **Ursache:** Beide Kacheln sind Knöpfe (`button`). Ein Knopf zentriert seinen Inhalt automatisch senkrecht. „Spieltage“ hat vier Zeilen und ist höher; „Training“ wird auf dieselbe Höhe gestreckt, und sein Inhalt rutscht in die Mitte (Messung 390 px: Überschrift 11 px tiefer, Kreis ebenfalls verschoben).
+- **Vorschlag:** Inhalt beider Kacheln oben ausrichten. Überschriften und Kreise stehen dann auf einer Linie. „56 % Teilnahme“ bleibt mittig neben dem Kreis, die vier Werte bei „Spieltage“ beginnen oben neben dem Kreis. Unten in „Training“ bleibt etwas Luft, weil die Kachel gleich hoch ist wie „Spieltage“.
+- Drei Regeln mit vorhandenen Werten, keine neuen Farben oder Größen. Kachel „Ereignisse“ unverändert.
+- Messung (Kopie): Es ändern sich nur die beiden Kacheln in der Spielerkarte, alle anderen Ansichten gleich.
+- Bild (heute | neu, hell und dunkel): `bilder/Spielerkarte_kacheln.png`. Umbau-Skript: `mockup/Spielerkarte_kacheln_umbau.py`.
