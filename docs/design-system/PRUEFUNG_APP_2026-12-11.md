@@ -432,7 +432,7 @@ Umbau-Skript: `mockup/Mannschaft_oeffnen_blitzer_umbau.py`.
 - Prüfliste §10: keine neuen Werte, Farben oder `!important`; Token-Block unverändert.
 - Umbau-Skript: `mockup/C6/C6-1_zusammenlegen.py`.
 
-### Etappe C6-2 · Tote Regeln (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“ am 13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Etappe C6-2 · Tote Regeln (12.12.2026, freigegeben laut Deiner Rückmeldung „Ja“ am 13.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung „sieht auf den schnellen Blick alles normal aus“)
 
 - Geprüft: alle 526 Klassen, die im App-Gestaltungsblock als Pflichtbestandteil eines Selektors vorkommen (nicht nur innerhalb von `:not()`, `:is()` o. Ä.).
 - Als „tot“ gilt eine Klasse, die außerhalb der Gestaltungsblöcke nirgends vorkommt: weder im Markup noch im JavaScript, auch nicht zusammengesetzt (z. B. `'matchday'+name` oder `${…}Badge`). Eine Klasse mit möglichem zusammengesetzten Fund bleibt vorsichtshalber (`matchdayPlayerName`).
