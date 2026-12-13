@@ -101,20 +101,99 @@ Jonas aus B hilft einmal in A aus und bleibt in B. Das ist kein Wechsel und geh�
 | E-11 | Was der Spieler mitnimmt | Name, Jahrgang, starker Fuß, Leistungsstufe und Foto gehen mit. Positionen werden übernommen, wenn es in der neuen Mannschaft eine Position mit gleichem Namen gibt; die übrigen entfallen dort, bleiben in der bisherigen Historie und können vom neuen Trainer neu gesetzt werden. Notizen bleiben bei der bisherigen Mannschaft und gehen nicht mit. |
 | E-12 | Bestätigung und Protokoll | Vor dem Wechsel zeigt die App die Folgen (z. B. Anzahl umgewandelter Zusagen, entfernter Nominierungen, beendeter Vormerkungen, Hinweis auf offene Sperre); erst nach Bestätigung wird gewechselt. Jeder Wechsel wird unveränderbar protokolliert: wer, wann, welcher Spieler, von welcher zu welcher Mannschaft. |
 | E-13 | Datenschutz und Löschfristen | Ein Wechsel innerhalb des Vereins ist kein Ausscheiden; die an das Ausscheiden geknüpften Fristen (Foto, Notizen, Stammdaten) starten nicht. Für die Daten der bisherigen Mannschaft laufen die normalen Fristen weiter (z. B. Anwesenheit 2 Jahre nach Saisonende). Für die bei der bisherigen Mannschaft verbleibenden Notizen läuft die Frist „12 Monate seit letzter Aktualisierung“ normal weiter. D07 erhält später einen klarstellenden Satz. |
+| E-14 | Benachrichtigungen (E22) | Trainer und Mannschaftsadmins beider Mannschaften werden informiert („… ist zu … gewechselt“ / „… ist neu in eurer Mannschaft (vorher …)“). Ein Sammelwechsel ergibt eine Sammelmeldung je Mannschaft. Der Auslöser selbst erhält keine Meldung. Für automatisch umgewandelte Absagen, entfernte Nominierungen und beendete Vormerkungen gibt es keine eigene Meldung. Der Mannschaftswechsel wartet nicht auf E22; die Meldungen werden dort ergänzt, sobald E22 verfügbar ist. |
+| E-15 | Backup und Wiederherstellung | Eine Wiederherstellung ändert nie die aktuelle Mannschaftszugehörigkeit eines Spielers und macht keinen Wechsel rückgängig. Wechsel und Protokoll sind Bestandteil des Backups, damit Historie und Statistik nach einer Wiederherstellung stimmen. Die technische Umsetzung wird später geklärt. |
+| E-16 | Abgrenzung E04 und E17 | Ein Wechsel zum geplanten Stichtag (z. B. Aufrücken eines Jahrgangs) gehört zu E04; E04 soll dafür später denselben Wechsel-Mechanismus nutzen. Eine Aushilfe ohne Wechsel gehört zu E17; der Spieler bleibt in seiner Mannschaft, E-01 bis E-15 werden nicht ausgelöst. |
+| E-17 | Korrekturen der bisherigen Mannschaft | Die bisherige Mannschaft darf Daten aus der Zeit vor dem Wechsel weiterhin korrigieren (z. B. Anwesenheit nachtragen, Karte stornieren), aber nur für Termine vor dem Wechselzeitpunkt. |
+| E-18 | Inaktive Spieler | Nur aktive Spieler können gewechselt werden. Ein inaktiver Spieler wird zuerst in seiner Mannschaft wieder aufgenommen. |
+| E-19 | Inaktive Zielmannschaft | Eine inaktive (stillgelegte) Mannschaft ist als Ziel nicht zulässig. |
 
-## 4. Abhängigkeiten (vorläufig)
+## 4. Regeln
 
-- **E04 (Saisonverwaltung und Saisonübergänge):** Ein Wechsel zu einem geplanten späteren Stichtag gehört zum Saisonübergang (E-05).
+Die Regeln fassen die Entscheidungen verbindlich zusammen. „Wechselzeitpunkt“ ist der Zeitpunkt (Datum und Uhrzeit) der Bestätigung.
+
+| ID | Regel | Grundlage |
+|---|---|---|
+| R-01 | Ein Spieler gehört zu jedem Zeitpunkt genau einer Mannschaft seines Vereins. Ein Wechsel ist nur zwischen Mannschaften desselben Vereins möglich; Ziel- und bisherige Mannschaft sind verschieden. | Leitplanken |
+| R-02 | Ein Wechsel wirkt sofort zum Wechselzeitpunkt. Geplante Stichtagswechsel gehören zu E04. | E-05 |
+| R-03 | Die Zugehörigkeit wird mit Zeiträumen festgehalten. In jeder Mannschaft zählen für Statistik und Kaderempfehlung nur Termine innerhalb der Zeiträume, in denen der Spieler dort war. Die heutige Regel „erst ab Mannschaftsbeitritt“ gilt sinngemäß für jeden Zeitraum. | E-06, E-08, Hotfix 09.11.2026 |
+| R-04 | Daten bleiben bei der Mannschaft, in der sie entstanden sind: Anwesenheit, Rückmeldungen, Nominierungen, Einsätze, Karten, Sterne, Sperren, Vormerkungen, Notizen, gespeicherte Empfehlungen, Benachrichtigungen. | E-01, E-04, E-06, E-11, E22 AK-10 |
+| R-05 | Ab dem Wechselzeitpunkt werden in der bisherigen Mannschaft Zusagen zu kommenden Trainings zu Absagen, „Nimmt teil“ zu kommenden Spieltagen zu „Nimmt nicht teil“, Nominierungen für kommende Spieltage entfernt und offene Vormerkungen als „durch Wechsel beendet“ markiert. Vergangene Termine bleiben unverändert. | E-03, E-04 |
+| R-06 | Karten und Sperren bleiben bei der bisherigen Mannschaft; in der neuen startet der Spieler ohne Karten und Sperre. Eine offene Sperre bleibt offen, verfällt nach E05-Regel beim Saisonwechsel und gilt bei Rückkehr in derselben Saison wieder. Die neue Mannschaft sieht nur einen Hinweis ohne Sperrwirkung. | E-01, E-02 |
+| R-07 | Die bisherige Mannschaft zeigt den Spieler unter „Inaktive Spieler“ mit Vermerk „gewechselt zu … am …“ und mit vollständiger Historie aus ihrer Zeit. Die neue Mannschaft sieht nur ihre eigene Zeit, den Vermerk „seit … in der Mannschaft, vorher …“ und den Sperrhinweis. | E-08 |
+| R-08 | Wechseln dürfen nur Vereinsadmins des betreffenden Vereins und Superadmins im Vereinskontext. Die Prüfung erfolgt serverseitig. Trainer und Mannschaftsadmins können keinen Wechsel auslösen. Eine Zustimmung der Mannschaften ist nicht erforderlich. | E-09 |
+| R-09 | Ein Sammelwechsel überträgt mehrere Spieler in einem Vorgang zum selben Zeitpunkt in dieselbe Zielmannschaft; er gelingt für alle oder für keinen. | E-07 |
+| R-10 | Vor dem Wechsel zeigt die App die Folgen; ohne Bestätigung ändert sich nichts. Jeder Wechsel wird unveränderbar protokolliert (wer, wann, welcher Spieler, von – nach). | E-12 |
+| R-11 | Rückgängigmachen und Rückkehr sind ein normaler Wechsel zurück. Der Spieler hat danach wieder Zugriff auf seine bisherige Historie; beendete Vormerkungen leben nicht wieder auf. | E-06, E-04 |
+| R-12 | Name, Jahrgang, starker Fuß, Leistungsstufe und Foto gehen mit. Positionen gehen mit, wenn es sie in der Zielmannschaft unter gleichem Namen gibt. Notizen bleiben bei der bisherigen Mannschaft. | E-11 |
+| R-13 | Die Zielmannschaft muss bereits angelegt und aktiv sein; der Wechsel legt keine Mannschaften an. Nur aktive Spieler können gewechselt werden. | E-10, E-18, E-19 |
+| R-14 | Ein Wechsel innerhalb des Vereins ist kein Ausscheiden im Sinne der Löschfristen. | E-13 |
+| R-15 | Benachrichtigungen gemäß E-14, sobald E22 verfügbar ist. | E-14 |
+| R-16 | Eine Wiederherstellung ändert nie die aktuelle Mannschaftszugehörigkeit; Wechsel und Protokoll sind im Backup enthalten. | E-15 |
+| R-17 | Die bisherige Mannschaft darf Daten aus der Zeit vor dem Wechselzeitpunkt weiterhin korrigieren; für Termine danach hat sie keine Rechte an den Daten des Spielers. | E-17 |
+
+## 5. Akzeptanzkriterien
+
+Beispiel: Lena wechselt am Mittwoch von „U11 A“ (A) zu „U11 B“ (B).
+
+| ID | Kriterium |
+|---|---|
+| AK-01 | Nach dem Wechsel steht Lena im aktiven Kader von B und in A unter „Inaktive Spieler“ mit „gewechselt zu U11 B am …“. |
+| AK-02 | Lenas Trainingsquote in B berücksichtigt nur B-Trainings ab dem Wechselzeitpunkt; frühere B-Trainings erscheinen nicht als verpasst. |
+| AK-03 | In A sind Lenas Quote, Einsätze, Karten, Sterne, Sperren und Notizen aus ihrer A-Zeit unverändert sichtbar. |
+| AK-04 | In B sind keine A-Anwesenheiten, -Einsätze, -Karten, -Sterne oder -Notizen sichtbar; sichtbar sind nur „seit … in der Mannschaft, vorher U11 A“ und gegebenenfalls der Sperrhinweis. Das gilt auch bei direktem Datenabruf am Server vorbei an der Oberfläche. |
+| AK-05 | Lenas Zusagen zu kommenden A-Trainings sind Absagen; „Nimmt teil“ zu kommenden A-Spieltagen ist „Nimmt nicht teil“; ihre Nominierung für einen kommenden A-Spieltag ist entfernt. Vergangene A-Termine sind unverändert. |
+| AK-06 | Lenas offene Vormerkung in A hat den Status „durch Wechsel beendet“ und erscheint nicht mehr als offen. |
+| AK-07 | Hat Lena in A eine offene Sperre, bleibt sie dort offen; in B ist Lena ohne Einschränkung nominierbar, und der B-Trainer sieht den Hinweis. Ihr gelbes Kartenkonto in B steht bei null. |
+| AK-08 | Die Kaderempfehlung in B behandelt Lena wie einen Neuzugang ab dem Wechselzeitpunkt; die Kaderempfehlung in A enthält Lena nicht mehr. |
+| AK-09 | Wechselt Lena in derselben Saison zurück zu A, ist ihre A-Historie wieder Teil ihrer Statistik in A, die Zeit in B zählt in A nicht als verpasst, eine offene A-Sperre gilt wieder und die in B erfassten Daten bleiben bei B. Beendete Vormerkungen bleiben beendet. |
+| AK-10 | Ein Sammelwechsel von 12 Spielern überträgt alle 12; schlägt der Wechsel für einen Spieler fehl, wird keiner gewechselt. |
+| AK-11 | Vor dem Wechsel zeigt die App die Folgen (Anzahl umgewandelter Zusagen, entfernter Nominierungen, beendeter Vormerkungen, Hinweis auf offene Sperre). Bei „Abbrechen“ ändert sich nichts. |
+| AK-12 | Jeder Wechsel erzeugt einen Protokolleintrag (wer, wann, Spieler, von – nach), der nicht geändert oder gelöscht werden kann. |
+| AK-13 | Trainer und Mannschaftsadmins von A oder B können keinen Wechsel auslösen, auch nicht durch direkten Serveraufruf. Ein Vereinsadmin eines anderen Vereins kann es nicht. Ein Superadmin kann es nur im Vereinskontext. |
+| AK-14 | Ein Wechsel in eine Mannschaft eines anderen Vereins, in dieselbe Mannschaft, in eine nicht angelegte oder in eine inaktive Mannschaft ist nicht möglich. Ein inaktiver Spieler kann nicht gewechselt werden. |
+| AK-15 | In B sind Name, Jahrgang, starker Fuß, Leistungsstufe und Foto vorhanden; Positionen mit gleichem Namen sind übernommen; A-Notizen sind in B nicht sichtbar. |
+| AK-16 | Durch den Wechsel startet keine an das Ausscheiden geknüpfte Löschfrist (Foto, Notizen, Stammdaten). |
+| AK-17 | Die Wiederherstellung eines A-Backups aus der Zeit vor dem Wechsel holt Lena nicht nach A zurück. Wechsel und Protokoll sind im Backup enthalten. |
+| AK-18 | Sobald E22 verfügbar ist: A und B erhalten je eine Meldung, ein Sammelwechsel je Mannschaft eine Sammelmeldung, der Auslöser keine; für die automatischen Folgen aus R-05 gibt es keine eigene Meldung. |
+| AK-19 | Der gesamte Ablauf (Auswahl, Bestätigung, Ergebnis) ist auf dem iPhone in Hell- und Dunkelmodus bedienbar und enthält keine sportartspezifischen Begriffe. |
+| AK-20 | Nach dem Wechsel kann der A-Trainer für ein A-Training vor dem Wechselzeitpunkt Lenas Anwesenheit nachtragen oder eine Karte stornieren; für A-Termine danach ist das nicht möglich. |
+
+## 6. Grobe Folgenabschätzung
+
+Einschätzung aus Dokumenten und Code, keine technische Lösung. Aufwand: klein / mittel / groß.
+
+| Bereich | Was betroffen ist | Aufwand |
+|---|---|---|
+| Datenmodell | Zugehörigkeitszeiträume und Wechselprotokoll neu; die heutige Schutzregel gegen Teamwechsel muss durch einen kontrollierten Wechselweg ersetzt werden. Kern der Idee. | groß |
+| Berechtigungen | Heute sieht eine Mannschaft alle Daten ihrer aktuellen Spieler. Künftig muss die Sicht zeitlich begrenzt sein (A nur A-Zeit, B nur B-Zeit), auch serverseitig. Sicherheitskritisch, braucht Positiv-/Negativtests. | groß |
+| Statistik und Kaderempfehlung (E05) | Eintrittsregel auf Zeiträume umstellen; Liste „Inaktive Spieler“ mit Wechselvermerk; Empfehlung in B ab Wechselzeitpunkt. | mittel |
+| Sperren und Karten (E05) | Inhaltlich keine Änderung der Sperrlogik; neu sind der Hinweis in B und das Wiederaufleben bei Rückkehr. Serverfunktionen, die „Spieler gehört zur Mannschaft“ prüfen, müssen für gewechselte Spieler angepasst werden, damit Korrekturen der A-Zeit möglich bleiben (E-17). | mittel |
+| Termine und Vormerkungen (E23) | Automatische Umwandlung von Zusagen/Rückmeldungen und Entfernen von Nominierungen; dabei laufen bestehende Sperren- und Vormerkungs-Automatiken mit. Neuer Vormerkungsstatus „durch Wechsel beendet“ – als Teil der neuen Idee, E23 bleibt abgeschlossen. | mittel |
+| Oberfläche | Wechsel-Dialog (einzeln und gesammelt) im Vereinsbereich, Folgen-Bestätigung, Vermerke in beiden Mannschaften, Sperrhinweis. Abstimmung mit dem Design-System (E10) nötig. | mittel |
+| Backup/Wiederherstellung (AP-BR02) | Neue Daten ins Backup; Regel „Wiederherstellung ändert keine Zugehörigkeit“ absichern. | mittel |
+| Benachrichtigungen (E22) | Zwei Meldungsarten plus Sammelmeldung, sobald E22 verfügbar. | klein |
+| Datenschutz (D07) | Klarstellender Satz in der Löschfristenmatrix. | klein |
+
+**Gesamteindruck:** groß. Mindestens so umfangreich wie E23, eher größer, weil Datenmodell und Berechtigungen im Kern betroffen sind. Umsetzung in mehreren einzeln freizugebenden Paketen.
+
+**Risikoarmer erster Schritt (Vorschlag):** Zugehörigkeitszeiträume einführen, ohne schon einen Wechsel zu ermöglichen. Jeder bestehende Spieler erhält genau einen Zeitraum ab seinem heutigen Eintrittsdatum; Statistik und Empfehlung rechnen danach mit diesem Zeitraum. Für Nutzer ändert sich nichts Sichtbares, die Schutzregel gegen Teamwechsel bleibt bestehen. Der Schritt schafft die Grundlage für den Wechsel und später für E04.
+
+**Mögliche Paketfolge:** (1) Zugehörigkeitszeiträume ohne sichtbare Änderung · (2) Wechselvorgang am Server mit Rechten, Folgen und Protokoll · (3) Oberfläche Einzel- und Sammelwechsel · (4) Backup/Wiederherstellung · (5) Benachrichtigungen mit E22.
+
+## 7. Abhängigkeiten (vorläufig)
+
+- **E04 (Saisonverwaltung und Saisonübergänge):** Ein Wechsel zu einem geplanten Stichtag gehört zu E04, das denselben Mechanismus nutzen soll (E-05, E-16).
 - **E05 / E23:** Wechselregeln müssen zu „Sperren an ursprüngliche Mannschaft und Saison gebunden“ und zur Mannschaftsgleichheit der Vormerkungen passen.
-- **E22 (Benachrichtigungen):** Information der Trainer über einen Wechsel (noch zu klären); AK-10 gilt bereits.
+- **E17:** Aushilfe ohne Wechsel ist abgegrenzt (E-16).
+- **E22 (Benachrichtigungen):** Meldungen gemäß E-14; der Wechsel wartet nicht auf E22. AK-10 aus E22 gilt bereits.
+- **E10 (Design-System):** Oberfläche des Wechsels nach Design-System.
+- **AP-BR02:** Backup und Wiederherstellung gemäß E-15.
 - **D07 (Löschfristen):** Klarstellung gemäß E-13.
 
 Diese Abhängigkeiten ändern nicht den Status der genannten Epics.
 
-## 5. Noch offen
+## 8. Noch offen
 
-- Benachrichtigungen (E22) beim Wechsel.
-- Backup/Wiederherstellung (AP-BR02): Verhalten bei Backups aus der Zeit vor einem Wechsel.
-- Abgrenzung zu E04 und E17 abschließend formulieren.
-- Regeln und Akzeptanzkriterien.
-- Grobe Folgenabschätzung und möglicher risikoarmer erster Schritt.
+- Entscheidung über die Epic-ID (nur durch den Product Owner).
+- Regeln, Akzeptanzkriterien und Folgenabschätzung sind fachlich abgestimmt (13.12.2026); technische Lösung, SQL und Wireframes sind nicht Bestandteil und benötigen eine eigene Freigabe.
