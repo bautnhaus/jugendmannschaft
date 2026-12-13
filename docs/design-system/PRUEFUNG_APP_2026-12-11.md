@@ -453,7 +453,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 - Messung (Kopie): Es ändern sich nur die beiden Kacheln in der Spielerkarte, alle anderen Ansichten gleich.
 - Bild (heute | neu, hell und dunkel): `bilder/Spielerkarte_kacheln.png`. Umbau-Skript: `mockup/Spielerkarte_kacheln_umbau.py`.
 
-### Etappe C6-3 · Überschriebene Angaben (13.12.2026, 🟣 auf DEV, Prüfung läuft)
+### Etappe C6-3 · Überschriebene Angaben (13.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt jetzt, C6-3 auch“)
 
 - Regel für das Entfernen: Eine Angabe fällt nur weg, wenn **weiter hinten** im Gestaltungsblock für **genau denselben Selektor** (Zeichen für Zeichen, also gleiche Stärke) im **selben Bildschirmbereich** (gleiche `@media`-Bedingung) dieselbe Eigenschaft wieder gesetzt wird, auch über eine Sammelangabe (z. B. `margin` statt `margin-top`). Bei einer Selektorliste muss das für jeden Selektor der Liste gelten.
 - Nicht angefasst: Variablen (`--…`), Angaben innerhalb derselben Regel (bewusste Rückfälle für ältere Browser) und frühere Angaben, deren späterer Wert neuere Technik nutzt (`color-mix`, `clip`, `dvh`, `env()` usw.), damit ältere Browser ihren Rückfall behalten. Eine `!important`-Angabe wird nur durch eine ebensolche ersetzt.
@@ -462,7 +462,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 - Messung (Kopie, hell und dunkel, 194 Messansichten): **0 Unterschiede** bei Position, Größe und Gestaltungswerten (nur die bekannte Zufallsreihenfolge der Spielerliste).
 - Umbau-Skript: `mockup/C6/C6-3_ueberschriebene_angaben.py`.
 
-### Level-Zeile in Trainings- und Spieltagslisten (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Level-Zeile in Trainings- und Spieltagslisten (13.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt jetzt, C6-3 auch“)
 
 - Befund (iPhone, Deine Rückmeldung zu C6-3): In den Listen bei Training und Spieltag stehen Positionen und Level in einer Zeile, sollen aber untereinander stehen. Die Sterne sitzen höher als der Level-Text daneben.
 - Ursache, nicht durch C6-3: Unter den 41 entfernten Angaben betrifft keine diese Stellen. Positionen und Level liegen im Code in einem gemeinsamen Zeilen-Behälter (`.trainingPlayerTags`), der umbricht nur, wenn der Platz nicht reicht. Das ist seit der ersten Fassung so. Nur der Spieltag-Kader (`.playerListIdentity`) zeigt sie schon untereinander. Die Sterne werden mit `vertical-align:-0.18em` an der Textgrundlinie ausgerichtet; dadurch liegt ihre Mitte rund 3 Bildpunkte über der Textmitte (gemessen an den Bildpunkten der Sterne und des Textes).
