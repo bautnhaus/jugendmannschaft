@@ -82,3 +82,14 @@ Stand: Übersicht zur Entscheidung. **Nichts ausgeführt.** PROD wird nur nach D
 **Umsetzung (13.12.2026):**
 - Merkzeichen `prod-2026-12-10`: Hochladen von GitHub hier abgelehnt (HTTP 403, Tags dürfen aus dieser Arbeitsumgebung nicht gepusht werden). Nicht erneut versucht. Stattdessen ist die feste Commit-Kennung `2a6758bbdf5189c0bf21c17158255c432403f97c` die Vorgabe im Ablauf. Das Merkzeichen kannst Du bei Bedarf selbst auf GitHub anlegen (Releases → Tag), nötig ist es nicht.
 - `.github/workflows/rollback-prod.yml` liegt in `develop`. Er wird mit „Deploy PROD“ nach `main` übernommen und ist ab dann in GitHub unter Actions → „Rollback PROD“ startbar.
+
+## 7 · Durchführung (13.12.2026)
+
+| Schritt | Ergebnis |
+|---|---|
+| P1 Gesamtprüfung in DEV | erledigt laut Deiner Rückmeldung „Gesamtprüfung und Backup erledigt, Freigabe PROD“ |
+| P2 Frisches PROD-Backup | erledigt laut derselben Rückmeldung |
+| P3 Stand festgehalten, Rückweg | `develop` = `d7d36c8` (unverändert seit Deiner Prüfung, keine Fremd-Commits); Rückweg „Rollback PROD“ mit Vorgabe `2a6758b` |
+| P4 „Deploy PROD“ | Freigabe: „Freigabe PROD“ (13.12.2026). Lauf 49085935164 auf `d7d36c8`: alle Schritte erfolgreich. `main` = `d7d36c8`. Ablauf „Rollback PROD“ ist in GitHub aktiv. Keine Änderung an Datenbank oder Server-Funktionen. |
+| P5 Kurzprüfung in PROD | offen, durch Dich |
+| P6 Dokumentation | diese Tabelle; Abschluss nach P5 |
