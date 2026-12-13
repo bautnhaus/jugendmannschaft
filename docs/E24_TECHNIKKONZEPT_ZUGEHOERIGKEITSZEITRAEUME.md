@@ -54,7 +54,7 @@ Neue Tabelle, Arbeitsname `player_team_memberships`:
 
 **Integritätsregeln in der Datenbank:**
 1. höchstens ein offener Zeitraum je Spieler,
-2. keine Überschneidung von Zeiträumen desselben Spielers (vorzugsweise als Datenbank-Regel für Zeitbereiche; falls die dafür nötige Erweiterung nicht verfügbar ist, als Prüfung beim Schreiben, siehe Vorabprüfung V4),
+2. keine Überschneidung von Zeiträumen desselben Spielers. In Paket 1 ist das durch Regel 1 und Regel 3 bereits gesichert (nur ein Zeitraum je Spieler). Die eigene Überschneidungsprüfung wird in Paket 2 eingeführt (siehe 11.1, V4),
 3. **nur in Paket 1:** Der offene Zeitraum gehört zur Mannschaft in `players.team_id`, und sein Beginn entspricht `players.created_at`. Diese Kopplung wird in Paket 2 durch den kontrollierten Wechselweg abgelöst.
 
 Die Felder `end_reason` und die späteren Werte von `start_reason` sind bewusst schon vorgesehen, damit Paket 2 die Tabelle nicht umbauen muss.
@@ -116,6 +116,19 @@ Vor dem SQL-Entwurf sind diese lesenden Prüfungen in Supabase DEV nötig. Das v
 | V5 | Anzahl Spieler je Mannschaft; Spieler mit `created_at` in der Zukunft | Plausibilität der Befüllung |
 | V6 | Spaltenrechte auf `players.created_at` (kann die App es ändern?) | Notwendigkeit der Mitführung aus Abschnitt 6 |
 
+### 11.1 Ergebnisse der Vorabprüfung (13.12.2026, Supabase DEV `pzazqvvoruqnqhcorbwx`, nur lesend)
+
+Ausgeführt nach Freigabe durch den Product Owner; ausschließlich `SELECT` auf Systemkatalog und `players`. Keine Schreibaktion, PROD nicht berührt.
+
+| ID | Ergebnis | Folge für Paket 1a |
+|---|---|---|
+| V1 | Trigger auf `players`: `players_updated_at` (setzt `updated_at`), `prevent_player_team_change` (bricht jede Änderung von `team_id` ab, ohne Ausnahme), `protect_player_active_status` (Aktivstatus nur Teamadmin bzw. Superadmin im Kontext), `trg_cleanup_matchday_recommendations_before_player_delete`. **Kein Trigger beim Einfügen.** | Die neue Automatik beim Einfügen kollidiert mit keinem bestehenden Trigger. Die Schutzregel bleibt in Paket 1 unverändert; Paket 2 braucht einen kontrollierten Ausnahmeweg. |
+| V2 | Lesen: `is_team_member(team_id)` oder `has_selected_team_context(team_id)`. Einfügen/Ändern: Teammitglieder sowie Superadmin im ausgewählten Kontext. Löschen: Teamadmin sowie Superadmin im Kontext. | Die neue Tabelle übernimmt die beiden Leseregeln; Schreibregeln entfallen (keine direkten Schreibrechte). |
+| V3 | `save_player_with_positions` (SECURITY DEFINER) legt Spieler per `INSERT` an, **ohne** `created_at` zu setzen (Datenbank-Standard „jetzt“). Teammitglieder dürfen laut V2 zusätzlich direkt einfügen. | Bestätigt: Die Automatik muss in der Datenbank sitzen, nicht in einer Funktion, damit auch direkte Einfügungen erfasst werden. |
+| V4 | Erweiterung `btree_gist` ist verfügbar, aber **nicht installiert**. | Paket 1 kommt ohne sie aus: „höchstens ein offener Zeitraum“ genügt, weil jeder Spieler nur einen Zeitraum hat. Die Überschneidungsprüfung wird in Paket 2 entschieden (Erweiterung installieren oder Prüfung beim Schreiben). |
+| V5 | 46 Spieler (45 aktiv, 1 inaktiv) in 6 Mannschaften; 0 mit `created_at` in der Zukunft, 0 ohne `created_at`. | Befüllung erzeugt 46 Zeiträume; keine Sonderfälle. |
+| V6 | Angemeldete Nutzer haben Spaltenrechte zum Ändern von `created_at` (und `team_id`, dort durch V1 blockiert). Die App nutzt das nicht, es ist aber technisch möglich. | Die Mitführung aus Abschnitt 6 ist nötig: Ändert sich `created_at`, folgt der Beginn des `initial`-Zeitraums. |
+
 ## 12. Tests
 
 Wie bei den E05-Paketen zuerst in einer isolierten PostgreSQL-17.6-Testumgebung (CI), ohne DEV- oder PROD-Daten:
@@ -153,7 +166,7 @@ Zeiträume sind Teil der Spieler-Stammdaten (wer war wann in welcher Mannschaft)
 
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
-| 0 | lesende Vorabprüfungen V1–V6 in DEV | SQL vorlegen, Zustimmung abwarten |
+| 0 | lesende Vorabprüfungen V1–V6 in DEV | erledigt 13.12.2026 (Abschnitt 11.1) |
 | 1a | SQL-Entwurf: Tabelle, Regeln, Befüllung, Automatik, Lesebefugnis; Rollback; isolierte CI-Tests | Entwurf prüfen lassen, dann DEV-Ausführung freigeben |
 | 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | ausdrückliche Freigabe |
 | 1b | App-Umstellung mit Sicherheitsnetz, Vergleich alt/neu, iPhone-Praxistest in DEV | ausdrückliche Freigabe, Abstimmung mit E10 |
