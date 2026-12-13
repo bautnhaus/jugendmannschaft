@@ -2205,3 +2205,10 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** 42 Spieler = 42 Zeiträume, 0 Abweichungen (Mannschaft, Beginn = `created_at`, offen, `initial`); 11 inaktive Spieler haben ihren Zeitraum (T-01). Trigger auf `players`: 6 (4 bisherige + 2 neue). RLS aktiv, nicht erzwungen. Client-Rechte: nur `authenticated` SELECT. Funktionen SECURITY DEFINER, ACL `{postgres=X, service_role=X}`, md5 `7f1450346ce194dfe63a871676ee7f9b` / `119260f1133aa365318687b121f18bd4` – identisch mit DEV.
 - **Rollback:** `supabase/rollback/20261213160000_e24_paket_1a_player_team_memberships_prod_rollback.sql` (md5 `9c4600471139f34ad38749e1cfaa05c5`), nicht ausgeführt; nur nach gesonderter Freigabe.
 - **Wirkung für Nutzer:** keine; die PROD-App liest die Tabelle erst nach Paket 1b (P4).
+
+### DB-READ-2026-12-13-04 – DEV: Vorabprüfung E24 Paket 2 (V7–V13, 13.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
+- **Freigabe des Nutzers:** „Ich folge deiner Empfehlung. Ja darfst du“ (u. a. lesende Prüfungen V7–V13 in DEV).
+- **Abfragen:** ausschließlich `SELECT` auf Systemkatalog: Funktionsdefinitionen (`protect_player_active_status`, `can_manage_club_context`, `is_club_admin`, `is_team_admin`, `get_club_players`, `require_active_player_for_new_assignment`, `epic23_reopen_nomination_reminder_on_delete`, `assign_next_suspension_matchday`, `e05_assign_player_suspensions`, `serve_matchday_suspensions`, `award_training_behavior_event`, `e05_reconcile_early_resets_on_matchday_status`, `prevent_suspended_matchday_nomination`, `private.can_manage_player_photo`), Trigger und Constraints der Termin-, Sperr-, Vormerkungs- und Positionstabellen, Spaltenlisten, Storage-Policies des Buckets `player-photos`, Funktions-md5. Keine Personendaten.
+- **Befund und Folgen:** `docs/E24_TECHNIKKONZEPT_PAKET_2_WECHSELVORGANG.md` Abschnitt 9.1. Wichtigster Punkt: offene Sperren eines gewechselten Eintrags würden ohne Anpassung durch Spieltage der bisherigen Mannschaft abgeleistet (V9).

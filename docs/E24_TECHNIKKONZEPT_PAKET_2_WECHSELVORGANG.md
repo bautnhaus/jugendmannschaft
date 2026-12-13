@@ -94,8 +94,9 @@ Alle drei laufen mit erhöhten Rechten (SECURITY DEFINER), festem Suchpfad und p
 2. **Folgen in der bisherigen Mannschaft (R-05)**, nur für Termine **nach** dem Wechselzeitpunkt:
    - Trainingsrückmeldungen `yes` → `no` (Zusage → Absage),
    - Spieltags-Rückmeldungen „nimmt teil“ → „nimmt nicht teil“,
-   - Nominierungen für kommende Spieltage entfernen,
-   - offene und dadurch wiedereröffnete Vormerkungen (E23) → „durch Wechsel beendet“ (neuer Endstatus, im E23-Protokoll vermerkt). Reihenfolge so, dass die E23-Automatik „Wiedereröffnen nach Entfernen der Nominierung“ die Vormerkung nicht wieder offen lässt.
+   - Nominierungen und Trainingszuordnungen für kommende Termine entfernen,
+   - offene und dadurch wiedereröffnete Vormerkungen (E23) → „durch Wechsel beendet“ (vorhandener Status `cancelled` mit festem Grund, im E23-Protokoll vermerkt; V8),
+   - Spieltagszuordnung offener Sperren lösen; die Sperre selbst bleibt offen (V9). Reihenfolge so, dass die E23-Automatik „Wiedereröffnen nach Entfernen der Nominierung“ die Vormerkung nicht wieder offen lässt.
    - Bestehende Automatiken (z. B. Sperren- und Vormerkungsregeln) laufen dabei normal mit.
 3. **Bisheriger Eintrag:** wird inaktiv; offener Zeitraum wird zum Wechselzeitpunkt mit `transfer_out` geschlossen. Karten, Sperren, Notizen und Positionen bleiben unverändert am Eintrag (R-04, R-06).
 4. **Zieleintrag:**
@@ -149,6 +150,22 @@ Nur `SELECT` auf Systemkatalog (Definitionen, Regeln, Rechte), keine Personendat
 | V12 | `get_club_players`, `can_manage_club_context`, Spalten von `teams` (gibt es „inaktiv“?) | Berechtigung, Zielprüfung (E-19), Vereinsliste (6.3) |
 | V13 | Speicherregeln des Foto-Buckets | Fotoübernahme (6.4) |
 
+### 9.1 Ergebnisse der Vorabprüfung (13.12.2026, Supabase DEV `pzazqvvoruqnqhcorbwx`, nur lesend)
+
+Ausgeführt nach Freigabe („Ja darfst du“); nur `SELECT` auf Systemkatalog (Funktions-, Trigger-, Regel- und Speicherdefinitionen). Keine Personendaten, keine Schreibaktion, PROD nicht berührt.
+
+| ID | Ergebnis | Folge für Paket 2a |
+|---|---|---|
+| V7 | `protect_player_active_status` (DEV, md5 `3b060256…`): Aktivstatus nur durch Teamadmin der Mannschaft oder Superadmin im Mannschaftskontext; keine Ausnahme. In PROD abweichend (ohne Superadmin-Zweig, AP-BR02 B2). | Wie 6.1: eng begrenzte Ausnahme für den Wechselweg plus Sperre für „Wieder aufnehmen“ gewechselter Einträge. Für PROD wird die Funktion vor dem Release gesondert gelesen und eine eigene PROD-Fassung vorbereitet. |
+| V8 | Vormerkungen: Status nur `pending`/`fulfilled`/`cancelled`; `cancelled` verlangt Zeitpunkt und Grund. Audit-Aktionen `created`/`fulfilled`/`cancelled`/`reopened`, Audit unveränderbar. Trigger `matchday_players_reopen_nomination_reminder` öffnet eine erfüllte Vormerkung wieder, wenn die erfüllende Nominierung entfernt wird und keine spätere Nominierung des Spielers mehr besteht. | „Durch Wechsel beendet“ = vorhandener Status `cancelled` mit festem Grund „Durch Mannschaftswechsel beendet“ und Audit `cancelled`. **Keine Änderung an E23-Regeln nötig.** Reihenfolge: erst Nominierungen entfernen (Automatik öffnet ggf. wieder), danach alle offenen Vormerkungen des Eintrags beenden. |
+| V9 | Sperren: `serve_matchday_suspensions` setzt eine offene Sperre auf „abgeleistet“, wenn ihr zugeordneter Spieltag durchgeführt wurde – unabhängig davon, ob der Spieler noch zur Mannschaft gehört. Die App ordnet bei jeder Spieltagsänderung alle offenen Sperren der Mannschaft neu zu (`assign_next_suspension_matchday` → `e05_assign_player_suspensions`), also auch die eines gewechselten Eintrags. Nominierungs-Trigger: Sperrprüfung, E23-Erfüllung, Stornierung Sperrausgleich, „nur aktive Spieler“. | **Wichtig:** Ohne Anpassung würde A die offene Sperre eines gewechselten Spielers „absitzen“, sobald A spielt – entgegen R-06/E-02. Lösung: (1) Der Wechsel löst die Spieltagszuordnung offener Sperren des bisherigen Eintrags (mit Audit „target_changed“); (2) `e05_assign_player_suspensions` ordnet einem Eintrag ohne offenen Zeitraum in der Mannschaft keinen Spieltag mehr zu. Das ist eine kleine, gezielte E05-Änderung; bei Rückkehr greift die Zuordnung wieder normal. |
+| V10 | `training_responses.status` ∈ `open`/`yes`/`no`; `matchday_attendance.present` (ja/nein) mit Schlüssel Spieltag+Spieler; `training_players` und `matchday_players` nur für aktive Spieler neu belegbar; `positions` eindeutig je Mannschaft und Name; `player_positions` Spieler+Position. Alle Spielerverweise mit Löschweitergabe. | Umwandlung: `yes` → `no`; `present = true` → `false`; künftige Trainingszuordnungen (`training_players`) werden ebenfalls entfernt. Positionsübernahme per Name eindeutig möglich. |
+| V11 | `award_training_behavior_event` (Karte/Stern vergeben) verlangt aktiven Spieler; Stornieren (`correct_training_behavior_event`) nicht. Anwesenheit und Rückmeldungen werden direkt in die Tabellen geschrieben, ohne Aktiv-Prüfung. | AK-20: Anwesenheit nachtragen und Karte stornieren für die Zeit vor dem Wechsel funktionieren mit dem inaktiven A-Eintrag bereits. Neu vergeben lässt sich in A – wie heute bei jedem inaktiven Spieler – nichts. Neue Schutzregel: kein Eintrag von Anwesenheit/Rückmeldung zu Terminen nach dem Zeitraumende eines gewechselten Eintrags. |
+| V12 | `teams.active` vorhanden (E-19 prüfbar). `can_manage_club_context` und `is_club_admin` sind gleichwertig (Vereinsadmin oder Superadmin mit gewähltem Vereinskontext). `get_club_players` listet alle Einträge des Vereins mit Mannschaft und Aktivstatus. | Berechtigung über `can_manage_club_context`. Vereinsliste: Anpassung in Paket 3 (6.3). |
+| V13 | Foto-Speicher `player-photos`: Pfad `<Mannschaft>/<Spieler>/…`; Lesen und Schreiben nur für Mitglieder dieser Mannschaft (`private.can_manage_player_photo`). | Ein Vereinsadmin, der nicht Mitglied beider Mannschaften ist, kann das Foto aus der App nicht verschieben. Die Fotoübernahme (T-06) braucht deshalb einen kleinen Serverdienst (Edge Function) mit eigener Rechteprüfung → Paket 3. |
+
+Funktions-md5 in DEV für den späteren PROD-Abgleich: `e05_assign_player_suspensions` `33a6bf56b47a10858b9bae7e0cc1d08a`, `serve_matchday_suspensions` `e1b88f6ebce88a99d033abbc995902d0`, `epic23_reopen_nomination_reminder_on_delete` `7e1e00c4dfd83440911828871d3864ff`, `get_club_players` `ab1052095f5e26d4b9e43d85693b25e0`, `can_manage_club_context` `634c6b4c0437e3b78ee202aeaf6ae83f`, `require_active_player_for_new_assignment` `70a6775a943b0a7cb5016426fde4ba31`, `save_player_with_positions` `1da9ffc003b209b73da61f8f8c9a5c5b`, `protect_player_active_status` `3b060256789f531df83310e5afc7c360`.
+
 ## 10. Tests (isolierte PostgreSQL-17.6-CI wie Paket 1, danach DEV)
 - Einzelwechsel A → B: alle Folgen aus R-05, nichts an vergangenen Terminen geändert; A-Eintrag inaktiv, Zeitraum geschlossen; B-Eintrag mit Stammdaten, passenden Positionen, ohne Notizen, Zeitraum ab Wechsel.
 - Rückkehr A → B → A: alter Eintrag aktiv, Zeiträume mit Lücke, offene Sperre wieder wirksam, B-Daten bleiben bei B, beendete Vormerkungen bleiben beendet (AK-09).
@@ -168,7 +185,7 @@ Solange kein Wechsel stattgefunden hat, entfernt der Rückweg Funktionen, Protok
 
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
-| 2.0 | lesende Vorabprüfungen V7–V13 in DEV | freigegeben 13.12.2026 |
+| 2.0 | lesende Vorabprüfungen V7–V13 in DEV | erledigt 13.12.2026 (Abschnitt 9.1) |
 | 2a | SQL-Entwurf: Modell, Protokoll, Funktionen, Schutzregeln; Rollback; isolierte CI | offen |
 | 2a-DEV | Ausführung in DEV, Nachkontrolle, Dokumentation | offen |
 | 3 | Oberfläche (Wechsel-Dialog einzeln/gesammelt, Vorschau, Vermerke, Sperrhinweis, Foto, Vereinsliste) nach Design-System; iPhone-Test in DEV | offen |
