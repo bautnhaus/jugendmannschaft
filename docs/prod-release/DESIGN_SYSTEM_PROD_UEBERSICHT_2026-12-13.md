@@ -1,6 +1,6 @@
 # Übersicht: Design System nach PROD (13.12.2026)
 
-Stand: Übersicht zur Entscheidung. **Nichts ausgeführt.** PROD wird nur nach Deiner ausdrücklichen Freigabe geändert.
+Stand: **Abgeschlossen am 13.12.2026** (Lauf 49085935164, PROD geprüft laut Deiner Rückmeldung „Passt“). Ursprünglich: Übersicht zur Entscheidung.
 
 ## 1 · Ausgangslage
 
@@ -91,5 +91,5 @@ Stand: Übersicht zur Entscheidung. **Nichts ausgeführt.** PROD wird nur nach D
 | P2 Frisches PROD-Backup | erledigt laut derselben Rückmeldung |
 | P3 Stand festgehalten, Rückweg | `develop` = `d7d36c8` (unverändert seit Deiner Prüfung, keine Fremd-Commits); Rückweg „Rollback PROD“ mit Vorgabe `2a6758b` |
 | P4 „Deploy PROD“ | Freigabe: „Freigabe PROD“ (13.12.2026). Lauf 49085935164 auf `d7d36c8`: alle Schritte erfolgreich. `main` = `d7d36c8`. Ablauf „Rollback PROD“ ist in GitHub aktiv. Keine Änderung an Datenbank oder Server-Funktionen. |
-| P5 Kurzprüfung in PROD | offen, durch Dich |
-| P6 Dokumentation | diese Tabelle; Abschluss nach P5 |
+| P5 Kurzprüfung in PROD | bestanden laut Deiner Rückmeldung „Passt“ (13.12.2026) |
+| P6 Dokumentation | erledigt (diese Tabelle, `ENTSCHEIDUNGEN.md`). Umzug abgeschlossen. |

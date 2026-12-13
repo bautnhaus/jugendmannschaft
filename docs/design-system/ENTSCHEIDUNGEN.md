@@ -20,6 +20,10 @@ Grundlage: [`DESIGN_AUDIT.md`](DESIGN_AUDIT.md) (Analyse von `index.html`, Stand
 | 🟣 In DEV | in `develop` gemergt und nach DEV ausgeliefert, Prüfung durch den Nutzer offen |
 | ✅ Umgesetzt | in `develop` gemergt und auf DEV geprüft |
 
+## PROD-Stand (13.12.2026)
+
+Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in **PROD** (Lauf „Deploy PROD“ 49085935164, `main` = `d7d36c8`), dazu C1–C7 und die Korrekturen aus `PRUEFUNG_APP_2026-12-11.md`. In PROD geprüft laut Deiner Rückmeldung „Passt“. Ablauf und Rückweg: `docs/prod-release/DESIGN_SYSTEM_PROD_UEBERSICHT_2026-12-13.md`.
+
 ## Übersicht
 
 | ID | Thema | Typ | Status | Artefakte |
