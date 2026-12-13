@@ -1135,3 +1135,12 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - RLS aktiv; Lesen über `is_team_member(team_id)` oder `has_selected_team_context(team_id)`; `authenticated` nur SELECT, keine Client-Schreibrechte.
 - Unverändert: `players` (Spalten, Policies, `prevent_player_team_change`), E05/E23, Backup. PROD unverändert.
 - Rollback-Quelle: `supabase/rollback/20261213140000_e24_paket_1a_player_team_memberships_dev_rollback.sql` (nicht ausgeführt).
+
+
+## 13.12.2026 – E24 Paket 1a: Zugehörigkeitszeiträume in PROD ausgeführt
+
+- Migration `20261213144456_e24_paket_1a_player_team_memberships_prod` (Datei `20261213160000_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-1A-PROD in `DB_MIGRATION_LOG.md`.
+- Inhalt identisch mit DEV (siehe Eintrag oben): neue Tabelle `public.player_team_memberships`, 2 Trigger auf `players`, Leserechte wie `players`, keine Client-Schreibrechte.
+- Befüllt mit 42 Zeiträumen (je Spieler einer ab `players.created_at`).
+- Unverändert: `players` (Spalten, Policies, bestehende Trigger), E05/E23, Backup.
+- Rollback-Quelle: `supabase/rollback/20261213160000_e24_paket_1a_player_team_memberships_prod_rollback.sql` (nicht ausgeführt).

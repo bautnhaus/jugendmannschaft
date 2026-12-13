@@ -2193,3 +2193,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** Tabelle `player_team_memberships` nicht vorhanden; 42 Spieler, 0 ohne `team_id`/`created_at`; dieselben 4 Trigger auf `players` wie DEV; `is_team_member(uuid)`, `has_selected_team_context(uuid)`, `auth.users` vorhanden; Policies auf `players` gleich aufgebaut wie DEV (SELECT über `is_team_member` bzw. `has_selected_team_context`); letzte Ledger-Version `20261210072722`.
 - **Funktions-md5 PROD ≠ DEV** bei `prevent_player_team_change` (`0f489e93…`), `has_selected_team_context` (`e57fcd33…`, bereits als PROD-Stand in AP04 Paket 12 festgehalten), `is_team_member` (`344c879b…`, `6cd77c23…`), `protect_player_active_status` (`f6ae30d5…`, Logik-Abweichung bekannt aus AP-BR02 B2), `cleanup_matchday_recommendations_before_player_delete` (`a23c7be9…`); `set_updated_at` gleich. Ältere, bekannte Abweichungen zwischen DEV und PROD.
 - **Bewertung: bestanden.** Paket 1a ruft keine dieser Funktionen auf und ändert keine. Die neuen Leserechte nutzen dieselben PROD-Hilfsfunktionen wie die bestehenden Leserechte auf `players`; damit sieht in PROD jeder genau die Zeiträume der Spieler, die er heute schon sieht. Die Migration prüft beim Ausführen erneut selbst.
+
+### DB-MIG-2026-E24-1A-PROD – E24 Paket 1a: Zugehörigkeitszeiträume (PROD, 13.12.2026)
+
+- **Status: In PROD ausgeführt am 13.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 1a nach erstellter Sicherung in der PROD-Datenbank ausgeführt werden darf; danach „Ja, Sicherung ist erstellt“ (P2).
+- **Vorprüfung:** DB-READ-2026-12-13-03 (P1), bestanden.
+- **Quelle:** `supabase/migrations/20261213160000_e24_paket_1a_player_team_memberships_prod.sql` (md5 `a3dfb88d2b1e6bca64574a567477b695`, vor der Ausführung gepusht mit Commit `5eaccec`); unverändert übergeben. Rumpf identisch mit der DEV-Datei (DB-MIG-2026-E24-1A).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e24_paket_1a_player_team_memberships_prod`, Ergebnis `success`. **Ledger-Version `20261213144456`** (weicht vom Dateinamen ab). Pre- und Postflight in der Migration erfolgreich.
+- **Betroffene Objekte:** wie DEV (Tabelle `public.player_team_memberships`, Indizes, 2 Funktionen, 2 Trigger auf `players`, 2 SELECT-Policies). Keine bestehenden Objekte geändert.
+- **Nachkontrolle (read-only):** 42 Spieler = 42 Zeiträume, 0 Abweichungen (Mannschaft, Beginn = `created_at`, offen, `initial`); 11 inaktive Spieler haben ihren Zeitraum (T-01). Trigger auf `players`: 6 (4 bisherige + 2 neue). RLS aktiv, nicht erzwungen. Client-Rechte: nur `authenticated` SELECT. Funktionen SECURITY DEFINER, ACL `{postgres=X, service_role=X}`, md5 `7f1450346ce194dfe63a871676ee7f9b` / `119260f1133aa365318687b121f18bd4` – identisch mit DEV.
+- **Rollback:** `supabase/rollback/20261213160000_e24_paket_1a_player_team_memberships_prod_rollback.sql` (md5 `9c4600471139f34ad38749e1cfaa05c5`), nicht ausgeführt; nur nach gesonderter Freigabe.
+- **Wirkung für Nutzer:** keine; die PROD-App liest die Tabelle erst nach Paket 1b (P4).

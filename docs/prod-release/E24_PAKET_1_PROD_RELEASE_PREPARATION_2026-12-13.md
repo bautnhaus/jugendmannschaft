@@ -1,7 +1,7 @@
 # E24 Paket 1 – PROD-Release-Vorbereitung (Zugehörigkeitszeiträume)
 
 - **Stand:** 13.12.2026
-- **Status:** vorbereitet. **Nichts in PROD ausgeführt.** Jeder Schritt unten braucht eine eigene ausdrückliche Freigabe des Product Owners.
+- **Status:** P1–P3 erledigt (13.12.2026): 1a in PROD ausgeführt, Ledger `20261213144456`. P4 (App) und P5 offen. Jeder Schritt braucht eine eigene ausdrückliche Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd` („Jugendmannschaft“). DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/SUPABASE_CHANGE_CONTROL.md` Abschnitt 7; `docs/E24_TECHNIKKONZEPT_ZUGEHOERIGKEITSZEITRAEUME.md`.
 
@@ -81,6 +81,8 @@ select
 
 - Dokumentation: neuer Eintrag in `DB_MIGRATION_LOG.md` (PROD getrennt von DEV) und `DB_CHANGELOG.md`.
 
+**Ergebnis P3 (13.12.2026): ausgeführt und nachkontrolliert**, siehe DB-MIG-2026-E24-1A-PROD. 42 Spieler = 42 Zeiträume, 0 Abweichungen; Rechte, Trigger und Funktions-md5 wie DEV.
+
 ## 7. Schritt P4 – 1b in PROD veröffentlichen
 
 - Unmittelbar davor: `main..develop` erneut prüfen (nur erwartete App-Änderung `0d4a094`, keine Fremd-Commits an `index.html`).
@@ -107,7 +109,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | Schritt | Freigabe |
 |---|---|
 | P1 PROD-Vorprüfung (lesend) | erteilt und bestanden (13.12.2026) |
-| P2 Sicherung erstellt | offen (durch Product Owner) |
-| P3 1a in PROD | offen |
+| P2 Sicherung erstellt | erledigt (Product Owner, 13.12.2026) |
+| P3 1a in PROD | erteilt und ausgeführt (13.12.2026) |
 | P4 1b Deploy PROD | offen |
 | P5 Sichtprüfung | offen (durch Product Owner) |

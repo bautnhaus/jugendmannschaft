@@ -1,6 +1,6 @@
 # E24 Paket 1a – SQL-Entwurf Zugehörigkeitszeiträume
 
-- **Status:** CI grün (Lauf 49113474974, PostgreSQL 17.6, 13.12.2026). **In Supabase DEV ausgeführt am 13.12.2026** als `supabase/migrations/20261213140000_e24_paket_1a_player_team_memberships_dev.sql` (Ledger-Version `20261213131307`), Nachweis DB-MIG-2026-E24-1A. **PROD: nicht ausgeführt, nicht freigegeben.**
+- **Status:** CI grün (Lauf 49113474974, PostgreSQL 17.6, 13.12.2026). **In Supabase DEV ausgeführt am 13.12.2026** als `supabase/migrations/20261213140000_e24_paket_1a_player_team_memberships_dev.sql` (Ledger-Version `20261213131307`), Nachweis DB-MIG-2026-E24-1A. **In PROD ausgeführt am 13.12.2026** als `supabase/migrations/20261213160000_e24_paket_1a_player_team_memberships_prod.sql` (Ledger-Version `20261213144456`), Nachweis DB-MIG-2026-E24-1A-PROD.
 - **Grundlage:** `docs/E24_TECHNIKKONZEPT_ZUGEHOERIGKEITSZEITRAEUME.md` (Abschnitte 4–8, 11.1, 12–13, Entscheidungen T-01 bis T-03)
 - **Stand:** 13.12.2026
 
@@ -35,4 +35,4 @@
 1. ~~CI-Lauf grün~~ – erledigt (49113474974).
 2. ~~DEV-Ausführung~~ – erledigt 13.12.2026 (DB-MIG-2026-E24-1A).
 3. ~~Paket 1b (App)~~ – erledigt 13.12.2026 in DEV (Commit `0d4a094`, iPhone-Praxistest bestätigt).
-4. PROD: erst 1a, danach 1b – jeweils nur nach gesonderter Freigabe.
+4. PROD: 1a erledigt (13.12.2026); 1b nur nach gesonderter Freigabe.

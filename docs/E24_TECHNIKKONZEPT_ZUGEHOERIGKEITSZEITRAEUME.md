@@ -170,7 +170,7 @@ Zeiträume sind Teil der Spieler-Stammdaten (wer war wann in welcher Mannschaft)
 | 1a | SQL-Entwurf: Tabelle, Regeln, Befüllung, Automatik, Lesebefugnis; Rollback; isolierte CI-Tests | erledigt 13.12.2026 (`docs/e24-paket-1a/`, CI-Lauf 49113474974) |
 | 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | erledigt 13.12.2026 (DB-MIG-2026-E24-1A) |
 | 1b | App-Umstellung mit Sicherheitsnetz, Vergleich alt/neu, iPhone-Praxistest in DEV | erledigt 13.12.2026: Commit `0d4a094` (nur JavaScript in `index.html`), DEV-Deploy-Lauf 49115820590 erfolgreich; Vergleich alt/neu 14.594 Fälle, 0 Abweichungen; iPhone-Praxistest in DEV vom Product Owner bestätigt („alles passt“: Anwesenheitsquoten, Kaderempfehlungs-Reihenfolge, Ereignishistorie, neu angelegter Spieler). Begonnen nach Abschluss des Design-System-Umbaus (E10 in PROD). |
-| PROD | 1a und danach 1b nach PROD | offen; jeweils gesonderte Freigabe. 1b ist dank Sicherheitsnetz auch ohne 1a in PROD unschädlich, rechnet dort aber weiter mit `created_at`. |
+| PROD | 1a und danach 1b nach PROD | 1a erledigt 13.12.2026 (Ledger `20261213144456`, DB-MIG-2026-E24-1A-PROD, 42 = 42 Zeiträume); 1b offen. Ablauf: `docs/prod-release/E24_PAKET_1_PROD_RELEASE_PREPARATION_2026-12-13.md`. Jeweils gesonderte Freigabe. 1b ist dank Sicherheitsnetz auch ohne 1a in PROD unschädlich, rechnet dort aber weiter mit `created_at`. |
 
 **Aufwand grob:** 1a klein bis mittel, 1b klein.
 
