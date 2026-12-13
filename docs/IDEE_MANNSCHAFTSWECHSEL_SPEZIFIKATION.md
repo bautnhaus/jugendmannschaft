@@ -35,7 +35,7 @@ Spieler sollen unabhängig von einem Saisonwechsel von Mannschaft A zu Mannschaf
 3. Ein bloßes Umstellen der Mannschaft würde falsch rechnen: In B zählten alle Trainings seit dem Anlagedatum als verpasst. Für A wäre der Spieler weder im aktiven noch im inaktiven Kader sichtbar.
 4. Die App ist heute uneinheitlich: Anwesenheit wird nach Mannschaft geladen, Karten und Sperren nach Spieler.
 5. Backup/Wiederherstellung (AP-BR02) arbeitet strikt je Mannschaft. Eine Wiederherstellung in eine andere Mannschaft und eine Änderung der Mannschaft eines Spielers sind ausgeschlossen.
-6. Löschfristen (D07) beginnen mit dem „Ende der Vereins-/Teamzugehörigkeit“. Ein Wechsel innerhalb des Vereins muss ausdrücklich davon abgegrenzt werden.
+6. Löschfristen (D07) beginnen mit dem „Ende der Vereins-/Teamzugehörigkeit“. Ein Wechsel innerhalb des Vereins muss ausdrücklich davon abgegrenzt werden (erledigt: D07, Zusatzregel 9, 13.12.2026).
 7. Die Ein-Mannschaft-Regel für Trainer und Benutzer (04.11.2026, zweistufiger Wechsel) betrifft nur Benutzer, nicht Spieler.
 8. Vermutung „Zugehörigkeit mit Zeiträumen nötig“: durch die Punkte 1–5 gestützt; die technische Lösung ist nicht Teil dieses Dokuments.
 
@@ -101,7 +101,7 @@ Jonas aus B hilft einmal in A aus und bleibt in B. Das ist kein Wechsel und geh�
 | E-10 | Zielmannschaft noch nicht angelegt | Sie wird vorher über die bestehende Funktion „Mannschaft anlegen“ angelegt. Der Wechsel legt keine Mannschaften an. |
 | E-11 | Was der Spieler mitnimmt | Name, Jahrgang, starker Fuß, Leistungsstufe und Foto gehen mit. Positionen werden übernommen, wenn es in der neuen Mannschaft eine Position mit gleichem Namen gibt; die übrigen entfallen dort, bleiben in der bisherigen Historie und können vom neuen Trainer neu gesetzt werden. Notizen bleiben bei der bisherigen Mannschaft und gehen nicht mit. |
 | E-12 | Bestätigung und Protokoll | Vor dem Wechsel zeigt die App die Folgen (z. B. Anzahl umgewandelter Zusagen, entfernter Nominierungen, beendeter Vormerkungen, Hinweis auf offene Sperre); erst nach Bestätigung wird gewechselt. Jeder Wechsel wird unveränderbar protokolliert: wer, wann, welcher Spieler, von welcher zu welcher Mannschaft. |
-| E-13 | Datenschutz und Löschfristen | Ein Wechsel innerhalb des Vereins ist kein Ausscheiden; die an das Ausscheiden geknüpften Fristen (Foto, Notizen, Stammdaten) starten nicht. Für die Daten der bisherigen Mannschaft laufen die normalen Fristen weiter (z. B. Anwesenheit 2 Jahre nach Saisonende). Für die bei der bisherigen Mannschaft verbleibenden Notizen läuft die Frist „12 Monate seit letzter Aktualisierung“ normal weiter. D07 erhält später einen klarstellenden Satz. |
+| E-13 | Datenschutz und Löschfristen | Ein Wechsel innerhalb des Vereins ist kein Ausscheiden; die an das Ausscheiden geknüpften Fristen (Foto, Notizen, Stammdaten) starten nicht. Für die Daten der bisherigen Mannschaft laufen die normalen Fristen weiter (z. B. Anwesenheit 2 Jahre nach Saisonende). Für die bei der bisherigen Mannschaft verbleibenden Notizen läuft die Frist „12 Monate seit letzter Aktualisierung“ normal weiter. In D07 am 13.12.2026 als Zusatzregel 9 ergänzt (`docs/legal/D07_LOESCHFRISTENMATRIX_V1_0.md`). |
 | E-14 | Benachrichtigungen (E22) | Trainer und Mannschaftsadmins beider Mannschaften werden informiert („… ist zu … gewechselt“ / „… ist neu in eurer Mannschaft (vorher …)“). Ein Sammelwechsel ergibt eine Sammelmeldung je Mannschaft. Der Auslöser selbst erhält keine Meldung. Für automatisch umgewandelte Absagen, entfernte Nominierungen und beendete Vormerkungen gibt es keine eigene Meldung. Der Mannschaftswechsel wartet nicht auf E22; die Meldungen werden dort ergänzt, sobald E22 verfügbar ist. |
 | E-15 | Backup und Wiederherstellung | Eine Wiederherstellung ändert nie die aktuelle Mannschaftszugehörigkeit eines Spielers und macht keinen Wechsel rückgängig. Wechsel und Protokoll sind Bestandteil des Backups, damit Historie und Statistik nach einer Wiederherstellung stimmen. Die technische Umsetzung wird später geklärt. |
 | E-16 | Abgrenzung E04 und E17 | Ein Wechsel zum geplanten Stichtag (z. B. Aufrücken eines Jahrgangs) gehört zu E04; E04 soll dafür später denselben Wechsel-Mechanismus nutzen. Eine Aushilfe ohne Wechsel gehört zu E17; der Spieler bleibt in seiner Mannschaft, E-01 bis E-15 werden nicht ausgelöst. |
@@ -174,7 +174,7 @@ Einschätzung aus Dokumenten und Code, keine technische Lösung. Aufwand: klein 
 | Oberfläche | Wechsel-Dialog (einzeln und gesammelt) im Vereinsbereich, Folgen-Bestätigung, Vermerke in beiden Mannschaften, Sperrhinweis. Abstimmung mit dem Design-System (E10) nötig. | mittel |
 | Backup/Wiederherstellung (AP-BR02) | Neue Daten ins Backup; Regel „Wiederherstellung ändert keine Zugehörigkeit“ absichern. | mittel |
 | Benachrichtigungen (E22) | Zwei Meldungsarten plus Sammelmeldung, sobald E22 verfügbar. | klein |
-| Datenschutz (D07) | Klarstellender Satz in der Löschfristenmatrix. | klein |
+| Datenschutz (D07) | Klarstellender Satz in der Löschfristenmatrix – erledigt am 13.12.2026 (Zusatzregel 9). Bei der technischen Umsetzung der Löschfristen muss der Fristauslöser „Ausscheiden“ Mannschaftswechsel im Verein ausnehmen. | klein |
 
 **Gesamteindruck:** groß. Mindestens so umfangreich wie E23, eher größer, weil Datenmodell und Berechtigungen im Kern betroffen sind. Umsetzung in mehreren einzeln freizugebenden Paketen.
 
@@ -190,7 +190,7 @@ Einschätzung aus Dokumenten und Code, keine technische Lösung. Aufwand: klein 
 - **E22 (Benachrichtigungen):** Meldungen gemäß E-14; der Wechsel wartet nicht auf E22. AK-10 aus E22 gilt bereits.
 - **E10 (Design-System):** Oberfläche des Wechsels nach Design-System.
 - **AP-BR02:** Backup und Wiederherstellung gemäß E-15.
-- **D07 (Löschfristen):** Klarstellung gemäß E-13.
+- **D07 (Löschfristen):** Klarstellung gemäß E-13, ergänzt am 13.12.2026 als Zusatzregel 9.
 
 Diese Abhängigkeiten ändern nicht den Status der genannten Epics.
 
