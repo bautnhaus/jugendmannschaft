@@ -2155,3 +2155,24 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Hinweis:** Der erste Durchlauf lief versehentlich mit einem anderen Konto des Nutzers (kein Superadmin; nur Zahlen ausgegeben: Mannschaftsauswahl ungültig, 2 Einträge über die eigene Adminrolle). Danach Abfrage mit dem einzigen Superadmin-Konto auf DEV.
 - **Befund Superadmin:** Superadmin ja, gespeicherte Mannschaft = DEV Mannschaft, Auswahl gültig, Teamadmin-Prüfung bestanden, `get_team_trainers_v2` liefert **2 Einträge**. Das Konto hat selbst **eine Rolle „trainer“ in DEV Mannschaft**.
 - **Ursache (App, nicht Datenbank):** `loadApp` setzt die Rolle aus der eigenen Mitgliedschaft auf „trainer“ und lädt die Mitgliederliste nur bei Rolle „admin“. Die Seite zeigt die Liste für Superadmins aber trotzdem an → leer. Reparatur nur in `index.html`, keine Datenbankänderung.
+
+
+### DB-READ-2026-12-13-01 – DEV: Vorabprüfung E24 Paket 1a (13.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
+- **Freigabe des Nutzers:** „Musst du nicht [vorlegen], ich kann sie eh nicht prüfen. Hier vertraue ich auf deine Expertise“ (lesende Prüfungen V1–V6 aus `docs/E24_TECHNIKKONZEPT_ZUGEHOERIGKEITSZEITRAEUME.md`, Abschnitt 11).
+- **Abfragen:** ausschließlich `SELECT` auf Systemkatalog (Trigger- und Funktionsdefinitionen auf `players`, `pg_policies`, Spaltenrechte, Erweiterungen, Spalten/Constraints von `players`, Rechte/RLS von `matchday_nomination_reminders`, Rolle `postgres`) sowie Anzahlen aus `players`. Keine Namen oder sonstigen Personendaten ausgegeben.
+- **Befund:** siehe Technikkonzept Abschnitt 11.1 (V1–V6). Zusätzlich: `players.team_id`/`created_at` NOT NULL, `players_team_id_fkey` ON DELETE CASCADE; E23-Tabelle: RLS aktiv, nicht erzwungen, `authenticated` nur SELECT; `postgres` mit BYPASSRLS.
+
+### DB-MIG-2026-E24-1A – E24 Paket 1a: Zugehörigkeitszeiträume (DEV, 13.12.2026)
+
+- **Status: In DEV ausgeführt am 13.12.2026, nachmittags (Europe/Berlin).** Projekt `pzazqvvoruqnqhcorbwx`. PROD: nicht ausgeführt, nicht freigegeben.
+- **Freigabe des Nutzers:** „Freigabe erteilt“ auf die Frage, ob die Migration für Paket 1a in Supabase DEV ausgeführt werden darf.
+- **Quelle:** `supabase/migrations/20261213140000_e24_paket_1a_player_team_memberships_dev.sql` (md5 `64f788e2bf69220a6b56f9d7a487f84a`, Commit `6b75762`, vor der Ausführung gepusht). Rumpf identisch mit `docs/e24-paket-1a/migration_draft.sql`; isolierte CI auf PostgreSQL 17.6: Lauf 49113474974, success.
+- **Rollback:** `supabase/rollback/20261213140000_e24_paket_1a_player_team_memberships_dev_rollback.sql` (md5 `e839d0d9fa6a05efd5151c408938b0ae`), nicht ausgeführt; nur nach gesonderter Freigabe.
+- **Preflight (read-only, unmittelbar davor):** Tabelle nicht vorhanden; 46 Spieler, 0 ohne `team_id`/`created_at`; 4 Trigger auf `players`; letzte Ledger-Version `20261209202247`.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e24_paket_1a_player_team_memberships_dev`, Ergebnis `success`. **Ledger-Version `20261213131307`** (weicht vom Dateinamen ab). Pre- und Postflight in der Migration erfolgreich.
+- **Betroffene Objekte:** neue Tabelle `public.player_team_memberships` (Constraints `ptm_valid_range`, `ptm_end_consistency`, `ptm_paket1_initial_open`, FKs auf `players`/`teams` ON DELETE CASCADE und `auth.users` ON DELETE SET NULL; Indizes `ptm_one_open_per_player` (partiell, unique), `ptm_team_player`); Funktionen `e24_create_initial_membership()`, `e24_sync_initial_membership_start()`; Trigger `e24_players_create_initial_membership` (AFTER INSERT) und `e24_players_sync_initial_membership_start` (AFTER UPDATE OF created_at) auf `players`; RLS-Policies `ptm_select_team_member`, `ptm_select_context_admin`. Keine bestehenden Objekte geändert.
+- **Postflight (read-only):** 46 Spieler = 46 Zeiträume, 0 Abweichungen bei Mannschaft/Beginn/offen/initial; inaktiver Spieler hat Zeitraum (T-01). Trigger auf `players`: 6 (die 4 bisherigen unverändert + 2 neue). RLS aktiv, nicht erzwungen. Rechte: `authenticated` nur SELECT; `anon` keine; `service_role` Standardrechte (wie E23). Funktionen SECURITY DEFINER, `search_path=pg_catalog, public`, ACL `{postgres=X, service_role=X}` (kein `anon`/`authenticated`); md5 `7f1450346ce194dfe63a871676ee7f9b` bzw. `119260f1133aa365318687b121f18bd4`. Als `authenticated` ohne Benutzer: 0 sichtbare Zeilen (in zurückgerollter Transaktion geprüft).
+- **Wirkung für Nutzer:** keine sichtbare Änderung; die App liest die Tabelle noch nicht (Paket 1b).
+- **Offen:** Paket 1b (App-Umstellung); praktischer Test „neuer Spieler in der App angelegt → Zeitraum vorhanden“ in DEV; PROD-Ausführung nur nach gesonderter Freigabe.

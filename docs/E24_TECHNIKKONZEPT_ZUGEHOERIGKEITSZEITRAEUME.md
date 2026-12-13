@@ -167,8 +167,8 @@ Zeiträume sind Teil der Spieler-Stammdaten (wer war wann in welcher Mannschaft)
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
 | 0 | lesende Vorabprüfungen V1–V6 in DEV | erledigt 13.12.2026 (Abschnitt 11.1) |
-| 1a | SQL-Entwurf: Tabelle, Regeln, Befüllung, Automatik, Lesebefugnis; Rollback; isolierte CI-Tests | Entwurf prüfen lassen, dann DEV-Ausführung freigeben |
-| 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | ausdrückliche Freigabe |
+| 1a | SQL-Entwurf: Tabelle, Regeln, Befüllung, Automatik, Lesebefugnis; Rollback; isolierte CI-Tests | erledigt 13.12.2026 (`docs/e24-paket-1a/`, CI-Lauf 49113474974) |
+| 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | erledigt 13.12.2026 (DB-MIG-2026-E24-1A) |
 | 1b | App-Umstellung mit Sicherheitsnetz, Vergleich alt/neu, iPhone-Praxistest in DEV | ausdrückliche Freigabe, Abstimmung mit E10 |
 | PROD | 1a und danach 1b nach PROD | jeweils gesonderte Freigabe |
 

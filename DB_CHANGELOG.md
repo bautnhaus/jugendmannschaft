@@ -1124,3 +1124,14 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Keine Fachdatenänderung; kein Receipt ausgestellt; kein Apply/Restore. PROD unverändert.
 - Authentifizierte End-to-End-Positiv-/Negativtests stehen noch aus.
 - Rollback-Quelle: supabase/rollback/20261204160000_ap_br02_restore_receipt_issue_rpc_v1_rollback.sql (nicht ausgeführt).
+
+
+## 13.12.2026 – E24 Paket 1a: Zugehörigkeitszeiträume in DEV ausgeführt
+
+- Migration `20261213131307_e24_paket_1a_player_team_memberships_dev` (Datei `20261213140000_…`) in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-E24-1A in `DB_MIGRATION_LOG.md`.
+- Neue Tabelle `public.player_team_memberships`: `id`, `player_id` (FK `players`, CASCADE), `team_id` (FK `teams`, CASCADE), `valid_from`, `valid_to`, `start_reason` (Paket 1: nur `initial`), `end_reason`, `created_at`, `created_by` (FK `auth.users`, SET NULL). Paket-1-Regel `ptm_paket1_initial_open`: nur offene `initial`-Zeiträume. Höchstens ein offener Zeitraum je Spieler (partieller Unique-Index).
+- Befüllt mit 46 Zeiträumen (je Spieler einer ab `players.created_at`).
+- Trigger auf `players`: `e24_players_create_initial_membership` (AFTER INSERT) und `e24_players_sync_initial_membership_start` (AFTER UPDATE OF created_at); Funktionen SECURITY DEFINER mit festem `search_path`, nicht für `anon`/`authenticated` ausführbar.
+- RLS aktiv; Lesen über `is_team_member(team_id)` oder `has_selected_team_context(team_id)`; `authenticated` nur SELECT, keine Client-Schreibrechte.
+- Unverändert: `players` (Spalten, Policies, `prevent_player_team_change`), E05/E23, Backup. PROD unverändert.
+- Rollback-Quelle: `supabase/rollback/20261213140000_e24_paket_1a_player_team_memberships_dev_rollback.sql` (nicht ausgeführt).

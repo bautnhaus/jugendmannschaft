@@ -1,6 +1,6 @@
 # E24 Paket 1a – SQL-Entwurf Zugehörigkeitszeiträume
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) und in CI (PostgreSQL 17.6, isoliert) zu testen. **Nicht in DEV oder PROD ausgeführt, keine Ausführungsfreigabe.**
+- **Status:** CI grün (Lauf 49113474974, PostgreSQL 17.6, 13.12.2026). **In Supabase DEV ausgeführt am 13.12.2026** als `supabase/migrations/20261213140000_e24_paket_1a_player_team_memberships_dev.sql` (Ledger-Version `20261213131307`), Nachweis DB-MIG-2026-E24-1A. **PROD: nicht ausgeführt, nicht freigegeben.**
 - **Grundlage:** `docs/E24_TECHNIKKONZEPT_ZUGEHOERIGKEITSZEITRAEUME.md` (Abschnitte 4–8, 11.1, 12–13, Entscheidungen T-01 bis T-03)
 - **Stand:** 13.12.2026
 
@@ -11,7 +11,7 @@
 | `migration_draft.sql` | Tabelle `player_team_memberships`, Integritätsregeln, Befüllung, Automatik (Trigger auf `players`), RLS/Rechte, Postflight |
 | `rollback_draft.sql` | geschützter Rückweg; entfernt nur die Objekte aus 1a und bricht ab, falls nicht ableitbare Zeiträume existieren |
 | `test/bootstrap.sql` | isolierte Fixture nach den lesend bestätigten DEV-Strukturen (V1–V6) |
-| `test/assertions.sql` | 23 Prüfungen nach der Migration |
+| `test/assertions.sql` | 22 Prüfungen nach der Migration |
 | `test/rollback_assertions.sql` | 6 Prüfungen nach dem Rückweg |
 | `.github/workflows/e24-paket-1a-ci.yml` | CI-Lauf; zusätzlich Prüfung, dass eine zweite Ausführung abgebrochen wird |
 
@@ -32,6 +32,7 @@
 
 ## Nächste Schritte (je eigene Freigabe)
 
-1. CI-Lauf grün.
-2. Ausführungsfreigabe für DEV: dann Ablage als Migration unter `supabase/migrations/` (neue Version), Ausführung, lesende Nachkontrolle, Einträge in `DB_MIGRATION_LOG.md` und `DB_CHANGELOG.md`.
+1. ~~CI-Lauf grün~~ – erledigt (49113474974).
+2. ~~DEV-Ausführung~~ – erledigt 13.12.2026 (DB-MIG-2026-E24-1A).
 3. Paket 1b (App) nach Konzept Abschnitt 9.
+4. PROD-Ausführung von 1a nur nach gesonderter Freigabe.
