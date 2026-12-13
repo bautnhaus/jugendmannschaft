@@ -480,7 +480,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 
 ## Etappe C7 · Feste Farbwerte (13.12.2026)
 
-### C7-1 · Farben aus dem Design System (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### C7-1 · Farben aus dem Design System (13.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung „Ja passt.“)
 
 Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu **13 Hex-Werte im Programmcode**.
 
