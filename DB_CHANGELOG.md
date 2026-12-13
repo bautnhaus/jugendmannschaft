@@ -1153,3 +1153,11 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Geändert: Zeitraum-Regeln (`transfer_in`, `return`, `transfer_out` erlaubt); `protect_player_active_status` (Ausnahme nur für den Wechselweg); `e05_assign_player_suspensions` (kein Spieltag ohne offenen Zeitraum).
 - Unverändert: Leserechte bestehender Tabellen, `prevent_player_team_change`, E23-Regeln, Backup. PROD unverändert.
 - Rollback-Quelle: `supabase/rollback/20261213190000_e24_paket_2a_player_team_transfers_dev_rollback.sql` (nicht ausgeführt).
+
+## 13.12.2026 – E24 Paket 3a: Vereinsliste ohne doppelte Personen in DEV ausgeführt
+
+- Migration `20261213201243_e24_paket_3a_club_players_without_duplicates_dev` (Datei `20261213200000_…_dev.sql`) in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-E24-3A in `DB_MIGRATION_LOG.md`.
+- Geändert: `get_club_players` zeigt durch Wechsel abgelöste Einträge nicht mehr; jede Person erscheint einmal, in ihrer aktuellen Mannschaft. Sonst wortgleich.
+- Unverändert: Rückgabe, Rechte, alle Tabellen. PROD unverändert.
+- Rollback-Quelle: `supabase/rollback/20261213200000_e24_paket_3a_club_players_without_duplicates_dev_rollback.sql` (nicht ausgeführt).
+- **Wirkung für Nutzer:** keine sichtbare Änderung, solange es keine Wechsel gibt.

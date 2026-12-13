@@ -1,6 +1,6 @@
 # E24 Paket 3a – Vereinsliste ohne doppelte Personen
 
-**Status:** Entwurf, lokal (PostgreSQL 16) getestet. Noch nicht in DEV ausgeführt.
+**Status:** In DEV ausgeführt am 13.12.2026 (Ledger `20261213201243`, DB-MIG-2026-E24-3A). CI PostgreSQL 17.6 grün (Lauf 49156394819). PROD: nicht ausgeführt.
 
 ## Worum es geht
 Nach einem Wechsel gibt es für eine Person zwei Spielereinträge (Variante B, T-04). Die Liste „Spieler nach Mannschaft“ in der Vereinsverwaltung (`get_club_players`) würde sie doppelt zeigen. 3a blendet den abgelösten Eintrag aus: inaktiv **und** sein letzter Wechsel führt zu einem noch vorhandenen Eintrag. Jede Person erscheint damit genau einmal, in ihrer aktuellen Mannschaft.
