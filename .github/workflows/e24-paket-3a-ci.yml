@@ -1,0 +1,73 @@
+name: E24 Paket 3a isolated PostgreSQL CI
+# Testet den SQL-Entwurf 3a (Vereinsliste ohne doppelte Personen) in einer isolierten PostgreSQL-17.6-Instanz.
+# Kein Zugriff auf Supabase DEV oder PROD.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'docs/e24-paket-3a/**'
+      - '.github/workflows/e24-paket-3a-ci.yml'
+  workflow_dispatch:
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e24_package_3a_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d e24_package_3a_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: e24_package_3a_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Prepare isolated fixture (Paket 2a fixture plus get_club_players verbatim from DEV)
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/e24-paket-2a/test/bootstrap.sql
+          psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/test/bootstrap_3a.sql
+      - name: Apply prerequisites (Paket 1a and 2a drafts)
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/e24-paket-1a/migration_draft.sql
+          psql -v ON_ERROR_STOP=1 -f docs/e24-paket-2a/migration_draft.sql
+      - name: Rollback must refuse before 3a
+        run: |
+          if psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/rollback_draft.sql; then
+            echo "FEHLER: Rückweg ohne 3a ausgeführt"; exit 1
+          fi
+          echo "OK: Rückweg ohne 3a abgelehnt"
+      - name: Apply E24 Paket 3a migration draft
+        run: psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/migration_draft.sql
+      - name: Apply rollback draft
+        run: psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/rollback_draft.sql
+      - name: Assert original function restored
+        run: psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/test/rollback_assertions.sql
+      - name: Re-apply E24 Paket 3a migration draft
+        run: psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/migration_draft.sql
+      - name: Assert list without duplicates, return, deleted successor and permissions
+        run: psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/test/assertions.sql
+      - name: Assert migration cannot be applied twice
+        run: |
+          if psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/migration_draft.sql; then
+            echo "FEHLER: zweite Ausführung wurde nicht abgebrochen"; exit 1
+          fi
+          echo "OK: zweite Ausführung durch Preflight abgebrochen"
+      - name: Rollback after real transfers works
+        run: |
+          psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/rollback_draft.sql
+          psql -v ON_ERROR_STOP=1 -f docs/e24-paket-3a/test/rollback_assertions.sql
