@@ -34,5 +34,5 @@
 
 1. ~~CI-Lauf grün~~ – erledigt (49113474974).
 2. ~~DEV-Ausführung~~ – erledigt 13.12.2026 (DB-MIG-2026-E24-1A).
-3. Paket 1b (App) nach Konzept Abschnitt 9.
-4. PROD-Ausführung von 1a nur nach gesonderter Freigabe.
+3. ~~Paket 1b (App)~~ – erledigt 13.12.2026 in DEV (Commit `0d4a094`, iPhone-Praxistest bestätigt).
+4. PROD: erst 1a, danach 1b – jeweils nur nach gesonderter Freigabe.
