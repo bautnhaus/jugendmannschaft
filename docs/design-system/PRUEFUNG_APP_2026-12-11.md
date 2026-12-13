@@ -521,3 +521,12 @@ Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu 
 - Chips, Knöpfe, Verlauf und gesperrter Spieler kommen in den Messansichten nicht vor. Deshalb habe ich sie zusätzlich auf einer Musterfläche mit den echten Klassen und als Kader-Kachel mit Sperre aufgenommen.
 - Bild: `bilder/C7-1_farben.png`.
 - Umbau-Skript: `mockup/C7/C7-1_farben_tokens.py`.
+
+### Auswahlfeld Zusage/Absage: „g“ abgeschnitten (13.12.2026, Vorschlag, wartet auf Deine Freigabe)
+
+- Befund (iPhone, Training → Rückmeldungen): Beim „g“ in „Zusage“ und „Absage“ ist die Unterlänge unten abgeschnitten.
+- Ursache: Das Auswahlfeld (`select.trainingStatusSelect`, auch `.trainingTeamMoveSelect`) hat `line-height:1`. Die Textzeile ist damit genau 16 px hoch, und Safari schneidet alles ab, was darunter hinausragt, also die Unterlänge. Chrome zeichnet sie trotzdem, deshalb fiel es in den Messungen nicht auf (WebKit steht hier nicht zur Verfügung).
+- Schrift kleiner machen ist keine Lösung: Unter 16 px vergrößert iOS die Seite beim Antippen eines Feldes (Regel `--field-fs`, „nie kleiner – sonst iOS-Zoom“).
+- Änderung: `line-height:1` → `var(--lh-ui)` (1,2). Die Zeile wird 19,2 px hoch und passt weiter in das 36 px hohe Feld. Größe und Lage des Feldes bleiben gleich.
+- Messung (194 Ansichten, hell und dunkel): Unterschied nur in der Zeilenhöhe der Auswahlfelder, keine Änderung an Größe oder Position.
+- Umbau-Skript: `mockup/Auswahlfeld_Unterlaenge_umbau.py`.
