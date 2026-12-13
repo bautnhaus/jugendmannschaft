@@ -3003,6 +3003,10 @@ async function loadApp(){
   if(inactiveError)throw inactiveError;
   let inactivePlayers=inactiveRows||[];
   const allPlayerIds=[...(players||[]),...inactivePlayers].map(x=>x.id);
+  // E24 Paket 1b: Zugehörigkeitszeiträume laden. Fehlt die Tabelle oder schlägt die Abfrage fehl,
+  // bleibt die Karte leer und die Eintrittsprüfung nutzt wie bisher players.created_at.
+  playerMembershipPeriods=new Map();
+  if(allPlayerIds.length){const {data:ptmRows,error:ptmError}=await c.from('player_team_memberships').select('player_id,valid_from,valid_to').eq('team_id',team).in('player_id',allPlayerIds);if(ptmError)console.warn('Zugehörigkeitszeiträume nicht verfügbar, Eintrittsdatum wird verwendet:',ptmError.message);else for(const r of ptmRows||[]){const from=new Date(r.valid_from),to=r.valid_to?new Date(r.valid_to):null;if(Number.isNaN(from.getTime())||(to&&Number.isNaN(to.getTime())))continue;if(!playerMembershipPeriods.has(r.player_id))playerMembershipPeriods.set(r.player_id,[]);playerMembershipPeriods.get(r.player_id).push({from,to});}}
   const {data:pp,error:ppE}=await c.from('player_positions').select('player_id,position_id').in('player_id',allPlayerIds.length?allPlayerIds:['00000000-0000-0000-0000-000000000000']);if(ppE)throw ppE;
   const {data:trainings,error:tr}=await c.from('trainings').select('id,training_date,name,start_time,duration_minutes,location,status,note,series_id,overrides').eq('team_id',team).order('training_date');if(tr)throw tr;
   const {data:trainingSeriesRows,error:tsr}=await c.from('training_series').select('id,team_id,start_date,end_date,start_time,duration_minutes,weekdays,location,name').eq('team_id',team);if(tsr)throw tsr;
@@ -3157,10 +3161,23 @@ window.reactivatePlayer=async id=>{if(!memberGuard()||!canManagePlayerLifecycle(
 window.setPlayerRosterView=view=>{if(!canManagePlayerLifecycle())return;playerRosterView=view==='inactive'?'inactive':'active';renderPlayers();};
 
 function displayName(p){const full=[p.first_name,p.last_name].filter(Boolean).join(' ').trim();return full||p.name||'Unbekannt';}
+// E24 Paket 1b: Zugehörigkeitszeiträume je Spieler der ausgewählten Mannschaft (player_id -> [{from,to}]).
+let playerMembershipPeriods=new Map();
+function playerFirstJoinedAt(p){
+  const periods=playerMembershipPeriods.get(p?.id);
+  if(periods&&periods.length)return new Date(Math.min(...periods.map(r=>r.from.getTime())));
+  return new Date(p?.created_at);
+}
 function playerJoinedBeforeEvent(p,date,time){
+  const eventAt=new Date(`${date}T${fmtTime(time)||'00:00'}:00`);
+  const periods=playerMembershipPeriods.get(p?.id);
+  if(periods&&periods.length){
+    if(Number.isNaN(eventAt.getTime()))return true;
+    // Beginn zählt mit, Ende nicht (Technikkonzept E24, Abschnitt 3).
+    return periods.some(r=>eventAt>=r.from&&(!r.to||eventAt<r.to));
+  }
   if(!p?.created_at)return true;
   const joinedAt=new Date(p.created_at);
-  const eventAt=new Date(`${date}T${fmtTime(time)||'00:00'}:00`);
   if(Number.isNaN(joinedAt.getTime())||Number.isNaN(eventAt.getTime()))return true;
   return eventAt>=joinedAt;
 }
@@ -3489,7 +3506,7 @@ window.openPlayerEventTrainingList=async(playerId,filter='all')=>{
   }
   openModal('<div class="detailHeader"><button type="button" class="iconBack" aria-label="Zurück zur Spielerkarte" onclick="openPlayerCard(\''+playerId+'\')"><span class="material-symbols-outlined">arrow_back_ios_new</span></button><h2>Ereignisse</h2></div><p class="muted">Historie für '+esc(displayName(p))+' · Trainings seit Mannschaftsbeitritt.</p><p class="muted">Trainings werden geladen …</p>');
   try{
-    const c=getClient(),joinedAt=new Date(p.created_at);
+    const c=getClient(),joinedAt=playerFirstJoinedAt(p);
     if(Number.isNaN(joinedAt.getTime()))throw new Error('Mannschaftsbeitritt konnte nicht bestimmt werden.');
     const [tr,ev,su]=await Promise.all([
       c.from('trainings').select('id,training_date,name,status,season_id,start_time').eq('team_id',p.team_id).gte('training_date',joinedAt.toISOString().slice(0,10)).order('training_date',{ascending:false}),
