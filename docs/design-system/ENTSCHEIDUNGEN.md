@@ -805,7 +805,7 @@ Die Seitenkarte entfällt mit E-09 ganz (kein Rahmen, kein Innenabstand); der Se
 ---
 
 ## E-31 · Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege
-**Status:** 🟡 Befund und Vorschlag (12.12.2026), wartet auf Deine Freigabe. Anlass: Deine Rückmeldung „ich fürchte, dass auch die anderen Bereiche unter Mehr noch nicht so richtig der Mechanik und dem Aufbau folgen“.
+**Status:** ✅ Umgesetzt in den Etappen E-31a bis E-31d (12.–13.12.2026, je auf DEV geprüft, siehe Übersicht oben). Ursprünglich: 🟡 Befund und Vorschlag (12.12.2026). Anlass: Deine Rückmeldung „ich fürchte, dass auch die anderen Bereiche unter Mehr noch nicht so richtig der Mechanik und dem Aufbau folgen“.
 
 **Geprüft:** alle 10 Seiten unter „Mehr“ (Start, Dein Bereich, Verein / Mannschaft, Verwaltung, Mitglieder und Rollen, Mannschaften, Kadergröße, Positionen, Trainerverwaltung, Daten & Sicherung) als Mannschaftsadmin, 360 px, hell. Bilder: `bilder/E-31_heute_1_start_konto_verein.png`, `bilder/E-31_heute_2_verwaltung.png`, `bilder/E-31_heute_3_einstellungen_daten.png`. Messskript: `mockup/messung/mehr_seiten.cjs`.
 
