@@ -1,7 +1,7 @@
 # E24 Paket 1 – PROD-Release-Vorbereitung (Zugehörigkeitszeiträume)
 
 - **Stand:** 13.12.2026
-- **Status:** P1–P3 erledigt (13.12.2026): 1a in PROD ausgeführt, Ledger `20261213144456`. P4 (App) und P5 offen. Jeder Schritt braucht eine eigene ausdrückliche Freigabe des Product Owners.
+- **Status:** P1–P3 erledigt (13.12.2026): 1a in PROD ausgeführt, Ledger `20261213144456`. P4 erledigt: „Deploy PROD“ Lauf 49123620650 erfolgreich, `main` = `develop` = `d221a3e`. P5 vom Product Owner bestätigt. **Paket 1 in PROD abgeschlossen.**
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd` („Jugendmannschaft“). DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/SUPABASE_CHANGE_CONTROL.md` Abschnitt 7; `docs/E24_TECHNIKKONZEPT_ZUGEHOERIGKEITSZEITRAEUME.md`.
 
@@ -89,6 +89,8 @@ select
 - Ablauf „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand starten; er stellt `main` per Fast-Forward nach und veröffentlicht.
 - Rückweg vorher festhalten: „Rollback PROD“ mit Vorgabe `d7d36c8`.
 
+**Ergebnis P4 (13.12.2026):** Freigabe „Ja“. Unmittelbar davor geprüft: einzige App-Änderung `main..develop` = `0d4a094`, Fast-Forward möglich. Lauf 49123620650 `success`; `main` per Fast-Forward von `d7d36c8` auf `d221a3e`. Rückweg: „Rollback PROD“ auf `d7d36c8`.
+
 ## 8. Schritt P5 – Sichtprüfung in PROD (iPhone)
 
 1. Spielerliste „Anwesenheit“: Quoten wie vor dem Release.
@@ -97,6 +99,8 @@ select
 4. Optional: neuen Testspieler anlegen → lesende Prüfung, dass sein Zeitraum entstanden ist (danach Testspieler wieder aus dem Kader nehmen).
 
 Tipp: Vor dem Release von 1–3 je einen Wert notieren oder einen Bildschirmfoto machen, damit der Vergleich leicht fällt.
+
+**Ergebnis P5 (13.12.2026):** Product Owner nach Vergleich mit Bildschirmfotos von vorher: „Sieht so aus“ (keine Abweichung festgestellt). Kein Rückweg nötig.
 
 ## 9. Rückweg
 
@@ -111,5 +115,5 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | P1 PROD-Vorprüfung (lesend) | erteilt und bestanden (13.12.2026) |
 | P2 Sicherung erstellt | erledigt (Product Owner, 13.12.2026) |
 | P3 1a in PROD | erteilt und ausgeführt (13.12.2026) |
-| P4 1b Deploy PROD | offen |
-| P5 Sichtprüfung | offen (durch Product Owner) |
+| P4 1b Deploy PROD | erteilt und ausgeführt (13.12.2026, Lauf 49123620650) |
+| P5 Sichtprüfung | bestätigt (Product Owner, 13.12.2026) |
