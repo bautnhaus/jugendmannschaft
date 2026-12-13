@@ -531,7 +531,7 @@ Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu 
 - Messung (194 Ansichten, hell und dunkel): Unterschied nur in der Zeilenhöhe der Auswahlfelder, keine Änderung an Größe oder Position.
 - Umbau-Skript: `mockup/Auswahlfeld_Unterlaenge_umbau.py`.
 
-### Positions-Chips: Schrift auf dunkler Positionsfarbe (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
+### Positions-Chips: Schrift auf dunkler Positionsfarbe (13.12.2026, ✅ auf DEV geprüft laut Deiner Rückmeldung „Passt“)
 
 - Befund (Nebenbefund aus C7-1): In der Spielerliste (hell) liegt die Positionsfarbe aus den Daten als Fläche unter dem Chip. Die Schrift ist immer dunkel (`--text`). Auf dunklen Farben ist sie schlecht lesbar, z. B. auf `#6b7280`, der Standardfarbe beim Wiederherstellen: Kontrast 3,4:1, auf Dunkelblau `#1e3a8a` nur 1,6:1. Verlangt sind 4,5:1 (§1 Barrierefreiheit).
 - Regel: Die Schrift nimmt die Farbe mit dem besseren Kontrast, `--text` oder `--header-fg`. Beide sind gleich gut bei einer relativen Leuchtdichte der Fläche von etwa 0,205. Darunter wird die Schrift hell. Beispiele: `#6b7280` hell 4,6:1, `#15803d` hell 4,8:1, `#b91c1c` hell 6,2:1, `#1e3a8a` hell 9,9:1. Die Vorschlagsfarben (alle sehr hell) und `#9ca3af` (dunkel 6,4:1) bleiben dunkel beschriftet.
