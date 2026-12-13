@@ -381,6 +381,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** DB-MIG-2026-APBR02-B4 (SUPA-2026-016).
 - **Offene Punkte/Nachweisgrenzen:** CORS-Vorabprüfung gegen PROD aus der Sandbox nicht möglich (PROD-Host gesperrt); Code identisch mit DEV, dort geprüft (SUPA-2026-015). Praktischer Nachweis im Vorschau-Test B7.
 
+### SUPA-2026-018 – E24 Paket 3b: Edge Function `e24-move-player-photo` in DEV neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 13.12.2026, abends.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Neuanlage). Kein SQL, keine Daten-, Tabellen-, RLS- oder Storage-Regeländerung.
+- **Anlass/Zweck:** E24 Paket 3b, Entscheidung T-06: Das Foto eines Spielers geht beim Mannschaftswechsel mit (Speicher `player-photos`, Pfad des neuen Eintrags), ohne Doppelablage. Aufruf durch die App nach `e24_transfer_players` mit `{ batch_id }`. Beschreibung: `docs/e24-paket-3b/README.md`.
+- **Betroffene Funktion:** e24-move-player-photo (ID `532e8753-2170-4d74-be18-f3c1b374cd4c`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, `verify_jwt=true`, ezbr_sha256 `82d5bee7eba87b8e5483b5fdc946c46039750990594b9d1fddfe7a80b9fbc6d0`.
+- **Freigabe:** Nutzer am 13.12.2026: „Ja“ auf die Frage, ob der Foto-Dienst `e24-move-player-photo` in DEV eingerichtet werden darf.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function`, Dateien `index.ts` (md5 `eca38429af14c1acc83333df22fd7621`) und `photo-move-plan.ts` (md5 `eb223b52da4a4099a89b0b10b65b0396`).
+- **Quellpfad und Commit-SHA:** `supabase/functions/e24-move-player-photo/` auf `develop`, Commit `4c1ab36` (CI 49158857362: Typprüfung und 12 Tests grün).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: ACTIVE, Version 1, `verify_jwt=true`, beide Dateien inhaltlich gleich mit `develop` (Durchsicht). Ende-zu-Ende-Test mit echtem Foto folgt beim Test der Oberfläche (3c) in DEV.
+- **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
+- **Rollback/Wiederherstellung:** Funktion in DEV löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

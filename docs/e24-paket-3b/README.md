@@ -1,6 +1,6 @@
 # E24 Paket 3b – Foto geht beim Wechsel mit
 
-**Status:** Entwurf, lokal geprüft (Typprüfung, 12 Tests). Noch nicht in DEV bereitgestellt.
+**Status:** In DEV bereitgestellt am 13.12.2026 (Version 1, `verify_jwt=true`, SUPA-2026-018). CI grün (Lauf 49158857362). PROD: nicht bereitgestellt.
 
 ## Worum es geht
 Fotos liegen im geschützten Speicher `player-photos` unter `<Mannschaft>/<Spielereintrag>/<Datei>`. Lesen und Schreiben dürfen nur Mitglieder dieser Mannschaft (V13). Ein Vereinsadmin, der nicht Mitglied beider Mannschaften ist, kann das Foto deshalb nicht selbst verschieben. Der Wechsel (Paket 2a) übernimmt nur ältere Inline-Fotos (`photo_data`); Fotos im Speicher (`photo_path`) bleiben beim bisherigen Eintrag. Entscheidung T-06: Das Foto geht mit, ohne Doppelablage.
