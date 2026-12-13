@@ -1,6 +1,6 @@
 # E24 Paket 2a – Wechselvorgang am Server (SQL-Entwurf)
 
-- **Status:** Entwurf, lokal (PostgreSQL 16) und in isolierter CI (PostgreSQL 17.6, Lauf 49135536016) grün, 76 Prüfungen. DEV-Ausführung freigegeben 13.12.2026 als `supabase/migrations/20261213190000_e24_paket_2a_player_team_transfers_dev.sql`. **PROD nicht.**
+- **Status:** Entwurf, lokal (PostgreSQL 16) und in isolierter CI (PostgreSQL 17.6, Lauf 49135536016) grün, 76 Prüfungen. **In DEV ausgeführt am 13.12.2026** (Ledger `20261213172520`, DB-MIG-2026-E24-2A) als `supabase/migrations/20261213190000_e24_paket_2a_player_team_transfers_dev.sql`. **PROD nicht.**
 - **Grundlage:** `docs/E24_TECHNIKKONZEPT_PAKET_2_WECHSELVORGANG.md` (Entscheidungen T-04 bis T-08, Vorabprüfung V7–V13 in Abschnitt 9.1)
 - **Voraussetzung:** Paket 1a ist ausgeführt (DEV und PROD seit 13.12.2026).
 
@@ -36,5 +36,5 @@ Oberfläche, Fotodatei im Speicher (`photo_path`, braucht einen Serverdienst; Pa
 ## Nächste Schritte
 
 1. CI grün (nach Push).
-2. Ausführung in DEV nur nach gesonderter Freigabe; danach Nachkontrolle und Dokumentation (`DB_MIGRATION_LOG.md`, `DB_CHANGELOG.md`).
+2. DEV erledigt (13.12.2026).
 3. Paket 3 (Oberfläche) und Paket 4 (Backup).

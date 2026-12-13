@@ -1144,3 +1144,12 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Befüllt mit 42 Zeiträumen (je Spieler einer ab `players.created_at`).
 - Unverändert: `players` (Spalten, Policies, bestehende Trigger), E05/E23, Backup.
 - Rollback-Quelle: `supabase/rollback/20261213160000_e24_paket_1a_player_team_memberships_prod_rollback.sql` (nicht ausgeführt).
+
+
+## 13.12.2026 – E24 Paket 2a: Wechselvorgang am Server in DEV ausgeführt
+
+- Migration `20261213172520_e24_paket_2a_player_team_transfers_dev` (Datei `20261213190000_…_dev.sql`) in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-E24-2A in `DB_MIGRATION_LOG.md`.
+- Neu: Wechselprotokoll `player_team_transfers` (unveränderbar), Kennzeichen `e24_transfer_tx`, Funktionen für Vorschau (`e24_preview_transfer`), Wechsel (`e24_transfer_players`, einzeln/gesammelt, alles oder nichts) und Sperrhinweis (`e24_previous_team_open_suspension`); Schutzregeln gegen „Wieder aufnehmen“ gewechselter Einträge und gegen Einträge zu Terminen nach dem Wechsel.
+- Geändert: Zeitraum-Regeln (`transfer_in`, `return`, `transfer_out` erlaubt); `protect_player_active_status` (Ausnahme nur für den Wechselweg); `e05_assign_player_suspensions` (kein Spieltag ohne offenen Zeitraum).
+- Unverändert: Leserechte bestehender Tabellen, `prevent_player_team_change`, E23-Regeln, Backup. PROD unverändert.
+- Rollback-Quelle: `supabase/rollback/20261213190000_e24_paket_2a_player_team_transfers_dev_rollback.sql` (nicht ausgeführt).

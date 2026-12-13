@@ -186,8 +186,8 @@ Solange kein Wechsel stattgefunden hat, entfernt der Rückweg Funktionen, Protok
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
 | 2.0 | lesende Vorabprüfungen V7–V13 in DEV | erledigt 13.12.2026 (Abschnitt 9.1) |
-| 2a | SQL-Entwurf: Modell, Protokoll, Funktionen, Schutzregeln; Rollback; isolierte CI | Entwurf 13.12.2026 (`docs/e24-paket-2a/`, lokal 76 Prüfungen grün); CI nach Push |
-| 2a-DEV | Ausführung in DEV, Nachkontrolle, Dokumentation | offen |
+| 2a | SQL-Entwurf: Modell, Protokoll, Funktionen, Schutzregeln; Rollback; isolierte CI | erledigt 13.12.2026 (`docs/e24-paket-2a/`, CI-Lauf 49135536016 grün, 76 Prüfungen) |
+| 2a-DEV | Ausführung in DEV, Nachkontrolle, Dokumentation | erledigt 13.12.2026 (DB-MIG-2026-E24-2A, Ledger `20261213172520`) |
 | 3 | Oberfläche (Wechsel-Dialog einzeln/gesammelt, Vorschau, Vermerke, Sperrhinweis, Foto, Vereinsliste) nach Design-System; iPhone-Test in DEV | offen |
 | 4 | Backup und Wiederherstellung (AP-BR02) | offen |
 | PROD | 2a, 3 und 4 gemeinsam nach PROD | offen; erst wenn 2a, 3 und 4 in DEV abgenommen sind |
