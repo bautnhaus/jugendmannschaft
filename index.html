@@ -2283,6 +2283,11 @@ html[data-theme] #inviteSetup h2{margin:0 0 var(--space-2);font-size:var(--fs-ti
 html[data-theme] .playerCardTile{display:flex;flex-direction:column;justify-content:flex-start}
 html[data-theme] .playerCardTile:is(.training,.matchday) .playerCardTileBody{align-items:flex-start}
 html[data-theme] .playerCardTile.training .playerCardTileSide{align-self:center}
+
+/* Level-Zeile: Level unter den Positionen, Sterne mittig zum Text */
+html[data-theme] .trainingPlayerTags > .trainingLevel{flex:0 0 100%}
+html[data-theme] :is(.trainingLevel,.playerListLevel,.playerCardLevel){display:inline-flex;align-items:center;gap:var(--space-1)}
+html[data-theme] :is(.trainingLevelStars,.playerListStars,.playerCardStars) .starIcon{vertical-align:0}
 </style>
 
 

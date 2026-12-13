@@ -462,7 +462,7 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 - Messung (Kopie, hell und dunkel, 194 Messansichten): **0 Unterschiede** bei Position, Größe und Gestaltungswerten (nur die bekannte Zufallsreihenfolge der Spielerliste).
 - Umbau-Skript: `mockup/C6/C6-3_ueberschriebene_angaben.py`.
 
-### Level-Zeile in Trainings- und Spieltagslisten (13.12.2026, Vorschlag, wartet auf Deine Freigabe)
+### Level-Zeile in Trainings- und Spieltagslisten (13.12.2026, 🟣 auf DEV, wartet auf Deine Prüfung)
 
 - Befund (iPhone, Deine Rückmeldung zu C6-3): In den Listen bei Training und Spieltag stehen Positionen und Level in einer Zeile, sollen aber untereinander stehen. Die Sterne sitzen höher als der Level-Text daneben.
 - Ursache, nicht durch C6-3: Unter den 41 entfernten Angaben betrifft keine diese Stellen. Positionen und Level liegen im Code in einem gemeinsamen Zeilen-Behälter (`.trainingPlayerTags`), der umbricht nur, wenn der Platz nicht reicht. Das ist seit der ersten Fassung so. Nur der Spieltag-Kader (`.playerListIdentity`) zeigt sie schon untereinander. Die Sterne werden mit `vertical-align:-0.18em` an der Textgrundlinie ausgerichtet; dadurch liegt ihre Mitte rund 3 Bildpunkte über der Textmitte (gemessen an den Bildpunkten der Sterne und des Textes).
