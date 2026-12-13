@@ -59,3 +59,22 @@ Stand: Übersicht zur Entscheidung. **Nichts ausgeführt.** PROD wird nur nach D
 | P4 | „Deploy PROD“ starten, nur nach Deinem ausdrücklichen „Freigabe PROD“ | Claude |
 | P5 | Kurzprüfung in PROD: Anmelden, Training, Spieltag, Spielerkarte, Mehr, hell und dunkel | Du |
 | P6 | Dokumentation (`ENTSCHEIDUNGEN.md` Status, diese Datei) | Claude |
+
+## 6 · Rückweg (Vorschlag, 13.12.2026, wartet auf Deine Freigabe)
+
+**Problem heute:** „Deploy PROD“ veröffentlicht immer den aktuellen `develop`, „Main Deploy“ immer `main`. Nach dem Schritt zeigt `main` auf den neuen Stand. Ein Zurück ginge nur, wenn man `main` gewaltsam zurücksetzt. Das ist riskant und wird von GitHub vermutlich abgelehnt (nur Vorspulen erlaubt).
+
+**Vorschlag:**
+1. **Merkzeichen (Tag) `prod-2026-12-10`** auf den heutigen PROD-Stand `2a6758b` setzen. Damit ist der alte Stand dauerhaft auffindbar.
+2. **Neuer Ablauf „Rollback PROD“** (`.github/workflows/rollback-prod.yml`, Entwurf: `docs/prod-release/VORSCHLAG_rollback-prod.yml`):
+   - startet nur von Hand, mit dem Merkzeichen als Vorgabe;
+   - holt genau diesen früheren Stand, setzt die PROD-Verbindung (gleiche Prüfung wie „Deploy PROD“) und veröffentlicht ihn;
+   - **ändert weder `main` noch `develop` noch die Datenbank**;
+   - Schutz: lehnt jeden Stand ab, der nie in PROD war (nicht in `main` enthalten), und prüft, dass die Adresse `kadassist.de` ist.
+3. GitHub startet einen Ablauf von Hand nur, wenn er auf `main` liegt. Der neue Ablauf kommt deshalb über `develop` zusammen mit „Deploy PROD“ nach `main` und ist genau dann verfügbar, wenn er gebraucht werden könnte.
+
+**Was ein Rückweg bedeutet:** Die App sieht wieder aus wie am 10.12. Alle Daten bleiben, weil sich die Datenbank nicht ändert. Was in der Zwischenzeit eingetragen wurde, bleibt erhalten. Das alte Aussehen nutzt dieselben Datenbank-Funktionen.
+
+**Geprüft (lokal, ohne GitHub-Lauf):** Datei ist gültiges YAML. Auf `2a6758b`: Stand liegt in `main`, `CNAME` = `kadassist.de`, DEV-Verbindung vorhanden und damit ersetzbar. `develop` würde (richtig) abgelehnt, weil er nicht in `main` liegt. Ein echter Probelauf ist vorher nicht möglich, ohne PROD zu berühren. Er würde aber heute genau den laufenden PROD-Stand neu veröffentlichen.
+
+**Freigabe nötig für:** Merkzeichen setzen und pushen; Ablaufdatei nach `develop` (löst nur „Deploy DEV“ aus, ohne Wirkung auf die App).
