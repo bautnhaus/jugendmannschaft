@@ -2267,6 +2267,9 @@ html[data-theme] .playerCardTile.training .playerCardTileSide{align-self:center}
 html[data-theme] .trainingPlayerTags > .trainingLevel{flex:0 0 100%}
 html[data-theme] :is(.trainingLevel,.playerListLevel,.playerCardLevel){display:inline-flex;align-items:center;gap:var(--space-1)}
 html[data-theme] :is(.trainingLevelStars,.playerListStars,.playerCardStars) .starIcon{vertical-align:0}
+
+/* Positions-Chips: helle Schrift auf dunkler Positionsfarbe (nur hell; dunkel haben die Chips eine neutrale Fläche) */
+html[data-theme="light"] .playerListPosition.isOnDark{color:var(--header-fg)}
 </style>
 
 
@@ -3278,7 +3281,7 @@ function renderPlayers(){
   });
   const rows=filtered.map(p=>{
     const a=attendanceStats(p),top=rankMap.get(p.id)<Math.max(1,Number(recommendedSquadSize)||16);
-    const positions=orderedPositions(p.positions||[]).map(name=>{const pr=state.positionRows.find(x=>x.name===name);const bg=/^#[0-9a-f]{6}$/i.test(pr?.color||'')?pr.color:'#e2e8f0';return `<span class="playerListPosition" style="--pos-bg:${esc(bg)}">${esc(name)}</span>`;}).join('');
+    const positions=orderedPositions(p.positions||[]).map(name=>{const pr=state.positionRows.find(x=>x.name===name);const bg=/^#[0-9a-f]{6}$/i.test(pr?.color||'')?pr.color:'#e2e8f0';return `<span class="playerListPosition${isDarkPositionColor(bg)?' isOnDark':''}" style="--pos-bg:${esc(bg)}">${esc(name)}</span>`;}).join('');
     const stars=p.level&&LEVEL_STARS[p.level]?levelStarsHtml(LEVEL_STARS[p.level]):'–';
     const pct=Math.round(a.rate*100),x=playerEventStats[p.id]||{yellow:0,red:0,stars:0,suspensions:0};
     const isSuspended=x.suspensions>0,isWarning=x.yellow>=4&&!isSuspended;
@@ -3301,6 +3304,7 @@ function renderPlayers(){
 }
 window.setPlayerPositionFilter=name=>{playerPositionFilter=name;renderPlayers();};
 window.setPlayerSearch=value=>{playerSearchText=value;const el=$('playerListSearch');const pos=el?.selectionStart;renderPlayers();const next=$('playerListSearch');if(next){next.focus();if(pos!==null&&pos!==undefined&&next.type!=='search')next.setSelectionRange(pos,pos);}};window.clearPlayerSearch=e=>{e?.preventDefault();playerSearchText='';renderPlayers();const next=$('playerListSearch');if(next){next.focus();}};
+function isDarkPositionColor(hex){const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex||'');if(!m)return false;const lin=v=>{v=parseInt(v,16)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*lin(m[1])+0.7152*lin(m[2])+0.0722*lin(m[3])<0.205;}
 function orderedPositions(list){const rank=new Map(POSITION_ORDER.map((x,i)=>[x.toLowerCase(),i]));return [...list].sort((a,b)=>(rank.get(String(a).toLowerCase())??99)-(rank.get(String(b).toLowerCase())??99)||String(a).localeCompare(String(b),'de'));}
 document.addEventListener('click',e=>{const filter=e.target.closest('[data-player-filter]');if(filter){e.preventDefault();setPlayerPositionFilter(filter.getAttribute('data-player-filter'));return}const b=e.target.closest('[data-edit-player]');if(b){e.preventDefault();e.stopPropagation();window.editPlayer(b.getAttribute('data-edit-player'));return}const row=e.target.closest('[data-player-card]');if(row){window.openPlayerCard(row.getAttribute('data-player-card'));}});
 function playerMatchdayHistory(p){return state.matchdays.filter(md=>playerEligibleForMatchday(p,md)).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(md=>{const selected=(md.selected||[]).includes(p.id);const teamNo=Object.keys(md.teams||{}).find(n=>(md.teams[n]||[]).includes(p.id));const goalkeeper=!!(teamNo&&md.goalkeepers?.[teamNo]===p.id);const played=md.played?.[p.id]??null;return {md,selected,teamNo,goalkeeper,played};});}
