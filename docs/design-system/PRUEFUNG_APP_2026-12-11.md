@@ -477,3 +477,41 @@ Anlass: Dein Bildschirmfoto (iPhone, dunkel, 13.12.2026). Die Überschrift „Tr
 ### Etappe C6-4 · Ordnen (13.12.2026, ⏭ übersprungen)
 
 - Übersprungen laut Deiner Rückmeldung „Überspringen. Wenn es nicht wichtig ist“. Das Ordnen hätte nichts Sichtbares verbessert und birgt ein Restrisiko, weil in den Gestaltungsregeln die Reihenfolge zählt. Die Abschnitte bleiben in der heutigen Reihenfolge mit ihren Überschriften aus C6-1.
+
+## Etappe C7 · Feste Farbwerte (13.12.2026)
+
+### C7-1 · Farben aus dem Design System (Vorschlag, wartet auf Deine Freigabe)
+
+Bestand in `appStyles`: **80 feste Farbangaben** (75 Hex-Werte, 5 `rgba`). Dazu **13 Hex-Werte im Programmcode**.
+
+**Bleiben, weil erlaubte Ausnahmen nach DESIGN_SYSTEM.md §1 (43):**
+- Spielerkarten-Kacheln `--tile-*` (24, hell und dunkel).
+- Karten-Symbole Gelb (7: `#facc15` 6×, `#eab308` 1× in der Ereignis-Auswahl).
+- Kreisdiagramme der Spielerliste (2).
+- Schatten und Abdunklung hinter Dialogen (10).
+
+**Werden ersetzt oder entfallen (36):**
+
+| Stelle | Vorher | Nachher | Sichtbar? |
+|---|---|---|---|
+| Dunkle Kachelfarben `--tile-*` (Training, Spieltage, Ereignisse) | 12 Werte doppelt, später identisch noch einmal gesetzt | frühere Fassung entfällt | nein |
+| Pfeil in den Kacheln `.playerCardTileArrow` | `#64748b` | entfällt (wird immer von `--chev` überstimmt) | nein |
+| Rote Karte (Chip und Verlauf), hell / dunkel | `#b91c1c` / `#f87171` | `--tone-danger-fg` / `--no` (gleiche Werte) | nein |
+| Rote Karte in der Ereignis-Auswahl | `#dc2626` | `--danger-fill` (gleicher Wert) | nein |
+| Fokusrahmen der Kacheln | `#93c5fd` (hellblau) | `--focus-color` (wie überall sonst) | nur bei Tastatur-Fokus, kräftiger blau |
+| Ereignis-Auswahl Gelb / Rot (Kästchen hinter der Karte) | `#fff7df` / `#ffeded`, dunkel `#450a0a` | `--tone-warning-bg` / `--tone-danger-bg` | kaum, Gelb etwas kräftiger |
+| Ereignis-Chips Gelb / Rot | `#fff4bf` + Text `#a16207` / `#fee2e2`, dunkel Text `#facc15`, Fläche `#450a0a` | Töne Warnung / Gefahr | kaum |
+| Ereignis-Knöpfe Gelb / Rot (Fläche, Rand) | `#fffbeb`, `#fcd34d`, `#fca5a5`, dunkel `#450a0a`, `#991b1b` | Töne Warnung / Gefahr | kaum |
+| Gesperrter Spieler, der zugleich nominiert ist (Spieltag-Kader) | Fläche `#63343a`, Rand `#d97777`, Text `#fff1f2` | `--tone-danger-bg`, Rand `--no`, Text `--text` | **ja, hell**: bisher dunkelrote Kachel mit dunkler Schrift (kaum lesbar), jetzt hellrot wie ein gesperrter Spieler. Dunkel unverändert, dort gilt eine andere Regel. |
+
+**Offen (1), braucht Deine Entscheidung:** Der feine Rand der Positions-Chips in der Spielerliste (`#0000000a`, 4 % Schwarz) liegt auf der Positionsfarbe aus den Daten. Dafür gibt es keine passende Design-System-Farbe. Vorschlag: als Ausnahme in §1 aufnehmen („feiner Rand auf Positionsfarbe“).
+
+**Programmcode (13), bleiben:** 8 Vorschlagsfarben für Positionen, 3× die Standardfarbe einer neuen Position (`#e2e8f0`), 1× Standardfarbe beim Wiederherstellen (`#6b7280`) – das sind Daten, keine Gestaltung (§1, C4). Dazu 1× `theme-color` im Seitenkopf (`#0f172a` = `--header-bg`), dort kann der Browser keine Variablen lesen.
+
+**Ergebnis:** In `appStyles` sinken die festen Farbangaben von 80 auf 44 (43 erlaubte Ausnahmen + 1 offen).
+
+**Messung (Kopie, hell und dunkel):**
+- 194 Messansichten: Unterschiede nur bei den Kästchen der Ereignis-Auswahl (hell Gelb `#fff7df`→`#fef3c7`, Rot `#ffeded`→`#fef2f2`; dunkel Rot `#450a0a`→`#451a1a`). Sonst nur die bekannte Zufallsreihenfolge der Spielerliste.
+- Chips, Knöpfe, Verlauf und gesperrter Spieler kommen in den Messansichten nicht vor. Deshalb habe ich sie zusätzlich auf einer Musterfläche mit den echten Klassen und als Kader-Kachel mit Sperre aufgenommen.
+- Bild: `bilder/C7-1_farben.png`.
+- Umbau-Skript: `mockup/C7/C7-1_farben_tokens.py`.
