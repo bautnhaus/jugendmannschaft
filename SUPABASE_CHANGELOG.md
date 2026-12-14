@@ -415,6 +415,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** unverändert (Anmeldung, Prüfung `is_team_admin` bzw. `can_manage_club_context`; nur lesende Zugriffe; Quittung über `ap_br02_issue_restore_preview_receipt_v2`).
 - **Rollback/Wiederherstellung:** Version 21 aus Commit `6fe31bb` erneut deployen; separat freizugeben. Danach erst die Datenbank zurücksetzen (Rückweg in DB-MIG-2026-E24-4B1).
 
+### SUPA-2026-020 – E24 Paket 4a-1: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 23)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 14.12.2026, abends.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Keine SQL-Änderung.
+- **Anlass/Zweck:** E24 Paket 4a-1 (Lesen vor Schreiben). Die Vorschau nimmt Backups im Format 1 und 2 an. In Format 2 dürfen unter `team_core` zusätzlich `player_team_memberships` und `player_team_transfers` enthalten sein; sie werden geprüft, aber noch nicht wiederhergestellt (folgt mit 4b-2). Der Beleg meldet weiter `p_package_version: 1`. Beschreibung: `docs/e24-paket-4a/README.md`.
+- **Betroffene Funktion:** ap-br02-restore-preview (ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`).
+- **Vorheriger Zustand:** Version 22, ACTIVE, `verify_jwt=true`, ezbr_sha256 `69411e219df06d1d6c32287489e692552c9b89d39259c6a385d86b722dcf5241`. Vor dem Deploy zurückgelesen: alle 9 Dateien byte-gleich mit Commit `033d504`.
+- **Neuer Zustand:** Version 23, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `3a980a1f17720da1a318b52832e8f9e1a85387a18f2330a32ba337ddf9204597`.
+- **Freigabe:** Nutzer am 14.12.2026: „Ja“ zum Ausrollen der Vorschau-Funktion in DEV (vorher lesen, ausrollen, zurücklesen).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit den 9 Dateien der Funktion. Geändert ist nur `restore-planner.js` (md5 `4c6f3c0d8da84dd1caec5c1f874a54be`); die übrigen 8 Dateien sind unverändert.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `9fe7be6` (CI: AP-BR02 Preview Handler Check 49342993970 success).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 23, ACTIVE, `verify_jwt=true`, **alle 9 Dateien maschinell byte-gleich** mit Commit `9fe7be6`.
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** Version 22 aus Commit `033d504` erneut deployen; separat freizugeben. Erst nach dem Rückbau von 4a-2 (Sicherung schreibt wieder Format 1), sonst wären neue Backups nicht mehr lesbar.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

@@ -1,6 +1,6 @@
 # E24 Paket 4a – Wechsel im Backup
 
-**Status:** 4a-1 (Lesen) umgesetzt, noch nicht in DEV ausgerollt. 4a-2 (Schreiben) offen. PROD: nicht ausgeführt.
+**Status:** 4a-1 (Lesen) in DEV ausgerollt am 14.12.2026 (Vorschau-Funktion Version 23, SUPA-2026-020, byte-gleich zurückgelesen). 4a-2 (Schreiben) offen. PROD: nicht ausgeführt.
 **Bezug:** `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md` §4a. Freigabe der Aufteilung durch den Product Owner am 14.12.2026.
 
 ## Warum zwei Schritte
@@ -16,7 +16,7 @@
 - Der Beleg in der Datenbank erhält weiter `package_version = 1`. Das beschreibt die angewendeten Wiederherstellungsregeln: Sie nutzen nur den Teil, den auch Format 1 enthält. Das Backup selbst ist über den Paket-Fingerabdruck vollständig gebunden. Die Umstellung des Belegs auf 2 gehört zur SQL-Änderung in 4b-2.
 - „Backup prüfen“ (`index.html`) zeigt die Bereiche „Mannschaftszeiträume“ und „Mannschaftswechsel“ mit Anzahl sowie die Wechsel als „Name (A → B)“.
 - Tests: `supabase/functions/ap-br02-restore-preview/restore-e24-backup-format2_test.ts` (7 Fälle), aufgenommen in `ap-br02-preview-handler-check.yml`. Alle 21 Schritte dieser CI lokal grün.
-- Ausrollen: Edge Function `ap-br02-restore-preview` in DEV (nur nach Freigabe).
+- Ausrollen: Edge Function `ap-br02-restore-preview` in DEV als Version 23 (SUPA-2026-020).
 
 ## 4a-2 · Schreiben (offen)
 - `create-backup-package`: `team_core` um beide Tabellen erweitern, `format_version` und Kopfzeile `X-KADAssist-Backup-Format` auf 2.
