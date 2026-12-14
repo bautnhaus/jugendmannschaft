@@ -1,6 +1,6 @@
 # E24 Paket 4b-1 – Wiederherstellung bricht nach einem Mannschaftswechsel nicht mehr ab
 
-**Status:** In DEV ausgeführt am 14.12.2026: Datenbank-Migration (Ledger `20261214052413`, DB-MIG-2026-E24-4B1) und Edge Function `ap-br02-restore-preview` Version 22 (SUPA-2026-019), zurückgelesen und byte-gleich. iPhone-Test steht aus. PROD: nicht ausgeführt.
+**Status:** In DEV ausgeführt am 14.12.2026: Datenbank-Migration (Ledger `20261214052413`, DB-MIG-2026-E24-4B1) und Edge Function `ap-br02-restore-preview` Version 22 (SUPA-2026-019), zurückgelesen und byte-gleich. iPhone-Test am 14.12.2026 bestanden: Nach Spielerwechsel A→B und Löschen des Trainings am 25.12.2026 in A zeigte die Vorschau 4 Anwesenheiten unter „Wird ergänzt“ und Toms Anwesenheit unter „Wird nicht ergänzt“ mit „Spieler hat vor diesem Termin die Mannschaft gewechselt“; der Spieler blieb unter „Weicht ab – bleibt wie heute“ (Aktiv: nein). Beim Test gefundene Oberflächenfehler (Rückfrage hinter dem Fenster, Vorschau-Knopf nicht volle Breite, Wechsel-Liste sprang nach oben) mit Commit `cb8eaf4` behoben. PROD: nicht ausgeführt.
 **Grundlage:** `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md` (Lücke L3, Regel W4, Entscheidung P4-F1, Prüfung P4-V2).
 
 ## Problem
