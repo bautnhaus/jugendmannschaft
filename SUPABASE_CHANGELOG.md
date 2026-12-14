@@ -449,6 +449,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** unverändert.
 - **Rollback/Wiederherstellung:** Version 7 aus Commit `9714544` erneut deployen (nur `index.ts` und `audit-export-contract.ts`); separat freizugeben. Backups im Format 2, die bis dahin entstanden sind, bleiben mit der Vorschau-Funktion Version 23 lesbar.
 
+### SUPA-2026-022 – E24 Paket 4b-2: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 24)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 14.12.2026, abends.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderung: DB-MIG-2026-E24-4B2 (vorher ausgeführt).
+- **Anlass/Zweck:** E24 Paket 4b-2 (W1–W3, W5). Die Vorschau liest das Wechselprotokoll der Mannschaft (mit den neuen Kopie-Spalten der Spieler-ID, nur lesend) und plant: fehlende Wechsel ergänzen (nur Backup-Format 2), Mannschaftszeiträume neu ergänzter Spieler übernehmen (`replace_initial`), einen nach einem Wechsel gelöschten Spieler inaktiv ergänzen mit am Wechseltag geschlossenem Zeitraum, Hinweis `BACKUP_WITHOUT_TRANSFERS` bei Backups im Format 1. Der Beleg meldet jetzt das echte Backup-Format (`p_package_version` 1 oder 2). Beschreibung: `docs/e24-paket-4b2/README.md`.
+- **Betroffene Funktion:** ap-br02-restore-preview (ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`).
+- **Vorheriger Zustand:** Version 23, ACTIVE, `verify_jwt=true`, ezbr_sha256 `3a980a1f17720da1a318b52832e8f9e1a85387a18f2330a32ba337ddf9204597`. Vor dem Deploy zurückgelesen: alle 9 Dateien byte-gleich mit Commit `9fe7be6`.
+- **Neuer Zustand:** Version 24, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `6cdf3b78394f3d77efddcf202949c28f8e50c7efe4dbea430ef37672fc114765`.
+- **Freigabe:** Nutzer am 14.12.2026: „Ja“ zum Deploy der Vorschau-Funktion in DEV (vorher lesen, deployen, zurücklesen).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit den 9 Dateien der Funktion. Geändert sind `index.ts` (md5 `4b0730787f88ae67dfa1a8472fefa534`) und `restore-row-plan.js` (md5 `8731a3402686c2a5ffa3b726bfa69153`); die übrigen 7 Dateien sind unverändert. `restore-apply-contract.ts` (JS-Spiegel der Datenbankregeln) wird nur in den Tests verwendet und nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `86482bd` (CI: AP-BR02 Preview Handler Check 49387444243 success).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 24, ACTIVE, `verify_jwt=true`, **alle 9 Dateien maschinell byte-gleich** mit Commit `86482bd`.
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** Version 23 aus Commit `9fe7be6` erneut deployen; separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E24-4B2) zwingend nötig, weil Version 24 die neuen Spalten liest.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
