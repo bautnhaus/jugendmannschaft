@@ -12,10 +12,11 @@ export const RESTORE_APPLY_TABLES = Object.freeze([
 
 // Restore V2 Schritt 2: Zuordnungstabellen der Trainings, nur insert/keep.
 // Restore V2 Schritt 4: Nominierungen/Einsätze, zusätzlich skip (inaktiv/gesperrt).
+// E24 Paket 4b-1: Anwesenheit und Zu-/Absagen zusätzlich skip, wenn der Spieler vor dem Termin gewechselt ist.
 type LinkSpec = { parent: string; values: string[]; insert: string[]; requiredInsert: string[]; skipReasons: string[] };
 export const RESTORE_APPLY_LINK_TABLES: Readonly<Record<string, LinkSpec>> = Object.freeze({
-  attendance: { parent: "training_id", values: ["present"], insert: ["training_id", "player_id", "present"], requiredInsert: ["training_id", "player_id", "present"], skipReasons: [] },
-  training_responses: { parent: "training_id", values: ["status"], insert: ["training_id", "player_id", "status", "created_at"], requiredInsert: ["training_id", "player_id", "status"], skipReasons: [] },
+  attendance: { parent: "training_id", values: ["present"], insert: ["training_id", "player_id", "present"], requiredInsert: ["training_id", "player_id", "present"], skipReasons: ["PLAYER_TRANSFERRED_OUT"] },
+  training_responses: { parent: "training_id", values: ["status"], insert: ["training_id", "player_id", "status", "created_at"], requiredInsert: ["training_id", "player_id", "status"], skipReasons: ["PLAYER_TRANSFERRED_OUT"] },
   matchday_players: {
     parent: "matchday_id", values: ["available", "team_number", "goalkeeper", "played"],
     insert: ["matchday_id", "player_id", "available", "team_number", "goalkeeper", "played"],

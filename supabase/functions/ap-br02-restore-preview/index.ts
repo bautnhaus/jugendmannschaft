@@ -170,6 +170,22 @@ Deno.serve(async (req: Request) => {
       if (readErrors.length) break;
       current[table] = rows;
     }
+    // E24 Paket 4b-1: Zugehörigkeitszeiträume der Mannschaft, damit Anwesenheiten und Zu-/Absagen
+    // nach einem Mannschaftswechsel übersprungen statt von der Datenbank abgelehnt werden.
+    if (!readErrors.length && (required.has("attendance") || required.has("training_responses"))) {
+      const rows: any[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const { data, error } = await admin.from("player_team_memberships")
+          .select("id,player_id,team_id,valid_from,valid_to,start_reason,end_reason")
+          .eq("team_id", scope.scope_id).order("id", { ascending: true })
+          .range(offset, offset + PAGE - 1);
+        if (error) { readErrors.push({ code: "TARGET_SELECT_FAILED" }); break; }
+        rows.push(...(data || []));
+        if (rows.length > RESTORE_PREVIEW_MAX_ROWS_PER_TABLE) { readErrors.push({ code: "TARGET_ROW_LIMIT" }); break; }
+        if ((data || []).length < PAGE) break;
+      }
+      if (!readErrors.length) current.player_team_memberships = rows;
+    }
     if (readErrors.length) return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors }), 200);
 
     stage = "scope_validation";

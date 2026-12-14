@@ -114,6 +114,51 @@ function openSuspensionBlocks(targetData, targetTeamId, matchdayId, playerId) {
     !exceptions.some(e => e?.suspension_id === s.id && e?.matchday_id === matchdayId && e?.revoked_at == null));
 }
 
+/**
+ * E24 Paket 4b-1: Zeitpunkt eines Termins wie public.e24_event_at (Datum + Uhrzeit, ohne Uhrzeit 00:00,
+ * als Ortszeit Europe/Berlin). Gibt Millisekunden (UTC) oder null zurück.
+ */
+export function e24EventAtMs(dateValue, timeValue) {
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateValue ?? ""));
+  if (!dm) return null;
+  const tm = /^(\d{2}):(\d{2})(?::(\d{2}))?/.exec(String(timeValue ?? "00:00"));
+  if (!tm) return null;
+  const wall = Date.UTC(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2], +(tm[3] || 0));
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const offsetAt = ms => {
+    const parts = Object.fromEntries(fmt.formatToParts(new Date(ms)).map(x => [x.type, x.value]));
+    return Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second) - ms;
+  };
+  let guess = wall - offsetAt(wall);
+  guess = wall - offsetAt(guess);
+  return guess;
+}
+
+/**
+ * E24 Paket 4b-1: Spiegelt public.e24_guard_write_after_transfer (Paket 2a). Wahr, wenn der Spieler in
+ * dieser Mannschaft einen per Wechsel beendeten Zeitraum mit Ende <= Termin hat und kein Zeitraum dieser
+ * Mannschaft den Termin abdeckt. Die Datenbank würde den Eintrag dann ablehnen.
+ */
+export function transferredOutBefore(memberships, targetTeamId, playerId, eventMs) {
+  if (eventMs === null || !Array.isArray(memberships)) return false;
+  const mine = memberships.filter(m => m?.player_id === playerId && m?.team_id === targetTeamId);
+  const ended = mine.some(m => m?.end_reason === "transfer_out" && m?.valid_to != null && Date.parse(m.valid_to) <= eventMs);
+  if (!ended) return false;
+  const covered = mine.some(m => Date.parse(m?.valid_from) <= eventMs && (m?.valid_to == null || eventMs < Date.parse(m.valid_to)));
+  return !covered;
+}
+
+/** Termin eines Trainings nach dem Kern-Restore: aktueller Stand, sonst Backup, „neuer gewinnt“-Felder eingerechnet. */
+function trainingEventMs(trainingId, targetData, backupData, coreRows, targetTeamId) {
+  const current = (targetData.trainings || []).find(r => r?.id === trainingId && r?.team_id === targetTeamId);
+  let row = current || (backupData.trainings || []).find(r => r?.id === trainingId);
+  if (!row) return null;
+  const update = coreRows.find(r => r.table === "trainings" && r.operation === OPERATION.UPDATE_NEWER && r.identity?.id === trainingId);
+  if (update?.updateData) row = { ...row, ...update.updateData };
+  return e24EventAtMs(row.training_date, row.start_time);
+}
+
 /** Plant Anwesenheit, Zu-/Absagen bzw. Nominierungen (nur ergänzen, nie überschreiben). */
 function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, targetData, targetTeamId, now) {
   const spec = LINK_TABLES[table];
@@ -168,6 +213,13 @@ function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, t
       const identical = spec.valueFields.every(field => (current[field] ?? null) === (backupRow[field] ?? null));
       rows.push(linkResult(identity, OPERATION.KEEP, ROW_PLAN_STATUS.READY,
         identical ? "LINK_IDENTICAL" : "LINK_CURRENT_VALUE_KEPT", { expectedCurrent }));
+      continue;
+    }
+    if ((table === "attendance" || table === "training_responses") &&
+        transferredOutBefore(targetData.player_team_memberships, targetTeamId, identity.player_id,
+          trainingEventMs(identity.training_id, targetData, backupData, coreRows, targetTeamId))) {
+      // E24 Paket 4b-1 (Entscheidung P4-F1): Einträge nach dem Mannschaftswechsel werden übersprungen.
+      rows.push(linkResult(identity, SKIP_OPERATION, ROW_PLAN_STATUS.READY, "PLAYER_TRANSFERRED_OUT"));
       continue;
     }
     if (table === "matchday_players") {

@@ -89,3 +89,5 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-matchday-players_test.ts
       - name: Test discipline restore (Restore V2 step 5)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-discipline_test.ts
+      - name: Test E24 Paket 4b-1 (Einträge nach einem Mannschaftswechsel werden übersprungen)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-e24-transfer-skip_test.ts

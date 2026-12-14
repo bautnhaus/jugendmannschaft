@@ -1,0 +1,42 @@
+name: E24 Paket 4b-1 isolated PostgreSQL CI
+# Prüft den SQL-Entwurf 4b-1 (Wiederherstellung überspringt Einträge nach einem Mannschaftswechsel)
+# in einer isolierten PostgreSQL-17.6-Instanz. Kein Zugriff auf Supabase DEV oder PROD.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'docs/e24-paket-4b1/**'
+      - 'supabase/migrations/20261208220000_ap_br02_restore_apply_v1_discipline.sql'
+      - '.github/workflows/e24-paket-4b1-ci.yml'
+  workflow_dispatch:
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e24_package_4b1_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d e24_package_4b1_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: e24_package_4b1_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Ausgangsstand, Migration, Zweitlauf, Bedingung, Rückweg, erneutes Ausführen
+        run: bash docs/e24-paket-4b1/test/run.sh

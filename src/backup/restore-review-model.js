@@ -129,6 +129,7 @@ export const REASON_LABELS = Object.freeze({
   LINK_PARENT_NOT_AVAILABLE: "Training, Spieltag oder Spieler ist nach der Wiederherstellung nicht vorhanden",
   MATCHDAY_PLAYER_INACTIVE: "Spieler ist heute inaktiv",
   MATCHDAY_PLAYER_SUSPENDED: "Spieler ist für diesen Spieltag gesperrt",
+  PLAYER_TRANSFERRED_OUT: "Spieler hat vor diesem Termin die Mannschaft gewechselt",
   LINK_VALUE_INVALID: "Wert im Backup ist ungültig",
   LINK_CURRENT_VALUE_KEPT: "aktueller Eintrag weicht ab und bleibt unverändert",
   DISCIPLINE_PLAYER_RELINK: "Spieler wird wieder zugeordnet",
