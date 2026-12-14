@@ -56,8 +56,21 @@ Ablauf der CI (`.github/workflows/img-sec-04-ci.yml`, PostgreSQL 17.6):
 5. Rückweg ausführen, danach das Ursprungsverhalten prüfen.
 6. Migration erneut ausführen und erneut prüfen.
 
-## Hinweis für später (nicht Teil dieses Pakets)
-`has_selected_team_context` prüft die Rolle `club_admin` ohne Vereinsbezug, weil `club_member_roles` keine Vereinsspalte hat. Ein Vereinsadmin, der in einem zweiten Verein nur einfaches Mitglied ist, gilt dort im Kontext ebenfalls als berechtigt. Das betrifft heute schon alle Spielerdaten, nicht nur Fotos. Es sollte separat geprüft werden.
+## Nebenbefund: Vereinsadmin-Prüfung ohne Vereinsbezug – geprüft, kein Handlungsbedarf
+`has_selected_team_context` prüft die Rolle `club_admin` ohne Vereinsbezug, weil `club_member_roles` keine Vereinsspalte hat.
+
+**Lesend in DEV geprüft am 14.12.2026** (mit Freigabe des Nutzers):
+- `club_members` hat `PRIMARY KEY (user_id)`. Jeder Nutzer gehört also höchstens einem Verein an.
+- `club_member_roles` hängt per Fremdschlüssel (`ON DELETE CASCADE`) an genau dieser Mitgliedschaft.
+- Heute gibt es 0 Nutzer in mehreren Vereinen.
+- `user_team_context` hat für `authenticated` keine Schreibrechte, nur die Policy `user_team_context_select_self` (lesen, nur den eigenen Eintrag).
+- Der Kontext entsteht nur über `select_team_context`. Diese Funktion lässt nur Superadmins und Vereinsadmins genau des Vereins der Mannschaft zu.
+
+**Ergebnis:** Die Lücke ist nicht ausnutzbar. Es besteht kein Handlungsbedarf.
+
+**Merkpunkte:**
+- Erlaubt KADAssist später mehrere Vereine pro Person, müssen alle Vereinsadmin-Prüfungen den Verein ausdrücklich mitprüfen. Betroffen sind unter anderem Fotos, Spielerdaten und Wiederherstellung.
+- PROD wurde nicht gelesen. Der Aufbau soll laut AP02-PROD-Preflight gleich sein. Vor der PROD-Fassung von IMG-SEC-04 wird er lesend mitgeprüft.
 
 ## PROD
 Noch nicht vorbereitet. Vor einer PROD-Fassung müssen die drei Funktionen und die Policies in PROD lesend geprüft werden. Laut IMG-SEC-Audit können sie dort abweichen.
