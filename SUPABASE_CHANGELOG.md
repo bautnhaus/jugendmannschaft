@@ -432,6 +432,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** unverändert.
 - **Rollback/Wiederherstellung:** Version 22 aus Commit `033d504` erneut deployen; separat freizugeben. Erst nach dem Rückbau von 4a-2 (Sicherung schreibt wieder Format 1), sonst wären neue Backups nicht mehr lesbar.
 
+### SUPA-2026-021 – E24 Paket 4a-2: Edge Function `create-backup-package` in DEV aktualisiert (Version 8)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 14.12.2026, abends.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Keine SQL-Änderung.
+- **Anlass/Zweck:** E24 Paket 4a-2 (Schreiben nach Lesen). Die Sicherung schreibt jetzt Format 2: Unter `team_core` kommen `player_team_memberships` (Mannschaftszeiträume) und `player_team_transfers` (Mannschaftswechsel, abgebende oder aufnehmende Mannschaft im Umfang) dazu. Antwort-Header `X-KADAssist-Backup-Format: 2`. Voraussetzung war SUPA-2026-020 (Vorschau liest Format 2). Beschreibung: `docs/e24-paket-4a/README.md`.
+- **Betroffene Funktion:** create-backup-package (ID `06b1e275-cb56-4dd5-83c1-17d19183a75f`).
+- **Vorheriger Zustand:** Version 7, ACTIVE, `verify_jwt=true`, ezbr_sha256 `d33dda34d0f3eade053d084c0f24e208bf6fae6211f9170e226d1ed54ca48ca8`. Vor dem Deploy zurückgelesen: `index.ts` und `audit-export-contract.ts` byte-gleich mit Commit `9714544`.
+- **Neuer Zustand:** Version 8, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `3fb9b3790e10fbbf2fa115092deb2aeac18546c2e5ab846afe34d0bcfbb81cec`.
+- **Freigabe:** Nutzer am 14.12.2026: „Ja“ zum Ausrollen der Sicherungs-Funktion in DEV (vorher lesen, ausrollen, zurücklesen).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 3 Dateien: `index.ts` (geändert), `audit-export-contract.ts` (unverändert), `transfer-export-contract.ts` (neu).
+- **Quellpfad und Commit-SHA:** `supabase/functions/create-backup-package/` auf `develop`, Commit `b289c4d` (CI: AP-BR02 Backup Export Contract Check 49356633218 success).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 8, ACTIVE, `verify_jwt=true`, **alle 3 Dateien maschinell byte-gleich** mit Commit `b289c4d`.
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** Version 7 aus Commit `9714544` erneut deployen (nur `index.ts` und `audit-export-contract.ts`); separat freizugeben. Backups im Format 2, die bis dahin entstanden sind, bleiben mit der Vorschau-Funktion Version 23 lesbar.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

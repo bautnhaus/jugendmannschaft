@@ -1,6 +1,6 @@
 # E24 Paket 4a – Wechsel im Backup
 
-**Status:** 4a-1 (Lesen) in DEV ausgerollt am 14.12.2026 (Vorschau-Funktion Version 23, SUPA-2026-020, byte-gleich zurückgelesen). 4a-2 (Schreiben) umgesetzt, noch nicht in DEV ausgerollt. PROD: nicht ausgeführt.
+**Status:** 4a-1 (Lesen) in DEV ausgerollt am 14.12.2026 (Vorschau-Funktion Version 23, SUPA-2026-020, byte-gleich zurückgelesen). 4a-2 (Schreiben) in DEV ausgerollt am 14.12.2026 (Sicherungs-Funktion Version 8, SUPA-2026-021, byte-gleich zurückgelesen). PROD: nicht ausgeführt.
 **Bezug:** `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md` §4a. Freigabe der Aufteilung durch den Product Owner am 14.12.2026.
 
 ## Warum zwei Schritte
