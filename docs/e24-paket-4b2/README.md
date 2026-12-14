@@ -1,6 +1,6 @@
 # E24 Paket 4b-2 – Wechselprotokoll und Mannschaftszeiträume bei der Wiederherstellung
 
-**Status:** Entwurf, lokal getestet. In DEV noch **nicht** ausgeführt. PROD: nicht ausgeführt.
+**Status:** Datenbank-Migration in DEV ausgeführt am 14.12.2026 (Ledger `20261214205952`, DB-MIG-2026-E24-4B2), zurückgelesen. Edge Functions `ap-br02-restore-preview` und `create-backup-package` noch nicht deployt. PROD: nicht ausgeführt.
 **Grundlage:** `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md` (Regeln W1–W3, W5). Entscheidung des Product Owners vom 14.12.2026: Spieler im Wechselprotokoll werden über ihre UUID erkannt, nicht über den Namen („UUID-Kopie“).
 
 ## Problem
