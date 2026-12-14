@@ -1169,3 +1169,12 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Unverändert: Storage-Policies, Buckets, Dateien, `is_team_member`, `has_selected_team_context`, Rechte. PROD unverändert.
 - Rollback-Quelle: `supabase/rollback/20261213210000_img_sec_04_player_photos_club_admin_context_dev_rollback.sql` (nicht ausgeführt).
 - **Wirkung für Nutzer:** Vereinsadmins sehen und bearbeiten Spielerfotos in geöffneten Mannschaften ihres Vereins.
+
+## 14.12.2026 – E24 Paket 4b-1: Wiederherstellung bricht nach einem Mannschaftswechsel nicht mehr ab (DEV)
+
+- Migration `20261214052413_e24_paket_4b1_restore_skip_after_transfer_dev` (Datei `20261214050000_…_dev.sql`) in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-E24-4B1 in `DB_MIGRATION_LOG.md`.
+- Geändert: `ap_br02_private.apply_restore_preview_receipt_v1` akzeptiert für Anwesenheit und Zu-/Absagen „weglassen“ (`skip`) mit Grund `PLAYER_TRANSFERRED_OUT` und prüft dabei, ob der Grund noch besteht. Sonst wortgleich.
+- Dazu Edge Function `ap-br02-restore-preview` Version 22 (SUPA-2026-019).
+- Unverändert: Rechte, Tabellen, RLS, Hilfsfunktionen. PROD unverändert.
+- Rollback-Quelle: `supabase/rollback/20261214050000_e24_paket_4b1_restore_skip_after_transfer_dev_rollback.sql` (nicht ausgeführt).
+- **Wirkung für Nutzer:** Wiederherstellung eines älteren Backups läuft auch nach einem Mannschaftswechsel durch; betroffene Einträge werden weggelassen und angezeigt.

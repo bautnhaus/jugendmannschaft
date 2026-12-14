@@ -1,6 +1,6 @@
 # E24 Paket 4b-1 – Wiederherstellung bricht nach einem Mannschaftswechsel nicht mehr ab
 
-**Status:** Entwurf, nicht ausgeführt (weder DEV noch PROD). Edge Function nicht deployt.
+**Status:** In DEV ausgeführt am 14.12.2026: Datenbank-Migration (Ledger `20261214052413`, DB-MIG-2026-E24-4B1) und Edge Function `ap-br02-restore-preview` Version 22 (SUPA-2026-019), zurückgelesen und byte-gleich. iPhone-Test steht aus. PROD: nicht ausgeführt.
 **Grundlage:** `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md` (Lücke L3, Regel W4, Entscheidung P4-F1, Prüfung P4-V2).
 
 ## Problem

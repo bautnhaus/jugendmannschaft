@@ -398,6 +398,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in DEV löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-019 – E24 Paket 4b-1: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 22)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 14.12.2026, morgens.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderung: DB-MIG-2026-E24-4B1 (vorher ausgeführt).
+- **Anlass/Zweck:** E24 Paket 4b-1. Die Vorschau der Wiederherstellung plant Anwesenheiten und Zu-/Absagen nach einem Mannschaftswechsel als „weggelassen“ (`skip`, Grund `PLAYER_TRANSFERRED_OUT`), statt sie einzufügen und an der Schutzregel aus Paket 2a zu scheitern. Dafür liest sie die Zeiträume der Mannschaft (`player_team_memberships`, nur lesend); sie fließen in den Ziel-Fingerabdruck ein. Beschreibung: `docs/e24-paket-4b1/README.md`.
+- **Betroffene Funktion:** ap-br02-restore-preview (ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`).
+- **Vorheriger Zustand:** Version 21, ACTIVE, `verify_jwt=true`, ezbr_sha256 `467e82a75a2a8e4d452c097ddbfc1cbadb121a2c0d700cad8fac4806056db650`. Vor dem Deploy zurückgelesen: alle 9 Dateien byte-gleich mit `develop` vor 4b-1 (Commit `6fe31bb`).
+- **Neuer Zustand:** Version 22, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `69411e219df06d1d6c32287489e692552c9b89d39259c6a385d86b722dcf5241`.
+- **Freigabe:** Nutzer am 14.12.2026: „Ja“ zu den Schritten 1–4 in DEV (Schritt 4: Vorschau-Funktion einrichten, nur wenn die Migration sauber durchläuft, danach zurücklesen und vergleichen).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit den 9 Dateien der Funktion. Geändert sind nur `index.ts` (md5 `146fc5ceba8ea8437423b419deda99a8`) und `restore-row-plan.js` (md5 `e5f8268651f009a31e9e433b51949e6d`); die übrigen 7 Dateien sind unverändert.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `033d504` (CI: AP-BR02 Preview Handler Check 49215826864 success, 201 Wiederherstellungs-Tests grün).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 22, ACTIVE, `verify_jwt=true`, **alle 9 Dateien maschinell byte-gleich** mit Commit `033d504`.
+- **Rechte:** unverändert (Anmeldung, Prüfung `is_team_admin` bzw. `can_manage_club_context`; nur lesende Zugriffe; Quittung über `ap_br02_issue_restore_preview_receipt_v2`).
+- **Rollback/Wiederherstellung:** Version 21 aus Commit `6fe31bb` erneut deployen; separat freizugeben. Danach erst die Datenbank zurücksetzen (Rückweg in DB-MIG-2026-E24-4B1).
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
