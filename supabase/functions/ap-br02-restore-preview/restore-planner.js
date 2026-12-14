@@ -4,6 +4,10 @@
  */
 export const PACKAGE_FORMAT = "KADAssist-Backup-Package";
 export const PACKAGE_VERSION = 1;
+// E24 Paket 4a: Format 2 enthält zusätzlich Zugehörigkeitszeiträume und Wechselprotokoll.
+// Diese Tabellen werden geprüft, aber (bis Paket 4b-2) nicht wiederhergestellt.
+export const SUPPORTED_PACKAGE_VERSIONS = Object.freeze([1, 2]);
+export const BACKUP_ONLY_TABLES = Object.freeze({ team_core: ["player_team_memberships", "player_team_transfers"] });
 export const SNAPSHOT_VERSION = 17;
 
 export const CATEGORY_TABLES = Object.freeze({
@@ -110,12 +114,33 @@ const CURRENT_WINS_TABLES = new Set(["attendance", "training_responses", "matchd
   "matchday_early_suspension_reset_audit", "matchday_nomination_reminder_audit"]);
 const CURRENT_WINS_VALUE = Object.freeze({ attendance: ["present"], training_responses: ["status"], matchday_players: ["available", "team_number", "goalkeeper", "played"] });
 
+const isNonEmpty = value => value !== null && value !== undefined && String(value).length > 0;
+const isTime = value => typeof value === "string" && !Number.isNaN(Date.parse(value));
+
+// E24 Paket 4a: Pflichtfelder, Mannschaftsumfang und Spielerbezug der Wechseldaten.
+function validateBackupOnlyTables(data, scope) {
+  const scopeTeams = new Set(scope.team_ids.map(String));
+  const players = Array.isArray(data.players) ? new Set(data.players.map(row => String(row.id))) : null;
+  for (const row of data.player_team_memberships || []) {
+    if (!["player_id", "team_id", "valid_from", "start_reason"].every(field => isNonEmpty(row[field]))) fail("ROW_FIELD_MISSING", "player_team_memberships");
+    if (!scopeTeams.has(String(row.team_id))) fail("ROW_OUT_OF_SCOPE", "player_team_memberships");
+    if (players && !players.has(String(row.player_id))) fail("FOREIGN_KEY_INVALID", "player_team_memberships.player_id");
+    if (!isTime(row.valid_from) || (row.valid_to != null && (!isTime(row.valid_to) || Date.parse(row.valid_to) <= Date.parse(row.valid_from)))) fail("ROW_RANGE_INVALID", "player_team_memberships");
+    if ((row.valid_to == null) !== (row.end_reason == null)) fail("ROW_RANGE_INVALID", "player_team_memberships");
+  }
+  for (const row of data.player_team_transfers || []) {
+    if (!["batch_id", "kind", "from_team_name", "to_team_name", "player_name", "transferred_at"].every(field => isNonEmpty(row[field]))) fail("ROW_FIELD_MISSING", "player_team_transfers");
+    if (!["transfer", "return"].includes(row.kind) || !isTime(row.transferred_at)) fail("ROW_VALUE_INVALID", "player_team_transfers");
+    if (!scopeTeams.has(String(row.from_team_id)) && !scopeTeams.has(String(row.to_team_id))) fail("ROW_OUT_OF_SCOPE", "player_team_transfers");
+  }
+}
+
 const fail = (code, detail) => { throw new Error("RESTORE_PREFLIGHT_" + code + (detail ? ":" + detail : "")); };
 const safePath = value => typeof value === "string" && value.length > 0 &&
   !value.startsWith("/") && !value.includes("\\") && !value.split("/").some(part => !part || part === "." || part === "..");
 
 export function validatePackageManifest(manifest) {
-  if (!manifest || manifest.format !== PACKAGE_FORMAT || manifest.format_version !== PACKAGE_VERSION) fail("FORMAT_UNSUPPORTED");
+  if (!manifest || manifest.format !== PACKAGE_FORMAT || !SUPPORTED_PACKAGE_VERSIONS.includes(manifest.format_version)) fail("FORMAT_UNSUPPORTED");
   if (manifest.snapshot?.format !== "KADAssist-Teamdaten-JSON" || manifest.snapshot?.version !== SNAPSHOT_VERSION) fail("SNAPSHOT_VERSION_UNSUPPORTED");
   const scope = manifest.scope;
   if (!scope || !["team", "club", "platform"].includes(scope.type) || typeof scope.id !== "string") fail("SCOPE_INVALID");
@@ -123,12 +148,13 @@ export function validatePackageManifest(manifest) {
   if (!Array.isArray(manifest.categories) || !manifest.categories.length) fail("CATEGORIES_MISSING");
   if (new Set(manifest.categories).size !== manifest.categories.length || manifest.categories.some(c => !Object.hasOwn(CATEGORY_TABLES, c))) fail("CATEGORY_UNKNOWN");
   const expected = new Set(manifest.categories.flatMap(c => CATEGORY_TABLES[c]));
+  const backupOnly = new Set(manifest.format_version >= 2 ? manifest.categories.flatMap(c => BACKUP_ONLY_TABLES[c] || []) : []);
   const data = manifest.snapshot.data;
   if (!data || typeof data !== "object" || Array.isArray(data)) fail("SNAPSHOT_DATA_INVALID");
   for (const [table, rows] of Object.entries(data)) {
-    if (!expected.has(table)) fail("TABLE_NOT_ALLOWED", table);
+    if (!expected.has(table) && !backupOnly.has(table)) fail("TABLE_NOT_ALLOWED", table);
     if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== "object" || Array.isArray(row))) fail("TABLE_SHAPE_INVALID", table);
-    const keys = TABLE_KEYS[table];
+    const keys = backupOnly.has(table) ? ["id"] : TABLE_KEYS[table];
     if (!keys) fail("TABLE_KEY_UNDEFINED", table);
     const seen = new Set();
     for (const row of rows) {
@@ -157,6 +183,7 @@ export function validatePackageManifest(manifest) {
       if (data[parent] && !parentIds.has(String(row[field]))) fail("FOREIGN_KEY_INVALID", table + "." + field);
     }
   }
+  validateBackupOnlyTables(data, scope);
   const assets = manifest.assets;
   if (!Array.isArray(assets)) fail("ASSETS_INVALID");
   const paths = new Set();
@@ -167,7 +194,9 @@ export function validatePackageManifest(manifest) {
   const declaredCount = Number(manifest.completeness?.asset_count);
   const declaredBytes = Number(manifest.completeness?.asset_bytes);
   if (declaredCount !== assets.length || declaredBytes !== assets.reduce((sum, a) => sum + a.bytes, 0)) fail("ASSET_TOTALS_MISMATCH");
-  return { scope, categories: [...manifest.categories], data, assets, tableNames: [...expected].filter(t => Array.isArray(data[t])) };
+  return { scope, categories: [...manifest.categories], data, assets, formatVersion: manifest.format_version,
+    tableNames: [...expected].filter(t => Array.isArray(data[t])),
+    backupOnlyTableNames: [...backupOnly].filter(t => Array.isArray(data[t])) };
 }
 
 /** Reads all ZIP entries with the vendored zip.js reader and validates actual asset bytes. */
