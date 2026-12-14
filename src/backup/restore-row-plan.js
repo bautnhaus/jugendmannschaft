@@ -414,12 +414,12 @@ export function buildRestoreRowPlan({
   now = Date.now()
 } = {}) {
   if (typeof targetTeamId !== "string" || !targetTeamId) {
-    return { status: ROW_PLAN_STATUS.BLOCKED, reason: "TARGET_TEAM_REQUIRED", rows: [], counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0 }, deleteCount: 0 };
+    return { status: ROW_PLAN_STATUS.BLOCKED, reason: "TARGET_TEAM_REQUIRED", rows: [], counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0 }, deleteCount: 0, executionEnabled: false };
   }
   if (!backupData || typeof backupData !== "object" || Array.isArray(backupData) ||
       !targetData || typeof targetData !== "object" || Array.isArray(targetData) ||
       !Array.isArray(tableNames)) {
-    return { status: ROW_PLAN_STATUS.BLOCKED, reason: "PLAN_INPUT_INVALID", rows: [], counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0 }, deleteCount: 0 };
+    return { status: ROW_PLAN_STATUS.BLOCKED, reason: "PLAN_INPUT_INVALID", rows: [], counts: { insert: 0, update: 0, keep: 0, conflict: 0, blocked: 0, review: 0 }, deleteCount: 0, executionEnabled: false };
   }
 
   const rows = [];
