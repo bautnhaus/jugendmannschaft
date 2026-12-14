@@ -2104,7 +2104,7 @@ html[data-theme] .modalbox > .dlgCloseFloat{float:right;margin:0 calc(var(--spac
 html[data-theme] .modalbox :is(.toolbar,.dlgFoot){display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
 html[data-theme] .modalbox :is(.toolbar,.dlgFoot) > :is(button,.btn){flex:1 1 0;min-width:0}
 html[data-theme] .modalbox .toolbar > :is(button,.btn).danger{flex:1 1 100%;order:1}
-.confirmLayer{z-index:60}
+.confirmLayer{z-index:75}
 html[data-theme] .confirmBox .confirmText{margin:var(--space-3) 0 0;color:var(--text-soft);font-size:var(--fs-body);white-space:pre-line}
 html[data-theme] .confirmBox label{display:block;margin-top:var(--space-5)}
 html[data-theme] .confirmBox .dlgFoot{flex-wrap:nowrap}
@@ -4672,7 +4672,8 @@ const displayName=(x)=>String(x?.name||[x?.first_name,x?.last_name].filter(Boole
               (isSuperAdmin?(details?' (Technisch: '+details+')':techHint(error)):'');
           }finally{previewButton.disabled=false;}
         });
-        previewWrap.append(previewHeading,previewNote,previewButton,previewResult);
+        const previewActions=document.createElement('div');previewActions.className='toolbar';previewActions.append(previewButton);
+        previewWrap.append(previewHeading,previewNote,previewActions,previewResult);
       }else{
         previewNote.textContent='Wiederherstellen geht nur mit dem Backup einer einzelnen Mannschaft. Diese Mannschaft muss hier gerade ausgewählt sein. Es wurde nichts geändert.';
         previewWrap.append(previewHeading,previewNote);
@@ -5264,14 +5265,14 @@ window.openPlayerTransfer=async()=>{
   const reasonText={same_team:'ist schon in dieser Mannschaft.',player_inactive:'ist nicht im aktiven Kader. Nimm den Spieler zuerst in seiner Mannschaft wieder auf.',no_open_membership:'kann gerade nicht wechseln. Bitte melde das dem Support.',suspension_matchday_not_processed:'hat eine offene Sperre für einen schon abgeschlossenen Spieltag. Bitte kläre die Sperre zuerst in der bisherigen Mannschaft.',return_row_inconsistent:'kann gerade nicht zurückwechseln. Bitte melde das dem Support.',not_found:'wurde nicht gefunden.'};
   const globalText={target_inactive:'Die neue Mannschaft ist nicht aktiv.',no_players:'Es ist kein Spieler ausgewählt.',invalid_player:'Die Auswahl ist ungültig. Bitte wähle die Spieler neu aus.',duplicate_player:'Die Auswahl ist ungültig. Bitte wähle die Spieler neu aus.'};
   const nameOf=id=>(clubPlayers.find(p=>p.player_id===id)||{}).player_name||'Ein Spieler';
-  function render(html){const content=$('modalContent');content.innerHTML='<div class="rrView">'+html+'</div>';content.scrollTop=0;$('modal').classList.add('show');}
-  function viewSelect(){
+  function render(html,keepScroll){const content=$('modalContent');const y=keepScroll?content.scrollTop:0;content.innerHTML='<div class="rrView">'+html+'</div>';content.scrollTop=y;$('modal').classList.add('show');}
+  function viewSelect(keepScroll){
     const options=teams().filter(t=>clubPlayers.some(p=>p.team_id===t.id&&p.active===true));
     const players=st.source?sourcePlayers():[];
     const list=st.source?(players.length?'<h3 class="rrSecTitle">Spieler ('+st.selected.size+' ausgewählt)</h3><div class="rrList"><label class="rrRow"><input type="checkbox" data-tr-all'+(st.selected.size===players.length?' checked':'')+'><span class="rrRowMain"><span class="rrRowTitle">Alle auswählen</span></span></label>'+players.map(p=>'<label class="rrRow"><input type="checkbox" data-tr-player="'+esc(p.player_id)+'"'+(st.selected.has(p.player_id)?' checked':'')+'><span class="rrRowMain"><span class="rrRowTitle">'+esc(p.player_name)+'</span></span></label>').join('')+'</div>':'<p class="muted">In dieser Mannschaft gibt es keine aktiven Spieler.</p>'):'';
     render(head('Spieler wechseln')+'<p class="muted">Wähle die bisherige Mannschaft und die Spieler, die wechseln sollen.</p>'+
       '<label>Bisherige Mannschaft<select data-tr-source><option value="">Bitte Mannschaft auswählen …</option>'+options.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===st.source?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label>'+list+
-      '<div class="rrActions"><button type="button" class="primary" data-tr="target"'+(st.selected.size?'':' disabled')+'>Weiter '+ic('arrow_forward')+'</button>'+(st.selected.size?'':'<div class="btnHelp">Wähle mindestens einen Spieler aus.</div>')+'</div>');
+      '<div class="rrActions"><button type="button" class="primary" data-tr="target"'+(st.selected.size?'':' disabled')+'>Weiter '+ic('arrow_forward')+'</button>'+(st.selected.size?'':'<div class="btnHelp">Wähle mindestens einen Spieler aus.</div>')+'</div>',keepScroll);
   }
   function viewTarget(){
     const options=teams().filter(t=>t.id!==st.source);const n=st.selected.size;
@@ -5330,8 +5331,8 @@ window.openPlayerTransfer=async()=>{
     if(a==='select'){st.preview=null;viewSelect();}else if(a==='target')viewTarget();else if(a==='preview')viewPreview();else if(a==='apply')apply();};
   const onChange=e=>{const el=e.target;
     if(el.matches('[data-tr-source]')){st.source=el.value;st.selected=new Set();st.target='';viewSelect();return;}
-    if(el.matches('[data-tr-all]')){st.selected=el.checked?new Set(sourcePlayers().map(p=>p.player_id)):new Set();viewSelect();return;}
-    if(el.matches('[data-tr-player]')){const id=el.getAttribute('data-tr-player');if(el.checked)st.selected.add(id);else st.selected.delete(id);viewSelect();return;}
+    if(el.matches('[data-tr-all]')){st.selected=el.checked?new Set(sourcePlayers().map(p=>p.player_id)):new Set();viewSelect(true);return;}
+    if(el.matches('[data-tr-player]')){const id=el.getAttribute('data-tr-player');if(el.checked)st.selected.add(id);else st.selected.delete(id);viewSelect(true);return;}
     if(el.matches('[data-tr-target]')){st.target=el.value;viewTarget();}};
   openModal('');content.addEventListener('click',onClick);content.addEventListener('change',onChange);
   const observer=new MutationObserver(()=>{if(!$('modal').classList.contains('show')){content.removeEventListener('click',onClick);content.removeEventListener('change',onChange);observer.disconnect();if(st.result)finish();}});
