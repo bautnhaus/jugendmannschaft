@@ -4,11 +4,13 @@ on:
   push:
     branches: [develop]
     paths:
+      - "supabase/functions/ap-br02-restore-preview/restore-planner.js"
       - "supabase/functions/create-backup-package/**"
       - ".github/workflows/ap-br02-backup-export-check.yml"
   pull_request:
     branches: [develop]
     paths:
+      - "supabase/functions/ap-br02-restore-preview/restore-planner.js"
       - "supabase/functions/create-backup-package/**"
       - ".github/workflows/ap-br02-backup-export-check.yml"
   workflow_dispatch:
@@ -25,3 +27,5 @@ jobs:
         run: deno check supabase/functions/create-backup-package/index.ts
       - name: Test audit export scope contract (pure logic, no Supabase access)
         run: deno test supabase/functions/create-backup-package/audit-export-contract_test.ts
+      - name: Test E24 4a-2 transfer export contract (pure logic, format 2 passes the restore preflight)
+        run: deno test supabase/functions/create-backup-package/transfer-export-contract_test.ts

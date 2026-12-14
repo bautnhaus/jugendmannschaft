@@ -2,6 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { zipSync, strToU8 } from "npm:fflate@0.8.2";
 import { mergeAuditRowsById, isAuditParentScopeValid, isSuspensionAuditScopeValid, normalizeBackupCategories } from "./audit-export-contract.ts";
+import { BACKUP_FORMAT_VERSION, MEMBERSHIP_SELECT, TRANSFER_SELECT, transferScopeFilter, isMembershipScopeValid, isTransferScopeValid, mergeTransferRowsById } from "./transfer-export-contract.ts";
 
 const corsOrigins = new Set(["https://dev.kadassist.de", "https://kadassist.de"]);
 function headers(req: Request) {
@@ -23,6 +24,8 @@ const CATEGORIES = new Set(["team_core", "training", "matchday", "season_history
 const TEAM_TABLES: Record<string, { table: string; select: string; key?: string }> = {
   positions: { table: "positions", select: "id,team_id,name,sort_order,color,created_at" },
   players: { table: "players", select: "id,team_id,name,first_name,last_name,birth_year,preferred_foot,level,photo_data,photo_path,notes,active,created_at,updated_at" },
+  player_team_memberships: { table: "player_team_memberships", select: MEMBERSHIP_SELECT },
+  player_team_transfers: { table: "player_team_transfers", select: TRANSFER_SELECT },
   player_positions: { table: "player_positions", select: "player_id,position_id", key: "player_id" },
   teams: { table: "teams", select: "id,name,club_id,active,birth_cohorts,abbreviation,recommended_squad_size,created_at,updated_at" },
   seasons: { table: "seasons", select: "id,team_id,name,start_date,end_date,is_active,created_at,updated_at" },
@@ -52,7 +55,7 @@ const TEAM_TABLES: Record<string, { table: string; select: string; key?: string 
   matchday_nomination_reminder_audit: { table: "matchday_nomination_reminder_audit", select: "id,reminder_id,action,old_values,new_values,reason,changed_by,changed_by_snapshot,changed_at", key: "reminder_id" },
 };
 const CATEGORY_TABLES: Record<string, string[]> = {
-  team_core: ["positions", "players", "player_positions", "teams"],
+  team_core: ["positions", "players", "player_positions", "teams", "player_team_memberships", "player_team_transfers"],
   training: ["training_series", "trainings", "attendance", "training_players", "training_trainers", "training_responses"],
   matchday: ["matchdays", "matchday_players", "matchday_attendance", "matchday_trainers", "matchday_recommendation_runs", "matchday_recommendation_players"],
   season_history: ["seasons", "team_season_closure_audit"],
@@ -208,7 +211,26 @@ Deno.serve(async (req: Request) => {
           snapshot[name] = rows;
           continue;
         }
+        if (name === "player_team_transfers") {
+          // E24 Paket 4a-2: Wechsel mit abgebender ODER aufnehmender Mannschaft im Umfang.
+          const groups: any[][] = [];
+          for (let start = 0; start < authorizedTeamIds.length; start += 200) {
+            const filter = transferScopeFilter(authorizedTeamIds.slice(start, start + 200));
+            for (let offset = 0; ; offset += 500) {
+              const { data, error } = await (admin.from(spec.table) as any).select(spec.select).or(filter).order("id", { ascending: true }).range(offset, offset + 499);
+              if (error) return reply(req, { error: "Exportabfrage fehlgeschlagen: " + spec.table }, 500);
+              const page = data || [];
+              groups.push(page);
+              if (page.length < 500) break;
+            }
+          }
+          const rows = mergeTransferRowsById(...groups);
+          if (!isTransferScopeValid(rows, new Set(authorizedTeamIds))) throw new Error("AP-BR02 integrity violation in player_team_transfers.");
+          snapshot[name] = rows;
+          continue;
+        }
         let query = admin.from(spec.table).select(spec.select);
+        if (name === "player_team_memberships") query = query.order("id", { ascending: true });
         if (name === "teams") query = query.in("id", authorizedTeamIds);
         else if (spec.select.includes("team_id")) query = query.in("team_id", authorizedTeamIds);
         else {
@@ -279,6 +301,9 @@ Deno.serve(async (req: Request) => {
         }
       }
     };
+    if (snapshot.player_team_memberships && !isMembershipScopeValid(snapshot.player_team_memberships as any[], new Set(authorizedTeamIds), playerIds)) {
+      throw new Error("AP-BR02 integrity violation in player_team_memberships.");
+    }
     if (snapshot.player_positions) assertRefs("player_positions", snapshot.player_positions, [["player_id", playerIds], ["position_id", positionIds]]);
     for (const table of ["attendance", "training_players", "training_responses"]) {
       if (snapshot[table]) assertRefs(table, snapshot[table], [["training_id", trainingIds], ["player_id", playerIds]]);
@@ -407,7 +432,7 @@ Deno.serve(async (req: Request) => {
     }
     const packageManifest = {
       format: "KADAssist-Backup-Package",
-      format_version: 1,
+      format_version: BACKUP_FORMAT_VERSION,
       created_at: new Date().toISOString(),
       scope: { type: body.scope_type, id: scopeId, club_id: clubId, club_ids: authorizedClubIds, team_ids: authorizedTeamIds, display_names: displayNames },
       categories: selectedCategories,
@@ -417,7 +442,7 @@ Deno.serve(async (req: Request) => {
     };
     archiveEntries["manifest.json"] = strToU8(JSON.stringify(packageManifest));
     const archive = zipSync(archiveEntries, { level: 0 });
-    return new Response(archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength) as ArrayBuffer, { status: 200, headers: { ...headers(req), "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="kadassist-backup.zip"', "X-KADAssist-Backup-Format": "1", "X-KADAssist-Asset-Count": String(assetManifest.length), "X-KADAssist-Asset-Bytes": String(totalAssetBytes) } });
+    return new Response(archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength) as ArrayBuffer, { status: 200, headers: { ...headers(req), "Content-Type": "application/zip", "Content-Disposition": 'attachment; filename="kadassist-backup.zip"', "X-KADAssist-Backup-Format": String(BACKUP_FORMAT_VERSION), "X-KADAssist-Asset-Count": String(assetManifest.length), "X-KADAssist-Asset-Bytes": String(totalAssetBytes) } });
   } catch (e) {
     console.error("AP-BR02 backup error", e);
     return reply(req, { error: "Backup-Snapshot konnte nicht erstellt werden." }, 500);
