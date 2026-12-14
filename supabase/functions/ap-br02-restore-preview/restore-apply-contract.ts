@@ -5,6 +5,7 @@
  * This module performs no database access or writes.
  */
 import { DISCIPLINE_COLUMNS, DISCIPLINE_SKIP_REASONS, DISCIPLINE_TABLES, DISCIPLINE_WRITE_TABLES } from "./restore-discipline-plan.js";
+import { TRANSFER_INSERT_FIELDS } from "./restore-row-plan.js";
 
 export const RESTORE_APPLY_TABLES = Object.freeze([
   "positions", "players", "seasons", "training_series", "trainings", "matchdays",
@@ -61,7 +62,7 @@ function exactKeys(value: any, allowed: string[]): boolean {
  * known non-core rows are BLOCKED and carry no identity.
  */
 export function validateRestoreApplyPlan(options: any = {}): any {
-  const { plan, targetTeamId, confirmedRowKeys = [] } = options;
+  const { plan, targetTeamId, confirmedRowKeys = [], packageVersion = 1 } = options;
   if (typeof targetTeamId !== "string" || !UUID.test(targetTeamId)) return fail("TARGET_TEAM_INVALID");
   if (!plan || typeof plan !== "object" || Array.isArray(plan)) return fail("PLAN_INVALID");
   if (plan.targetTeamId !== targetTeamId) return fail("PLAN_TARGET_MISMATCH");
@@ -166,6 +167,59 @@ export function validateRestoreApplyPlan(options: any = {}): any {
         counts.review++;
         requiredConfirmations.add(key);
         operations.push({ table, id: identity.id, operation: "insert", data, reason, notices: row.notices || [] });
+        continue;
+      }
+      if (operation === "blocked" && status === "blocked") return fail("CORE_ROW_BLOCKED");
+      return fail("ROW_OPERATION_NOT_APPLYABLE");
+    }
+
+    // E24 Paket 4b-2 (Spiegel der Apply-RPC): Zeiträume neu eingefügter Spieler.
+    if (table === "player_team_memberships" && identity !== null) {
+      if (!identity || typeof identity !== "object" || !exactKeys(identity, ["player_id"]) || !UUID.test(String(identity.player_id || ""))) {
+        return fail("ROW_IDENTITY_INVALID");
+      }
+      const key = table + ":" + identity.player_id;
+      if (seen.has(key)) return fail("DUPLICATE_ROW_OPERATION");
+      seen.add(key);
+      if (operation !== "replace_initial" || status !== "ready") {
+        return fail(operation === "blocked" ? "CORE_ROW_BLOCKED" : "ROW_OPERATION_NOT_APPLYABLE");
+      }
+      const playerInserted = plan.rows.some((r: any) => r?.table === "players" && r?.operation === "insert" &&
+        r?.status === "manual_review" && r?.identity?.id === identity.player_id);
+      if (!playerInserted) return fail("MEMBERSHIP_PLAYER_NOT_INSERTED");
+      if (!Array.isArray(row.memberships) || row.memberships.length < 1 || row.memberships.length > 50 ||
+          row.memberships.some((m: any) => !exactKeys(m, ["id", "team_id", "valid_from", "valid_to", "start_reason", "end_reason", "created_at"]) ||
+            m.team_id !== targetTeamId || typeof m.valid_from !== "string" || typeof m.start_reason !== "string")) {
+        return fail("INSERT_FIELD_NOT_ALLOWED");
+      }
+      operations.push({ table, key, operation: "replace_initial", memberships: row.memberships, reason });
+      continue;
+    }
+
+    // E24 Paket 4b-2 (Spiegel der Apply-RPC): Wechselprotokoll nur ergänzen, nur Backup-Format 2.
+    if (table === "player_team_transfers" && identity !== null) {
+      if (packageVersion !== 2) return fail("TABLE_OUTSIDE_V1_WRITE_SCOPE");
+      if (!identity || typeof identity !== "object" || !exactKeys(identity, ["id"]) || !UUID.test(String(identity.id || ""))) {
+        return fail("ROW_IDENTITY_INVALID");
+      }
+      const key = table + ":" + identity.id;
+      if (seen.has(key)) return fail("DUPLICATE_ROW_OPERATION");
+      seen.add(key);
+      if (operation === "keep" && status === "ready") {
+        if (own(row, "insertData")) return fail("KEEP_HAS_WRITE_PAYLOAD");
+        counts.keep++;
+        operations.push({ table, id: identity.id, operation: "keep", reason });
+        continue;
+      }
+      if (operation === "insert" && status === "manual_review") {
+        const data = row.insertData;
+        if (!exactKeys(data, [...TRANSFER_INSERT_FIELDS]) || data.id !== identity.id ||
+            (data.from_team_id !== targetTeamId && data.to_team_id !== targetTeamId) ||
+            !["transfer", "return"].includes(data.kind)) return fail("INSERT_FIELD_NOT_ALLOWED");
+        counts.insert++;
+        counts.review++;
+        requiredConfirmations.add(key);
+        operations.push({ table, id: identity.id, operation: "insert", data, reason });
         continue;
       }
       if (operation === "blocked" && status === "blocked") return fail("CORE_ROW_BLOCKED");

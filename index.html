@@ -4720,6 +4720,8 @@ async function openRestoreReview(initialPreview,manifest){
   const skippedBox=()=>model.skippedEntries&&model.skippedEntries.length?'<div class="rrBox rrNeutral">'+ic('do_not_disturb_on')+'<div><b>'+plural(model.skippedEntries.length,'Eintrag wird','Einträge werden')+' nicht ergänzt</b><div>Das passt nicht zum heutigen Stand. Alles andere wird trotzdem wiederhergestellt.</div>'+model.skippedEntries.slice(0,8).map(e=>'<div class="rrLi">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+' – '+e.reasonText)+'</div>').join('')+(model.skippedEntries.length>8?'<div class="rrLi">… und '+(model.skippedEntries.length-8)+' weitere</div>':'')+'</div></div>':'';
   // Restore V2 Schritt 5: ergänzte Sperren/Aufhebungen kommen unverändert zurück – Hinweis vorab.
   const noticesBox=()=>model.notices&&model.notices.length?'<div class="rrBox rrNeutral">'+ic('flag')+'<div><b>Bitte beachten</b><div>Diese Einträge kommen unverändert aus dem Backup zurück. Es wird nichts neu berechnet.</div>'+model.notices.map(e=>'<div class="rrLi">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+': '+e.text)+'</div>').join('')+'</div></div>':'';
+  // E24 Paket 4b-2: Hinweise zu Mannschaftswechseln (altes Backup ohne Wechsel, inaktiv ergänzte Spieler).
+  const transferBox=()=>model.transferNotices&&model.transferNotices.length?'<div class="rrBox rrNeutral">'+ic('sync_alt')+'<div><b>Mannschaftswechsel</b>'+model.transferNotices.map(e=>'<div class="rrLi">• '+esc((e.title?e.title+': ':'')+e.text)+'</div>').join('')+'</div></div>':'';
   // Abweichende heutige Einträge bleiben (aktueller Stand gewinnt) – sichtbar machen.
   const keptText=e=>e.title+(e.subtitle?' ('+e.subtitle+')':'')+(e.changes&&e.changes.length?': '+e.changes.map(c=>c.label+' heute '+c.current+', im Backup '+c.backup).join(', '):'');
   const currentKeptBox=()=>model.currentKeptEntries&&model.currentKeptEntries.length?'<div class="rrBox rrNeutral">'+ic('lock_clock')+'<div><b>'+plural(model.currentKeptEntries.length,'Eintrag weicht','Einträge weichen')+' vom Backup ab und '+(model.currentKeptEntries.length===1?'bleibt':'bleiben')+' wie heute</b><div>Dein heutiger Stand wird nicht überschrieben.</div>'+model.currentKeptEntries.slice(0,8).map(e=>'<div class="rrLi">• '+esc(e.areaLabel+': '+keptText(e))+'</div>').join('')+(model.currentKeptEntries.length>8?'<div class="rrLi">… und '+(model.currentKeptEntries.length-8)+' weitere (siehe Datenbereich)</div>':'')+'</div></div>':'';
@@ -4764,6 +4766,7 @@ async function openRestoreReview(initialPreview,manifest){
         (t.keep?'<div class="rrMuted">'+plural(t.keep,'Eintrag ist','Einträge sind')+' bereits aktuell und '+(t.keep===1?'bleibt':'bleiben')+', wie '+(t.keep===1?'er ist':'sie sind')+'.</div>':''))+
       state+
       (areas?'<h3 class="rrSecTitle">Nach Datenbereich</h3><div class="rrList">'+areas+'</div>':'')+
+      transferBox()+
       currentKeptBox()+
       effectsBox()+
       noticesBox()+

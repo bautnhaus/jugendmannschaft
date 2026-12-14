@@ -4,7 +4,8 @@
 export const BACKUP_FORMAT_VERSION = 2;
 
 export const MEMBERSHIP_SELECT = "id,player_id,team_id,valid_from,valid_to,start_reason,end_reason,created_at,created_by";
-export const TRANSFER_SELECT = "id,batch_id,club_id,kind,from_player_id,from_team_id,from_team_name,to_player_id,to_team_id,to_team_name,player_name,transferred_at,transferred_by,effects";
+// E24 Paket 4b-2: inklusive Kopie der Spieler-IDs (erst nach der Datenbank-Migration 4b-2 ausrollen).
+export const TRANSFER_SELECT = "id,batch_id,club_id,kind,from_player_id,from_team_id,from_team_name,to_player_id,to_team_id,to_team_name,player_name,transferred_at,transferred_by,effects,from_player_id_snapshot,to_player_id_snapshot";
 
 /** Filter für Wechsel, bei denen die abgebende oder die aufnehmende Mannschaft im Umfang liegt. */
 export function transferScopeFilter(teamIds: string[]): string {

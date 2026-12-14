@@ -39,6 +39,12 @@ export const LINK_EXTRA_TARGET_TABLES = Object.freeze({
   training_suspensions: ["matchday_players"],
 });
 export const SKIP_OPERATION = "skip";
+// E24 Paket 4b-2: Zeiträume eines neu eingefügten Spielers ersetzen seinen automatisch angelegten Anfangszeitraum.
+export const REPLACE_INITIAL_OPERATION = "replace_initial";
+export const TRANSFER_INSERT_FIELDS = Object.freeze(["id", "batch_id", "club_id", "kind", "from_player_id", "from_team_id",
+  "from_team_name", "to_player_id", "to_team_id", "to_team_name", "player_name", "transferred_at", "transferred_by", "effects",
+  "from_player_id_snapshot", "to_player_id_snapshot"]);
+const MEMBERSHIP_FIELDS = Object.freeze(["id", "team_id", "valid_from", "valid_to", "start_reason", "end_reason", "created_at"]);
 const RESPONSE_STATUSES = new Set(["open", "yes", "no"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TRAINING_STATUSES = new Set(["planned", "done", "cancelled"]);
@@ -160,7 +166,7 @@ function trainingEventMs(trainingId, targetData, backupData, coreRows, targetTea
 }
 
 /** Plant Anwesenheit, Zu-/Absagen bzw. Nominierungen (nur ergänzen, nie überschreiben). */
-function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, targetData, targetTeamId, now) {
+function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, targetData, targetTeamId, now, memberships = targetData.player_team_memberships) {
   const spec = LINK_TABLES[table];
   const pf = spec.parentField;
   const rows = [];
@@ -216,7 +222,7 @@ function planLinkTable(table, incomingRows, currentRows, coreRows, backupData, t
       continue;
     }
     if ((table === "attendance" || table === "training_responses") &&
-        transferredOutBefore(targetData.player_team_memberships, targetTeamId, identity.player_id,
+        transferredOutBefore(memberships, targetTeamId, identity.player_id,
           trainingEventMs(identity.training_id, targetData, backupData, coreRows, targetTeamId))) {
       // E24 Paket 4b-1 (Entscheidung P4-F1): Einträge nach dem Mannschaftswechsel werden übersprungen.
       rows.push(linkResult(identity, SKIP_OPERATION, ROW_PLAN_STATUS.READY, "PLAYER_TRANSFERRED_OUT"));
@@ -287,6 +293,111 @@ function attachNominationSideEffects(rows, backupData, targetData, targetTeamId,
   }
 }
 
+const fromPlayer = t => t?.from_player_id_snapshot ?? t?.from_player_id ?? null;
+const toPlayer = t => t?.to_player_id_snapshot ?? t?.to_player_id ?? null;
+const byTime = (a, b) => Date.parse(a.transferred_at) - Date.parse(b.transferred_at) || String(a.id).localeCompare(String(b.id));
+
+/**
+ * E24 Paket 4b-2 (W1–W3, W5). Plant Wechselprotokoll und Zeiträume neu eingefügter Spieler.
+ * Setzt bei einem neu eingefügten Spieler active=false (mit Hinweis), wenn sein letzter Vorgang im
+ * Protokoll (Datenbank oder Backup, über die Kopie der Spieler-ID) ein Wechsel aus dieser Mannschaft ist.
+ * Verändert dafür die insert-Zeilen der Spieler in coreRows. Liefert zusätzliche Planzeilen und die
+ * geplanten Zeiträume (für das Überspringen von Einträgen nach dem Wechsel).
+ */
+/** @param {any} options */
+export function planTransferHistory({ coreRows, backupData, targetData, targetTeamId, packageVersion = 1, now = Date.now() }) {
+  const rows = [];
+  const planned = [];
+  const notices = [];
+  const withBackup = packageVersion >= 2;
+  const inTeam = t => t?.from_team_id === targetTeamId || t?.to_team_id === targetTeamId;
+  const current = (targetData.player_team_transfers || []).filter(inTeam);
+  const currentIds = new Set(current.map(t => String(t.id)));
+  const backupTransfers = withBackup ? (backupData.player_team_transfers || []).filter(inTeam) : [];
+  const all = new Map();
+  for (const t of backupTransfers) if (UUID.test(String(t?.id || ""))) all.set(String(t.id), t);
+  for (const t of current) all.set(String(t.id), t);
+  const history = [...all.values()].filter(t => Number.isFinite(Date.parse(t.transferred_at))).sort(byTime);
+
+  // W1: Wechselprotokoll nur ergänzen.
+  const seen = new Set();
+  for (const t of backupTransfers) {
+    const id = String(t?.id || "");
+    const identity = { id: t?.id ?? null };
+    const mismatch = (t?.from_player_id != null && t?.from_player_id_snapshot != null && t.from_player_id !== t.from_player_id_snapshot) ||
+      (t?.to_player_id != null && t?.to_player_id_snapshot != null && t.to_player_id !== t.to_player_id_snapshot);
+    if (!UUID.test(id) || seen.has(id) || mismatch) {
+      rows.push({ table: "player_team_transfers", identity, operation: OPERATION.BLOCKED, status: ROW_PLAN_STATUS.BLOCKED, reason: "BACKUP_IDENTITY_INVALID" });
+      continue;
+    }
+    seen.add(id);
+    if (currentIds.has(id)) {
+      rows.push({ table: "player_team_transfers", identity, operation: OPERATION.KEEP, status: ROW_PLAN_STATUS.READY, reason: "TRANSFER_PRESENT" });
+      continue;
+    }
+    const at = Date.parse(t.transferred_at);
+    if (!Number.isFinite(at) || at > now) {
+      rows.push({ table: "player_team_transfers", identity, operation: OPERATION.BLOCKED, status: ROW_PLAN_STATUS.BLOCKED, reason: "BACKUP_TIMESTAMP_INVALID" });
+      continue;
+    }
+    const insertData = Object.fromEntries(TRANSFER_INSERT_FIELDS.filter(field => own(t, field)).map(field => [field, t[field]]));
+    insertData.from_player_id_snapshot = fromPlayer(t);
+    insertData.to_player_id_snapshot = toPlayer(t);
+    rows.push({ table: "player_team_transfers", identity, operation: OPERATION.INSERT, status: ROW_PLAN_STATUS.REVIEW, reason: "MISSING_TRANSFER", insertData });
+  }
+
+  // W2/W3: Zeiträume und Aktiv-Status neu eingefügter Spieler.
+  for (const row of coreRows) {
+    if (row.table !== "players" || row.operation !== OPERATION.INSERT || !row.insertData) continue;
+    const playerId = row.identity?.id;
+    const backupMs = withBackup
+      ? (backupData.player_team_memberships || []).filter(m => m?.player_id === playerId && m?.team_id === targetTeamId)
+        .map(m => Object.fromEntries(MEMBERSHIP_FIELDS.filter(field => own(m, field)).map(field => [field, m[field]])))
+        .sort((a, b) => Date.parse(a.valid_from) - Date.parse(b.valid_from))
+      : [];
+    let list = backupMs.length ? backupMs : null;
+    const events = history.filter(t => (fromPlayer(t) === playerId && t.from_team_id === targetTeamId) ||
+                                       (toPlayer(t) === playerId && t.to_team_id === targetTeamId));
+    const last = events[events.length - 1];
+    if (last && fromPlayer(last) === playerId && last.from_team_id === targetTeamId) {
+      const createdAt = row.insertData.created_at;
+      if (!list && typeof createdAt === "string") {
+        list = [{ team_id: targetTeamId, valid_from: createdAt, valid_to: null, start_reason: "initial", end_reason: null }];
+      }
+      const open = (list || []).find(m => m.valid_to == null);
+      if (open && Date.parse(open.valid_from) < Date.parse(last.transferred_at)) {
+        open.valid_to = last.transferred_at;
+        open.end_reason = "transfer_out";
+      }
+      if (row.insertData.active === true) {
+        row.insertData = { ...row.insertData, active: false };
+        row.notices = [...(row.notices || []), "PLAYER_RESTORED_INACTIVE_AFTER_TRANSFER"];
+      }
+    }
+    if (!list) continue;
+    const ms = list.map(m => ({ ...m, team_id: targetTeamId }));
+    const valid = ms.length <= 50 && ms.every(m => Number.isFinite(Date.parse(m.valid_from)) && Date.parse(m.valid_from) <= now &&
+        (m.valid_to == null || (Date.parse(m.valid_to) > Date.parse(m.valid_from) && Date.parse(m.valid_to) <= now)) &&
+        ["initial", "transfer_in", "return"].includes(m.start_reason) && ((m.valid_to == null) === (m.end_reason == null)) &&
+        (m.end_reason == null || m.end_reason === "transfer_out")) &&
+      ms.filter(m => m.valid_to == null).length <= 1 &&
+      ms.every((a, i) => ms.every((b, j) => j <= i ||
+        (a.valid_to != null && Date.parse(a.valid_to) <= Date.parse(b.valid_from)) ||
+        (b.valid_to != null && Date.parse(b.valid_to) <= Date.parse(a.valid_from))));
+    if (!valid) {
+      rows.push({ table: "player_team_memberships", identity: { player_id: playerId }, operation: OPERATION.BLOCKED, status: ROW_PLAN_STATUS.BLOCKED, reason: "MEMBERSHIP_HISTORY_INVALID" });
+      continue;
+    }
+    rows.push({ table: "player_team_memberships", identity: { player_id: playerId }, operation: REPLACE_INITIAL_OPERATION,
+      status: ROW_PLAN_STATUS.READY, reason: "PLAYER_RESTORED_MEMBERSHIPS", memberships: ms });
+    planned.push(...ms.map(m => ({ ...m, player_id: playerId })));
+  }
+
+  // W5: altes Backup ohne Wechseldaten bei einer Mannschaft mit Wechseln.
+  if (!withBackup && current.length) notices.push("BACKUP_WITHOUT_TRANSFERS");
+  return { rows, plannedMemberships: planned, notices };
+}
+
 /**
  * Builds a row-level proposal for the six reviewed core tables only.
  * seasonDecisions must come from the server-side season guard; without it,
@@ -299,6 +410,7 @@ export function buildRestoreRowPlan({
   tableNames = Object.keys(backupData || {}),
   targetTeamId,
   seasonDecisions = null,
+  packageVersion = 1,
   now = Date.now()
 } = {}) {
   if (typeof targetTeamId !== "string" || !targetTeamId) {
@@ -447,9 +559,16 @@ export function buildRestoreRowPlan({
   }
 
   const coreRows = rows.slice();
+  // E24 Paket 4b-2: nach den Kern-Tabellen (Spieler-Einfügungen bekannt), vor den Zuordnungen.
+  const history = tableNames.includes("players")
+    ? planTransferHistory({ coreRows, backupData, targetData, targetTeamId, packageVersion, now })
+    : { rows: [], plannedMemberships: [], notices: [] };
+  // planTransferHistory ändert die Spieler-Zeilen direkt (dieselben Objekte wie in rows).
+  const memberships = [...(targetData.player_team_memberships || []), ...history.plannedMemberships];
+  rows.push(...history.rows);
   const linkRows = [];
   for (const link of deferredLinks) {
-    linkRows.push(...planLinkTable(link.table, link.incomingRows, link.currentRows, coreRows, backupData, targetData, targetTeamId, now));
+    linkRows.push(...planLinkTable(link.table, link.incomingRows, link.currentRows, coreRows, backupData, targetData, targetTeamId, now, memberships));
   }
   rows.push(...linkRows);
   if (disciplineSelected) {
@@ -473,6 +592,7 @@ export function buildRestoreRowPlan({
     counts,
     deleteCount: 0,
     executionEnabled: false,
-    policy: "same-team-merge-never-delete-v1"
+    policy: "same-team-merge-never-delete-v1",
+    ...(history.notices.length ? { notices: history.notices } : {})
   };
 }

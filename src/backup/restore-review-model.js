@@ -4,13 +4,15 @@
 // Bestätigungsliste (alles oder nichts) und ordnet Apply-Fehler verständlichen
 // Fällen zu. Getestet mit supabase/functions/ap-br02-restore-preview/restore-review-model_test.ts.
 
-export const CORE_TABLE_ORDER = Object.freeze(["players", "trainings", "attendance", "training_responses", "matchdays", "matchday_players", "training_series", "positions", "seasons"]);
+export const CORE_TABLE_ORDER = Object.freeze(["players", "player_team_transfers", "trainings", "attendance", "training_responses", "matchdays", "matchday_players", "training_series", "positions", "seasons"]);
 
 // Restore V2 Schritt 5: Sperren, Karten und zugehörige Protokolle. Die vier
 // Protokoll-Tabellen erscheinen gemeinsam als ein Bereich.
 export const DISCIPLINE_REVIEW_TABLES = Object.freeze(["training_behavior_events", "training_suspensions", "training_suspension_exceptions", "matchday_early_suspension_resets", "matchday_nomination_reminders"]);
 export const DISCIPLINE_AUDIT_AREA = "discipline_audit";
 const AREA_OF_TABLE = Object.freeze({
+  // E24 Paket 4b-2: Zeiträume gehören zum Spieler (nur gesperrte Einträge erscheinen).
+  player_team_memberships: "players",
   training_behavior_event_audit: DISCIPLINE_AUDIT_AREA,
   training_suspension_audit: DISCIPLINE_AUDIT_AREA,
   matchday_early_suspension_reset_audit: DISCIPLINE_AUDIT_AREA,
@@ -22,6 +24,8 @@ export const REVIEW_AREA_ORDER = Object.freeze([...CORE_TABLE_ORDER, ...DISCIPLI
 
 export const TABLE_LABELS = Object.freeze({
   players: "Spieler",
+  player_team_transfers: "Mannschaftswechsel",
+  player_team_memberships: "Mannschaftszeiträume",
   trainings: "Trainings",
   matchdays: "Spieltage",
   training_series: "Trainingsserien",
@@ -55,6 +59,7 @@ export const TABLE_LABELS = Object.freeze({
 
 export const TABLE_ICONS = Object.freeze({
   players: "groups",
+  player_team_transfers: "sync_alt",
   trainings: "sports",
   matchdays: "stadium",
   training_series: "event_repeat",
@@ -142,6 +147,15 @@ export const REASON_LABELS = Object.freeze({
   DISCIPLINE_UNIQUE_CONFLICT: "widerspricht einem heutigen Eintrag (z. B. schon eine Karte im selben Training)",
   DISCIPLINE_RELINK_CONFLICT: "die Zuordnung würde einem heutigen Eintrag widersprechen",
   DISCIPLINE_VALUE_INVALID: "Eintrag im Backup ist unvollständig oder ungültig",
+  MISSING_TRANSFER: "fehlt aktuell, kommt aus dem Backup zurück",
+  TRANSFER_PRESENT: "",
+  MEMBERSHIP_HISTORY_INVALID: "Mannschaftszeiträume im Backup passen nicht zusammen",
+});
+
+/** E24 Paket 4b-2: Hinweise zu Mannschaftswechseln (eigener Kasten in der Vorschau). */
+export const TRANSFER_NOTICE_LABELS = Object.freeze({
+  PLAYER_RESTORED_INACTIVE_AFTER_TRANSFER: "Wird inaktiv ergänzt, weil der Spieler laut Wechselprotokoll die Mannschaft gewechselt hat.",
+  BACKUP_WITHOUT_TRANSFERS: "Dieses Backup enthält noch keine Wechsel. Die aktuelle Mannschaftszugehörigkeit bleibt unverändert.",
 });
 
 /** Hinweise zu ergänzten Einträgen (Schritt 5): Eintrag kommt unverändert zurück. */
@@ -306,6 +320,12 @@ export function describeEntry(table, row, lookup = () => null) {
     case "matchday_early_suspension_reset_audit":
     case "matchday_nomination_reminder_audit":
       return { title: "Protokolleintrag", subtitle: [r.changed_at ? deDate(r.changed_at) : "", r.changed_by_snapshot || ""].filter(Boolean).join(" · ") };
+    case "player_team_transfers":
+      return {
+        title: String(r.player_name || "").trim() || "Spieler",
+        subtitle: [(r.kind === "return" ? "Rückkehr von " : "Wechsel von ") + (r.from_team_name || "?") + " nach " + (r.to_team_name || "?"),
+          r.transferred_at ? deDate(r.transferred_at) : ""].filter(Boolean).join(" · "),
+      };
     default:
       return { title: TABLE_LABELS[table] || table, subtitle: "" };
   }
@@ -410,6 +430,8 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
       excludedTables.add(row.table);
       continue;
     }
+    // E24 Paket 4b-2: Zeiträume eines ergänzten Spielers sind Teil seiner Einfügung (keine eigene Zeile).
+    if (row?.operation === "replace_initial") continue;
     const area = areas.get(areaOfTable(row?.table));
     if (!area) {
       if (row?.table) excludedTables.add(row.table);
@@ -426,7 +448,11 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
       coreBlocked.push(entry);
     } else if (row.operation === "insert") {
       if (Array.isArray(row.sideEffects) && row.sideEffects.length) entry.effects = row.sideEffects.map(describeSideEffect);
-      if (Array.isArray(row.notices) && row.notices.length) entry.notices = row.notices.map(code => NOTICE_LABELS[code] || "Bitte danach in der App prüfen.");
+      if (Array.isArray(row.notices) && row.notices.length) {
+        entry.notices = row.notices.map(code => NOTICE_LABELS[code] || TRANSFER_NOTICE_LABELS[code] || "Bitte danach in der App prüfen.");
+        entry.unchangedNotices = row.notices.filter(code => !Object.hasOwn(TRANSFER_NOTICE_LABELS, code)).map(code => NOTICE_LABELS[code] || "Bitte danach in der App prüfen.");
+        entry.transferNotices = row.notices.filter(code => Object.hasOwn(TRANSFER_NOTICE_LABELS, code)).map(code => TRANSFER_NOTICE_LABELS[code]);
+      }
       area.inserts.push(entry);
     } else if (row.operation === "relink") {
       // Schritt 5: nur die heute leere Spieler-Zuordnung wird wieder gefüllt.
@@ -548,7 +574,12 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     currentKeptEntries: areaList.flatMap(a => a.currentKept.map(e => ({ ...e, areaLabel: a.label }))),
     skippedEntries: areaList.flatMap(a => a.skipped.map(e => ({ ...e, areaLabel: a.label }))),
     sideEffects: areaList.flatMap(a => a.inserts.flatMap(e => (e.effects || []).map(text => ({ text, title: e.title, subtitle: e.subtitle })))),
-    notices: areaList.flatMap(a => a.inserts.flatMap(e => (e.notices || []).map(text => ({ text, title: e.title, subtitle: e.subtitle, areaLabel: a.label })))),
+    notices: areaList.flatMap(a => a.inserts.flatMap(e => (e.unchangedNotices || []).map(text => ({ text, title: e.title, subtitle: e.subtitle, areaLabel: a.label })))),
+    // E24 Paket 4b-2: Hinweise zu Wechseln (Format-1-Backup, inaktiv ergänzte Spieler).
+    transferNotices: [
+      ...(Array.isArray(plan.notices) ? plan.notices : []).filter(code => Object.hasOwn(TRANSFER_NOTICE_LABELS, code)).map(code => ({ text: TRANSFER_NOTICE_LABELS[code], title: "", subtitle: "" })),
+      ...areaList.flatMap(a => a.inserts.flatMap(e => (e.transferNotices || []).map(text => ({ text, title: e.title, subtitle: e.subtitle })))),
+    ],
     excludedLabels: [...excludedLabels, ...ALWAYS_EXCLUDED_LABELS],
     confirmedRowKeys: keys,
     receipt,

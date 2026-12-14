@@ -93,3 +93,5 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-e24-transfer-skip_test.ts
       - name: Test E24 4a-1 backup format 2 is read but transfer data not restored yet
         run: deno test supabase/functions/ap-br02-restore-preview/restore-e24-backup-format2_test.ts
+      - name: Test E24 4b-2 (Wechselprotokoll und Zeiträume werden übernommen, kein Rückweg in die alte Mannschaft)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-e24-transfer-history_test.ts

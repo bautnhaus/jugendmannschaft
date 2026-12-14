@@ -43,7 +43,8 @@ Deno.serve(async (req: Request) => {
     if (new TextEncoder().encode(raw).byteLength > MAX_BODY) return reply(req, { error: "Preview-Request überschreitet die sichere Paketgröße." }, 413);
     let body: any; try { body = JSON.parse(raw); } catch { return reply(req, { error: "Ungültiger JSON-Request." }, 400); }
     if (!body?.manifest) return reply(req, { error: "Manifest fehlt." }, 400);
-    validatePackageManifest(body.manifest);
+    // E24 Paket 4b-2: Backup-Format (1 oder 2) bestimmt, ob Wechsel und Zeiträume übernommen werden.
+    const { formatVersion } = validatePackageManifest(body.manifest);
     const snapshotData = body.manifest.snapshot.data;
     if (!snapshotData || typeof snapshotData !== "object" || Array.isArray(snapshotData)) return reply(req, { error: "Snapshot fehlt oder ist ungültig." }, 400);
     const scope = validateRestorePreviewRequest({
@@ -186,6 +187,21 @@ Deno.serve(async (req: Request) => {
       }
       if (!readErrors.length) current.player_team_memberships = rows;
     }
+    // E24 Paket 4b-2: Wechselprotokoll der Mannschaft (abgebend oder aufnehmend), für W1 und W3.
+    if (!readErrors.length && selectedTables.includes("players")) {
+      const rows: any[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const { data, error } = await admin.from("player_team_transfers")
+          .select("id,kind,from_player_id,from_team_id,to_player_id,to_team_id,transferred_at,from_player_id_snapshot,to_player_id_snapshot")
+          .or(`from_team_id.eq.${scope.scope_id},to_team_id.eq.${scope.scope_id}`).order("id", { ascending: true })
+          .range(offset, offset + PAGE - 1);
+        if (error) { readErrors.push({ code: "TARGET_SELECT_FAILED" }); break; }
+        rows.push(...(data || []));
+        if (rows.length > RESTORE_PREVIEW_MAX_ROWS_PER_TABLE) { readErrors.push({ code: "TARGET_ROW_LIMIT" }); break; }
+        if ((data || []).length < PAGE) break;
+      }
+      if (!readErrors.length) current.player_team_transfers = rows;
+    }
     if (readErrors.length) return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors }), 200);
 
     stage = "scope_validation";
@@ -269,6 +285,7 @@ Deno.serve(async (req: Request) => {
       tableNames: selectedTables,
       targetTeamId: scope.scope_id,
       seasonDecisions: seasonGuard.status === "ready" ? seasonGuard.decisions : null,
+      packageVersion: formatVersion,
     });
     const envelope = makePreviewEnvelope({ scope, rowsByTable: {} });
     const tableTotals = plan.tables.reduce((sum: any, table: any) => ({
@@ -340,7 +357,7 @@ Deno.serve(async (req: Request) => {
           p_target_fingerprint: targetFingerprint,
           p_confirmed_skip_conflict_ids: [],
           p_contract_version: "restore-v1",
-          p_package_version: 1,
+          p_package_version: formatVersion,
           p_snapshot_version: 17,
           p_restore_plan: previewResult.restore_plan,
         },
