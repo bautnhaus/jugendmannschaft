@@ -81,7 +81,7 @@ const DIALOGS={
     {player_id:id(2),player_name:'Ole Test',team_id:'tA',team_name:'U11 A',active:true,level:'Fortgeschritten'},
     {player_id:id(3),player_name:'Lena Beispiel',team_id:'tB',team_name:'U11 B',active:true,level:'Profi'},
     {player_id:id(11),player_name:'Lena Beispiel',team_id:'tA',team_name:'U11 A',active:false,level:'Profi'}]};
-   window.__db={teams:[{id:'tA',name:'U11 A'},{id:'tB',name:'U11 B'}]};
+   window.__db={clubs:{id:'c1',name:'FC Beispiel',short_name:'FCB'},teams:[{id:'tA',name:'U11 A'},{id:'tB',name:'U11 B'}]};
   });
   await page.evaluate(()=>document.fonts.ready);
   const shotEl=async(sel,name)=>{const el=await page.$(sel);await el.screenshot({path:`${OUT}/${name}_${theme}.png`});};
@@ -89,20 +89,16 @@ const DIALOGS={
    const h=await page.evaluate(()=>{const m=document.querySelector('.modalbox');m.style.maxHeight='none';m.style.height='auto';const c=document.getElementById('modalContent');c.style.maxHeight='none';c.style.overflow='visible';return m.scrollHeight;});
    await page.setViewportSize({width:390,height:Math.max(844,h+80)});await page.waitForTimeout(150);await shotEl('.modalbox',name);await page.setViewportSize({width:390,height:844});};
 
-  // 1 · Vereinsverwaltung, Abschnitt „Spieler nach Mannschaft“
-  await page.evaluate(async()=>{showTab('settings');openMehrPage('club');document.getElementById('clubAdminPanel').classList.remove('hidden');await renderClubMembers();});
-  await page.waitForTimeout(500);
-  const clubClip=async name=>{const box=await page.evaluate(()=>{const h=[...document.querySelectorAll('#clubAdminPanel h3')].find(x=>x.textContent.includes('Spieler nach'));h.scrollIntoView();const a=h.getBoundingClientRect(),z=document.getElementById('clubPlayerList').getBoundingClientRect();return {x:0,y:a.top-12,width:390,height:z.bottom-a.top+24};});
+  // 1 · Vereinsansicht (Mehr → Verein / Mannschaft): Einstieg „Spielerwechsel“ unter „Mannschaften im Verein“
+  // Korrigiert am 13.12.2026: Der frühere Entwurf zeigte den seit E-31 ausgeblendeten alten Bereich „Spieler nach Mannschaft“.
+  await page.evaluate(()=>{showTab('settings');openMehrPage('club');});
+  await page.waitForTimeout(800);
+  const clubClip=async name=>{const box=await page.evaluate(()=>{const v=document.getElementById('superAdminClubDetailView');const h=v.querySelector('.detailHeader')||v;const a=h.getBoundingClientRect();const e=document.getElementById('playerTransferEntry');const z=(e.classList.contains('hidden')?document.getElementById('superAdminClubTeamList'):e).getBoundingClientRect();return {x:0,y:Math.max(0,a.top-12),width:390,height:z.bottom-a.top+24};});
    await page.screenshot({path:`${OUT}/${name}_${theme}.png`,clip:box});};
   await page.setViewportSize({width:390,height:1600});
+  await page.evaluate(()=>document.getElementById('playerTransferEntry').classList.add('hidden'));
   await clubClip('1_verein_vorher');
-  await page.evaluate(()=>{
-   const h=[...document.querySelectorAll('#clubAdminPanel h3')].find(x=>x.textContent.includes('Spieler nach'));
-   h.insertAdjacentHTML('afterend','<p class="muted small">Ein Spieler kann innerhalb des Vereins in eine andere Mannschaft wechseln. Seine bisherigen Daten bleiben bei der bisherigen Mannschaft.</p><button type="button" class="accent isBlock adminListAction"><span class="material-symbols-outlined" aria-hidden="true">sync_alt</span>Spieler wechseln</button>');
-   // Nachher: die Person erscheint nur noch einmal, in ihrer aktuellen Mannschaft (Teil 3a).
-   [...document.querySelectorAll('#clubPlayerList .clubPlayerRow')].forEach(r=>{if(r.textContent.includes('Lena')&&r.textContent.includes('Inaktiv')){const h=r.previousElementSibling;r.remove();if(h&&h.matches('h4')&&(!h.nextElementSibling||h.nextElementSibling.matches('h4')))h.remove();}});
-   [...document.querySelectorAll('#clubPlayerList .clubPlayerRow')].forEach(r=>{if(r.textContent.includes('Lena')){r.querySelector('.muted').textContent='Aktiv · Niveau: Profi · seit 13.12.2026, vorher U11 A';}});
-  });
+  await page.evaluate(()=>document.getElementById('playerTransferEntry').classList.remove('hidden'));
   await clubClip('1_verein_nachher');
   await page.setViewportSize({width:390,height:844});
 

@@ -928,6 +928,14 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 
 **Ergänzung 13.12.2026 (E24 Paket 3):** `sync_alt` steht für „Mannschaftswechsel“ (Knopf „Spieler wechseln“ in der Vereinsverwaltung, Wechsel-Hinweise auf der Spielerkarte). Freigegeben laut Deiner Rückmeldung „Ja, passt so“ nach den Bildern `bilder/E24_P3_*_{hell,dunkel}.png`. Für die Oberfläche von E24 Paket 3 werden nur vorhandene Bausteine genutzt (E-08/E-20 Ablauf, E-12 Hinweis, E-13 Kennzahl, E-14 Ergebnis, E-15 Listengruppe, E-18 Checkbox, E-10 Feld); eine neue Entscheidung ist nicht nötig. Festgelegt: ein Vorgang nimmt Spieler aus einer bisherigen Mannschaft; die Vorschau mit „Jetzt wechseln“ ist die Bestätigung (ohne Zustimmungs-Häkchen, weil ein Rückwechsel möglich ist); der Sperrhinweis in der neuen Mannschaft ist Ton `info`; die Wechsel-Hinweise stehen auf der Spielerkarte unter den Notizen, als ein Kasten. Werkzeug: `mockup/E24_paket3_mockup.cjs`, `mockup/E24_paket3_compose.py`.
 
+**Nachtrag 13.12.2026 (E24 Paket 3, in DEV umgesetzt, auf dem iPhone geprüft):**
+- **Platz korrigiert:** Der Einstieg „Spielerwechsel / Spieler wechseln“ sitzt in der Vereinsansicht (Mehr → Verein / Mannschaft) unter „Mannschaften im Verein“. Das erste Bild zeigte ihn im seit E-31 ausgeblendeten alten Bereich „Spieler nach Mannschaft“. `bilder/E24_P3_1_vereinsverwaltung_{hell,dunkel}.png` ist neu erzeugt.
+- **Nur DEV:** Der Knopf ist über den Schalter `TRANSFER_ENABLED` nur in DEV sichtbar, bis Paket 4 und die PROD-Freigabe folgen.
+- **Inaktive Spieler für Vereinsadmins:** Im geöffneten Mannschaftskontext sehen Vereinsadmins den Reiter „Inaktive Spieler“ nur zum Ansehen, ohne „Wieder aufnehmen“. Das passt zu „Nur Ansicht“.
+- **Zurückholen:** Ein Versehen wird durch einen erneuten regulären Wechsel („Rückkehr“) korrigiert. Beide Wechsel bleiben in der Historie. Es gibt kein „Rückgängig“; das ist laut Deiner Rückmeldung „Ja, so lassen“ bewusst so entschieden.
+- **Fotos:** Damit Vereinsadmins Spielerfotos im Kontext sehen, war IMG-SEC-04 nötig (Datenbank, in DEV ausgeführt, siehe `DB_MIGRATION_LOG.md`).
+- **Bestätigung:** Laut Deiner Rückmeldung haben der Wechsel und die Fotoanzeige in DEV funktioniert.
+
 ## E-29 · Auswahl „Wie viele Teams?“
 **Status:** ✅ Umgesetzt (11.12.2026, auf DEV geprüft laut Deiner Rückmeldung; vorher 🟣 In DEV). Entschieden laut Deiner Rückmeldung: „B, allerdings ohne den Empfohlen-Badge … vergleichbar mit der Kaderempfehlung“. Anlass: Deine Rückmeldung „Hier finde ich die Lösung mit der Empfehlung-Chip nicht optimal“ (Screenshot Spieltag → Teams → Teams neu bilden, Dunkelmodus).
 
