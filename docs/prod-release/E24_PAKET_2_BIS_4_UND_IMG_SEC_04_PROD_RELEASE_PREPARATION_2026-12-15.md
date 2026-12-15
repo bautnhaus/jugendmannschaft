@@ -131,6 +131,8 @@ Reihenfolge, jeweils `apply_migration`, danach lesend zurückprüfen (Ledger, md
 
 Die heutige PROD-App läuft mit dem neuen Datenbankstand weiter: Die Wechsel-Oberfläche ist aus, und alte Pläne der Wiederherstellung laufen wie bisher. Trotzdem sollen R4 bis R6 am selben Tag stattfinden.
 
+**Ergebnis R4.1 (2a, 15.12.2026):** ausgeführt, Ledger `20261215172930`. Nachkontrolle bestanden: 14 von 14 Funktionen md5-gleich mit dem lokalen Test, Wechselprotokoll leer, 42/42 Zeiträume unverändert, RLS, Rechte, Policies und Trigger wie erwartet. Nachweis DB-MIG-2026-E24-2A-PROD.
+
 ### R5 – Edge Functions in PROD (je Funktion eigene Freigabe)
 Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zurücklesen (byte-gleich mit `develop`):
 1. `ap-br02-restore-preview` Version 1 → neuer Stand (liest die Spalten aus 4b-2, deshalb erst nach R4)
@@ -171,10 +173,11 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | Schritt | Freigabe |
 |---|---|
 | R1 PROD-Vorprüfung (lesend) | erteilt und ausgeführt (15.12.2026) |
-| R2 PROD-Fassungen hochladen | offen |
+| R2 PROD-Fassungen hochladen | erteilt und ausgeführt (15.12.2026, `a2d51a0`) |
 | R2 Programmtext abweichender Funktionen lesen (lesend) | erteilt und ausgeführt (15.12.2026) |
-| R3 Sicherung erstellt | offen |
-| R4.1–R4.5 Datenbank PROD (je einzeln) | offen |
+| R3 Sicherung erstellt | erledigt (15.12.2026) |
+| R4.1 Datenbank PROD 2a | erteilt und ausgeführt (15.12.2026) |
+| R4.2–R4.5 Datenbank PROD (je einzeln) | offen |
 | R5.1–R5.3 Edge Functions PROD (je einzeln) | offen |
 | R6 Deploy PROD | offen |
 | R7 Sichtprüfung | offen |

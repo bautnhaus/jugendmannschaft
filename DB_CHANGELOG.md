@@ -1178,3 +1178,10 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Unverändert: Rechte, Tabellen, RLS, Hilfsfunktionen. PROD unverändert.
 - Rollback-Quelle: `supabase/rollback/20261214050000_e24_paket_4b1_restore_skip_after_transfer_dev_rollback.sql` (nicht ausgeführt).
 - **Wirkung für Nutzer:** Wiederherstellung eines älteren Backups läuft auch nach einem Mannschaftswechsel durch; betroffene Einträge werden weggelassen und angezeigt.
+
+## 15.12.2026 – E24 Paket 2a: Wechselvorgang am Server in PROD ausgeführt
+
+- Migration `20261215172930_e24_paket_2a_player_team_transfers_prod` (Datei `20261215100000_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-2A-PROD in `DB_MIGRATION_LOG.md`.
+- Inhalt wie DEV (Eintrag vom 13.12.2026). Einziger Unterschied: `protect_player_active_status` behält die PROD-Logik (ohne Superadmin-Zweig) und bekommt nur die Ausnahme für den Wechselweg.
+- Wechselprotokoll leer, Zeiträume unverändert (42 von 42, alle `initial`).
+- Rollback-Quelle: `supabase/rollback/20261215100000_e24_paket_2a_player_team_transfers_prod_rollback.sql` (nicht ausgeführt).
