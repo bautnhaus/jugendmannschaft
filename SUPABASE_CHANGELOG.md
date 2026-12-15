@@ -501,6 +501,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** unverändert.
 - **Rollback/Wiederherstellung:** Version 1 aus Commit `f61d5ae` erneut deployen (Sicherung der 9 Dateien auch vor dem Deploy zurückgelesen); separat freizugeben. Vor einem Rückbau der Datenbank (4b-2) zwingend nötig, weil Version 3 die neuen Spalten liest.
 
+### SUPA-2026-025 – E24 PROD-Release R5.2: Edge Function `create-backup-package` in PROD aktualisiert (Version 2)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 15.12.2026.
+- **Umgebung:** **PROD**.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderungen: DB-MIG-2026-E24-2A-PROD (Tabellen) und DB-MIG-2026-E24-4B2-PROD (Kopie-Spalten), beide vorher in R4 ausgeführt.
+- **Anlass/Zweck:** PROD-Release E24 Pakete 2–4, Schritt R5.2. Neue Backups haben Format 2: Sie enthalten zusätzlich die Mannschaftszeiträume der Spieler und das Wechselprotokoll (mit Kopie der Spieler-IDs).
+- **Betroffene Funktion:** create-backup-package (ID `08b43c73-3760-41fc-b9a8-a83673cd3864`).
+- **Vorheriger Zustand:** Version 1, ACTIVE, `verify_jwt=true`, ezbr_sha256 `d33dda34d0f3eade053d084c0f24e208bf6fae6211f9170e226d1ed54ca48ca8`. Vor dem Deploy zurückgelesen: beide Dateien (`index.ts`, `audit-export-contract.ts`) byte-gleich mit Commit `3d533cd`.
+- **Neuer Zustand:** Version 2, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `9bd73b4fed19ed0e716c5a224cb2d0b357e58b2d00a3e1085db2271620dbee40`.
+- **Freigabe:** Nutzer am 15.12.2026: „Ja“ zu R5.2 (vorher lesen, deployen, zurücklesen).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 3 Dateien: `index.ts` (geändert, md5 `f837bb56d16e5da8e9625531424b52cd`), `audit-export-contract.ts` (unverändert, md5 `58752ae25f768ea5ddf15067b37e919c`), `transfer-export-contract.ts` (neu, md5 `b618526384173caaf052698aefbe5e64`). Die `_test.ts`-Dateien werden nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/create-backup-package/` auf `develop`, Stand `c92e06c` (bis `0fe1985` unverändert; entspricht DEV Version 9).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 2, ACTIVE, `verify_jwt=true`, **alle 3 Dateien maschinell byte-gleich** mit `develop` (Commit `0fe1985`).
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** Version 1 aus Commit `3d533cd` erneut deployen (2 Dateien); separat freizugeben. Vor einem Rückbau der Datenbank (4b-2 bzw. 2a) zwingend nötig, weil Version 2 die neuen Tabellen und Spalten liest.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
