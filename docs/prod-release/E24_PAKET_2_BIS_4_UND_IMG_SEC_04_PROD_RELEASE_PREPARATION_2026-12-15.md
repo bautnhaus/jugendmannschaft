@@ -151,6 +151,8 @@ Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zur�
 
 **Ergebnis R5.2 (Backup, 15.12.2026):** ausgeführt. Vorher PROD Version 1 byte-gleich mit `3d533cd`. Neu Version 2: alle 3 Dateien byte-gleich mit `develop`, `verify_jwt=true`, ezbr `9bd73b4f…`. Neue Backups haben Format 2. Nachweis SUPA-2026-025.
 
+**Ergebnis R5.3 (Spielerfoto, 15.12.2026):** ausgeführt. Vorher in PROD nicht vorhanden. Neu Version 1: beide Dateien byte-gleich mit `develop` (Stand `4c1ab36`), `verify_jwt=true`, ezbr `f1e6e568…`. Bis R8 ohne Wirkung für Nutzer. Nachweis SUPA-2026-026.
+
 ### R6 – App in PROD (Wechsel noch aus)
 - Unmittelbar davor `main..develop` prüfen. Erwartete App-Commits: `0d4a094` ist bereits in PROD. Neu sind `67b9b2a`, `08bc409`, `58bbdf6`, `033d504`, `cb8eaf4`, `9fe7be6`, `c92e06c`, `86482bd`, `845f4d5`, `5a17015`. Keine fremden Commits.
 - Ablauf „Deploy PROD“ starten. Er stellt `main` per Fast-Forward nach und veröffentlicht.
@@ -195,7 +197,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R4.5 Datenbank PROD 4b-2 | erteilt und ausgeführt (15.12.2026) |
 | R5.1 Edge Function PROD Vorschau | erteilt und ausgeführt (15.12.2026, Version 3) |
 | R5.2 Edge Function PROD Backup | erteilt und ausgeführt (15.12.2026, Version 2) |
-| R5.3 Edge Function PROD Spielerfoto verschieben | offen |
+| R5.3 Edge Function PROD Spielerfoto verschieben | erteilt und ausgeführt (15.12.2026, Version 1) |
 | R6 Deploy PROD | offen |
 | R7 Sichtprüfung | offen |
 | R8 Wechsel einschalten | offen |
