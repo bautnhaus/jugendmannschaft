@@ -1,7 +1,7 @@
 # E24 Pakete 2–4 und IMG-SEC-04 – PROD-Release-Vorbereitung (Mannschaftswechsel)
 
 - **Stand:** 15.12.2026
-- **Status:** Entwurf zur Prüfung durch den Product Owner. **In PROD ist nichts ausgeführt und nichts gelesen.**
+- **Status:** R4–R6 in PROD ausgeführt (15.12.2026): Datenbank, Server-Dienste, App (`main` = `c7e2643`). Mannschaftswechsel in PROD noch ausgeblendet. Offen: R7 Sichtprüfung, R8 Wechsel einschalten.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/SUPABASE_CHANGE_CONTROL.md` Abschnitt 7; Ablauf wie `E24_PAKET_1_PROD_RELEASE_PREPARATION_2026-12-13.md`. Entscheidung T-07: Wechsel gehen in PROD erst gemeinsam mit Paket 3 und 4 live.
 - **Regel für jeden Schritt:** Vorher zeigen, auf ausdrückliche Freigabe warten, danach zurücklesen und dokumentieren. Auch lesende PROD-Abfragen nur nach Freigabe.
@@ -158,6 +158,8 @@ Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zur�
 - Ablauf „Deploy PROD“ starten. Er stellt `main` per Fast-Forward nach und veröffentlicht.
 - Rückweg: „Rollback PROD“ auf `d221a3e`.
 
+**Ergebnis R6 (15.12.2026):** Freigabe „Ja“. Unmittelbar davor geprüft: App-Änderungen `main..develop` (`index.html`, `src/`) genau die 10 erwarteten Commits, keine fremden; übrige Commits nur Doku, Prüfabläufe sowie Quellen der in R4/R5 bereits ausgeführten Änderungen. Fast-Forward möglich. Lauf 49638736780 `success`; `main` per Fast-Forward von `d221a3e` auf `c7e2643`. Mannschaftswechsel in PROD weiter ausgeblendet (`TRANSFER_ENABLED`). Abruf von kadassist.de aus der Arbeitsumgebung nicht möglich (Netzsperre); Prüfung der ausgelieferten Seite erfolgt in R7. Rückweg: „Rollback PROD“ auf `d221a3e`.
+
 ### R7 – Sichtprüfung in PROD (iPhone), Wechsel noch aus
 1. Spielerliste, Training, Spieltag: wie vorher; neue Seiten beginnen oben.
 2. „Backup erstellen“: funktioniert.
@@ -198,6 +200,6 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R5.1 Edge Function PROD Vorschau | erteilt und ausgeführt (15.12.2026, Version 3) |
 | R5.2 Edge Function PROD Backup | erteilt und ausgeführt (15.12.2026, Version 2) |
 | R5.3 Edge Function PROD Spielerfoto verschieben | erteilt und ausgeführt (15.12.2026, Version 1) |
-| R6 Deploy PROD | offen |
+| R6 Deploy PROD | erteilt und ausgeführt (15.12.2026, Lauf 49638736780) |
 | R7 Sichtprüfung | offen |
 | R8 Wechsel einschalten | offen |
