@@ -483,6 +483,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** unverändert.
 - **Rollback/Wiederherstellung:** Version 8 aus Commit `b289c4d` erneut deployen; separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E24-4B2) zwingend nötig, weil Version 9 die neuen Spalten liest.
 
+### SUPA-2026-024 – E24 PROD-Release R5.1: Edge Function `ap-br02-restore-preview` in PROD aktualisiert (Version 3)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 15.12.2026.
+- **Umgebung:** **PROD**.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderungen: DB-MIG-2026-E24-4B1-PROD und DB-MIG-2026-E24-4B2-PROD (vorher in R4 ausgeführt).
+- **Anlass/Zweck:** PROD-Release E24 Pakete 2–4 (`docs/prod-release/E24_PAKET_2_BIS_4_UND_IMG_SEC_04_PROD_RELEASE_PREPARATION_2026-12-15.md`, Schritt R5.1). Die Vorschau bekommt den DEV-Stand von Paket 4a, 4b-1 und 4b-2 (Backup-Format 1 und 2, Einträge nach einem Mannschaftswechsel überspringen, Wechselprotokoll und Zeiträume übernehmen).
+- **Betroffene Funktion:** ap-br02-restore-preview (ID `4514374d-a95a-4f01-a955-038088c463d6`).
+- **Vorheriger Zustand:** Version 1, ACTIVE, `verify_jwt=true`, ezbr_sha256 `467e82a75a2a8e4d452c097ddbfc1cbadb121a2c0d700cad8fac4806056db650`. Vor dem Deploy zurückgelesen: alle 9 Dateien byte-gleich mit Commit `f61d5ae`.
+- **Zwischenstand Version 2 (verworfen):** Erster Deploy, ezbr_sha256 `dbc579ff82c620e891de458d4b20728f3ac3c48de851e513fed91c7904840743`. Beim Zurücklesen waren 8 von 9 Dateien byte-gleich; in `restore-preview-contract.js` Zeile 230 enthielt der hochgeladene Text einen Abschreibfehler (`code: "BACKUP_TABLE_MISSING" === "" ? "" : "BACKUP_TEAM_OR_FOREIGN_KEY_SCOPE_INVALID"` statt `code: "BACKUP_TEAM_OR_FOREIGN_KEY_SCOPE_INVALID"`). Ohne Auswirkung auf das Verhalten (gleicher Fehlercode), aber nicht byte-gleich. Mit gesonderter Freigabe sofort durch Version 3 ersetzt.
+- **Neuer Zustand:** Version 3, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `3b8c9dd33fcb1d12f0d2a24b40612420ece981dd698884e9c8c20f483a6195f3`.
+- **Freigabe:** Nutzer am 15.12.2026: „Ja“ zu R5.1 (vorher lesen, deployen, zurücklesen); „Ja“ zum Korrektur-Deploy (Version 3).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit den 9 Dateien der Funktion. Gegenüber PROD Version 1 geändert: `index.ts` (md5 `4b0730787f88ae67dfa1a8472fefa534`), `restore-planner.js` (md5 `4c6f3c0d8da84dd1caec5c1f874a54be`), `restore-row-plan.js` (md5 `8731a3402686c2a5ffa3b726bfa69153`); die übrigen 6 Dateien unverändert. `restore-apply-contract.ts` und die `_test.ts`-Dateien werden nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Stand `86482bd` (bis `2bedc7f` unverändert; entspricht DEV Version 24).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 3, ACTIVE, `verify_jwt=true`, **alle 9 Dateien maschinell byte-gleich** mit `develop` (Commit `2bedc7f`).
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** Version 1 aus Commit `f61d5ae` erneut deployen (Sicherung der 9 Dateien auch vor dem Deploy zurückgelesen); separat freizugeben. Vor einem Rückbau der Datenbank (4b-2) zwingend nötig, weil Version 3 die neuen Spalten liest.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.

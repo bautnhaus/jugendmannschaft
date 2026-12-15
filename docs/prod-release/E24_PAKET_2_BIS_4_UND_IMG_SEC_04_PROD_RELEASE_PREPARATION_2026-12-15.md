@@ -147,6 +147,8 @@ Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zur�
 2. `create-backup-package` Version 1 → neuer Stand (liest die Spalten aus 4b-2)
 3. `e24-move-player-photo` neu anlegen (`verify_jwt=true`)
 
+**Ergebnis R5.1 (Vorschau, 15.12.2026):** ausgeführt. Vorher PROD Version 1 byte-gleich mit `f61d5ae`. Erster Deploy (Version 2) hatte einen Abschreibfehler in einer Datei (ohne Verhaltensänderung) und wurde mit Freigabe durch Version 3 ersetzt. Version 3: alle 9 Dateien byte-gleich mit `develop`, `verify_jwt=true`, ezbr `3b8c9dd3…`. Nachweis SUPA-2026-024.
+
 ### R6 – App in PROD (Wechsel noch aus)
 - Unmittelbar davor `main..develop` prüfen. Erwartete App-Commits: `0d4a094` ist bereits in PROD. Neu sind `67b9b2a`, `08bc409`, `58bbdf6`, `033d504`, `cb8eaf4`, `9fe7be6`, `c92e06c`, `86482bd`, `845f4d5`, `5a17015`. Keine fremden Commits.
 - Ablauf „Deploy PROD“ starten. Er stellt `main` per Fast-Forward nach und veröffentlicht.
@@ -189,7 +191,8 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R4.3 Datenbank PROD IMG-SEC-04 | erteilt und ausgeführt (15.12.2026) |
 | R4.4 Datenbank PROD 4b-1 | erteilt und ausgeführt (15.12.2026) |
 | R4.5 Datenbank PROD 4b-2 | erteilt und ausgeführt (15.12.2026) |
-| R5.1–R5.3 Edge Functions PROD (je einzeln) | offen |
+| R5.1 Edge Function PROD Vorschau | erteilt und ausgeführt (15.12.2026, Version 3) |
+| R5.2–R5.3 Edge Functions PROD (je einzeln) | offen |
 | R6 Deploy PROD | offen |
 | R7 Sichtprüfung | offen |
 | R8 Wechsel einschalten | offen |
