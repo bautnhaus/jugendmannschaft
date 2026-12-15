@@ -1,0 +1,163 @@
+# E24 Pakete 2–4 und IMG-SEC-04 – PROD-Release-Vorbereitung (Mannschaftswechsel)
+
+- **Stand:** 15.12.2026
+- **Status:** Entwurf zur Prüfung durch den Product Owner. **In PROD ist nichts ausgeführt und nichts gelesen.**
+- **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
+- **Grundlage:** `docs/SUPABASE_CHANGE_CONTROL.md` Abschnitt 7; Ablauf wie `E24_PAKET_1_PROD_RELEASE_PREPARATION_2026-12-13.md`. Entscheidung T-07: Wechsel gehen in PROD erst gemeinsam mit Paket 3 und 4 live.
+- **Regel für jeden Schritt:** Vorher zeigen, auf ausdrückliche Freigabe warten, danach zurücklesen und dokumentieren. Auch lesende PROD-Abfragen nur nach Freigabe.
+
+## 1. Umfang
+
+| Teil | Art | DEV-Nachweis | Wirkung für Nutzer |
+|---|---|---|---|
+| 2a Wechselvorgang | Datenbank | DB-MIG-2026-E24-2A | keine, solange die Oberfläche aus ist |
+| 3a Vereinsliste ohne doppelte Personen | Datenbank | DB-MIG-2026-E24-3A | keine (vor dem ersten Wechsel gibt es keine Doppelten) |
+| IMG-SEC-04 Spielerfotos für Vereinsadmins im Mannschaftskontext | Datenbank | DB-MIG-2026-IMG-SEC-04 | Vereinsadmins sehen Fotos im gewählten Mannschaftskontext |
+| 4b-1 Wiederherstellung nach Wechsel | Datenbank | DB-MIG-2026-E24-4B1 | keine sichtbare |
+| 4b-2 Wechselprotokoll und Zeiträume bei der Wiederherstellung | Datenbank | DB-MIG-2026-E24-4B2 | keine sichtbare |
+| 3b Foto geht beim Wechsel mit | Edge Function `e24-move-player-photo` (neu) | SUPA-2026-018 | keine, solange die Oberfläche aus ist |
+| 4a/4b Vorschau der Wiederherstellung | Edge Function `ap-br02-restore-preview` (PROD Version 1 → Stand DEV Version 24) | SUPA-2026-019, -020, -022 | neue Hinweise in der Vorschau |
+| 4a Backup Format 2 | Edge Function `create-backup-package` (PROD Version 1 → Stand DEV Version 9) | SUPA-2026-021, -023 | Backups enthalten Zeiträume und Wechsel |
+| App | `index.html`, `src/` (10 App-Commits seit PROD, siehe 4.6) | Deploy DEV, iPhone-Tests | 3c-Oberfläche (noch aus), 4c, Scrollverhalten, kleine UI-Korrekturen |
+| Schalter | `TRANSFER_ENABLED` in `index.html` | – | **Wechsel in PROD sichtbar** |
+
+## 2. Grundidee der Reihenfolge
+
+1. Erst alles einspielen, was Nutzer nicht sehen: Datenbank, dann Edge Functions.
+2. Dann die neue App mit **ausgeschaltetem** Wechsel. Die App prüft heute schon: in PROD ist `TRANSFER_ENABLED` aus.
+3. Erst wenn das läuft und geprüft ist, den Wechsel mit einer kleinen App-Änderung einschalten.
+
+So gibt es zu jedem Zeitpunkt einen geprüften Stand und einen kurzen Rückweg.
+
+## 3. Wichtige Unterschiede DEV ↔ PROD (vor dem Release zu klären)
+
+- Die DEV-Migrationen prüfen vorher, ob bestimmte Funktionen **wortgleich** dem DEV-Stand entsprechen (md5). Weicht PROD ab, bricht die Migration ab und ändert nichts. Das ist gewollt.
+- **Bekannt:** `protect_player_active_status` ist in PROD anders als in DEV (ohne Superadmin-Zweig). Hinweis in `docs/e24-paket-2a/README.md`. 2a braucht deshalb eine **eigene PROD-Fassung**.
+- **Ungeprüft:** Funktionen und Speicherregeln für IMG-SEC-04 (laut IMG-SEC-Audit mögliche Abweichungen). Funktionen der Wiederherstellung: Laut B4 vom 10.12.2026 waren sie in PROD gleich DEV. Seitdem wurden sie in DEV nur durch 4b-1 und 4b-2 geändert.
+- Daraus folgt Schritt R1 (lesend) und Schritt R2 (PROD-Fassungen erstellen).
+
+## 4. Schritte
+
+### R0 – Vorbereitung (ohne PROD-Zugriff)
+- `develop` einfrieren: Während des Releases keine weiteren App-Änderungen.
+- Alle GitHub-Prüfungen auf dem Stand von `develop` grün.
+- Rückweg-Stände festhalten: App `main` = `d221a3e`. Edge Functions in PROD: `create-backup-package` Version 1 (Quelle `3d533cd`), `ap-br02-restore-preview` Version 1 (Quelle `f61d5ae`).
+
+### R1 – PROD-Vorprüfung (nur lesend, eigene Freigabe)
+Zweck: feststellen, welche Funktionen in PROD dem DEV-Ausgangsstand entsprechen. Nur Systemkatalog und Anzahlen, keine Personendaten.
+
+```sql
+select
+ (select max(version) from supabase_migrations.schema_migrations) as last_ledger,              -- erwartet: 20261213144456
+ (select json_agg(name order by version) from supabase_migrations.schema_migrations
+   where name like 'e24_%' or name like 'img_sec_04%') as e24_ledger,                          -- erwartet: nur e24_paket_1a_..._prod
+ to_regclass('public.player_team_transfers') as transfers_table,                               -- erwartet: null
+ exists (select 1 from pg_constraint where conname='ptm_paket1_initial_open') as ptm_paket1_rule, -- erwartet: true
+ (select count(*) from public.players) as players,
+ (select count(*) from public.player_team_memberships) as memberships,                         -- erwartet: = players
+ (select count(*) from public.player_team_memberships where start_reason<>'initial' or valid_to is not null) as memberships_not_initial, -- erwartet: 0
+ (select json_object_agg(s, case when to_regprocedure(s) is null then null else md5(pg_get_functiondef(to_regprocedure(s))) end)
+    from unnest(array[
+      'public.protect_player_active_status()',
+      'public.e05_assign_player_suspensions(uuid,uuid,uuid)',
+      'public.can_manage_club_context(uuid)',
+      'public.get_club_players(uuid)',
+      'private.can_manage_player_photo(uuid,uuid)',
+      'public.has_selected_team_context(uuid)',
+      'public.is_team_member(uuid)',
+      'public.e24_create_initial_membership()',
+      'ap_br02_private.apply_restore_preview_receipt_v1(uuid,uuid,uuid,text,text,text,jsonb)',
+      'ap_br02_private.apply_restore_discipline_rows_v1(jsonb,uuid,jsonb,timestamptz)',
+      'ap_br02_private.issue_restore_preview_receipt_v2(uuid,uuid,uuid,text,text,text,jsonb,text,integer,integer,jsonb)'
+    ]) s) as fn_md5,
+ (select count(*) from pg_policies where schemaname='storage' and tablename='objects' and policyname like 'player_photos%'
+    and coalesce(qual,'')||coalesce(with_check,'') like '%private.can_manage_player_photo%') as photo_policies, -- erwartet: 4
+ (select pg_get_constraintdef(c.oid) from pg_constraint c where c.conrelid=to_regclass('ap_br02_private.restore_receipts')
+    and pg_get_constraintdef(c.oid) like '%package_version%') as receipt_check;                -- erwartet: package_version = 1
+```
+
+**Vergleichswerte (DEV vor dem jeweiligen Paket):**
+
+| Funktion | DEV-Ausgangsstand | geprüft von |
+|---|---|---|
+| `protect_player_active_status()` | `3b060256…` (in PROD bekannt abweichend) | 2a |
+| `e05_assign_player_suspensions(…)` | `33a6bf56…` | 2a |
+| `get_club_players(uuid)` | `ab105209…` | 3a |
+| `private.can_manage_player_photo(…)` | `73ee8985…` | IMG-SEC-04 |
+| `has_selected_team_context(uuid)` | `9670d25a…` | IMG-SEC-04 |
+| `is_team_member(uuid)` | `001e9061…` | IMG-SEC-04 |
+| `e24_create_initial_membership()` | `7f145034…` | 4b-2 |
+| `apply_restore_preview_receipt_v1(…)` | `51f9ba26…` | 4b-1 |
+| `apply_restore_discipline_rows_v1(…)` | `92b8cb6a…` | 4b-1, 4b-2 |
+| `issue_restore_preview_receipt_v2(…)` | `02b60b70…` | 4b-2 |
+
+Eine Abweichung ist kein automatischer Abbruch, aber ein Haltepunkt. Sie wird bewertet und führt zu einer eigenen PROD-Fassung (R2).
+
+### R2 – PROD-Fassungen der Migrationen erstellen (nur Repository)
+- Für jede Migration eine Datei `…_prod.sql` und einen Rückweg `…_prod_rollback.sql`.
+- Wo PROD gleich DEV ist: Inhalt unverändert, nur Statuszeilen.
+- Wo PROD abweicht (sicher bei 2a): Die geänderte Funktion wird aus dem **PROD-Stand** abgeleitet, mit derselben Ergänzung wie in DEV. Die Vorprüfung erhält den PROD-md5. Dafür ist eine zweite lesende Abfrage nötig: der Programmtext der abweichenden Funktion (eigene Freigabe).
+- Isolierte CI mit PROD-Ausgangsstand für jede angepasste Fassung. Rückweg wortgleich zum PROD-Vorzustand.
+- Dir zeigen, dann auf `develop` hochladen (eigene Freigabe).
+
+### R3 – Sicherung
+- Du erstellst in der PROD-App ein frisches Backup jeder Mannschaft, wie bei Paket 1 und AP-BR02. Die Datenbank-Schritte ändern keine bestehenden Daten. Die Sicherung ist reine Vorsicht.
+
+### R4 – Datenbank in PROD (je Migration eigene Freigabe)
+Reihenfolge, jeweils `apply_migration`, danach lesend zurückprüfen (Ledger, md5, Rechte, Trigger):
+1. **2a** Wechselvorgang (Tabelle `player_team_transfers`, Wechsel-Funktion, Schutz gegen Ändern und Löschen)
+2. **3a** Vereinsliste ohne doppelte Personen
+3. **IMG-SEC-04** Spielerfotos im Mannschaftskontext
+4. **4b-1** Wiederherstellung überspringt Einträge nach einem Wechsel
+5. **4b-2** Wechselprotokoll und Zeiträume bei der Wiederherstellung (setzt 2a voraus)
+
+Die heutige PROD-App läuft mit dem neuen Datenbankstand weiter: Die Wechsel-Oberfläche ist aus, und alte Pläne der Wiederherstellung laufen wie bisher. Trotzdem sollen R4 bis R6 am selben Tag stattfinden.
+
+### R5 – Edge Functions in PROD (je Funktion eigene Freigabe)
+Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zurücklesen (byte-gleich mit `develop`):
+1. `ap-br02-restore-preview` Version 1 → neuer Stand (liest die Spalten aus 4b-2, deshalb erst nach R4)
+2. `create-backup-package` Version 1 → neuer Stand (liest die Spalten aus 4b-2)
+3. `e24-move-player-photo` neu anlegen (`verify_jwt=true`)
+
+### R6 – App in PROD (Wechsel noch aus)
+- Unmittelbar davor `main..develop` prüfen. Erwartete App-Commits: `0d4a094` ist bereits in PROD. Neu sind `67b9b2a`, `08bc409`, `58bbdf6`, `033d504`, `cb8eaf4`, `9fe7be6`, `c92e06c`, `86482bd`, `845f4d5`, `5a17015`. Keine fremden Commits.
+- Ablauf „Deploy PROD“ starten. Er stellt `main` per Fast-Forward nach und veröffentlicht.
+- Rückweg: „Rollback PROD“ auf `d221a3e`.
+
+### R7 – Sichtprüfung in PROD (iPhone), Wechsel noch aus
+1. Spielerliste, Training, Spieltag: wie vorher; neue Seiten beginnen oben.
+2. „Backup erstellen“: funktioniert.
+3. „Wiederherstellung prüfen“ mit dem neuen Backup: Vorschau erscheint, keine Änderungen geplant. **Nicht ausführen.**
+4. Als Vereinsadmin im Mannschaftskontext: Spielerfotos sichtbar (IMG-SEC-04).
+5. Kein Eintrag „Spieler wechseln“ sichtbar.
+
+### R8 – Wechsel in PROD einschalten (eigene Freigabe)
+- App-Änderung: `TRANSFER_ENABLED` auch für PROD einschalten (1 Zeile, wird Dir vorher gezeigt), Deploy DEV, Deploy PROD.
+- **Sichtprüfung:** Ein echter Wechsel ist nicht rückgängig zu machen, das Protokoll ist unveränderlich. Empfehlung: Nur dann einen Testwechsel machen, wenn es einen Testspieler und eine Testmannschaft in PROD gibt. Sonst den ersten echten Wechsel gemeinsam beobachten.
+
+## 5. Rückweg
+
+In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
+1. R8: Schalter wieder aus (1 Zeile) oder „Rollback PROD“ auf den Stand von R6.
+2. R6: „Rollback PROD“ auf `d221a3e`.
+3. R5: Edge Functions auf PROD Version 1 zurück (Quellen `f61d5ae` bzw. `3d533cd`). `e24-move-player-photo` löschen.
+4. R4: Rückwege der PROD-Migrationen in umgekehrter Reihenfolge (4b-2 → 4b-1 → IMG-SEC-04 → 3a → 2a). **Wichtig:** Nach dem ersten echten Wechsel ist der Rückweg von 2a nicht mehr verlustfrei. Er bricht dann ab, statt Daten zu löschen. Ab R8 ist der Rückweg darum: Schalter aus, nicht Datenbank zurück.
+
+## 6. Dokumentation
+- Jede Datenbank-Änderung: `DB_MIGRATION_LOG.md` (PROD-Einträge getrennt von DEV) und `DB_CHANGELOG.md`.
+- Jede Edge Function: `SUPABASE_CHANGELOG.md`.
+- Ergebnisse je Schritt in diesem Dokument.
+
+## 7. Freigaben
+
+| Schritt | Freigabe |
+|---|---|
+| R1 PROD-Vorprüfung (lesend) | offen |
+| R2 PROD-Fassungen hochladen | offen |
+| R2 Programmtext abweichender Funktionen lesen (lesend) | offen |
+| R3 Sicherung erstellt | offen |
+| R4.1–R4.5 Datenbank PROD (je einzeln) | offen |
+| R5.1–R5.3 Edge Functions PROD (je einzeln) | offen |
+| R6 Deploy PROD | offen |
+| R7 Sichtprüfung | offen |
+| R8 Wechsel einschalten | offen |
