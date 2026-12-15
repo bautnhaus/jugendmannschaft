@@ -2304,3 +2304,11 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - `get_club_players`, `can_manage_player_photo`, `has_selected_team_context`: logisch gleich DEV, nur anders geschrieben.
   - `is_team_member`: Superadmins zählen in PROD nur über den geöffneten Mannschaftskontext (DEV: zusätzlich über eine eigene Mannschaftsrolle). Für IMG-SEC-04 ohne Folgen, die Ergänzung ist dieselbe.
 - **Folge:** PROD-Fassungen `supabase/migrations/20261215100000…20261215100400_*_prod.sql` mit Rückwegen; isolierte Prüfung `docs/prod-release/e24-2-4-prod-test/run.sh` lokal (PostgreSQL 16) bestanden.
+
+### DB-READ-2026-12-15-03 – PROD: Rechte-Funktionen für den Wechsel (R2, 15.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Programmtext der vier Rechte-Funktionen in PROD gelesen werden darf.
+- **Abfrage:** `pg_get_functiondef`, md5 und `proacl` für `can_manage_club_context(uuid)` (`1f58aea2…`), `is_super_admin()` (`cffa76d7…`), `is_club_admin(uuid)` (`420f91d5…`), `is_team_admin(uuid)` (`f983aaeb…`). Abgelegt in `docs/prod-release/e24-2-4-prod-baseline/` (md5 geprüft).
+- **Befund:** Alle vier entsprechen in ihrer Logik den Nachbildungen im Testgerüst von 2a und 3a: Vereinsadmin des Vereins oder Superadmin mit geöffnetem Verein (`can_manage_club_context`, `is_club_admin`); Team-Admin oder Superadmin mit geöffneter Mannschaft (`is_team_admin`). Damit gilt in PROD: **Wechseln dürfen Vereinsadmins und Superadmins im geöffneten Verein**, wie in DEV getestet.
+- **Bewertung:** Grenze aus R2 geschlossen. Keine Änderung an den PROD-Fassungen nötig.

@@ -116,7 +116,7 @@ Eine Abweichung ist kein automatischer Abbruch, aber ein Haltepunkt. Sie wird be
 
 - Rückwege stellen den PROD-Stand **wortgleich** wieder her, auch die CRLF-Zeilenenden (ausdrücklich gesetzt, unabhängig vom Übertragungsweg).
 - Prüfung: `e24-2-4-prod-test/run.sh` (je Stufe eigene Datenbank, PROD-Ausgangsstand per md5 bestätigt): alle Stufen bestanden, lokal PostgreSQL 16. CI-Ablauf `.github/workflows/e24-prod-fassungen-ci.yml` (PostgreSQL 17.6).
-- **Grenze:** Die Testgerüste bilden `can_manage_club_context`, `is_super_admin` und `is_club_admin` nach, nicht wortgleich aus PROD. Wer in PROD wechseln darf, folgt der heutigen PROD-Regel `can_manage_club_context` (md5 `1f58aea2…`), die 2a nur aufruft.
+- **Grenze geschlossen (DB-READ-2026-12-15-03):** Die Testgerüste bilden `can_manage_club_context`, `is_super_admin`, `is_club_admin` und `is_team_admin` nach. Der PROD-Programmtext dieser vier Funktionen entspricht in seiner Logik genau diesen Nachbildungen. Wechseln dürfen in PROD Vereinsadmins und Superadmins im geöffneten Verein.
 
 ### R3 – Sicherung
 - Du erstellst in der PROD-App ein frisches Backup jeder Mannschaft, wie bei Paket 1 und AP-BR02. Die Datenbank-Schritte ändern keine bestehenden Daten. Die Sicherung ist reine Vorsicht.
