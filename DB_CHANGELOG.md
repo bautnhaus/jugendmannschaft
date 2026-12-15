@@ -1191,3 +1191,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261215180013_e24_paket_3a_club_players_without_duplicates_prod` (Datei `20261215100100_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-3A-PROD in `DB_MIGRATION_LOG.md`.
 - Geändert: nur `get_club_players` (neue Fassung identisch mit DEV). Rechte unverändert, keine Daten geändert.
 - Rollback-Quelle: `supabase/rollback/20261215100100_e24_paket_3a_club_players_without_duplicates_prod_rollback.sql` (nicht ausgeführt).
+
+## 15.12.2026 – IMG-SEC-04: Spielerfotos für Vereinsadmins im Mannschaftskontext in PROD ausgeführt
+
+- Migration `20261215190600_img_sec_04_player_photos_club_admin_context_prod` (Datei `20261215100200_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-IMG-SEC-04-PROD in `DB_MIGRATION_LOG.md`.
+- Geändert: nur `private.can_manage_player_photo` (neue Fassung identisch mit DEV). Speicherregeln, Rechte und Daten unverändert.
+- Rollback-Quelle: `supabase/rollback/20261215100200_img_sec_04_player_photos_club_admin_context_prod_rollback.sql` (nicht ausgeführt).

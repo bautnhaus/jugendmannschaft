@@ -2335,3 +2335,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog):** md5 `ba3efda7966ff55a2945e14ac1ceb3e3` = Stand im lokalen Test derselben Datei; ACL `{postgres=X, authenticated=X, service_role=X}` (unverändert), `anon` darf nicht ausführen; SECURITY DEFINER.
 - **Rollback:** `supabase/rollback/20261215100100_e24_paket_3a_club_players_without_duplicates_prod_rollback.sql` (md5 `f43ee9f5c77c8b209725edf5a36f44d0`), nicht ausgeführt; stellt den PROD-Stand (`ac888430…`) zeichengenau wieder her.
 - **Wirkung für Nutzer:** keine sichtbare, solange es in PROD keine Wechsel gibt.
+
+### DB-MIG-2026-IMG-SEC-04-PROD – Spielerfotos für Vereinsadmins im Mannschaftskontext (PROD, 15.12.2026)
+
+- **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.3.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob IMG-SEC-04 (R4.3) in der PROD-Datenbank eingespielt werden darf; Nachkontrolle mit „Ja“ freigegeben.
+- **Quelle:** `supabase/migrations/20261215100200_img_sec_04_player_photos_club_admin_context_prod.sql` (md5 `4bb8ffc09e446cf1d0783de337ce8b99`, 3907 Byte, vor der Ausführung gepusht mit Commit `a2d51a0`); unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `img_sec_04_player_photos_club_admin_context_prod`, Ergebnis `success`. **Ledger-Version `20261215190600`**. Pre- und Postflight erfolgreich.
+- **Betroffene Objekte:** nur `private.can_manage_player_photo(uuid,uuid)` (zusätzlich erlaubt: geöffneter Mannschaftskontext über `has_selected_team_context`). Speicherregeln, Buckets, Dateien und Pfadprüfung unverändert. Keine Daten geändert.
+- **Nachkontrolle (read-only, Systemkatalog):** md5 `24e04bee96ccc7ee79639b073803d463` = Stand im lokalen Test derselben Datei; ACL `{postgres=X, authenticated=X}` (unverändert), `anon` darf nicht ausführen; weiterhin 4 Speicherregeln `player_photos*` mit der Prüffunktion.
+- **Rollback:** `supabase/rollback/20261215100200_img_sec_04_player_photos_club_admin_context_prod_rollback.sql` (md5 `c7cb9309ac338626a75e769eaa7924a4`), nicht ausgeführt; stellt den PROD-Stand (`467da31d…`) zeichengenau wieder her.
+- **Wirkung für Nutzer:** Vereinsadmins (und Superadmins) sehen in einer über die Vereinsansicht geöffneten Mannschaft die Spielerfotos und können sie hochladen und löschen. Für Mannschaftsmitglieder unverändert.

@@ -135,6 +135,8 @@ Die heutige PROD-App läuft mit dem neuen Datenbankstand weiter: Die Wechsel-Obe
 
 **Ergebnis R4.2 (3a, 15.12.2026):** ausgeführt, Ledger `20261215180013`. Nachkontrolle bestanden: `get_club_players` md5 `ba3efda7…` wie im lokalen Test, Rechte unverändert (`authenticated` ja, `anon` nein). Nachweis DB-MIG-2026-E24-3A-PROD.
 
+**Ergebnis R4.3 (IMG-SEC-04, 15.12.2026):** ausgeführt, Ledger `20261215190600`. Nachkontrolle bestanden: `can_manage_player_photo` md5 `24e04bee…` wie im lokalen Test, Rechte unverändert (`authenticated` ja, `anon` nein), 4 Speicherregeln. Nachweis DB-MIG-2026-IMG-SEC-04-PROD.
+
 ### R5 – Edge Functions in PROD (je Funktion eigene Freigabe)
 Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zurücklesen (byte-gleich mit `develop`):
 1. `ap-br02-restore-preview` Version 1 → neuer Stand (liest die Spalten aus 4b-2, deshalb erst nach R4)
@@ -180,7 +182,8 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R3 Sicherung erstellt | erledigt (15.12.2026) |
 | R4.1 Datenbank PROD 2a | erteilt und ausgeführt (15.12.2026) |
 | R4.2 Datenbank PROD 3a | erteilt und ausgeführt (15.12.2026) |
-| R4.3–R4.5 Datenbank PROD (je einzeln) | offen |
+| R4.3 Datenbank PROD IMG-SEC-04 | erteilt und ausgeführt (15.12.2026) |
+| R4.4–R4.5 Datenbank PROD (je einzeln) | offen |
 | R5.1–R5.3 Edge Functions PROD (je einzeln) | offen |
 | R6 Deploy PROD | offen |
 | R7 Sichtprüfung | offen |
