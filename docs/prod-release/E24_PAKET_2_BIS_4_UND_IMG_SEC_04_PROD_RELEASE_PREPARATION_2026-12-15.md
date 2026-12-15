@@ -93,6 +93,10 @@ select
 
 Eine Abweichung ist kein automatischer Abbruch, aber ein Haltepunkt. Sie wird bewertet und führt zu einer eigenen PROD-Fassung (R2).
 
+**Ergebnis R1 (15.12.2026): ausgeführt**, siehe `DB_MIGRATION_LOG.md` DB-READ-2026-12-15-01. Ausgangsstand wie erwartet (Ledger `20261213144456`, 42 Spieler = 42 Zeiträume, keine Wechseltabelle, 4 Foto-Regeln, Beleg-Format 1).
+- Gleich DEV: alle Funktionen der Wiederherstellung, `e24_create_initial_membership`, `e05_assign_player_suspensions`. → **4b-1 und 4b-2 unverändert übernehmbar.**
+- Abweichend: `protect_player_active_status` (`f6ae30d5…`) → **2a braucht PROD-Fassung**; `get_club_players` (`ac888430…`) → **3a braucht PROD-Fassung**; `can_manage_player_photo` (`467da31d…`), `has_selected_team_context` (`e57fcd33…`), `is_team_member` (`6cd77c23…`) → **IMG-SEC-04 braucht PROD-Fassung**.
+
 ### R2 – PROD-Fassungen der Migrationen erstellen (nur Repository)
 - Für jede Migration eine Datei `…_prod.sql` und einen Rückweg `…_prod_rollback.sql`.
 - Wo PROD gleich DEV ist: Inhalt unverändert, nur Statuszeilen.
@@ -152,7 +156,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 
 | Schritt | Freigabe |
 |---|---|
-| R1 PROD-Vorprüfung (lesend) | offen |
+| R1 PROD-Vorprüfung (lesend) | erteilt und ausgeführt (15.12.2026) |
 | R2 PROD-Fassungen hochladen | offen |
 | R2 Programmtext abweichender Funktionen lesen (lesend) | offen |
 | R3 Sicherung erstellt | offen |

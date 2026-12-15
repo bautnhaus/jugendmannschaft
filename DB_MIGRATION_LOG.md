@@ -2282,3 +2282,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** Apply md5 `2fe31766b7fc8e3e3a047485f06d2a9e`, Beleg-Funktion `a5885c5978d433262885644262b06ba8`, Kopie-Funktion `6b8e9b02725a80404f1a9e2959e66305` (alle = Stand im CI-Test); Prüfregel `CHECK ((package_version = ANY (ARRAY[1, 2])))`; Trigger `e24_transfers_keep_player_ids`, `e24_transfers_no_truncate`, `e24_transfers_no_update_delete` aktiv; 5 von 5 Wechseln mit passender Kopie.
 - **Zugehörige Edge Functions:** `ap-br02-restore-preview` Version 24 (SUPA-2026-022), nach der Migration deployt. `create-backup-package` Version 9 (SUPA-2026-023), danach deployt.
 - **Wirkung für Nutzer bis zum Deploy der Vorschau-Funktion:** Wiederherstellung wie bisher. Neu greift der Schutz: Ein nach einem Wechsel gelöschter Spieler kann nicht mehr aktiv zurückkommen; die Wiederherstellung bricht dann ab.
+
+### DB-READ-2026-12-15-01 – PROD: Vorprüfung E24 Pakete 2–4 und IMG-SEC-04 (R1, 15.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Vorprüfung R1 in PROD ausgeführt werden darf.
+- **Abfrage:** wörtlich wie `docs/prod-release/E24_PAKET_2_BIS_4_UND_IMG_SEC_04_PROD_RELEASE_PREPARATION_2026-12-15.md` Abschnitt R1 (nur Systemkatalog, Ledger und Anzahlen; keine Personendaten).
+- **Ausgangsstand wie erwartet:** letzte Ledger-Version `20261213144456`; einziger E24-Eintrag `e24_paket_1a_player_team_memberships_prod`; `player_team_transfers` nicht vorhanden; Regel `ptm_paket1_initial_open` vorhanden; 42 Spieler, 42 Zeiträume, 0 nicht-initiale; 4 Speicherregeln `player_photos*` mit `can_manage_player_photo`; Beleg-Prüfregel `CHECK ((package_version = 1))`.
+- **Funktions-md5 gleich DEV-Ausgangsstand:** `e05_assign_player_suspensions` (`33a6bf56…`), `e24_create_initial_membership` (`7f145034…`), `apply_restore_preview_receipt_v1` (`51f9ba26…`), `apply_restore_discipline_rows_v1` (`92b8cb6a…`), `issue_restore_preview_receipt_v2` (`02b60b70…`).
+- **Funktions-md5 PROD ≠ DEV-Ausgangsstand:** `protect_player_active_status` (`f6ae30d5…`, bekannt), `get_club_players` (`ac888430…`, DEV `ab105209…`), `private.can_manage_player_photo` (`467da31d…`, DEV `73ee8985…`), `has_selected_team_context` (`e57fcd33…`, bekannt), `is_team_member(uuid)` (`6cd77c23…`, bekannt). `can_manage_club_context` (`1f58aea2…`) wird von 2a nur aufgerufen, nicht geändert.
+- **Bewertung:** 4b-1 und 4b-2 können unverändert übernommen werden (Vorprüfungen passen). Für **2a, 3a und IMG-SEC-04** sind eigene PROD-Fassungen nötig (R2). Dafür muss der Programmtext der abweichenden PROD-Funktionen gelesen werden (eigene Freigabe).
