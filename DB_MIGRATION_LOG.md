@@ -2292,3 +2292,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Funktions-md5 gleich DEV-Ausgangsstand:** `e05_assign_player_suspensions` (`33a6bf56…`), `e24_create_initial_membership` (`7f145034…`), `apply_restore_preview_receipt_v1` (`51f9ba26…`), `apply_restore_discipline_rows_v1` (`92b8cb6a…`), `issue_restore_preview_receipt_v2` (`02b60b70…`).
 - **Funktions-md5 PROD ≠ DEV-Ausgangsstand:** `protect_player_active_status` (`f6ae30d5…`, bekannt), `get_club_players` (`ac888430…`, DEV `ab105209…`), `private.can_manage_player_photo` (`467da31d…`, DEV `73ee8985…`), `has_selected_team_context` (`e57fcd33…`, bekannt), `is_team_member(uuid)` (`6cd77c23…`, bekannt). `can_manage_club_context` (`1f58aea2…`) wird von 2a nur aufgerufen, nicht geändert.
 - **Bewertung:** 4b-1 und 4b-2 können unverändert übernommen werden (Vorprüfungen passen). Für **2a, 3a und IMG-SEC-04** sind eigene PROD-Fassungen nötig (R2). Dafür muss der Programmtext der abweichenden PROD-Funktionen gelesen werden (eigene Freigabe).
+
+### DB-READ-2026-12-15-02 – PROD: Programmtext abweichender Funktionen für die PROD-Fassungen (R2, 15.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Programmtext der fünf abweichenden Funktionen in PROD gelesen werden darf.
+- **Abfrage:** `pg_get_functiondef`, md5 und `proacl` für `protect_player_active_status()`, `get_club_players(uuid)`, `private.can_manage_player_photo(uuid,uuid)`, `has_selected_team_context(uuid)`, `is_team_member(uuid)` (nur Systemkatalog, keine Tabellendaten).
+- **Ablage:** zeichengenau in `docs/prod-release/e24-2-4-prod-baseline/` (md5 der Dateien = md5 in PROD, alle 5 geprüft). Vier Funktionen haben in PROD CRLF-Zeilenenden im Rumpf.
+- **Befund:**
+  - `protect_player_active_status`: in PROD ohne Superadmin-Zweig (bekannt) → 2a-PROD-Fassung behält die PROD-Logik und ergänzt nur die Ausnahme für den Wechselweg.
+  - `get_club_players`, `can_manage_player_photo`, `has_selected_team_context`: logisch gleich DEV, nur anders geschrieben.
+  - `is_team_member`: Superadmins zählen in PROD nur über den geöffneten Mannschaftskontext (DEV: zusätzlich über eine eigene Mannschaftsrolle). Für IMG-SEC-04 ohne Folgen, die Ergänzung ist dieselbe.
+- **Folge:** PROD-Fassungen `supabase/migrations/20261215100000…20261215100400_*_prod.sql` mit Rückwegen; isolierte Prüfung `docs/prod-release/e24-2-4-prod-test/run.sh` lokal (PostgreSQL 16) bestanden.

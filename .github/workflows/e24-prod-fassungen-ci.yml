@@ -1,0 +1,43 @@
+name: E24 PROD-Fassungen isolated PostgreSQL CI
+# Prüft die PROD-Fassungen (2a, 3a, IMG-SEC-04, 4b-1, 4b-2) auf dem gelesenen PROD-Ausgangsstand.
+# Isolierte PostgreSQL-17.6-Instanz. Kein Zugriff auf Supabase DEV oder PROD.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'docs/prod-release/e24-2-4-prod-baseline/**'
+      - 'docs/prod-release/e24-2-4-prod-test/**'
+      - 'supabase/migrations/202612151*_prod.sql'
+      - 'supabase/rollback/202612151*_prod_rollback.sql'
+      - '.github/workflows/e24-prod-fassungen-ci.yml'
+  workflow_dispatch:
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run PROD-version checks (each stage in a fresh database)
+        run: bash docs/prod-release/e24-2-4-prod-test/run.sh

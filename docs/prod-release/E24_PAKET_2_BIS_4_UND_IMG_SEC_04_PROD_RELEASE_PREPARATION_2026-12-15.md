@@ -104,6 +104,20 @@ Eine Abweichung ist kein automatischer Abbruch, aber ein Haltepunkt. Sie wird be
 - Isolierte CI mit PROD-Ausgangsstand für jede angepasste Fassung. Rückweg wortgleich zum PROD-Vorzustand.
 - Dir zeigen, dann auf `develop` hochladen (eigene Freigabe).
 
+**Ergebnis R2 (15.12.2026): PROD-Fassungen erstellt, lokal geprüft.** Programmtext gelesen (DB-READ-2026-12-15-02), abgelegt in `e24-2-4-prod-baseline/`.
+
+| Paket | PROD-Datei | Unterschied zu DEV |
+|---|---|---|
+| 2a | `20261215100000_e24_paket_2a_player_team_transfers_prod.sql` | Aktiv-Schutz behält PROD-Logik (nur Team-Admin), Ausnahme für den Wechselweg wie DEV |
+| 3a | `20261215100100_e24_paket_3a_club_players_without_duplicates_prod.sql` | nur Vorprüfung (PROD-md5); neue Funktion wie DEV |
+| IMG-SEC-04 | `20261215100200_img_sec_04_player_photos_club_admin_context_prod.sql` | nur Vorprüfung (PROD-md5); neue Funktion wie DEV |
+| 4b-1 | `20261215100300_e24_paket_4b1_restore_skip_after_transfer_prod.sql` | keiner (2 Kopfzeilen) |
+| 4b-2 | `20261215100400_e24_paket_4b2_restore_transfer_history_prod.sql` | keiner (2 Kopfzeilen) |
+
+- Rückwege stellen den PROD-Stand **wortgleich** wieder her, auch die CRLF-Zeilenenden (ausdrücklich gesetzt, unabhängig vom Übertragungsweg).
+- Prüfung: `e24-2-4-prod-test/run.sh` (je Stufe eigene Datenbank, PROD-Ausgangsstand per md5 bestätigt): alle Stufen bestanden, lokal PostgreSQL 16. CI-Ablauf `.github/workflows/e24-prod-fassungen-ci.yml` (PostgreSQL 17.6).
+- **Grenze:** Die Testgerüste bilden `can_manage_club_context`, `is_super_admin` und `is_club_admin` nach, nicht wortgleich aus PROD. Wer in PROD wechseln darf, folgt der heutigen PROD-Regel `can_manage_club_context` (md5 `1f58aea2…`), die 2a nur aufruft.
+
 ### R3 – Sicherung
 - Du erstellst in der PROD-App ein frisches Backup jeder Mannschaft, wie bei Paket 1 und AP-BR02. Die Datenbank-Schritte ändern keine bestehenden Daten. Die Sicherung ist reine Vorsicht.
 
@@ -158,7 +172,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 |---|---|
 | R1 PROD-Vorprüfung (lesend) | erteilt und ausgeführt (15.12.2026) |
 | R2 PROD-Fassungen hochladen | offen |
-| R2 Programmtext abweichender Funktionen lesen (lesend) | offen |
+| R2 Programmtext abweichender Funktionen lesen (lesend) | erteilt und ausgeführt (15.12.2026) |
 | R3 Sicherung erstellt | offen |
 | R4.1–R4.5 Datenbank PROD (je einzeln) | offen |
 | R5.1–R5.3 Edge Functions PROD (je einzeln) | offen |
