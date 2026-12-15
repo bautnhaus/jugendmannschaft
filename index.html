@@ -3736,9 +3736,14 @@ let trainingSearchText='';
 let trainingPlayerSort={key:'lastName',dir:'asc'};
 let trainingTeamTab=0;
 let trainingNoteOpen=false;
-function toggleTrainingOpen(id){playerEventReturn=null;trainingOpenId=id;trainingNoteOpen=false;trainingDetailMode='responses';trainingResponseFilter='all';trainingAttendanceFilter='all';trainingSearchText='';trainingTeamTab=0;if(document.querySelector('#trainings').classList.contains('hidden')){showTab('trainings');return;}renderTrainings();}
+/* Scrollposition: Neue Seite oder Detailansicht beginnt oben. Zurück zur Liste führt an die vorherige Stelle. */
+const listScrollReturn={};
+function scrollPageTop(){window.scrollTo(0,0);}
+function rememberListScroll(tab){const el=document.getElementById(tab);listScrollReturn[tab]=el&&!el.classList.contains('hidden')?window.scrollY:0;}
+function restoreListScroll(tab){const y=listScrollReturn[tab]||0;delete listScrollReturn[tab];window.scrollTo(0,y);}
+function toggleTrainingOpen(id){playerEventReturn=null;if(!trainingOpenId)rememberListScroll('trainings');trainingOpenId=id;trainingNoteOpen=false;trainingDetailMode='responses';trainingResponseFilter='all';trainingAttendanceFilter='all';trainingSearchText='';trainingTeamTab=0;if(document.querySelector('#trainings').classList.contains('hidden')){showTab('trainings');return;}renderTrainings();scrollPageTop();}
 window.toggleTrainingOpen=toggleTrainingOpen;
-function closeTrainingDetail(){trainingOpenId=null;trainingNoteOpen=false;renderTrainings();}
+function closeTrainingDetail(){trainingOpenId=null;trainingNoteOpen=false;renderTrainings();restoreListScroll('trainings');}
 function openTrainingNote(id){trainingOpenId=id;trainingNoteOpen=true;renderTrainings();}
 window.openTrainingNote=openTrainingNote;
 function closeTrainingNote(){trainingNoteOpen=false;renderTrainings();}
@@ -4121,8 +4126,8 @@ async function reassignOpenTeamSuspensions(){
   return playerIds.length;
 }
 window.saveMatchday=async()=>{try{const values=readMatchdayForm('matchday');const md=await dbInsert('matchdays',{team_id:team,season_id:season?.id||null,...values});const local={id:md.id,date:md.match_date,name:md.name||'',opponent:md.opponent||'',gameType:md.game_type||'',kickoffTime:md.kickoff_time||'',durationMinutes:md.duration_minutes,location:md.location||'',notes:md.notes||'',status:md.status??'planned',selected:[],attendance:{},played:{},recommendation:[],trainerAttendance:{},teams:{},goalkeepers:{},playerRows:[]};state.matchdays=[local,...state.matchdays].sort((a,b)=>b.date.localeCompare(a.date));currentMatchdayId=local.id;matchdaySelection=new Set();closeModal();renderMatchday();try{const reassigned=await reassignOpenTeamSuspensions();if(reassigned){await loadMatchdaySuspensions(local.id,true);renderMatchday();}}catch(suspensionError){showStatus('Spieltag wurde angelegt, aber offene Sperren konnten nicht neu zugeordnet werden: '+(suspensionError.message||suspensionError),'error');return;}showStatus('Spieltag angelegt.','ok');}catch(e){showStatus('Spieltag konnte nicht angelegt werden: '+(e.message||e),'error');}};
-window.openMatchday=id=>{playerEventReturn=null;currentMatchdayId=id;matchdaySuspensionLoadedFor=null;matchdayNominationRemindersLoadedFor=null;matchdaySelection=new Set(state.matchdays.find(x=>x.id===id)?.selected||[]);if(document.querySelector('#matchday').classList.contains('hidden'))showTab('matchday');renderMatchday();Promise.all([loadMatchdaySuspensions(id,true),loadMatchdayNominationReminders(id,true)]).then(()=>{if(currentMatchdayId===id)renderMatchday();});};
-window.closeMatchday=()=>{currentMatchdayId=null;matchdayNoteOpen=false;renderMatchday();};
+window.openMatchday=id=>{playerEventReturn=null;if(!currentMatchdayId)rememberListScroll('matchday');currentMatchdayId=id;matchdaySuspensionLoadedFor=null;matchdayNominationRemindersLoadedFor=null;matchdaySelection=new Set(state.matchdays.find(x=>x.id===id)?.selected||[]);if(document.querySelector('#matchday').classList.contains('hidden'))showTab('matchday');renderMatchday();scrollPageTop();Promise.all([loadMatchdaySuspensions(id,true),loadMatchdayNominationReminders(id,true)]).then(()=>{if(currentMatchdayId===id)renderMatchday();});};
+window.closeMatchday=()=>{currentMatchdayId=null;matchdayNoteOpen=false;renderMatchday();restoreListScroll('matchday');};
 let matchdayNoteOpen=false;
 window.openMatchdayNote=()=>{matchdayNoteOpen=true;renderMatchday();};
 window.closeMatchdayNote=()=>{matchdayNoteOpen=false;renderMatchday();};
@@ -5671,11 +5676,12 @@ window.openMehrPage=(page)=>{
   const prevMehrPage=window.mehrCurrentPage;window.mehrCurrentPage=page;
   {const level=window.mehrDrillLevel();if(prevMehrPage!==page||level<(window.mehrEntryLevel??-1))window.mehrEntryLevel=level;}
   const context=$('mehrActiveContext');if(context){const text=$('headerSub')?.textContent||'';const show=page==='home'&&text&&text!=='Kader · Training · Spieltag';context.textContent=show?'Ausgewählt: '+text:'';context.classList.toggle('hidden',!show);}
+  if(prevMehrPage!==page)scrollPageTop();
 };
 
 
 
-window.showTab=id=>{if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();if(canManageClub)window.renderClubMembers();}}};
+window.showTab=id=>{if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;const tabChanged=!!document.getElementById(id)?.classList.contains('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();if(canManageClub)window.renderClubMembers();}}if(tabChanged)scrollPageTop();};
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function renderAll(){$('dashboardPlayerCount').textContent=state.players.length;$('dashboardTrainingCount').textContent=state.trainings.length;$('dashboardMatchdayCount').textContent=state.matchdays.length;renderPlayers();renderTrainings();renderPositionSettings();renderTrainerList();renderMatchday();renderDashboard();}
 
