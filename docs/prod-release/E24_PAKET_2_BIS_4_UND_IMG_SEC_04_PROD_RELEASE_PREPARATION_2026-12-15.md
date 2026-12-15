@@ -139,6 +139,8 @@ Die heutige PROD-App läuft mit dem neuen Datenbankstand weiter: Die Wechsel-Obe
 
 **Ergebnis R4.4 (4b-1, 15.12.2026):** ausgeführt, Ledger `20261215191118`. Nachkontrolle bestanden: Apply md5 `909eb505…` (= DEV), Disziplin-Hilfsfunktion unverändert, Rechte weiter gesperrt. Nachweis DB-MIG-2026-E24-4B1-PROD.
 
+**Ergebnis R4.5 (4b-2, 15.12.2026):** ausgeführt, Ledger `20261215191802`. Nachkontrolle bestanden: drei Funktionen md5-gleich mit DEV, Beleg-Regel Format 1 oder 2, Kopie-Spalten und drei aktive Trigger am Wechselprotokoll, Rechte wie erwartet. Nachweis DB-MIG-2026-E24-4B2-PROD. **R4 damit abgeschlossen.**
+
 ### R5 – Edge Functions in PROD (je Funktion eigene Freigabe)
 Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zurücklesen (byte-gleich mit `develop`):
 1. `ap-br02-restore-preview` Version 1 → neuer Stand (liest die Spalten aus 4b-2, deshalb erst nach R4)
@@ -186,7 +188,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R4.2 Datenbank PROD 3a | erteilt und ausgeführt (15.12.2026) |
 | R4.3 Datenbank PROD IMG-SEC-04 | erteilt und ausgeführt (15.12.2026) |
 | R4.4 Datenbank PROD 4b-1 | erteilt und ausgeführt (15.12.2026) |
-| R4.5 Datenbank PROD 4b-2 | offen |
+| R4.5 Datenbank PROD 4b-2 | erteilt und ausgeführt (15.12.2026) |
 | R5.1–R5.3 Edge Functions PROD (je einzeln) | offen |
 | R6 Deploy PROD | offen |
 | R7 Sichtprüfung | offen |

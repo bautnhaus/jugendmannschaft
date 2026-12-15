@@ -1203,3 +1203,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261215191118_e24_paket_4b1_restore_skip_after_transfer_prod` (Datei `20261215100300_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-4B1-PROD in `DB_MIGRATION_LOG.md`.
 - Geändert: nur `ap_br02_private.apply_restore_preview_receipt_v1` (identisch mit DEV). Rechte, Tabellen und Daten unverändert.
 - Rollback-Quelle: `supabase/rollback/20261215100300_e24_paket_4b1_restore_skip_after_transfer_prod_rollback.sql` (nicht ausgeführt).
+
+## 15.12.2026 – E24 Paket 4b-2: Wechselprotokoll und Zeiträume bei der Wiederherstellung (PROD)
+
+- Migration `20261215191802_e24_paket_4b2_restore_transfer_history_prod` (Datei `20261215100400_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-4B2-PROD in `DB_MIGRATION_LOG.md`.
+- Inhalt identisch mit DEV: Kopie der Spieler-ID im Wechselprotokoll, Belege für Backup-Format 1 oder 2, Beleg- und Apply-Funktion übernehmen Zeiträume und fehlende Wechsel. Keine bestehenden Daten geändert.
+- Rollback-Quelle: `supabase/rollback/20261215100400_e24_paket_4b2_restore_transfer_history_prod_rollback.sql` (nicht ausgeführt).

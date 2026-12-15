@@ -2357,3 +2357,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog):** Apply md5 `909eb5056d184df4107fb873310bff3d` (= DEV); Disziplin-Hilfsfunktion unverändert `92b8cb6a6ceccbd66bd2960a55b26ca6`; ACL `{postgres=X}`; `authenticated`, `service_role`, `anon` dürfen nicht direkt ausführen.
 - **Rollback:** `supabase/rollback/20261215100300_e24_paket_4b1_restore_skip_after_transfer_prod_rollback.sql` (md5 `ca6487ff63d90c571a79aff78f978b21`), nicht ausgeführt.
 - **Wirkung für Nutzer:** keine sichtbare; ältere Wiederherstellungspläne laufen wie bisher.
+
+### DB-MIG-2026-E24-4B2-PROD – E24 Paket 4b-2: Wechselprotokoll und Zeiträume bei der Wiederherstellung (PROD, 15.12.2026)
+
+- **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.5.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 4b-2 (R4.5) in der PROD-Datenbank eingespielt werden darf; Nachkontrolle mit „Ja“ freigegeben.
+- **Quelle:** `supabase/migrations/20261215100400_e24_paket_4b2_restore_transfer_history_prod.sql` (md5 `dfccce25f7d38129741b38c4604a0eec`, 73500 Byte, vor der Ausführung gepusht mit Commit `a2d51a0`); unverändert übergeben. Rumpf byte-gleich mit der DEV-Datei (DB-MIG-2026-E24-4B2).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e24_paket_4b2_restore_transfer_history_prod`, Ergebnis `success`. **Ledger-Version `20261215191802`**. Preflight und Postflight (md5 aller drei Funktionen, Rechte, Trigger, Kopie vollständig) erfolgreich.
+- **Betroffene Objekte:** wie DEV: Spalten `from_player_id_snapshot`/`to_player_id_snapshot` und Trigger `e24_transfers_keep_player_ids` auf `player_team_transfers` (einmaliges Nachtragen betraf 0 Zeilen, Protokoll leer); Beleg-Regel `package_version` 1 oder 2; `issue_restore_preview_receipt_v2` und `apply_restore_preview_receipt_v1` (Zeiträume und Wechsel aus Backup-Format 2). Keine bestehenden Daten geändert.
+- **Nachkontrolle (read-only, Systemkatalog und Anzahlen):** Apply `2fe31766…`, Beleg `a5885c59…`, Kopie `6b8e9b02…` (alle = DEV); Prüfregel `CHECK ((package_version = ANY (ARRAY[1, 2])))`; beide neuen Spalten vorhanden; Trigger `e24_transfers_keep_player_ids`, `e24_transfers_no_truncate`, `e24_transfers_no_update_delete` aktiv; Wechselprotokoll 0 Zeilen; Belege: 1 × Format 1, 0 × Format 2; Apply für `authenticated`/`service_role`/`anon` gesperrt; Beleg-Funktion nur `service_role`. (Erster Lauf der Abfrage scheiterte an einer fehlenden Typumwandlung `tgenabled::text`; derselbe Inhalt mit Umwandlung erneut gelesen.)
+- **Rollback:** `supabase/rollback/20261215100400_e24_paket_4b2_restore_transfer_history_prod_rollback.sql` (md5 `ff4f20ec82bdd1cfaccbe3d2d4085b7f`), nicht ausgeführt.
+- **Zugehörige Edge Functions:** `ap-br02-restore-preview` und `create-backup-package` (R5, eigene Freigaben).
+- **Wirkung für Nutzer:** keine sichtbare bis R5; Wiederherstellungen laufen wie bisher.
