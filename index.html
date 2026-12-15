@@ -2640,13 +2640,6 @@ function fmtDate(d){if(!d)return '';const x=new Date(d+'T00:00:00');return isNaN
 function todayISO(){return new Date().toISOString().slice(0,10);}
 /* E-24: Toast. Erfolg verschwindet nach 3,5 s, Fehler bleibt bis zum Antippen. */
 function showStatus(msg,type=''){const el=$('status'),err=type==='error',icon=type==='ok'?'check_circle':err?'error':'';el.innerHTML=(icon?'<span class="material-symbols-outlined '+(err?'tNo':'tYes')+'" aria-hidden="true">'+icon+'</span>':'')+'<span class="toastText"></span>'+(err?'<span class="material-symbols-outlined tClose" aria-hidden="true">close</span>':'');el.querySelector('.toastText').textContent=msg;el.className='status show '+type;el.setAttribute('role',err?'alert':'status');el.onclick=()=>{clearTimeout(showStatus.t);el.className='status';};clearTimeout(showStatus.t);if(!err)showStatus.t=setTimeout(()=>el.className='status',3500);}
-const BACKUP_DIAGNOSTIC_KEY='kaderkompass_backup_diagnostic_v1';
-function renderBackupDiagnostic(){let d=null;try{d=JSON.parse(localStorage.getItem(BACKUP_DIAGNOSTIC_KEY)||'null')}catch(_){}const status=$('backupDiagnosticStatus'),details=$('backupDiagnosticDetails');if(!status||!details)return;if(!d){status.textContent='Diagnose aktiv – bisher wurde kein Importversuch protokolliert.';status.className='backupVerifyStatus small';details.textContent='Noch keine Fehlerdetails vorhanden.';return;}status.textContent=(d.time?new Date(d.time).toLocaleString('de-DE')+' · ':'')+(d.status||'Status unbekannt');status.className=(d.error?'notice small':'notice small');details.textContent=[d.phase?'Phase: '+d.phase:'',d.message?'Meldung: '+d.message:'',d.code?'Code: '+d.code:'',d.details?'Details: '+d.details:'',d.rollback?'Zurückspielen: '+d.rollback:''].filter(Boolean).join('\n')||'Keine zusätzlichen Details.';}
-function saveBackupDiagnostic(data){try{localStorage.setItem(BACKUP_DIAGNOSTIC_KEY,JSON.stringify({...data,time:new Date().toISOString()}));}catch(_){}renderBackupDiagnostic();}
-let backupRestoreCurrentPhase='';
-function setBackupRestorePhase(phase){backupRestoreCurrentPhase=phase;saveBackupDiagnostic({status:'Restore läuft',phase,message:'Dieser Arbeitsschritt wurde begonnen.'});}
-function backupRestoreErrorInfo(e){return {name:e?.name?String(e.name):'',message:String(e?.message||e||'Unbekannter Fehler'),code:e?.code!=null?String(e.code):'',details:[e?.details,e?.hint,e?.status!=null?'HTTP-Status: '+e.status:'',e?.cause?.message?'Ursache: '+e.cause.message:''].filter(Boolean).map(String).join(' | ')};}
-window.clearBackupDiagnostic=()=>{try{localStorage.removeItem(BACKUP_DIAGNOSTIC_KEY)}catch(_){}renderBackupDiagnostic();};
 function setLoginMsg(msg,error=false){$('loginMsg').textContent=msg||'';$('loginMsg').classList.toggle('fg-danger',!!error);}
 function confirmDialog({title,text='',confirmLabel='Bestätigen',danger=false,reasonField=null}={}){return new Promise(resolve=>{let layer=document.getElementById('confirmLayer');if(!layer){layer=document.createElement('div');layer.id='confirmLayer';layer.className='modal confirmLayer';document.body.appendChild(layer);}
 const prev=document.activeElement,prevIsField=!!prev?.matches?.('input,textarea,select');if(prevIsField)prev.blur();layer.innerHTML='<div class="modalbox confirmBox" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText"><h2 id="confirmTitle">'+esc(title)+'</h2>'+(text?'<p id="confirmText" class="confirmText">'+esc(text)+'</p>':'')+(reasonField?'<label>'+esc(reasonField)+'<textarea id="confirmReason" rows="3"></textarea></label>':'')+'<div class="dlgFoot"><button type="button" class="secondary" data-confirm="0">Abbrechen</button><button type="button" class="'+(danger?'danger':'primary')+'" data-confirm="1">'+esc(confirmLabel)+'</button></div></div>';
@@ -4895,100 +4888,6 @@ async function openRestoreReview(initialPreview,manifest){
 window.openRestoreReview=openRestoreReview;
 
 window.exportJSON=exportJSON;
-async function replaceTeamDataWithBackup(c, backup){
-  setBackupRestorePhase('Bestehende Datensätze lesen');
-  const {data:curPlayers,error:cp}=await c.from('players').select('id').eq('team_id',team);if(cp)throw cp;
-  const {data:curTrainings,error:ct}=await c.from('trainings').select('id').eq('team_id',team);if(ct)throw ct;
-  const {data:curMatchdays,error:cm}=await c.from('matchdays').select('id').eq('team_id',team);if(cm)throw cm;
-  const {data:curSeries,error:cs}=await c.from('training_series').select('id').eq('team_id',team);if(cs)throw cs;
-  const playerIds=(curPlayers||[]).map(x=>x.id),trainingIds=(curTrainings||[]).map(x=>x.id),matchdayIds=(curMatchdays||[]).map(x=>x.id),seriesIds=(curSeries||[]).map(x=>x.id);
-
-  setBackupRestorePhase('Bestehende Spieler- und Trainingszuordnungen löschen');
-  if(playerIds.length){let x=await c.from('player_positions').delete().in('player_id',playerIds);if(x.error)throw x.error;}
-  if(trainingIds.length){let x=await c.from('training_responses').delete().in('training_id',trainingIds);if(x.error)throw x.error;let a=await c.from('attendance').delete().in('training_id',trainingIds);if(a.error)throw a.error;let y=await c.from('training_players').delete().in('training_id',trainingIds);if(y.error)throw y.error;let z=await c.from('training_trainers').delete().in('training_id',trainingIds);if(z.error)throw z.error;}
-  setBackupRestorePhase('Bestehende Spieltagsdaten löschen');
-  if(matchdayIds.length){let x=await c.from('matchday_attendance').delete().in('matchday_id',matchdayIds);if(x.error)throw x.error;let rr=await c.from('matchday_recommendation_runs').delete().in('matchday_id',matchdayIds);if(rr.error)throw rr.error;let mp=await c.from('matchday_players').delete().in('matchday_id',matchdayIds);if(mp.error)throw mp.error;}
-  if(matchdayIds.length){let x=await c.from('matchday_trainers').delete().in('matchday_id',matchdayIds);if(x.error)throw x.error;let y=await c.from('matchdays').delete().in('id',matchdayIds);if(y.error)throw y.error;}
-  if(trainingIds.length){let x=await c.from('trainings').delete().in('id',trainingIds);if(x.error)throw x.error;}
-  if(seriesIds.length){let x=await c.from('training_series').delete().in('id',seriesIds);if(x.error)throw x.error;}
-  if(playerIds.length){let x=await c.from('players').delete().in('id',playerIds);if(x.error)throw x.error;}
-
-  setBackupRestorePhase('Bestehende Positionen lesen und löschen');
-  const {data:curPositions,error:posErr}=await c.from('positions').select('id').eq('team_id',team);if(posErr)throw posErr;
-  const positionIds=(curPositions||[]).map(x=>x.id);
-  if(positionIds.length){let x=await c.from('player_positions').delete().in('position_id',positionIds);if(x.error)throw x.error;let y=await c.from('positions').delete().in('id',positionIds);if(y.error)throw y.error;}
-
-  setBackupRestorePhase('Positionen schreiben');
-  if(backup.positions.length){let x=await c.from('positions').insert(backup.positions.map(p=>({id:p.id,team_id:team,name:p.name,sort_order:p.sort_order,color:p.color||'#6b7280'})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Spieler schreiben');
-  if(backup.players.length){let x=await c.from('players').insert(backup.players.map(p=>({id:p.id,team_id:team,name:p.name,first_name:p.first_name||null,last_name:p.last_name||null,birth_year:p.birth_year??null,preferred_foot:p.preferred_foot||null,level:LEVELS.includes(normalizeLevelValue(p.level))?normalizeLevelValue(p.level):null,photo_data:p.photo_data||null,notes:p.notes||'',active:p.active!==false,created_at:p.created_at||undefined})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Spieler-Positions-Zuordnungen schreiben');
-  if(backup.playerPositions.length){let x=await c.from('player_positions').insert(backup.playerPositions.map(p=>({player_id:p.player_id,position_id:p.position_id})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Trainingsserien schreiben');
-  if((backup.trainingSeries||[]).length){let x=await c.from('training_series').insert(backup.trainingSeries.map(s=>({id:s.id,team_id:team,start_date:s.start_date,end_date:s.end_date,start_time:s.start_time??null,duration_minutes:s.duration_minutes??null,weekdays:s.weekdays,location:s.location??null,name:s.name??null})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Trainings schreiben');
-  if(backup.trainings.length){let x=await c.from('trainings').insert(backup.trainings.map(t=>({id:t.id,team_id:team,season_id:backup.season?.id||null,training_date:t.training_date,name:t.name||null,start_time:t.start_time??null,duration_minutes:t.duration_minutes??null,location:t.location??null,status:t.status||'planned',note:t.note??null,series_id:t.series_id??null,overrides:t.overrides||{}})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Trainingsanwesenheit schreiben');
-  if(backup.attendance.length){let x=await c.from('attendance').insert(backup.attendance.map(a=>({training_id:a.training_id,player_id:a.player_id,present:!!a.present})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Trainingsrückmeldungen schreiben');
-  if((backup.trainingResponses||[]).length){let x=await c.from('training_responses').insert(backup.trainingResponses.map(r=>({training_id:r.training_id,player_id:r.player_id,status:r.status})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Trainingsteams schreiben');
-  if(backup.trainingPlayers.length){let x=await c.from('training_players').insert(backup.trainingPlayers.map(t=>({training_id:t.training_id,player_id:t.player_id,team_number:t.team_number,goalkeeper:!!t.goalkeeper})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Trainingstrainer schreiben');
-  if((backup.trainingTrainers||[]).length){let x=await c.from('training_trainers').insert(backup.trainingTrainers.map(t=>({training_id:t.training_id,user_id:t.user_id,present:!!t.present})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Spieltage schreiben');
-  if(backup.matchdays.length){let x=await c.from('matchdays').insert(backup.matchdays.map(m=>({id:m.id,team_id:team,season_id:backup.season?.id||null,match_date:m.match_date,name:m.name||null,opponent:m.opponent||null,location:m.location||null,notes:m.notes||null,kickoff_time:m.kickoff_time||null,duration_minutes:m.duration_minutes??null,game_type:m.game_type||null,status:m.status??null})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Spieltagsspieler schreiben');
-  if(backup.matchdayPlayers.length){let x=await c.from('matchday_players').insert(backup.matchdayPlayers.map(m=>({matchday_id:m.matchday_id,player_id:m.player_id,team_number:m.team_number,goalkeeper:!!m.goalkeeper,played:m.played??null})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Spieltagsrückmeldungen schreiben');
-  if((backup.matchdayAttendance||[]).length){let x=await c.from('matchday_attendance').insert(backup.matchdayAttendance);if(x.error)throw x.error;}
-  setBackupRestorePhase('Empfehlungsläufe schreiben');
-  if((backup.matchdayRecommendationRuns||[]).length){let x=await c.from('matchday_recommendation_runs').insert(backup.matchdayRecommendationRuns.map(r=>({id:r.id,matchday_id:r.matchday_id,created_at:r.created_at,created_by:currentUser?.id||null})));if(x.error)throw x.error;}
-  setBackupRestorePhase('Empfehlungsspieler schreiben');
-  if((backup.matchdayRecommendationPlayers||[]).length){let x=await c.from('matchday_recommendation_players').insert(backup.matchdayRecommendationPlayers);if(x.error)throw x.error;}
-  setBackupRestorePhase('Kadergröße speichern');
-  if(backup.recommendedSquadSize){let x=await c.from('teams').update({recommended_squad_size:backup.recommendedSquadSize}).eq('id',team);if(x.error)throw x.error;}
-  setBackupRestorePhase('Spieltags-Trainer schreiben');
-  if((backup.matchdayTrainers||[]).length){let x=await c.from('matchday_trainers').insert(backup.matchdayTrainers.map(m=>({matchday_id:m.matchday_id,user_id:m.user_id,present:!!m.present})));if(x.error)throw x.error;}
-}
-
-function normalizeLevelValue(level){return ({schwach:'Einsteiger',mittel:'Fortgeschritten',stark:'Stark',herausragend:'Profi'})[level]||level||null;}
-function validateBackup(parsed){
-  if(!parsed||![5,6,7,8,9,10,11,12].includes(parsed.version))throw new Error('Nicht unterstützte Backup-Version.');
-  if(parsed.version===5)parsed.trainingPlayers=[];
-  if(parsed.version<=7)parsed.trainingTrainers=[];
-  if(parsed.version<=8)parsed.matchdayTrainers=[];
-  parsed.matchdayAttendance=parsed.matchdayAttendance||[];parsed.matchdayRecommendationRuns=parsed.matchdayRecommendationRuns||[];parsed.matchdayRecommendationPlayers=parsed.matchdayRecommendationPlayers||[];
-  if(parsed.version<12){parsed.trainingSeries=[];parsed.trainingResponses=[];}
-  if(parsed.teamId!==team)throw new Error('Dieses Backup gehört zu einer anderen Mannschaft.');
-  for(const key of ['positions','players','playerPositions','trainings','attendance','trainingPlayers','trainingTrainers','matchdays','matchdayPlayers','matchdayTrainers']){
-    if(!Array.isArray(parsed[key]))throw new Error('Das Backup ist unvollständig: '+key+'.');
-  }
-  if(!Array.isArray(parsed.trainingSeries)||!Array.isArray(parsed.trainingResponses))throw new Error('Das Backup ist unvollständig: Trainingsserien oder Trainingsrückmeldungen.');
-  if(parsed.version>=12&&parsed.trainings.some(x=>!['start_time','duration_minutes','location','status','note','series_id','overrides'].every(k=>Object.prototype.hasOwnProperty.call(x,k))))throw new Error('Das Backup enthält unvollständige erweiterte Trainingsfelder.');
-  if(parsed.version>=12&&parsed.matchdays.some(x=>!Object.prototype.hasOwnProperty.call(x,'status')))throw new Error('Das Backup enthält Spieltage ohne Statusfeld.');
-  const ids=(arr,key)=>new Set(arr.map(x=>x[key]).filter(Boolean));
-  const positionIds=ids(parsed.positions,'id'),playerIds=ids(parsed.players,'id'),trainingIds=ids(parsed.trainings,'id'),seriesIds=ids(parsed.trainingSeries,'id'),matchdayIds=ids(parsed.matchdays,'id'),runIds=ids(parsed.matchdayRecommendationRuns,'id');
-  if(positionIds.size!==parsed.positions.length)throw new Error('Das Backup enthält doppelte Positions-IDs.');
-  if(playerIds.size!==parsed.players.length)throw new Error('Das Backup enthält doppelte Spieler-IDs.');
-  if(trainingIds.size!==parsed.trainings.length)throw new Error('Das Backup enthält doppelte Trainings-IDs.');
-  if(seriesIds.size!==parsed.trainingSeries.length)throw new Error('Das Backup enthält doppelte Serien-IDs.');
-  if(matchdayIds.size!==parsed.matchdays.length)throw new Error('Das Backup enthält doppelte Spieltags-IDs.');
-  if(runIds.size!==parsed.matchdayRecommendationRuns.length)throw new Error('Das Backup enthält doppelte Empfehlungs-IDs.');
-  if(parsed.trainingSeries.some(x=>!x.id||!x.start_date||!x.end_date||!Array.isArray(x.weekdays)))throw new Error('Das Backup enthält unvollständige Trainingsserien.');
-  if(parsed.trainings.some(x=>x.series_id&&!seriesIds.has(x.series_id)))throw new Error('Das Backup enthält Trainings mit ungültiger Serienzuordnung.');
-  if(parsed.playerPositions.some(x=>!playerIds.has(x.player_id)||!positionIds.has(x.position_id)))throw new Error('Das Backup enthält ungültige Spieler-Positions-Zuordnungen.');
-  if(parsed.attendance.some(x=>!trainingIds.has(x.training_id)||!playerIds.has(x.player_id)))throw new Error('Das Backup enthält ungültige Anwesenheitsdaten.');
-  if(parsed.trainingResponses.some(x=>!trainingIds.has(x.training_id)||!playerIds.has(x.player_id)||!x.status))throw new Error('Das Backup enthält ungültige Trainingsrückmeldungen.');
-  if(parsed.trainingPlayers.some(x=>!trainingIds.has(x.training_id)||!playerIds.has(x.player_id)))throw new Error('Das Backup enthält ungültige Trainingsteam-Daten.');
-  if(parsed.trainingTrainers.some(x=>!trainingIds.has(x.training_id)||!x.user_id))throw new Error('Das Backup enthält ungültige Trainer-Anwesenheitsdaten.');
-  if(parsed.matchdayPlayers.some(x=>!matchdayIds.has(x.matchday_id)||!playerIds.has(x.player_id)))throw new Error('Das Backup enthält ungültige Spieltagsdaten.');
-  if(parsed.matchdayAttendance.some(x=>!matchdayIds.has(x.matchday_id)||!playerIds.has(x.player_id)))throw new Error('Das Backup enthält ungültige Spieltags-Rückmeldungen.');
-  if(parsed.matchdayRecommendationRuns.some(x=>!matchdayIds.has(x.matchday_id)))throw new Error('Das Backup enthält ungültige Empfehlungs-Läufe.');
-  if(parsed.matchdayRecommendationPlayers.some(x=>!runIds.has(x.recommendation_id)||!playerIds.has(x.player_id)))throw new Error('Das Backup enthält ungültige Empfehlungs-Spieler.');
-  if(parsed.matchdayTrainers.some(x=>!matchdayIds.has(x.matchday_id)||!x.user_id))throw new Error('Das Backup enthält ungültige Spieltags-Trainerdaten.');
-  return true;
-}
 
 
 function dashboardGreeting(){const label=String(currentProfileDisplayName||'').trim();return label?'Hallo, '+label+'!':'Hallo!';}
@@ -5588,13 +5487,13 @@ window.openMehrPage=(page)=>{
   const sections=[...legacy.querySelectorAll(':scope > .settingsSection')];
   const personal=sections[0],club=sections[1],admin=sections[2];
   const adminCards=admin?[...admin.querySelectorAll(':scope > .card')]:[];
-  const squad=$('teamSquadSettingsCard'),positions=$('teamPositionSettingsCard'),trainers=$('teamTrainerSettingsCard'),backup=$('backupDiagnosticCard'),data=$('dataBackupCard');
+  const squad=$('teamSquadSettingsCard'),positions=$('teamPositionSettingsCard'),trainers=$('teamTrainerSettingsCard'),data=$('dataBackupCard');
   const hideAll=()=>{sections.forEach(x=>x.classList.add('hidden'));home.classList.add('hidden');pageView.classList.add('hidden');};
   const row=(title,desc,icon,next)=>'<button type="button" class="playerListRow" onclick="window.openMehrPage(\''+next+'\')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">'+icon+'</span></span></span><span class="playerListIdentity"><span class="playerListName">'+title+'</span><span class="muted small">'+desc+'</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>';
   const showSection=(section)=>{hideAll();legacy.classList.remove('hidden');if(section)section.classList.remove('hidden');pageView.classList.remove('hidden');menu.classList.add('hidden');content.classList.add('hidden');};
   // Alte Einstellungsbereiche nicht pauschal einblenden; showSection() zeigt nur den benötigten Bereich.
   adminCards.forEach(x=>x.style.display='');
-  if(squad)squad.style.display='';if(positions)positions.style.display='';if(trainers)trainers.style.display='';if(backup)backup.style.display='';if(data)data.style.display='';
+  if(squad)squad.style.display='';if(positions)positions.style.display='';if(trainers)trainers.style.display='';if(data)data.style.display='';
   home.classList.add('hidden');pageView.classList.remove('hidden');menu.classList.remove('hidden');content.classList.add('hidden');menu.innerHTML='';content.innerHTML='';
   const config={
     home:['Mehr','Konto, Verein und weitere Einstellungen.'],
@@ -5767,7 +5666,7 @@ window.openMehrPage=(page)=>{
   } else if(['squad','positions','trainers'].includes(page)){
      showSection(admin);adminCards.forEach(x=>x.style.display='none');const target=page==='squad'?squad:page==='positions'?positions:trainers;if(target)target.style.display='';if(data)data.style.display='none';if(backup)backup.style.display='none';menu.classList.add('hidden');content.classList.remove('hidden');
   } else if(page==='data'){
-    showSection(admin);adminCards.forEach(x=>x.style.display='none');if(data)data.style.display='';if(backup)backup.style.display='';menu.classList.add('hidden');content.classList.remove('hidden');/* Backup-Karten bleiben im bestehenden Verwaltungsbereich; keine DOM-Verschiebung. */
+    showSection(admin);adminCards.forEach(x=>x.style.display='none');if(data)data.style.display='';menu.classList.add('hidden');content.classList.remove('hidden');/* Backup-Karten bleiben im bestehenden Verwaltungsbereich; keine DOM-Verschiebung. */
   }
   const prevMehrPage=window.mehrCurrentPage;window.mehrCurrentPage=page;
   {const level=window.mehrDrillLevel();if(prevMehrPage!==page||level<(window.mehrEntryLevel??-1))window.mehrEntryLevel=level;}
@@ -5776,7 +5675,7 @@ window.openMehrPage=(page)=>{
 
 
 
-window.showTab=id=>{if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();renderBackupDiagnostic();if(canManageClub)window.renderClubMembers();}}};
+window.showTab=id=>{if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();if(canManageClub)window.renderClubMembers();}}};
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 function renderAll(){$('dashboardPlayerCount').textContent=state.players.length;$('dashboardTrainingCount').textContent=state.trainings.length;$('dashboardMatchdayCount').textContent=state.matchdays.length;renderPlayers();renderTrainings();renderPositionSettings();renderTrainerList();renderMatchday();renderDashboard();}
 

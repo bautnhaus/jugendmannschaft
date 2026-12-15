@@ -57,6 +57,8 @@
 ### 4c · Aufräumen
 Den toten Code `replaceTeamDataWithBackup` aus `index.html` entfernen. So kann er nicht versehentlich wieder angeschlossen werden.
 
+**Umgesetzt am 15.12.2026 (nur `index.html`, keine Datenbank, keine Edge Function):** Entfernt wurden `replaceTeamDataWithBackup` und die Teile, die nur von ihr oder vom alten JSON-Import genutzt wurden: `validateBackup`, `normalizeLevelValue`, die Arbeitsschritt-Anzeige `setBackupRestorePhase` und die Import-Diagnose (`renderBackupDiagnostic`, `saveBackupDiagnostic`, `clearBackupDiagnostic`, `backupRestoreErrorInfo`, Verweis auf die nicht mehr vorhandene Karte `backupDiagnosticCard`). Keiner dieser Teile wurde noch aufgerufen. Backup erstellen und die neue Wiederherstellung (Vorschau, Bestätigung) sind unverändert.
+
 ## 5. Fragen an den Product Owner (entschieden am 14.12.2026)
 
 Entscheidung laut Rückmeldung: „Ich folge deinen Empfehlungen.“
