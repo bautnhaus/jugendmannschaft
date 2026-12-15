@@ -1185,3 +1185,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Inhalt wie DEV (Eintrag vom 13.12.2026). Einziger Unterschied: `protect_player_active_status` behält die PROD-Logik (ohne Superadmin-Zweig) und bekommt nur die Ausnahme für den Wechselweg.
 - Wechselprotokoll leer, Zeiträume unverändert (42 von 42, alle `initial`).
 - Rollback-Quelle: `supabase/rollback/20261215100000_e24_paket_2a_player_team_transfers_prod_rollback.sql` (nicht ausgeführt).
+
+## 15.12.2026 – E24 Paket 3a: Vereinsliste ohne doppelte Personen in PROD ausgeführt
+
+- Migration `20261215180013_e24_paket_3a_club_players_without_duplicates_prod` (Datei `20261215100100_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-3A-PROD in `DB_MIGRATION_LOG.md`.
+- Geändert: nur `get_club_players` (neue Fassung identisch mit DEV). Rechte unverändert, keine Daten geändert.
+- Rollback-Quelle: `supabase/rollback/20261215100100_e24_paket_3a_club_players_without_duplicates_prod_rollback.sql` (nicht ausgeführt).

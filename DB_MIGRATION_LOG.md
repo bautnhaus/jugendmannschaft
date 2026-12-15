@@ -2324,3 +2324,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog und Anzahlen):** alle 14 Funktionen md5-gleich mit dem Stand im lokalen Test derselben Datei (u. a. `protect_player_active_status` `a29bade29b8e4d8351ec163dd1820f9c`, `e05_assign_player_suspensions` `3bbc24e74d7791d36bc678578af73a68`, `e24_transfer_players` `4b6a9c9aff375601869122a95432504d`, `e24_transfers_reject_mutation` `923d183eca4233282ea7cf44acda281b`); Wechselprotokoll leer; 42 Spieler / 42 Zeiträume / 0 nicht-initiale; Regeln `ptm_end_consistency`, `ptm_end_reason_check`, `ptm_start_reason_check`, `ptm_valid_range`; RLS aktiv auf beiden neuen Tabellen; Client-Rechte nur `authenticated` SELECT auf `player_team_transfers`, keine auf `e24_transfer_tx`; 3 Policies; 8 `e24_*`-Trigger (2 aus 1a + 6 neu).
 - **Rollback:** `supabase/rollback/20261215100000_e24_paket_2a_player_team_transfers_prod_rollback.sql` (md5 `6e66cb462164a959d5acbc6fb8a4fb72`), nicht ausgeführt; nur nach gesonderter Freigabe und nur verlustfrei, solange es keinen echten Wechsel gibt.
 - **Wirkung für Nutzer:** keine sichtbare; die Wechsel-Oberfläche ist in PROD aus (`TRANSFER_ENABLED`).
+
+### DB-MIG-2026-E24-3A-PROD – E24 Paket 3a: Vereinsliste ohne doppelte Personen (PROD, 15.12.2026)
+
+- **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.2.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 3a (R4.2) in der PROD-Datenbank eingespielt werden darf; Nachkontrolle mit „Ja“ freigegeben.
+- **Quelle:** `supabase/migrations/20261215100100_e24_paket_3a_club_players_without_duplicates_prod.sql` (md5 `f9b242ecb518da5b358c4df25372ce62`, 3228 Byte, vor der Ausführung gepusht mit Commit `a2d51a0`); unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e24_paket_3a_club_players_without_duplicates_prod`, Ergebnis `success`. **Ledger-Version `20261215180013`**. Pre- und Postflight erfolgreich.
+- **Betroffene Objekte:** nur `public.get_club_players(uuid)` (durch Wechsel abgelöste Einträge erscheinen nicht doppelt). Rückgabe, Rechteprüfung, Sortierung unverändert. Keine Daten geändert.
+- **Nachkontrolle (read-only, Systemkatalog):** md5 `ba3efda7966ff55a2945e14ac1ceb3e3` = Stand im lokalen Test derselben Datei; ACL `{postgres=X, authenticated=X, service_role=X}` (unverändert), `anon` darf nicht ausführen; SECURITY DEFINER.
+- **Rollback:** `supabase/rollback/20261215100100_e24_paket_3a_club_players_without_duplicates_prod_rollback.sql` (md5 `f43ee9f5c77c8b209725edf5a36f44d0`), nicht ausgeführt; stellt den PROD-Stand (`ac888430…`) zeichengenau wieder her.
+- **Wirkung für Nutzer:** keine sichtbare, solange es in PROD keine Wechsel gibt.
