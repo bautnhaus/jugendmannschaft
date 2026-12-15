@@ -466,6 +466,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** unverändert.
 - **Rollback/Wiederherstellung:** Version 23 aus Commit `9fe7be6` erneut deployen; separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E24-4B2) zwingend nötig, weil Version 24 die neuen Spalten liest.
 
+### SUPA-2026-023 – E24 Paket 4b-2: Edge Function `create-backup-package` in DEV aktualisiert (Version 9)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 15.12.2026.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderung: DB-MIG-2026-E24-4B2 (vorher ausgeführt).
+- **Anlass/Zweck:** E24 Paket 4b-2. Neue Backups enthalten im Wechselprotokoll zusätzlich die Kopie der Spieler-IDs (`from_player_id_snapshot`, `to_player_id_snapshot`). Damit erkennt die Wiederherstellung einen Spieler auch dann eindeutig, wenn er nach dem Wechsel gelöscht wurde. Backup-Format bleibt 2. Beschreibung: `docs/e24-paket-4b2/README.md`.
+- **Betroffene Funktion:** create-backup-package (ID `06b1e275-cb56-4dd5-83c1-17d19183a75f`).
+- **Vorheriger Zustand:** Version 8, ACTIVE, `verify_jwt=true`, ezbr_sha256 `3fb9b3790e10fbbf2fa115092deb2aeac18546c2e5ab846afe34d0bcfbb81cec`. Vor dem Deploy zurückgelesen: alle 3 Dateien byte-gleich mit Commit `b289c4d`.
+- **Neuer Zustand:** Version 9, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `7553e25eba9c33b2c6d38761c5dfe08afaca593b1fef42203b196ce44de685d5`.
+- **Freigabe:** Nutzer am 14.12.2026: „JA“ zum Deploy der Backup-Funktion in DEV (vorher lesen, deployen, zurücklesen).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit den 3 Dateien der Funktion. Geändert ist nur `transfer-export-contract.ts` (md5 `b618526384173caaf052698aefbe5e64`, `TRANSFER_SELECT` um die zwei Kopie-Spalten erweitert); `index.ts` und `audit-export-contract.ts` sind unverändert. Die `_test.ts`-Dateien werden nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/create-backup-package/` auf `develop`, Commit `c92e06c` (bis `befe6e7` unverändert; CI: AP-BR02 Backup Export Contract Check 49384843004 success).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 9, ACTIVE, `verify_jwt=true`, **alle 3 Dateien maschinell byte-gleich** mit Commit `befe6e7`.
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** Version 8 aus Commit `b289c4d` erneut deployen; separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E24-4B2) zwingend nötig, weil Version 9 die neuen Spalten liest.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
