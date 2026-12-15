@@ -1197,3 +1197,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261215190600_img_sec_04_player_photos_club_admin_context_prod` (Datei `20261215100200_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-IMG-SEC-04-PROD in `DB_MIGRATION_LOG.md`.
 - Geändert: nur `private.can_manage_player_photo` (neue Fassung identisch mit DEV). Speicherregeln, Rechte und Daten unverändert.
 - Rollback-Quelle: `supabase/rollback/20261215100200_img_sec_04_player_photos_club_admin_context_prod_rollback.sql` (nicht ausgeführt).
+
+## 15.12.2026 – E24 Paket 4b-1: Wiederherstellung bricht nach einem Mannschaftswechsel nicht mehr ab (PROD)
+
+- Migration `20261215191118_e24_paket_4b1_restore_skip_after_transfer_prod` (Datei `20261215100300_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-4B1-PROD in `DB_MIGRATION_LOG.md`.
+- Geändert: nur `ap_br02_private.apply_restore_preview_receipt_v1` (identisch mit DEV). Rechte, Tabellen und Daten unverändert.
+- Rollback-Quelle: `supabase/rollback/20261215100300_e24_paket_4b1_restore_skip_after_transfer_prod_rollback.sql` (nicht ausgeführt).

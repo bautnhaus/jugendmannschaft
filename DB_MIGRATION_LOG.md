@@ -2346,3 +2346,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog):** md5 `24e04bee96ccc7ee79639b073803d463` = Stand im lokalen Test derselben Datei; ACL `{postgres=X, authenticated=X}` (unverändert), `anon` darf nicht ausführen; weiterhin 4 Speicherregeln `player_photos*` mit der Prüffunktion.
 - **Rollback:** `supabase/rollback/20261215100200_img_sec_04_player_photos_club_admin_context_prod_rollback.sql` (md5 `c7cb9309ac338626a75e769eaa7924a4`), nicht ausgeführt; stellt den PROD-Stand (`467da31d…`) zeichengenau wieder her.
 - **Wirkung für Nutzer:** Vereinsadmins (und Superadmins) sehen in einer über die Vereinsansicht geöffneten Mannschaft die Spielerfotos und können sie hochladen und löschen. Für Mannschaftsmitglieder unverändert.
+
+### DB-MIG-2026-E24-4B1-PROD – E24 Paket 4b-1: Wiederherstellung bricht nach einem Wechsel nicht mehr ab (PROD, 15.12.2026)
+
+- **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.4.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 4b-1 (R4.4) in der PROD-Datenbank eingespielt werden darf; Nachkontrolle mit „Ja“ freigegeben.
+- **Quelle:** `supabase/migrations/20261215100300_e24_paket_4b1_restore_skip_after_transfer_prod.sql` (md5 `d21e4a6a5c1239a8a37ec7e770d242e7`, 45468 Byte, vor der Ausführung gepusht mit Commit `a2d51a0`); unverändert übergeben. Rumpf byte-gleich mit der DEV-Datei (DB-MIG-2026-E24-4B1).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e24_paket_4b1_restore_skip_after_transfer_prod`, Ergebnis `success`. **Ledger-Version `20261215191118`**. Preflight (Ausgangsstand `51f9ba26…`, Hilfsfunktion `92b8cb6a…`, Rechte) und Postflight (md5 `909eb505…`, Rechte) erfolgreich.
+- **Betroffene Objekte:** nur `ap_br02_private.apply_restore_preview_receipt_v1` (Weglassen von Anwesenheiten/Zu-/Absagen nach einem Wechsel, Grund `PLAYER_TRANSFERRED_OUT`). Signatur, Rechte, Tabellen, RLS, Storage unverändert. Keine Daten geändert, kein DELETE.
+- **Nachkontrolle (read-only, Systemkatalog):** Apply md5 `909eb5056d184df4107fb873310bff3d` (= DEV); Disziplin-Hilfsfunktion unverändert `92b8cb6a6ceccbd66bd2960a55b26ca6`; ACL `{postgres=X}`; `authenticated`, `service_role`, `anon` dürfen nicht direkt ausführen.
+- **Rollback:** `supabase/rollback/20261215100300_e24_paket_4b1_restore_skip_after_transfer_prod_rollback.sql` (md5 `ca6487ff63d90c571a79aff78f978b21`), nicht ausgeführt.
+- **Wirkung für Nutzer:** keine sichtbare; ältere Wiederherstellungspläne laufen wie bisher.
