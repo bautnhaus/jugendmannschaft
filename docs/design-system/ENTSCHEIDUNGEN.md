@@ -421,6 +421,8 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 
 **Änderung (11.12.2026, laut Deiner Rückmeldung):** Alle Icon-Knöpfe sind jetzt **rund** (`--icbtn-r: var(--radius-pill)`), auch die ohne Fläche, damit es einheitlich bleibt, falls sie später eine Fläche bekommen. Der Plus-Knopf „Ereignis hinzufügen“ im Training ist jetzt Größe sm: 32px mit Icon 20 (vorher 36px, Icon 18; ein Zwischenstand mit 40px war laut Deiner Rückmeldung zu groß).
 
+**Nachtrag 16.12.2026 (aus E22 P6, Commit 69b7ad0, auf dem iPhone in DEV geprüft):** Auf dem iPhone blieb `:hover` nach dem Antippen hängen (grauer Kreis hinter Glocke, Zurück-Pfeilen usw.). Die Hover-Fläche `--icbtn-hover` gilt deshalb nur noch in `@media (hover:hover)`, also mit Maus. `:active` und `[aria-expanded="true"]` bleiben wie bisher. Farben und Tokens unverändert. Noch nicht angepasst: `.iconAddButton:hover` (Helligkeit) und `.matchdayOptionsMenu button:hover`.
+
 **Bewusst ausgeklammert:** Ereignis-Aktionen im Training (`.trainingEventAction` gelb/rot/Stern/+) bilden eine eigene Gruppe von Kategorie-Buttons. Bottom-Navigation ebenfalls separat.
 
 ---
