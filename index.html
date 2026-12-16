@@ -2686,7 +2686,7 @@ let activeFormModal=null;
 function openModal(html){if(activeFormModal)restoreActiveFormModal();const content=$('modalContent');playerSubViewStack=[];content.innerHTML=html;content.scrollTop=0;$('modal').classList.add('show');requestAnimationFrame(()=>{content.scrollTop=0;});}
 function openExistingFormModal(form,title){if(!form)return;restoreActiveFormModal();const parent=form.parentNode;if(!parent)return;const nextSibling=form.nextSibling;form.classList.remove('hidden','card');form.classList.add('adminCreationForm');form.removeAttribute('style');const heading=form.querySelector('h3');if(heading){heading.tagName.toLowerCase()==='h3'&&(heading.outerHTML='<h2>'+heading.innerHTML+'</h2>');}activeFormModal={form,parent,nextSibling};const content=$('modalContent');playerSubViewStack=[];content.innerHTML='';content.appendChild(form);content.scrollTop=0;$('modal').classList.add('show');requestAnimationFrame(()=>{content.scrollTop=0;const first=form.querySelector('input,select,textarea');first?.focus({preventScroll:true});});}
 function restoreActiveFormModal(){if(!activeFormModal)return;const {form,parent,nextSibling}=activeFormModal;if(nextSibling&&nextSibling.parentNode===parent)parent.insertBefore(form,nextSibling);else parent.appendChild(form);form.classList.add('hidden');form.classList.remove('adminCreationForm');form.classList.add('card');form.style.margin='8px 0';activeFormModal=null;}
-function closeModal(){playerSubViewStack=[];$('modal').classList.remove('show');$('photoSheet')?.classList.remove('show');restoreActiveFormModal();}
+function closeModal(){playerSubViewStack=[];$('modal').classList.remove('show');$('photoSheet')?.classList.remove('show');restoreActiveFormModal();if(notifReturn?.type==='player'){const r=notifReturn;notifReturn=null;window.openNotifications(r.scrollY,true);}}
 window.closeModal=closeModal;
 const SUPABASE_URL='https://pzazqvvoruqnqhcorbwx.supabase.co';
 // AP-BR02 Etappe B6 (10.12.2026): Wiederherstellung in DEV und PROD freigeschaltet (DB-Teil und Edge Functions in PROD seit B4/B5).
@@ -3768,7 +3768,7 @@ function rememberListScroll(tab){const el=document.getElementById(tab);listScrol
 function restoreListScroll(tab){const y=listScrollReturn[tab]||0;delete listScrollReturn[tab];window.scrollTo(0,y);}
 function toggleTrainingOpen(id){playerEventReturn=null;if(!trainingOpenId)rememberListScroll('trainings');trainingOpenId=id;trainingNoteOpen=false;trainingDetailMode='responses';trainingResponseFilter='all';trainingAttendanceFilter='all';trainingSearchText='';trainingTeamTab=0;if(document.querySelector('#trainings').classList.contains('hidden')){showTab('trainings');return;}renderTrainings();scrollPageTop();}
 window.toggleTrainingOpen=toggleTrainingOpen;
-function closeTrainingDetail(){trainingOpenId=null;trainingNoteOpen=false;renderTrainings();if(notifReturn){const r=notifReturn;notifReturn=null;delete listScrollReturn.trainings;window.openNotifications(r.scrollY,true);return;}restoreListScroll('trainings');}
+function closeTrainingDetail(){trainingOpenId=null;trainingNoteOpen=false;renderTrainings();if(notifReturn?.type==='training'){const r=notifReturn;notifReturn=null;delete listScrollReturn.trainings;window.openNotifications(r.scrollY,true);return;}restoreListScroll('trainings');}
 function openTrainingNote(id){trainingOpenId=id;trainingNoteOpen=true;renderTrainings();}
 window.openTrainingNote=openTrainingNote;
 function closeTrainingNote(){trainingNoteOpen=false;renderTrainings();}
@@ -4152,7 +4152,7 @@ async function reassignOpenTeamSuspensions(){
 }
 window.saveMatchday=async()=>{try{const values=readMatchdayForm('matchday');const md=await dbInsert('matchdays',{team_id:team,season_id:season?.id||null,...values});const local={id:md.id,date:md.match_date,name:md.name||'',opponent:md.opponent||'',gameType:md.game_type||'',kickoffTime:md.kickoff_time||'',durationMinutes:md.duration_minutes,location:md.location||'',notes:md.notes||'',status:md.status??'planned',selected:[],attendance:{},played:{},recommendation:[],trainerAttendance:{},teams:{},goalkeepers:{},playerRows:[]};state.matchdays=[local,...state.matchdays].sort((a,b)=>b.date.localeCompare(a.date));currentMatchdayId=local.id;matchdaySelection=new Set();closeModal();renderMatchday();try{const reassigned=await reassignOpenTeamSuspensions();if(reassigned){await loadMatchdaySuspensions(local.id,true);renderMatchday();}}catch(suspensionError){showStatus('Spieltag wurde angelegt, aber offene Sperren konnten nicht neu zugeordnet werden: '+(suspensionError.message||suspensionError),'error');return;}showStatus('Spieltag angelegt.','ok');}catch(e){showStatus('Spieltag konnte nicht angelegt werden: '+(e.message||e),'error');}};
 window.openMatchday=id=>{playerEventReturn=null;if(!currentMatchdayId)rememberListScroll('matchday');currentMatchdayId=id;matchdaySuspensionLoadedFor=null;matchdayNominationRemindersLoadedFor=null;matchdaySelection=new Set(state.matchdays.find(x=>x.id===id)?.selected||[]);if(document.querySelector('#matchday').classList.contains('hidden'))showTab('matchday');renderMatchday();scrollPageTop();Promise.all([loadMatchdaySuspensions(id,true),loadMatchdayNominationReminders(id,true)]).then(()=>{if(currentMatchdayId===id)renderMatchday();});};
-window.closeMatchday=()=>{currentMatchdayId=null;matchdayNoteOpen=false;renderMatchday();if(notifReturn){const r=notifReturn;notifReturn=null;delete listScrollReturn.matchday;window.openNotifications(r.scrollY,true);return;}restoreListScroll('matchday');};
+window.closeMatchday=()=>{currentMatchdayId=null;matchdayNoteOpen=false;renderMatchday();if(notifReturn?.type==='matchday'){const r=notifReturn;notifReturn=null;delete listScrollReturn.matchday;window.openNotifications(r.scrollY,true);return;}restoreListScroll('matchday');};
 let matchdayNoteOpen=false;
 window.openMatchdayNote=()=>{matchdayNoteOpen=true;renderMatchday();};
 window.closeMatchdayNote=()=>{matchdayNoteOpen=false;renderMatchday();};
@@ -5491,6 +5491,7 @@ window.mehrCurrentPage='home';
 window.mehrDrillLevel=()=>{const panel=$('superAdminPanel'),legacy=$('mehrLegacyContent');if(!panel||!legacy)return -1;for(let e=panel;e&&e!==legacy;e=e.parentElement){if(e.classList.contains('hidden'))return -1;}if(legacy.classList.contains('hidden'))return -1;const v=id=>{const e=$(id);return!!e&&!e.classList.contains('hidden');};if(v('superAdminTeamSettingView'))return 4;if(v('superAdminTeamDetailView'))return 3;if(v('superAdminClubSubView'))return 2;if(v('superAdminClubDetailView'))return 1;if(v('superAdminClubListView'))return 0;return -1;};
 window.backMehrPage=()=>{
   const page=window.mehrCurrentPage||'home';
+  if(notifReturn?.type==='mehr'&&notifReturn.page===page){const r=notifReturn;notifReturn=null;window.openNotifications(r.scrollY,true);return;}
   const level=window.mehrDrillLevel();
   if(level>(window.mehrEntryLevel??-1)){
     if(level===4){window.backToSelectedTeamDetail();return;}
@@ -5812,7 +5813,7 @@ function renderNotifications(){
     notifItems.forEach(n=>{
       const g=notifDayGroup(n.updated_at||n.created_at),[icon,tone]=notifIcon(n),isUnread=!n.read_at;
       if(g!==group){html+=(group?'</div>':'')+'<h3 class="rrSection notifDay">'+g+'</h3><div class="rrList">';group=g;}
-      html+='<button type="button" class="rrRow notifRow'+(isUnread?' unread':'')+'" onclick="window.openNotification(\''+esc(n.id)+'\')">'+(isUnread?'<span class="notifDot" aria-hidden="true"></span>':'')+notifSym(icon,'notifIcon'+(tone?' '+tone:''))+'<span class="notifBody"><span class="notifText">'+(isUnread?'<span class="notifSr">Ungelesen: </span>':'')+notifText(n)+'</span><span class="rrRowSub">'+notifMeta(n)+'</span></span>'+notifSym('arrow_forward_ios','notifChev')+'</button>';
+      html+='<button type="button" class="rrRow notifRow'+(isUnread?' unread':'')+'" onclick="window.openNotification(\''+esc(n.id)+'\')">'+(isUnread?'<span class="notifDot" aria-hidden="true"></span>':'')+notifSym(icon,'notifIcon'+(tone?' '+tone:''))+'<span class="notifBody"><span class="notifText">'+(isUnread?'<span class="notifSr">Ungelesen: </span>':'')+notifText(n)+'</span><span class="rrRowSub">'+notifMeta(n)+'</span></span>'+(notifNoTarget(n)?'':notifSym('arrow_forward_ios','notifChev'))+'</button>';
     });
     html+='</div>';
   }
@@ -5834,33 +5835,37 @@ window.markAllNotificationsRead=async()=>{
 function notifFindTarget(n){
   const p=n.params||{},id=n.target_id;
   const hasTraining=x=>state.trainings.some(t=>t.id===x),hasMatchday=x=>state.matchdays.some(m=>m.id===x),hasPlayer=x=>state.players.some(s=>s.id===x)||state.inactivePlayers.some(s=>s.id===x);
+  if(notifNoTarget(n))return {kind:'none'};
   if(n.team_id&&n.team_id!==team)return null;
   switch(n.target_type){
-    case 'training':return id&&hasTraining(id)?{kind:'training',id}:null;
+    case 'training':return id&&hasTraining(id)?{kind:'training',id,mode:n.event_type==='behavior_events_recorded'?'events':null}:null;
     case 'matchday':return id&&hasMatchday(id)?{kind:'matchday',id}:null;
     case 'player':{
-      if(n.event_type==='player_transferred'&&(Number(p.count)||0)>1)return {kind:'tab',tab:'players'};
-      if(n.event_type.startsWith('nomination_reminder'))return {kind:'tab',tab:'matchday'};
+      /* Vormerkung: nächster geplanter Spieltag, Bereich Kader (Spezifikation: Spieltag → Kader). Ohne geplanten Spieltag: Spielerkarte. */
+      if(n.event_type.startsWith('nomination_reminder')){const today=todayISO(),next=state.matchdays.filter(m=>(m.status||'planned')==='planned'&&m.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];if(next)return {kind:'matchday',id:next.id};}
       return id&&hasPlayer(id)?{kind:'player',id}:null;}
-    case 'member':return {kind:'mehr',page:'management'};
+    case 'member':return {kind:'mehr',page:currentTeamRoles.includes('admin')?'members':'management'};
     case 'role':return {kind:'mehr',page:'personal'};
   }
   return {kind:'tab',tab:'dashboard'};
 }
+/* Sammelwechsel (mehrere Spieler): kein einzelnes Ziel. Antippen markiert nur als gelesen, die Zeile hat keinen Pfeil. */
+function notifNoTarget(n){return n.event_type==='player_transferred'&&(Number(n.params?.count)||0)>1;}
 window.openNotification=async id=>{
   const n=notifItems.find(x=>x.id===id);if(!n)return;
   const scrollY=window.scrollY;
-  if(!n.read_at){n.read_at=new Date().toISOString();notifUnread=Math.max(0,notifUnread-1);renderNotifBadge();renderNotifications();
+  if(!n.read_at){n.read_at=new Date().toISOString();notifUnread=Math.max(0,notifUnread-1);renderNotifBadge();renderNotifications();window.scrollTo(0,scrollY);
     try{const {error}=await getClient().rpc('e22_mark_notifications_read',{p_ids:[n.id]});if(error)throw error;}catch(e){console.warn('Gelesen-Status konnte nicht gespeichert werden:',e?.message||e);}}
   let target=notifFindTarget(n);
   /* Ziel fehlt in den geladenen Daten: einmal neu laden (z. B. Spieltag nach dem App-Start angelegt), dann erneut prüfen. */
   if(!target&&(!n.team_id||n.team_id===team)&&['training','matchday','player'].includes(n.target_type)){try{await loadApp();}catch(e){console.warn(e);}target=notifFindTarget(n);}
   if(!target){showStatus('Dieser Eintrag ist nicht mehr vorhanden.');return;}
-  if(target.kind==='training'){toggleTrainingOpen(target.id);notifReturn={scrollY};return;}
-  if(target.kind==='matchday'){window.openMatchday(target.id);notifReturn={scrollY};return;}
-  notifReturn=null;
-  if(target.kind==='player'){showTab('players');window.openPlayerCard(target.id);return;}
-  if(target.kind==='mehr'){showTab('settings');window.openMehrPage(target.page);return;}
+  if(target.kind==='none')return;
+  /* Rücksprung: Zurück (Training, Spieltag, Seite in „Mehr“) bzw. Schließen der Spielerkarte führt wieder zur Liste. */
+  if(target.kind==='training'){toggleTrainingOpen(target.id);if(target.mode)setTrainingDetailMode(target.mode);notifReturn={type:'training',scrollY};return;}
+  if(target.kind==='matchday'){matchdaySubTab='squad';window.openMatchday(target.id);notifReturn={type:'matchday',scrollY};return;}
+  if(target.kind==='player'){showTab('players');await window.openPlayerCard(target.id);notifReturn={type:'player',scrollY};return;}
+  if(target.kind==='mehr'){showTab('settings');window.openMehrPage(target.page);notifReturn={type:'mehr',page:target.page,scrollY};return;}
   showTab(target.tab);
 };
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||$('appView')?.classList.contains('hidden'))return;refreshNotifCount();if(!$('notifications')?.classList.contains('hidden'))window.openNotifications(window.scrollY);});
