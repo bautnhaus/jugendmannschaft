@@ -133,7 +133,7 @@ Stand 16.12.2026: E24 ist in PROD. Die Wechselfunktion `public.e24_transfer_play
 ## 9. Offene Punkte nach der DEV-Prüfung
 
 1. **Ereignis 8 (fachlich):** Da es keinen Zeitpunkt „Einladung angenommen“ gibt, entsteht die Meldung beim Einladen/Hinzufügen. Die einladende Person ist Auslöser und erhält keine Meldung (R1). Bestätigung durch den Product Owner ausstehend.
-2. **`pg_cron`:** Installation in DEV (und später PROD) gesondert freigeben, sonst Rückfallebene aus Abschnitt 7.
+2. **`pg_cron`:** ~~Installation in DEV gesondert freigeben~~ **in DEV eingeschaltet am 16.12.2026** (DB-MIG-2026-E22-P5B). Für PROD weiterhin gesonderte Freigabe nötig.
 3. ~~**Altpfad Backup-Import im Frontend:** Erreichbarkeit vor Paket P3 prüfen.~~ **Erledigt 16.12.2026:** existiert nicht mehr (entfernt mit E24 Paket 4c, Commit `845f4d5`).
 
 ## 10. Vorgeschlagene Umsetzungspakete (je eigene Freigabe)
@@ -144,6 +144,6 @@ Stand 16.12.2026: E24 ist in PROD. Die Wechselfunktion `public.e24_transfer_play
 | P2 | Trigger Trainings und Spieltage (1–4, 12, 14) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P2) |
 | P3 | Trigger Kader, Vormerkung, Sperre, Ereignisse (5, 6, 10, 15) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P3) |
 | P4 | Trigger Spieler, Mitglieder, Rollen (7–9) und Mannschaftswechsel (16, auf `player_team_transfers`) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P4) |
-| P5 | Löschprozess (Aufbewahrung) |
+| P5 | Löschprozess (Aufbewahrung) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P5; P5b: `pg_cron` und täglicher Lauf, DB-MIG-2026-E22-P5B) |
 | P6 | Frontend: Glocke, Liste, Lesestatus (nach Design-System-Eintrag) |
 | P7 | DEV-Praxistest iPhone gegen AK-01 bis AK-19 |

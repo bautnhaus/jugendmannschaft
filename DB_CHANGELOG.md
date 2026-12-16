@@ -1234,3 +1234,10 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261216164913_e22_p4_players_members_roles_transfers_dev` (Datei `20261216140000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P4 in `DB_MIGRATION_LOG.md`.
 - Neu: Auslöser für Spieler aufgenommen/ausgeschieden, neues Mitglied, eigene Rolle geändert (nur an die betroffene Person, bleibt nach Rollenentzug sichtbar) und Mannschaftswechsel (eine Sammelmeldung je Vorgang und Mannschaft). Wechselfolgen und Wiederherstellung erzeugen nichts.
 - Keine bestehenden Daten geändert; E24-Wechselfunktion unverändert. Rollback-Quelle: `supabase/rollback/20261216140000_e22_p4_players_members_roles_transfers_dev_rollback.sql` (nicht ausgeführt).
+
+## 16.12.2026 – E22 Pakete P5 und P5b: Aufbewahrung und täglicher Löschlauf (DEV)
+
+- Migrationen `20261216171234_e22_p5_notifications_retention_dev` und `20261216171606_e22_p5b_notifications_purge_schedule_dev` in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P5 und DB-MIG-2026-E22-P5B in `DB_MIGRATION_LOG.md`.
+- Neu: Löschfunktion (gelesen nach 30 Tagen, spätestens nach 90 Tagen, bei Rollenverlust), sofortiges Löschen beim Verlust der letzten Rolle in einer Mannschaft, Protokoll nur mit Anzahlen.
+- **Supabase-Erweiterung `pg_cron` in DEV eingeschaltet** (1.6.4); einziger Zeitplan: `e22-purge-notifications` täglich 02:17 UTC.
+- Rollback-Quellen: `supabase/rollback/20261216161000_…_rollback.sql` (zuerst), dann `supabase/rollback/20261216160000_…_rollback.sql` (beide nicht ausgeführt).

@@ -2420,3 +2420,25 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog):** 12 E22-Trigger (2 P2 + 5 P3 + 5 P4); Mitglieds- und Rollen-Trigger verzögert; `authenticated` hat kein EXECUTE auf die Triggerfunktionen; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
 - **Rollback:** `supabase/rollback/20261216140000_e22_p4_players_members_roles_transfers_dev_rollback.sql` (md5 `d89e54d2faf065a99dc626eb606ed2a9`), nicht ausgeführt. Rückbau-Reihenfolge P4 → P3 → P2 → P1. Erzeugte Benachrichtigungen bleiben erhalten.
 - **Wirkung für Nutzer:** Ab jetzt entstehen in DEV zusätzlich Benachrichtigungen für die Ereignisse 7, 8, 9, 16; sichtbar erst mit P6. Damit ist E24-Paket 5 (Benachrichtigungen) in DEV umgesetzt.
+
+### DB-MIG-2026-E22-P5 – E22 Paket P5: Aufbewahrung und Löschen von Benachrichtigungen (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die Vorlage mit SQL, Zweck, Zielumgebung DEV und lesender Nachkontrolle.
+- **Quelle:** `supabase/migrations/20261216160000_e22_p5_notifications_retention_dev.sql` (md5 `ab5e3dba7ed76684b045ccdce8ec848e`, 5285 Byte, vor der Ausführung gepusht mit Commit `c6a00a0`); unverändert übergeben. Vorher lokal getestet (PostgreSQL 16).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e22_p5_notifications_retention_dev`, Ergebnis `success`. **Ledger-Version `20261216171234`**. Preflight bestanden.
+- **Betroffene Objekte (alle neu):** Tabelle `e22_private.purge_runs` (nur Zeitpunkt, Dauer, Anzahlen); Funktion `e22_private.purge_notifications()` (gelesen > 30 Tage, angelegt > 90 Tage, Mannschaftsmeldungen ohne Rolle; Protokoll > 365 Tage); Funktion `e22_private.on_team_role_removed()` mit Constraint-Trigger `e22_team_roles_purge` (AFTER DELETE ON `team_member_roles`, DEFERRABLE INITIALLY DEFERRED): löscht Mannschaftsmeldungen sofort, wenn die letzte Rolle in der Mannschaft wegfällt; Rollenmeldungen (ohne `team_id`) bleiben.
+- **Nachkontrolle (read-only):** Protokoll, Funktion und verzögerter Trigger vorhanden; `authenticated` hat kein EXECUTE; 14 Benachrichtigungen unverändert vorhanden; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
+- **Rollback:** `supabase/rollback/20261216160000_e22_p5_notifications_retention_dev_rollback.sql` (md5 `ac952ab591f00ac7f68aee32b4ef0f2d`), nicht ausgeführt; bricht ab, solange der Zeitplan aus P5b besteht. Rückbau-Reihenfolge P5b → P5 → P4 → P3 → P2 → P1.
+
+### DB-MIG-2026-E22-P5B – E22 Paket P5b: pg_cron eingeschaltet, täglicher Löschlauf (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die gesonderte Vorlage (Einschalten von `pg_cron` und Zeitplan), mit SQL, Zweck, Zielumgebung DEV und lesender Nachkontrolle.
+- **Quelle:** `supabase/migrations/20261216161000_e22_p5b_notifications_purge_schedule_dev.sql` (md5 `3f934a959ace2b6929264ee8ed8b685f`, 1421 Byte, gepusht mit Commit `c6a00a0`); unverändert übergeben. Lokal nicht testbar (pg_cron dort nicht vorhanden); Prüfung direkt in DEV.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e22_p5b_notifications_purge_schedule_dev`, Ergebnis `success`. **Ledger-Version `20261216171606`**.
+- **Betroffene Objekte:** Erweiterung `pg_cron` 1.6.4 eingeschaltet (Schema `pg_catalog`, Verwaltungsschema `cron`); Zeitplan `e22-purge-notifications`, `17 2 * * *` (täglich 02:17 UTC), Befehl `select e22_private.purge_notifications()`.
+- **Nachkontrolle (read-only):** `pg_cron` 1.6.4; 1 Zeitplan gesamt; E22-Zeitplan aktiv mit erwarteter Zeit und Befehl; Ledger-Eintrag vorhanden.
+- **Offen:** Ersten Lauf (Nacht zum 17.12.2026) in `e22_private.purge_runs` bzw. `cron.job_run_details` lesend prüfen (eigene Freigabe).
+- **Rollback:** `supabase/rollback/20261216161000_e22_p5b_notifications_purge_schedule_dev_rollback.sql` (md5 `1f165450ba69daf9b50d86cb9df5e131`), nicht ausgeführt; entfernt den Zeitplan und schaltet `pg_cron` nur aus, wenn kein anderer Zeitplan existiert.
+- **Wirkung für Nutzer:** keine sichtbare; Benachrichtigungen werden nach den Fristen aus D07/E22 §6 automatisch gelöscht.
