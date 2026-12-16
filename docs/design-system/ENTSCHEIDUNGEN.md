@@ -61,6 +61,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
 | E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | ✅ in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d ✅ (auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-31_heute_*.png` |
 | E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
+| E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | 🟡 Vorschlag (16.12.2026), 2 Fragen an Dich offen | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -984,3 +985,58 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 - Keine neuen Farben, Größen oder Komponenten.
 - Geprüft im Test (Kopie): alle Wege für Superadmin und Vereinsadmin, jeweils Schritt für Schritt zurück.
 - Bild (heute | neu): `bilder/E-32_ein_zurueck_pfeil.png`. Umbau-Skript (zusammen mit C5-7): `mockup/C5-7_E-32_umbau.py`.
+
+## E-33 · Benachrichtigungen: Glocke, Liste, Symbole (E22)
+
+**Status:** 🟡 Vorschlag (16.12.2026). Grundlage sind die vom Product Owner freigegebenen Entwürfe aus dem E22-Chat (`docs/e22/E22_hifi_v1_light.png`, `…_dark.png`, `E22_hifi_v1.css`, Spezifikation §8 und §9). Der Design-System-Abgleich ist gemacht. Offen sind noch 2 Fragen (unten), dann wird der Status 🟢 Entschieden und der Icon-Katalog in `DESIGN_SYSTEM.md` §7 nachgeführt.
+
+**Voraussetzung AK-19 (Kopfbereich bleibt stehen):** schon erledigt. `overflow-x:clip` an `html` und `body`, ✅ auf DEV auf dem iPhone geprüft am 12.12.2026, seit 13.12.2026 auch in PROD. Siehe `PRUEFUNG_APP_2026-12-11.md`, Nebenbefund „Kopfbereich scrollt weg“. Für E22 ist hier nichts mehr zu tun. Die beiden Zeilen `html{…overflow-x:hidden;overflow-x:clip…}` und `body{…}` bleiben unverändert.
+
+**Festlegung (nutzt vorhandene Komponenten):**
+
+| Teil | Festlegung | Grundlage |
+|---|---|---|
+| Glocke | Icon-Button ghost md (40, Symbol 24) rechts im Kopfbereich, Farbe `--header-fg`, Symbol `notifications`, auf allen Tabs. `aria-label` mit Anzahl, z. B. „Benachrichtigungen, 3 ungelesen“ bzw. „Benachrichtigungen“ | E-07 |
+| Zähler | Pille 20 (`--size-tag`), 12/600 (`--fs-micro`, `--fw-semibold`), `--accent-fill` / `--on-accent`, Ring 2px in `--header-bg`. Ab 100 „99+“. Bei 0 ausgeblendet. **Blau statt Rot**, weil Rot „gesperrt/fehlgeschlagen“ bedeutet (§3). Für Screenreader ausgeblendet, die Zahl steht im `aria-label` der Glocke | E-05 (neue Variante „Zähler“) |
+| Seite | eigene Seite „Benachrichtigungen“, Seitenkopf mit genau einem Zurück-Pfeil `arrow_back_ios_new`. Untere Navigation bleibt bei 5 Tabs | E-26, E-27, E-32 |
+| Kopfzeile der Liste | links „n ungelesen“ 13 `--muted`, rechts Button accent md mit `done_all` „Alle als gelesen“. Beides nur sichtbar, wenn etwas ungelesen ist | E-04 |
+| Tagesgruppen | „Heute / Gestern / Älter“, Überschrift 16/600 `--text-soft`, ohne Symbol und ohne Anzahl | E-16 (Variante) |
+| Liste | eine Listengruppe-Karte je Tagesgruppe. Zeile ≥ 44, Symbol 24 links, Meldungstext **14** (Abweichung vom E-15-Titel 16/600, weil Meldungen ganze Sätze sind), Meta-Zeile 13 `--muted` („Anna K. · 14:32 Uhr“, ab „Älter“ mit Datum `TT.MM.JJJJ`), rechts `arrow_forward_ios` in `--chev` | E-15 (Variante), E-27 |
+| Ungelesen | Punkt 8px `--accent-fill`, Text 600, Zeilenfläche `--tone-info-bg`, für Screenreader zusätzlich „Ungelesen:“ (versteckter Text). Gelesen: Text 400, keine Fläche. Nie nur Farbe | §1 Nr. 5 |
+| Symbolfarbe | nach Ton aus §3: Sperre und Absage `danger`, durchgeführt `success`, Vormerkung `info`, alles andere `--text-soft`. Die Bedeutung steht immer auch im Text | §3 |
+| Leere Liste | Hinweis `neutral` mit Symbol `notifications`, Titel „Keine Benachrichtigungen“, Text „Hier erscheinen Änderungen in Deiner Mannschaft, zum Beispiel abgesagte Trainings oder neue Sperren.“ | E-12 |
+| Ziel gelöscht | Toast über `showStatus()` ohne Typ (kein Symbol, verschwindet nach 3,5 s): „Dieser Eintrag ist nicht mehr vorhanden.“ Siehe Frage 2 | E-24 |
+
+**Umsetzungsregeln für P6 (index.html):**
+- CSS ohne den Vorsatz `html[data-theme]` aus der Entwurfsdatei. Normale Regeln (`.notifRow …`); nur wo ein Token nicht reicht, eine Dark-Regel `html[data-theme="dark"] …`. Nach Abgleich ist keine Dark-Regel nötig, alle Farben sind Tokens.
+- Zeilen als `<button type="button" class="rrRow notifRow">` in einer `.rrList` (vorhandene Listengruppe), keine neue Kartenkomponente.
+- Nur Tokens. Feste Pixel nur für Symbolgrößen (§7) und den 8px-Punkt.
+- Prüfliste §10, hell und dunkel, 360 und 390 px.
+
+**Symbole für den Icon-Katalog (E-28)**, neu im Katalog. „Schon in der App“ heißt: wird genutzt, stand aber noch nicht im Katalog:
+
+| Bedeutung | Symbol | Hinweis |
+|---|---|---|
+| Benachrichtigungen | `notifications` | Glocke, leere Liste |
+| Alle als gelesen | `done_all` | |
+| Sperre | `block` | |
+| Training / Spieltag abgesagt | `event_busy` | in der App schon an „Training absagen“ und „Spiel absagen“. Siehe Frage 1 |
+| Termin verschoben / geändert | `edit_calendar` | |
+| Nominierung vorgemerkt | `event_available` | **statt** `bookmark_add`: die App nutzt `event_available` schon im Knopf „Nominierung vormerken“. Ein Symbol je Bedeutung |
+| Vormerkung zurückgenommen | `undo` | in der App schon an „Nominierungsvormerkung zurücknehmen“ |
+| Ereignisse erfasst | `flag` | `star` bleibt der Leistungsstufe vorbehalten |
+| Spieler aufgenommen / Wechsel hinein | `person_add` | |
+| Spieler ausgeschieden / Wechsel hinaus | `person_remove` | schon in der App an „Aus Verein entfernen“ |
+
+Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel` (Kader), `check_circle` (durchgeführt), `manage_accounts` (Mitglied und Rolle).
+
+**Offene Fragen an Dich:**
+
+1. **`event_busy` hat heute zwei Bedeutungen.** Die App nutzt es für „Training absagen“ und „Spiel absagen“ (passt zu E22) und zusätzlich im Spieltags-Menü für „Vormerkung zurücknehmen“ beim Sperrausgleich. Die Nominierungsvormerkung nutzt dafür schon `undo`.
+   - **A (empfohlen):** Beim Sperrausgleich wird „Vormerkung zurücknehmen“ auf `undo` umgestellt (eine Stelle in `index.html`, gleich wie bei der Nominierungsvormerkung). Danach bedeutet `event_busy` nur noch „abgesagt“. Das erledige ich als kleinen Design-System-Schritt vor P6 oder P6 nimmt es mit.
+   - B: so lassen. Dann bleibt `event_busy` doppelt belegt.
+2. **Toast „Ziel gelöscht“ ohne Symbol?** Der Entwurf zeigt ein `info`-Symbol. Der Toast (E-24) kennt heute nur Erfolg (✓) und Fehler (!).
+   - **A (empfohlen):** ohne Symbol, wie andere neutrale Meldungen. Keine neue Toast-Variante.
+   - B: neue Variante „Hinweis“ mit `info` in `--tone-info-fg`. Dann kommt `info` in den Katalog.
+
+**Navigation „Zurück“ zur Liste (E22 §8):** Es gibt kein fertiges Muster, aber eine passende Vorlage. `playerEventReturn` merkt sich, woher Training/Spieltag geöffnet wurden, und wird beim Wechsel in einen anderen Tab gelöscht (`showTab`). Die Rücksprung-Funktion `returnToPlayerStatsFromEvent` ist derzeit an keinen Knopf angeschlossen. Empfehlung für P6: eigene Variable `notifReturn` nach demselben Muster. `closeTrainingDetail()` und `closeMatchday()` prüfen sie und öffnen dann die Benachrichtigungsliste statt der Trainings-/Spieltagsliste. Das passt zu E-32 („genau eine Ebene zurück, dahin, wo man vorher war“). Spieler (Spielerkarte ist ein Dialog) und Einstellungen: Rückfallebene, die Glocke führt jederzeit zur Liste.
