@@ -13,7 +13,7 @@ begin
   if exists (
     select 1 from pg_trigger t
     join pg_proc p on p.oid = t.tgfoid
-    where p.pronamespace = 'e22_private'::regnamespace
+    where p.pronamespace = to_regnamespace('e22_private')
   ) then
     raise exception 'E22 P1 Rollback: E22-Trigger aus späteren Paketen vorhanden; zuerst deren Rollback ausführen';
   end if;

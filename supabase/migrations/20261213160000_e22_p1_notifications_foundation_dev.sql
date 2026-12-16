@@ -193,9 +193,10 @@ as $function$
 $function$;
 
 -- Zentrale Erzeugung. Regeln: R1 (Auslöser ausgenommen), R3 (ungelesene Zeile gleicher Gruppe
--- wird aktualisiert), R7 (keine Meldung ohne Benutzer, bei service_role oder bei gesetzter
--- Unterdrückung kadassist.suppress_notifications = 'on'; p_force übergeht nur die Unterdrückung,
--- z. B. für Ereignis 16 aus E24).
+-- wird aktualisiert), R7 (keine Meldung ohne Benutzer oder bei service_role), R6 (keine Meldung bei
+-- gesetzter Unterdrückung kadassist.suppress_notifications = 'on' oder während eines laufenden
+-- E24-Mannschaftswechsels, erkannt über public.e24_transfer_in_progress()). p_force übergeht nur
+-- die Unterdrückung (R6), nicht R7 – genutzt für Ereignis 16 (Wechselmeldung).
 create function e22_private.notify(
   p_event_type  text,
   p_club_id     uuid,
@@ -217,13 +218,22 @@ declare
   v_role text := coalesce(current_setting('request.jwt.claim.role', true), auth.jwt()->>'role', '');
   v_actor_name text;
   v_count integer;
+  v_transfer boolean := false;
 begin
   if v_actor is null or v_role = 'service_role' then
     return 0;
   end if;
-  if not coalesce(p_force, false)
-     and coalesce(current_setting('kadassist.suppress_notifications', true), '') = 'on' then
-    return 0;
+  if not coalesce(p_force, false) then
+    if coalesce(current_setting('kadassist.suppress_notifications', true), '') = 'on' then
+      return 0;
+    end if;
+    -- E24: Folgeschritte eines Mannschaftswechsels bleiben stumm (R6). Dynamisch, damit P1 auch ohne E24 lauffähig ist.
+    if to_regprocedure('public.e24_transfer_in_progress()') is not null then
+      execute 'select public.e24_transfer_in_progress()' into v_transfer;
+      if coalesce(v_transfer, false) then
+        return 0;
+      end if;
+    end if;
   end if;
   if p_recipients is null or cardinality(p_recipients) = 0 then
     return 0;

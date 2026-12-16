@@ -531,3 +531,11 @@ Erst eine konkrete Datei-Paket-Spezifikation mit:
 5. kontrolliertem DEV-Test und Download-Verifikation.
 
 Keine Änderung an Storage-Objekten, Datenbank oder PROD in dieser Inventurrunde.
+
+## 20. Vermerk E22 Benachrichtigungen: bewusst nicht im Backup (16.12.2026)
+
+- Die geplante Tabelle `public.user_notifications` (E22, Paket P1, Stand: Entwurf, noch nicht ausgeführt) wird **bewusst weder gesichert noch wiederhergestellt**.
+- Grund: Benachrichtigungen sind kurzlebige, persönliche Hinweise (gelesen nach 30 Tagen, ungelesen nach spätestens 90 Tagen gelöscht) und keine Fachdaten. Nach einem Restore gäbe es sonst veraltete oder falsch zugeordnete Hinweise.
+- Umsetzung: `create-backup-package` arbeitet mit einer Allowlist; die Tabelle steht nicht darauf und wird deshalb automatisch nicht exportiert. **Keine Codeänderung nötig.** Sie darf auch künftig nicht in die Allowlist aufgenommen werden.
+- Ein Restore erzeugt keine neuen Benachrichtigungen: Die Restore-Funktionen laufen als `service_role`, und E22 erzeugt dann nichts (Regel R7). Das gilt auch für das Wechselprotokoll `player_team_transfers` aus E24.
+- Quellen: `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §6, `docs/E22_TECHNISCHES_KONZEPT.md` §4a und §7.

@@ -65,9 +65,9 @@ Eine Tabelle, **eine Zeile je Empfänger** (Teams haben wenige Verantwortliche; 
 
 ## 4. Zentrale Funktion und Trigger
 
-`private.e22_notify(event_type, club_id, team_id, target_type, target_id, group_key, params)` (SECURITY DEFINER, fester `search_path`, für `authenticated` nicht direkt aufrufbar):
+`e22_private.notify(event_type, club_id, team_id, target_type, target_id, group_key, params, recipients, force)` (SECURITY DEFINER, fester `search_path`, eigenes Schema `e22_private`, für `authenticated` nicht aufrufbar; siehe P1-Migration):
 
-1. Auslöser = `auth.uid()`. **Es wird nichts erzeugt (R7), wenn** `auth.uid()` leer ist **oder** die JWT-Rolle `service_role` ist (Backup-Wiederherstellung, Edge Functions, Wartungs-SQL). Zusätzlich respektiert die Funktion eine Transaktions-Einstellung `kadassist.suppress_notifications = on` für künftige Systemvorgänge.
+1. Auslöser = `auth.uid()`. **Es wird nichts erzeugt (R7), wenn** `auth.uid()` leer ist **oder** die JWT-Rolle `service_role` ist (Backup-Wiederherstellung, Edge Functions, Wartungs-SQL). Außerdem erzeugt sie nichts (**R6**), solange die Transaktions-Einstellung `kadassist.suppress_notifications = on` gesetzt ist **oder** ein Mannschaftswechsel aus E24 läuft (`public.e24_transfer_in_progress()`; fehlt die Funktion, wird die Prüfung übersprungen). Nur `force = true` hebt R6 auf, nicht R7 – genutzt ausschließlich für Ereignis 16.
 2. Empfänger ermitteln (Abschnitt 5) und den Auslöser entfernen (**R1**).
 3. Je Empfänger: Gibt es eine ungelesene Zeile mit gleichem `group_key`, wird sie aktualisiert (`params`, `actor_id/actor_name`, `updated_at`) (**R2/R3/R4**); sonst wird eine neue Zeile angelegt.
 
@@ -86,16 +86,19 @@ Eine Tabelle, **eine Zeile je Empfänger** (Teams haben wenige Verantwortliche; 
 | 9 | Eigene Rolle geändert | `team_member_roles` INSERT/DELETE, `club_member_roles` INSERT/DELETE | Empfänger = betroffene Person |
 | 10 | Vormerkung angelegt/zurückgenommen | `matchday_nomination_reminders` INSERT bzw. UPDATE auf zurückgenommen | R6: „erfüllt“ löst nichts aus |
 | 15 | Ereignisse erfasst | `training_behavior_events` INSERT | `group_key` je Training → Sammelmeldung mit Zählung nach Art |
-| 16 | Mannschaftswechsel (E24) | wird von der Wechselfunktion aus E24 **gezielt** erzeugt, nicht über allgemeine Tabellen-Trigger | Siehe Abschnitt 4a |
+| 16 | Mannschaftswechsel (E24) | `player_team_transfers` INSERT (E22-Trigger, `force = true`) | Sammelmeldung je Wechselvorgang und Mannschaft; siehe Abschnitt 4a |
 
 Die genauen Spalten- und Statuswerte werden vor dem SQL-Entwurf in DEV gelesen.
 
 ## 4a. Zusammenspiel mit E24 (Mannschaftswechsel)
 
-- Die Wechselfunktion aus E24 löst Folgeschritte aus, die sonst E22-Trigger treffen würden: entfernte Nominierungen (`matchday_players` DELETE → Ereignis 5), beendete Vormerkungen (→ Ereignis 10) und ggf. die Inaktiv-Darstellung in der abgebenden Mannschaft (→ Ereignis 7).
-- **Vereinbarung:** Die Wechselfunktion setzt für ihre Folgeschritte `set_config('kadassist.suppress_notifications','on',true)` (gilt nur für die laufende Transaktion). Danach ruft sie `private.e22_notify` gezielt für Ereignis 16 auf, getrennt für abgebende und aufnehmende Mannschaft (Sammelwechsel: eine Meldung je Mannschaft).
-- `e22_notify` muss für Ereignis 16 trotz gesetzter Unterdrückung erzeugen dürfen (expliziter Parameter), damit nur die Folgeschritte stumm bleiben.
-- Reihenfolge: E24 kann vor E22 umgesetzt werden. Sobald beide verfügbar sind, ergänzt E24-Paket 5 bzw. ein E22-Paket den Aufruf. Hängt E22 vor E24, wird die Unterdrückung in E24-Paket 2 von Anfang an eingebaut.
+Stand 16.12.2026: E24 ist in PROD. Die Wechselfunktion `public.e24_transfer_players` bleibt **unverändert**; E22 erledigt E24-Paket 5 vollständig selbst.
+
+- **Folgeschritte bleiben stumm (R6):** Ein Wechsel löst Folgeschritte aus, die sonst E22-Trigger treffen würden: entfernte Nominierungen (Ereignis 5), beendete Vormerkungen (Ereignis 10), Deaktivierung bzw. Anlage des Spielers (Ereignis 7). E24 markiert den laufenden Wechsel in `public.e24_transfer_tx`; `e22_private.notify` fragt `public.e24_transfer_in_progress()` ab und erzeugt während des gesamten Wechsels nichts. Die Abfrage ist dynamisch: Ohne E24 (z. B. leere Testumgebung) wird sie übersprungen.
+- **Ereignis 16 entsteht aus dem Wechselprotokoll:** Ein E22-Trigger `AFTER INSERT` auf `public.player_team_transfers` (Paket P4) ruft `notify` mit `force = true` auf – je Zeile, aber mit `group_key` je Vorgang und Mannschaft (`transfer:<batch_id>:<team_id>`). Dadurch ergibt ein Sammelwechsel **eine Meldung je Mannschaft** (R2): abgebende Mannschaft (`from_team_id`) und aufnehmende Mannschaft (`to_team_id`) getrennt. Anzahl und Namen werden aus den Zeilen derselben `batch_id` berechnet; `kind` (`transfer`/`return`) bestimmt den Text.
+- **Wiederherstellung:** Ein Restore des Wechselprotokolls läuft als `service_role` → keine Meldung (R7).
+- **Backup:** `user_notifications` steht nicht in der Allowlist von `create-backup-package` und wird bewusst weder gesichert noch wiederhergestellt; Vermerk in `docs/AP_BR02_BACKUP_EXPORT_INVENTORY_REVIEW_2026-11-21.md`. Keine Codeänderung.
+- **Lokal getestet (16.12.2026, PostgreSQL 16, Nachbau der E24-Markierung):** während Wechsel 0 Meldungen; mit `force` 1; Markierung einer fremden Transaktion stört nicht; ohne E24-Funktion normale Erzeugung.
 
 ## 5. Empfänger
 
@@ -115,7 +118,7 @@ Die genauen Spalten- und Statuswerte werden vor dem SQL-Entwurf in DEV gelesen.
 
 ## 7. Aufbewahrung und Löschen
 
-- Funktion `private.e22_purge_notifications()`: löscht gelesene Zeilen 30 Tage nach `read_at`, ungelesene 90 Tage nach `created_at` und Zeilen, deren Empfänger keine Rolle mehr in `team_id` hat. Datensparsames Protokoll (Laufzeit, Anzahl).
+- Funktion `e22_private.purge_notifications()`: löscht gelesene Zeilen 30 Tage nach `read_at`, ungelesene 90 Tage nach `created_at` und Zeilen, deren Empfänger keine Rolle mehr in `team_id` hat. Datensparsames Protokoll (Laufzeit, Anzahl).
 - **Ausführung:** täglich per `pg_cron`, falls in Supabase verfügbar und freigegeben. Rückfallebene: Aufruf beim Laden der Liste (nur eigene Zeilen) plus manueller Lauf; dann ist die Frist nicht garantiert und D07 entsprechend zu beschreiben.
 - Zusätzlich sofortiges Löschen per Trigger, wenn eine Teamrolle entfernt wird.
 - Kontolöschung: `on delete cascade` über `recipient_id`.
@@ -137,10 +140,10 @@ Die genauen Spalten- und Statuswerte werden vor dem SQL-Entwurf in DEV gelesen.
 
 | Paket | Inhalt |
 |---|---|
-| P1 | Tabelle, RLS, Lese-/Markier-RPCs, zentrale `e22_notify`-Funktion (DEV-Migration + Rollback) |
+| P1 | Tabelle, RLS, Lese-/Markier-RPCs, zentrale Funktion `e22_private.notify` inkl. E24-Wechselprüfung (DEV-Migration + Rollback) |
 | P2 | Trigger Trainings und Spieltage (1–4, 12, 14) |
 | P3 | Trigger Kader, Vormerkung, Sperre, Ereignisse (5, 6, 10, 15) |
-| P4 | Trigger Spieler, Mitglieder, Rollen (7–9) |
+| P4 | Trigger Spieler, Mitglieder, Rollen (7–9) und Mannschaftswechsel (16, auf `player_team_transfers`) |
 | P5 | Löschprozess (Aufbewahrung) |
 | P6 | Frontend: Glocke, Liste, Lesestatus (nach Design-System-Eintrag) |
 | P7 | DEV-Praxistest iPhone gegen AK-01 bis AK-19 |
