@@ -1228,3 +1228,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261216150454_e22_p3_squad_suspension_reminder_events_dev` (Datei `20261216120000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P3 in `DB_MIGRATION_LOG.md`.
 - Neu: Auslöser für Kader geändert (eine Meldung je Spieltag), Spieler gesperrt (mit Ziel-Spieltag), Vormerkung angelegt/zurückgenommen, Karten und Sterne erfasst (Sammelmeldung je Training). Automatische Folgeschritte, Wiederherstellung und Mannschaftswechsel erzeugen nichts.
 - Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261216120000_e22_p3_squad_suspension_reminder_events_dev_rollback.sql` (nicht ausgeführt).
+
+## 16.12.2026 – E22 Paket P4: Benachrichtigungen für Spieler, Mitglieder, Rollen und Mannschaftswechsel (DEV)
+
+- Migration `20261216164913_e22_p4_players_members_roles_transfers_dev` (Datei `20261216140000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P4 in `DB_MIGRATION_LOG.md`.
+- Neu: Auslöser für Spieler aufgenommen/ausgeschieden, neues Mitglied, eigene Rolle geändert (nur an die betroffene Person, bleibt nach Rollenentzug sichtbar) und Mannschaftswechsel (eine Sammelmeldung je Vorgang und Mannschaft). Wechselfolgen und Wiederherstellung erzeugen nichts.
+- Keine bestehenden Daten geändert; E24-Wechselfunktion unverändert. Rollback-Quelle: `supabase/rollback/20261216140000_e22_p4_players_members_roles_transfers_dev_rollback.sql` (nicht ausgeführt).

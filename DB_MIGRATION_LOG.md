@@ -2409,3 +2409,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog):** 7 E22-Trigger (2 aus P2 + 5 neue), alle 5 P3-Trigger vorhanden; Sperren-Trigger verzögert; `authenticated` hat kein EXECUTE auf die Triggerfunktionen; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
 - **Rollback:** `supabase/rollback/20261216120000_e22_p3_squad_suspension_reminder_events_dev_rollback.sql` (md5 `d350335e987b90435534652fe072fb67`), nicht ausgeführt. Rückbau-Reihenfolge immer P3 → P2 → P1. Erzeugte Benachrichtigungen bleiben erhalten.
 - **Wirkung für Nutzer:** Ab jetzt entstehen in DEV zusätzlich Benachrichtigungen für die Ereignisse 5, 6, 10, 15; sichtbar erst mit P6.
+
+### DB-MIG-2026-E22-P4 – E22 Paket P4: Benachrichtigungen für Spieler, Mitglieder, Rollen und Mannschaftswechsel (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die Vorlage mit SQL, Zweck, Zielumgebung DEV und lesender Nachkontrolle.
+- **Quelle:** `supabase/migrations/20261216140000_e22_p4_players_members_roles_transfers_dev.sql` (md5 `61ff0a8842f7a14a6c96f4e4e5438e0b`, 12702 Byte, vor der Ausführung gepusht mit Commit `4422b70`); unverändert übergeben. Vorher lokal getestet (PostgreSQL 16, inkl. nachgestelltem E24-Sammelwechsel, Löschen von Benutzer und Mannschaft).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e22_p4_players_members_roles_transfers_dev`, Ergebnis `success`. **Ledger-Version `20261216164913`** (weicht vom Dateinamen ab). Preflight bestanden.
+- **Betroffene Objekte (alle neu):** Funktionen `e22_private.on_player_change()`, `on_member_joined()`, `on_team_role_change()`, `on_club_role_change()`, `on_player_transfer()`; Trigger `e22_players_notify` (auf `players`), `e22_team_members_notify`, `e22_team_roles_notify`, `e22_club_roles_notify` (Constraint-Trigger, DEFERRABLE INITIALLY DEFERRED, auf `team_members`, `team_member_roles`, `club_member_roles`), `e22_transfers_notify` (auf `player_team_transfers`, Ereignis 16 mit `force`). Bestehende Tabellen, Daten, Funktionen und Trigger unverändert; `e24_transfer_players` unverändert (Abschnitt 4a des Konzepts).
+- **Nachkontrolle (read-only, Systemkatalog):** 12 E22-Trigger (2 P2 + 5 P3 + 5 P4); Mitglieds- und Rollen-Trigger verzögert; `authenticated` hat kein EXECUTE auf die Triggerfunktionen; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
+- **Rollback:** `supabase/rollback/20261216140000_e22_p4_players_members_roles_transfers_dev_rollback.sql` (md5 `d89e54d2faf065a99dc626eb606ed2a9`), nicht ausgeführt. Rückbau-Reihenfolge P4 → P3 → P2 → P1. Erzeugte Benachrichtigungen bleiben erhalten.
+- **Wirkung für Nutzer:** Ab jetzt entstehen in DEV zusätzlich Benachrichtigungen für die Ereignisse 7, 8, 9, 16; sichtbar erst mit P6. Damit ist E24-Paket 5 (Benachrichtigungen) in DEV umgesetzt.
