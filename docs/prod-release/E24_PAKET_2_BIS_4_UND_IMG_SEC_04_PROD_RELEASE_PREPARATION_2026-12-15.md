@@ -1,7 +1,7 @@
 # E24 Pakete 2–4 und IMG-SEC-04 – PROD-Release-Vorbereitung (Mannschaftswechsel)
 
 - **Stand:** 15.12.2026
-- **Status:** R4–R6 in PROD ausgeführt (15.12.2026): Datenbank, Server-Dienste, App (`main` = `c7e2643`). Mannschaftswechsel in PROD noch ausgeblendet. Offen: R7 Sichtprüfung, R8 Wechsel einschalten.
+- **Status:** R4–R8 in PROD ausgeführt (15./16.12.2026): Datenbank, Server-Dienste, App (`main` = `68d3463`). Mannschaftswechsel in PROD eingeschaltet. **Release abgeschlossen.** Offen nur: erster echter Wechsel in PROD gemeinsam beobachten.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/SUPABASE_CHANGE_CONTROL.md` Abschnitt 7; Ablauf wie `E24_PAKET_1_PROD_RELEASE_PREPARATION_2026-12-13.md`. Entscheidung T-07: Wechsel gehen in PROD erst gemeinsam mit Paket 3 und 4 live.
 - **Regel für jeden Schritt:** Vorher zeigen, auf ausdrückliche Freigabe warten, danach zurücklesen und dokumentieren. Auch lesende PROD-Abfragen nur nach Freigabe.
@@ -169,9 +169,13 @@ Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zur�
 
 **Befund R7 (15.12.2026, Bildschirmaufnahme des Product Owners):** Beim Öffnen einer Mannschaft aus der Vereinsseite erscheint für einige Sekunden der alte Bereich „Verein verwalten“ unter der Vereinsseite. Ursache: Ist der Vereinsadmin zugleich Mitglied der Mannschaft (hier Trainer und Mannschaftsadmin), wird die Mannschaft nicht „nur zur Ansicht“ geöffnet; beim Laden wird der alte Bereich deshalb eingeblendet. Die Korrektur vom 12.12.2026 (`a717fe3`, seit 13.12.2026 in PROD) verbarg während des Ladens nur die Mannschaftsbereiche. Korrektur: der alte Vereinsbereich bleibt während des Öffnens einer Mannschaft ebenfalls verborgen (`index.html`, 3 Stellen). Ablauf: zuerst DEV-Test, dann zusammen mit R8 nach PROD. Keine Datenwirkung. Korrektur in `20e1f77`; DEV-Test vom Product Owner am 16.12.2026 bestätigt („Passt“).
 
+**Ergebnis R7 (16.12.2026):** Product Owner bestätigt die übrigen Punkte 1–5 in PROD („Ja“). Einziger Befund (siehe oben) in DEV behoben und mit R8 nach PROD gebracht.
+
 ### R8 – Wechsel in PROD einschalten (eigene Freigabe)
 - App-Änderung: `TRANSFER_ENABLED` auch für PROD einschalten (1 Zeile, wird Dir vorher gezeigt), Deploy DEV, Deploy PROD.
 - **Sichtprüfung:** Ein echter Wechsel ist nicht rückgängig zu machen, das Protokoll ist unveränderlich. Empfehlung: Nur dann einen Testwechsel machen, wenn es einen Testspieler und eine Testmannschaft in PROD gibt. Sonst den ersten echten Wechsel gemeinsam beobachten.
+
+**Ergebnis R8 (16.12.2026):** Freigabe „Ja“. App-Änderung `68d3463` (`TRANSFER_ENABLED=true`, alte Zeile als Abschalt-Hinweis im Code), Deploy DEV erfolgreich. Unmittelbar vor Deploy PROD geprüft: `main..develop` = `20e1f77` (Korrektur Befund R7), `68d3463` (Schalter), `5a8209f` (Doku); Fast-Forward möglich. Lauf 49713971722 `success`; `main` per Fast-Forward von `c7e2643` auf `68d3463`. Kein Testwechsel in PROD; der erste echte Wechsel wird gemeinsam beobachtet. Rückweg: „Rollback PROD“ auf `c7e2643` (Wechsel wieder aus, Korrektur R7 wieder weg) oder Schalter per Code-Zeile nur für PROD abschalten; bereits erfolgte Wechsel bleiben bestehen.
 
 ## 5. Rückweg
 
@@ -203,5 +207,5 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R5.2 Edge Function PROD Backup | erteilt und ausgeführt (15.12.2026, Version 2) |
 | R5.3 Edge Function PROD Spielerfoto verschieben | erteilt und ausgeführt (15.12.2026, Version 1) |
 | R6 Deploy PROD | erteilt und ausgeführt (15.12.2026, Lauf 49638736780) |
-| R7 Sichtprüfung | offen |
-| R8 Wechsel einschalten | offen |
+| R7 Sichtprüfung | bestätigt (16.12.2026), Befund behoben |
+| R8 Wechsel einschalten | erteilt und ausgeführt (16.12.2026, Lauf 49713971722) |
