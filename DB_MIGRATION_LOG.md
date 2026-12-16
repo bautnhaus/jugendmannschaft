@@ -2397,3 +2397,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only, Systemkatalog):** 2 E22-Trigger; 5 Trigger gesamt auf `trainings`/`matchdays` (3 bestehende + 2 neue); `notify` mit Sammelmeldung; `authenticated` hat kein EXECUTE auf die Triggerfunktionen; 0 Benachrichtigungen; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
 - **Rollback:** `supabase/rollback/20261216100000_e22_p2_training_matchday_triggers_dev_rollback.sql` (md5 `1c86e0154b75718f87952177dd1ce486`), nicht ausgeführt; entfernt Trigger und Funktionen und setzt `notify` auf den P1-Stand zurück. Erzeugte Benachrichtigungen bleiben erhalten.
 - **Wirkung für Nutzer:** Ab jetzt entstehen in DEV Benachrichtigungen für die Ereignisse 1–4, 12, 14 (Tabelle `user_notifications`); sichtbar erst mit P6 (Glocke/Liste).
+
+### DB-MIG-2026-E22-P3 – E22 Paket P3: Benachrichtigungen für Kader, Sperren, Vormerkungen und Ereignisse (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „ja“ auf die Vorlage mit SQL, Zweck, Zielumgebung DEV und lesender Nachkontrolle.
+- **Quelle:** `supabase/migrations/20261216120000_e22_p3_squad_suspension_reminder_events_dev.sql` (md5 `7abfeb44ce231f18bff787ea82ddc279`, 8891 Byte, vor der Ausführung gepusht mit Commit `01adc88`); unverändert übergeben. Vorher lokal getestet (PostgreSQL 16, als `authenticated`, inkl. E24-Wechselmarkierung).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e22_p3_squad_suspension_reminder_events_dev`, Ergebnis `success`. **Ledger-Version `20261216150454`** (weicht vom Dateinamen ab). Preflight bestanden.
+- **Betroffene Objekte (alle neu):** Funktionen `e22_private.on_squad_change()`, `on_suspension_change()`, `on_reminder_change()`, `on_behavior_event()`; Trigger `e22_matchday_players_insert_notify` / `e22_matchday_players_delete_notify` (Statement-Trigger mit Übergangstabelle auf `matchday_players`), `e22_suspensions_notify` (Constraint-Trigger, DEFERRABLE INITIALLY DEFERRED, auf `training_suspensions`), `e22_reminders_notify` (auf `matchday_nomination_reminders`), `e22_behavior_events_notify` (auf `training_behavior_events`). Bestehende Tabellen, Daten, Funktionen und Trigger unverändert.
+- **Offener Punkt aus dem Konzept erledigt:** Der Altpfad Backup-Import im Frontend existiert nicht mehr (entfernt mit E24 Paket 4c, Commit `845f4d5`).
+- **Nachkontrolle (read-only, Systemkatalog):** 7 E22-Trigger (2 aus P2 + 5 neue), alle 5 P3-Trigger vorhanden; Sperren-Trigger verzögert; `authenticated` hat kein EXECUTE auf die Triggerfunktionen; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
+- **Rollback:** `supabase/rollback/20261216120000_e22_p3_squad_suspension_reminder_events_dev_rollback.sql` (md5 `d350335e987b90435534652fe072fb67`), nicht ausgeführt. Rückbau-Reihenfolge immer P3 → P2 → P1. Erzeugte Benachrichtigungen bleiben erhalten.
+- **Wirkung für Nutzer:** Ab jetzt entstehen in DEV zusätzlich Benachrichtigungen für die Ereignisse 5, 6, 10, 15; sichtbar erst mit P6.

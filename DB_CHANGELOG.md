@@ -1222,3 +1222,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261216055739_e22_p2_training_matchday_triggers_dev` (Datei `20261216100000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P2 in `DB_MIGRATION_LOG.md`.
 - Neu: Auslöser für Training abgesagt/verschoben/durchgeführt und Spieltag angelegt/abgesagt/verschoben/durchgeführt. Vergangene Termine: keine Meldung bei Absage/Verschiebung (R5). Serien: eine Sammelmeldung (R4).
 - Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261216100000_e22_p2_training_matchday_triggers_dev_rollback.sql` (nicht ausgeführt).
+
+## 16.12.2026 – E22 Paket P3: Benachrichtigungen für Kader, Sperren, Vormerkungen und Ereignisse (DEV)
+
+- Migration `20261216150454_e22_p3_squad_suspension_reminder_events_dev` (Datei `20261216120000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P3 in `DB_MIGRATION_LOG.md`.
+- Neu: Auslöser für Kader geändert (eine Meldung je Spieltag), Spieler gesperrt (mit Ziel-Spieltag), Vormerkung angelegt/zurückgenommen, Karten und Sterne erfasst (Sammelmeldung je Training). Automatische Folgeschritte, Wiederherstellung und Mannschaftswechsel erzeugen nichts.
+- Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261216120000_e22_p3_squad_suspension_reminder_events_dev_rollback.sql` (nicht ausgeführt).
