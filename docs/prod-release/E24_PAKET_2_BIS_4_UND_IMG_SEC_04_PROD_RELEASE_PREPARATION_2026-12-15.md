@@ -167,6 +167,8 @@ Vorher zurücklesen (byte-gleich mit dem dokumentierten PROD-Stand), danach zur�
 4. Als Vereinsadmin im Mannschaftskontext: Spielerfotos sichtbar (IMG-SEC-04).
 5. Kein Eintrag „Spieler wechseln“ sichtbar.
 
+**Befund R7 (15.12.2026, Bildschirmaufnahme des Product Owners):** Beim Öffnen einer Mannschaft aus der Vereinsseite erscheint für einige Sekunden der alte Bereich „Verein verwalten“ unter der Vereinsseite. Ursache: Ist der Vereinsadmin zugleich Mitglied der Mannschaft (hier Trainer und Mannschaftsadmin), wird die Mannschaft nicht „nur zur Ansicht“ geöffnet; beim Laden wird der alte Bereich deshalb eingeblendet. Die Korrektur vom 12.12.2026 (`a717fe3`, seit 13.12.2026 in PROD) verbarg während des Ladens nur die Mannschaftsbereiche. Korrektur: der alte Vereinsbereich bleibt während des Öffnens einer Mannschaft ebenfalls verborgen (`index.html`, 3 Stellen). Ablauf: zuerst DEV-Test, dann zusammen mit R8 nach PROD. Keine Datenwirkung.
+
 ### R8 – Wechsel in PROD einschalten (eigene Freigabe)
 - App-Änderung: `TRANSFER_ENABLED` auch für PROD einschalten (1 Zeile, wird Dir vorher gezeigt), Deploy DEV, Deploy PROD.
 - **Sichtprüfung:** Ein echter Wechsel ist nicht rückgängig zu machen, das Protokoll ist unveränderlich. Empfehlung: Nur dann einen Testwechsel machen, wenn es einen Testspieler und eine Testmannschaft in PROD gibt. Sonst den ersten echten Wechsel gemeinsam beobachten.
