@@ -119,7 +119,7 @@ Wireframe (schematisch, ohne Farben): [`docs/e22/E22_wireframe_v1.png`](e22/E22_
 - **Liste:** eigene Seite „Benachrichtigungen“ mit Zurück-Pfeil; neueste oben; gruppiert nach „Heute / Gestern / Älter“. Ungelesen: Punkt, fette Schrift und leichte Hinterlegung (nicht nur Farbe). Symbol links zeigt die Art, darunter Auslöser und Uhrzeit. „Alle als gelesen“ oben rechts, nur sichtbar, wenn Ungelesenes vorhanden ist.
 - **Antippen:** öffnet den Zielbereich und markiert als gelesen. „Zurück“ soll vom Ziel möglichst zur Liste führen; die Machbarkeit mit der bestehenden Tab-Navigation wird bei der Umsetzung geprüft. Rückfallebene: „Zurück“ bleibt im jeweiligen Bereich, die Glocke führt jederzeit zur Liste.
 - **Sonderfälle:** leere Liste mit kurzem Erklärtext; gelöschtes Ziel mit Hinweis „Dieser Eintrag ist nicht mehr vorhanden“.
-- **Kopfbereich fixiert:** Der Kopfbereich ist im Code bereits als `position: sticky` vorgesehen, scrollt in der Praxis aber weg (Befund des Product Owners, 12.12.2026). Vermutete Ursache: `overflow-x: hidden` an `html` und `body`. Die Behebung übernimmt der Design-System-Chat (E10); E22 ändert den Kopfbereich nicht selbst.
+- **Kopfbereich fixiert:** erledigt durch den Design-System-Chat am 12.12.2026 (`overflow-x: clip` an `html`/`body`, auf dem iPhone in DEV bestätigt, seit 13.12.2026 in PROD; Nachweis `docs/design-system/PRUEFUNG_APP_2026-12-11.md`). E22 ändert den Kopfbereich nicht, ergänzt dort nur die Glocke.
 - **Icons:** siehe Abschnitt 9.
 
 ## 9. High-Fidelity-UI
@@ -133,16 +133,39 @@ Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, o
 - **Symbolfarbe nach Ton:** Sperre und Absage `danger`, durchgeführt `success`, Vormerkung `info`, übrige `--text-soft`. Die Bedeutung steht immer zusätzlich im Text.
 - **„Alle als gelesen“:** Button accent md mit `done_all`, daneben „n ungelesen“; beides nur sichtbar, wenn Ungelesenes vorhanden ist.
 - **Leere Liste:** Hinweis `neutral` mit Symbol `notifications`.
-- **Ziel nicht mehr vorhanden:** Toast (E-24) statt Dialog (Abweichung vom Wireframe, vom Product Owner bestätigt).
-- **Symbole je Ereignis:** Sperre `block`; abgesagt `event_busy`; verschoben `edit_calendar`; Spieltag angelegt `emoji_events`; Kader `apparel`; durchgeführt `check_circle`; Vormerkung `bookmark_add`; Ereignisse erfasst `flag` (`star` ist für die Leistungsstufe vergeben); Spieler aufgenommen/ausgeschieden `person_add`/`person_remove`; Wechsel (16): aufnehmend `person_add`, abgebend `person_remove`; Mitglied und Rolle `manage_accounts`.
-- **Design-System-Eintrag (offen):** Glocke mit Zähler, Benachrichtigungszeile (Variante der Listengruppe) und neue Symbole (`notifications`, `done_all`, `block`, `event_busy`, `edit_calendar`, `bookmark_add`, `flag`, `person_add`, `person_remove`) werden als ein Vorschlag `E-xx` in `docs/design-system/ENTSCHEIDUNGEN.md` und im Icon-Katalog (E-28) eingetragen. Nummer und Eintrag werden mit dem Design-System-Chat abgestimmt.
+- **Ziel nicht mehr vorhanden:** Toast (E-24) statt Dialog (Abweichung vom Wireframe, vom Product Owner bestätigt), schlicht ohne Symbol (`showStatus(msg)` ohne Typ; E-33).
+- **Symbole je Ereignis:** Sperre `block`; abgesagt `event_busy`; verschoben `edit_calendar`; Spieltag angelegt `emoji_events`; Kader `apparel`; durchgeführt `check_circle`; Vormerkung angelegt `event_available`, Vormerkung zurückgenommen `undo` (E-33); Ereignisse erfasst `flag` (`star` ist für die Leistungsstufe vergeben); Spieler aufgenommen/ausgeschieden `person_add`/`person_remove`; Wechsel (16): aufnehmend `person_add`, abgebend `person_remove`; Mitglied und Rolle `manage_accounts`.
+- **Design-System-Eintrag:** **E-33** in `docs/design-system/ENTSCHEIDUNGEN.md`, entschieden am 16.12.2026 (Antwort: `docs/design-system/ANTWORT_E22_P6_2026-12-16.md`). Ergänzungen gegenüber diesem Abschnitt: Glocke mit `aria-label` inkl. Anzahl („Benachrichtigungen, 3 ungelesen“), Zähler `aria-hidden`, ungelesene Zeilen mit verstecktem Text „Ungelesen:“; Zeilen als `<button class="rrRow notifRow">` in `.rrList`; keine eigene Dark-Regel nötig.
+
+## 9a. Meldungstexte
+
+„Anna K.“ steht für den Auslöser (`actor_name`). Datum kurz („Sa, 26.12.“), mit Uhrzeit, wenn vorhanden. Singular/Plural immer korrekt (E-25). Begründungen und Notizen erscheinen nie (§6).
+
+| # | Text | Sonderfälle |
+|---|---|---|
+| 1 | „Anna K. hat das Training am Di, 15.12., 18:00 abgesagt.“ | Serie, mehrere: „… hat 3 Trainings der Serie ‚Dienstagstraining‘ abgesagt.“ Ohne Seriennamen: „… hat 3 Trainings einer Serie abgesagt.“ |
+| 2 | „Anna K. hat das Training vom 15.12. auf Mi, 16.12., 17:30 verschoben.“ | Serie: „… hat 3 Trainings der Serie ‚…‘ verschoben.“ Nur Uhrzeit: „… hat das Training am 15.12. auf 17:30 verschoben.“ |
+| 3 | „Anna K. hat einen Spieltag am Sa, 19.12., 10:00 angelegt.“ | Mit Gegner: „… gegen SV Muster angelegt.“ |
+| 4 | „Anna K. hat den Spieltag am 19.12. abgesagt.“ / „… vom 19.12. auf So, 20.12., 11:00 verschoben.“ | Gegner wie bei 3 |
+| 5 | „Anna K. hat den Kader für den Spieltag am 19.12. geändert (11 Spieler).“ | 0 Spieler: „… hat alle Spieler aus dem Kader für den Spieltag am 19.12. entfernt.“ |
+| 6 | „Max M. ist für den Spieltag am 19.12. gesperrt (rote Karte).“ | Noch kein Spieltag zugeordnet: „Max M. ist für den nächsten Spieltag gesperrt (gelbe Karten).“ |
+| 7 | „Anna K. hat Max M. in die Mannschaft aufgenommen.“ / „… hat Max M. auf inaktiv gesetzt.“ | Reaktiviert: „… hat Max M. wieder aktiviert.“ |
+| 8 | „Tom B. wurde der Mannschaft als Trainer hinzugefügt.“ | Mehrere Rollen: „… als Mannschaftsadmin und Trainer …“. Ohne Namen: „Ein neues Mitglied wurde … hinzugefügt.“ |
+| 9 | „Anna K. hat dir die Rolle Trainer in U11 A gegeben.“ / „… entzogen.“ | Verein: „… hat dich zum Vereinsadmin gemacht.“ / „… hat dir die Rolle Vereinsadmin entzogen.“ |
+| 10 | „Anna K. hat Max M. für eine Nominierung vorgemerkt (fehlte am 26.12.).“ / „… hat die Vormerkung für Max M. zurückgenommen.“ | |
+| 12 | „Anna K. hat das Training am 15.12. als durchgeführt abgeschlossen (14 von 16 anwesend).“ | Ohne Anwesenheit: ohne Klammer |
+| 14 | „Anna K. hat den Spieltag am 19.12. als durchgeführt abgeschlossen.“ | |
+| 15 | „Anna K. hat beim Training am 15.12. 3 Ereignisse erfasst (2 Sterne, 1 gelbe Karte).“ | Eines: „… einen Stern für Max M. erfasst.“ |
+| 16 | Abgebend: „Lena S. ist zu U11 B gewechselt.“ Aufnehmend: „Lena S. ist neu in eurer Mannschaft (vorher U11 A).“ | Sammel: „12 Spieler sind gewechselt (8 zu U13 I, 4 zu U13 II).“ bzw. „3 Spieler sind neu in eurer Mannschaft (vorher U11 A).“ Rückkehr: „… ist zurück in eurer Mannschaft.“ |
+
+Meta-Zeile: „vor 5 Min.“ bzw. Uhrzeit; bei zusammengefassten Meldungen „zuletzt von Anna K.“ (R3).
 
 ## 10. Offene Punkte
 
-1. Design-System-Eintrag `E-xx` (Abstimmung mit dem Design-System-Chat).
-2. Technisches Konzept: Entwurf in `docs/E22_TECHNISCHES_KONZEPT.md`; lesende DEV-Prüfung steht aus.
+1. ~~Design-System-Eintrag `E-xx`~~ **Erledigt 16.12.2026:** E-33 entschieden.
+2. ~~Technisches Konzept, lesende DEV-Prüfung~~ **Erledigt:** Konzept geprüft; Datenbankseite P1–P5b in DEV ausgeführt (16.12.2026, siehe `DB_MIGRATION_LOG.md`).
 3. Ergänzung D07 (gesonderte Freigabe).
-4. Kopfbereich bleibt beim Scrollen nicht stehen: Behebung durch den Design-System-Chat (Voraussetzung für AK-19).
+4. ~~Kopfbereich bleibt beim Scrollen nicht stehen~~ **Erledigt 12.12.2026** durch den Design-System-Chat (siehe §8).
 
 ## 11. Entscheidungsprotokoll
 
@@ -158,3 +181,4 @@ Entwürfe (390 px, gerendert mit dem echten `index.html` und Testdaten-Ersatz, o
 | 12.12.2026 | High-Fidelity-UI v1 freigegeben: blauer Zähler, Toast bei fehlendem Ziel, Symbolzuordnung gemäß Abschnitt 9. |
 | 13.12.2026 | Ereignis 8 entsteht beim Einladen/Hinzufügen (die Datenbank kennt keinen Zeitpunkt „Einladung angenommen“); die einladende Person erhält nach R1 keine Meldung. Sonderregel „einladender Vereinsadmin erhält Ereignis 8“ entfällt; AK-08 angepasst. |
 | 13.12.2026 | Übergabe aus E24 übernommen: eigenes Ereignis 16 „Spieler zu anderer Mannschaft gewechselt“ (Priorität „mit E24“); Sammelwechsel über R2; R6 um Wechselfolgen ergänzt; AK-20 bis AK-23; Verweis auf E24 in Abschnitt 3. |
+| 16.12.2026 | Design-System-Antwort übernommen: E-33 entschieden (Vormerkung `event_available`/`undo`, Toast ohne Symbol, Barrierefreiheit), Kopfbereich (AK-19) bereits erledigt. Meldungstexte als Abschnitt 9a festgelegt. |
