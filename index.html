@@ -1976,7 +1976,9 @@ html[data-theme] .trainingEventAction.add .material-symbols-outlined{font-size:v
 /* Component: Icon Button (E-07). ghost (Standard), filled (.primary), overlay-danger (.photoRemoveButton); md 40 / sm 32. Nur Tokens. */
 html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton){box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0;width:var(--icbtn-md);min-width:var(--icbtn-md);height:var(--icbtn-md);min-height:var(--icbtn-md);border:0;border-radius:var(--icbtn-r);background:transparent;color:var(--icbtn-fg);box-shadow:none;font-size:var(--icbtn-icon-md);line-height:1}
 html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:var(--icbtn-icon-md);color:inherit}
-html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton):is(:hover,:active,[aria-expanded="true"]):not(.primary){background:var(--icbtn-hover)}
+/* Hover nur mit Maus: auf dem iPhone bleibt :hover nach dem Antippen hängen (grauer Kreis). Antippen zeigt die Fläche nur, solange der Finger drauf ist. */
+html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton):is(:active,[aria-expanded="true"]):not(.primary){background:var(--icbtn-hover)}
+@media (hover:hover){html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton):hover:not(.primary){background:var(--icbtn-hover)}}
 html[data-theme] button:is(.playerSearchClear,.matchdayPlayerOptionsButton){width:var(--icbtn-sm);min-width:var(--icbtn-sm);height:var(--icbtn-sm);min-height:var(--icbtn-sm)}
 html[data-theme] button:is(.playerSearchClear,.matchdayPlayerOptionsButton) .material-symbols-outlined{font-size:var(--icbtn-icon-sm)}
 html[data-theme] button:is(.iconBack,.iconMore,.iconAddButton,.iconButton,.playerSearchClear,.matchdayPlayerOptionsButton).primary{background:var(--accent-fill);color:var(--on-accent)}
@@ -2273,7 +2275,6 @@ html[data-theme="light"] .playerListPosition.isOnDark{color:var(--header-fg)}
 /* E22 Benachrichtigungen (E-33): Glocke mit Zähler im Kopfbereich, Liste als eigene Seite. Nur Tokens, keine Dark-Regel nötig. */
 header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--space-3)) 0;color:var(--header-fg)}
-header button.iconButton.notifBell:is(:hover,:active){background:transparent}
 .notifCount{position:absolute;top:calc(-1 * var(--space-1));left:calc(50% + var(--space-1));box-sizing:border-box;min-width:var(--size-tag);height:var(--size-tag);padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--accent-fill);color:var(--on-accent);font-size:var(--fs-micro);font-weight:var(--fw-semibold);line-height:var(--size-tag);text-align:center;box-shadow:0 0 0 2px var(--header-bg)}
 #notifications .notifToolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-5)}
 #notifications .notifUnread{font-size:var(--fs-caption);color:var(--muted)}
