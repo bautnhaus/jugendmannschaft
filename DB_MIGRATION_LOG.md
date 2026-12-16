@@ -2386,3 +2386,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   3. Migrationsdatei unverändert (md5 `be88c9efefdad0bd45344530d4c748ed`) per `apply_migration`, Name `e22_p1_notifications_foundation_dev`, Ergebnis `success`. **Ledger-Version `20261216051105`** (weicht vom Dateinamen ab).
   4. Nachkontrolle wie oben, alle Werte wie erwartet; Ledger-Eintrag vorhanden.
   Damit ist der erste Ausführungsweg (`execute_sql`, ohne Ledger) abgelöst. Datenverlust: keiner (Tabelle war leer).
+
+### DB-MIG-2026-E22-P2 – E22 Paket P2: Benachrichtigungen für Trainings und Spieltage (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die Vorlage mit SQL, Zweck, Zielumgebung DEV und lesender Nachkontrolle.
+- **Quelle:** `supabase/migrations/20261216100000_e22_p2_training_matchday_triggers_dev.sql` (md5 `0ef0fc676eaa99592fe10d4ffcd89f8f`, 11780 Byte, vor der Ausführung gepusht mit Commit `43bf1d8`); unverändert übergeben. Vorher lokal getestet (PostgreSQL 16, als `authenticated`).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e22_p2_training_matchday_triggers_dev`, Ergebnis `success`. **Ledger-Version `20261216055739`** (weicht vom Dateinamen ab). Preflight bestanden.
+- **Betroffene Objekte:** geändert `e22_private.notify` (einzige Änderung: Zusammenführen von `params.ids` bei ungelesener Meldung derselben Gruppe, R4); neu `e22_private.event_at(date,time)`, `e22_private.on_training_change()`, `e22_private.on_matchday_change()`, Trigger `e22_trainings_notify` (AFTER UPDATE OF status, training_date, start_time ON `trainings`) und `e22_matchdays_notify` (AFTER INSERT OR UPDATE OF status, match_date, kickoff_time ON `matchdays`). Bestehende Tabellen, Daten und Trigger unverändert.
+- **Nachkontrolle (read-only, Systemkatalog):** 2 E22-Trigger; 5 Trigger gesamt auf `trainings`/`matchdays` (3 bestehende + 2 neue); `notify` mit Sammelmeldung; `authenticated` hat kein EXECUTE auf die Triggerfunktionen; 0 Benachrichtigungen; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
+- **Rollback:** `supabase/rollback/20261216100000_e22_p2_training_matchday_triggers_dev_rollback.sql` (md5 `1c86e0154b75718f87952177dd1ce486`), nicht ausgeführt; entfernt Trigger und Funktionen und setzt `notify` auf den P1-Stand zurück. Erzeugte Benachrichtigungen bleiben erhalten.
+- **Wirkung für Nutzer:** Ab jetzt entstehen in DEV Benachrichtigungen für die Ereignisse 1–4, 12, 14 (Tabelle `user_notifications`); sichtbar erst mit P6 (Glocke/Liste).

@@ -1216,3 +1216,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Neu: Tabelle `user_notifications` (nur eigene Meldungen sichtbar, Schreiben nur über interne Funktionen), Funktionen zum Zählen und Als-gelesen-Markieren, interne Erzeugungsfunktion mit den Regeln R1, R3, R6 (inkl. E24-Wechsel) und R7.
 - Noch keine Auslöser: Es entstehen keine Benachrichtigungen. Keine bestehenden Daten oder Objekte geändert.
 - Rollback-Quelle: `supabase/rollback/20261213160000_e22_p1_notifications_foundation_dev_rollback.sql` (einmalig für die Neuanlage ausgeführt).
+
+## 16.12.2026 – E22 Paket P2: Benachrichtigungen für Trainings und Spieltage (DEV)
+
+- Migration `20261216055739_e22_p2_training_matchday_triggers_dev` (Datei `20261216100000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P2 in `DB_MIGRATION_LOG.md`.
+- Neu: Auslöser für Training abgesagt/verschoben/durchgeführt und Spieltag angelegt/abgesagt/verschoben/durchgeführt. Vergangene Termine: keine Meldung bei Absage/Verschiebung (R5). Serien: eine Sammelmeldung (R4).
+- Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261216100000_e22_p2_training_matchday_triggers_dev_rollback.sql` (nicht ausgeführt).
