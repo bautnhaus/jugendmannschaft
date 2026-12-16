@@ -61,7 +61,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
 | E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | ✅ in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d ✅ (auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-31_heute_*.png` |
 | E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
-| E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | 🟡 Vorschlag (16.12.2026), 2 Fragen an Dich offen | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
+| E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | 🟢 Entschieden (16.12.2026, laut Deiner Rückmeldung „Ich folge deinen Empfehlungen“). Symbol-Umstellung Sperrausgleich 🟣 In DEV, Umsetzung Glocke/Liste mit E22 P6 | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -988,7 +988,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 
 ## E-33 · Benachrichtigungen: Glocke, Liste, Symbole (E22)
 
-**Status:** 🟡 Vorschlag (16.12.2026). Grundlage sind die vom Product Owner freigegebenen Entwürfe aus dem E22-Chat (`docs/e22/E22_hifi_v1_light.png`, `…_dark.png`, `E22_hifi_v1.css`, Spezifikation §8 und §9). Der Design-System-Abgleich ist gemacht. Offen sind noch 2 Fragen (unten), dann wird der Status 🟢 Entschieden und der Icon-Katalog in `DESIGN_SYSTEM.md` §7 nachgeführt.
+**Status:** 🟢 Entschieden am 16.12.2026 laut Deiner Rückmeldung „Ich folge deinen Empfehlungen“ (Frage 1: A, Frage 2: A). Die Umsetzung von Glocke und Liste kommt mit E22 P6. Ursprünglich 🟡 Vorschlag. Grundlage sind die vom Product Owner freigegebenen Entwürfe aus dem E22-Chat (`docs/e22/E22_hifi_v1_light.png`, `…_dark.png`, `E22_hifi_v1.css`, Spezifikation §8 und §9). Der Design-System-Abgleich ist gemacht. Der Icon-Katalog in `DESIGN_SYSTEM.md` §7 und die Komponenten in §4 sind nachgeführt.
 
 **Voraussetzung AK-19 (Kopfbereich bleibt stehen):** schon erledigt. `overflow-x:clip` an `html` und `body`, ✅ auf DEV auf dem iPhone geprüft am 12.12.2026, seit 13.12.2026 auch in PROD. Siehe `PRUEFUNG_APP_2026-12-11.md`, Nebenbefund „Kopfbereich scrollt weg“. Für E22 ist hier nichts mehr zu tun. Die beiden Zeilen `html{…overflow-x:hidden;overflow-x:clip…}` und `body{…}` bleiben unverändert.
 
@@ -1005,7 +1005,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 | Ungelesen | Punkt 8px `--accent-fill`, Text 600, Zeilenfläche `--tone-info-bg`, für Screenreader zusätzlich „Ungelesen:“ (versteckter Text). Gelesen: Text 400, keine Fläche. Nie nur Farbe | §1 Nr. 5 |
 | Symbolfarbe | nach Ton aus §3: Sperre und Absage `danger`, durchgeführt `success`, Vormerkung `info`, alles andere `--text-soft`. Die Bedeutung steht immer auch im Text | §3 |
 | Leere Liste | Hinweis `neutral` mit Symbol `notifications`, Titel „Keine Benachrichtigungen“, Text „Hier erscheinen Änderungen in Deiner Mannschaft, zum Beispiel abgesagte Trainings oder neue Sperren.“ | E-12 |
-| Ziel gelöscht | Toast über `showStatus()` ohne Typ (kein Symbol, verschwindet nach 3,5 s): „Dieser Eintrag ist nicht mehr vorhanden.“ Siehe Frage 2 | E-24 |
+| Ziel gelöscht | Toast über `showStatus()` ohne Typ (kein Symbol, verschwindet nach 3,5 s): „Dieser Eintrag ist nicht mehr vorhanden.“ Keine neue Toast-Variante (Frage 2: A) | E-24 |
 
 **Umsetzungsregeln für P6 (index.html):**
 - CSS ohne den Vorsatz `html[data-theme]` aus der Entwurfsdatei. Normale Regeln (`.notifRow …`); nur wo ein Token nicht reicht, eine Dark-Regel `html[data-theme="dark"] …`. Nach Abgleich ist keine Dark-Regel nötig, alle Farben sind Tokens.
@@ -1030,7 +1030,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 
 Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel` (Kader), `check_circle` (durchgeführt), `manage_accounts` (Mitglied und Rolle).
 
-**Offene Fragen an Dich:**
+**Fragen an Dich (entschieden 16.12.2026: jeweils A):**
 
 1. **`event_busy` hat heute zwei Bedeutungen.** Die App nutzt es für „Training absagen“ und „Spiel absagen“ (passt zu E22) und zusätzlich im Spieltags-Menü für „Vormerkung zurücknehmen“ beim Sperrausgleich. Die Nominierungsvormerkung nutzt dafür schon `undo`.
    - **A (empfohlen):** Beim Sperrausgleich wird „Vormerkung zurücknehmen“ auf `undo` umgestellt (eine Stelle in `index.html`, gleich wie bei der Nominierungsvormerkung). Danach bedeutet `event_busy` nur noch „abgesagt“. Das erledige ich als kleinen Design-System-Schritt vor P6 oder P6 nimmt es mit.
@@ -1040,3 +1040,5 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
    - B: neue Variante „Hinweis“ mit `info` in `--tone-info-fg`. Dann kommt `info` in den Katalog.
 
 **Navigation „Zurück“ zur Liste (E22 §8):** Es gibt kein fertiges Muster, aber eine passende Vorlage. `playerEventReturn` merkt sich, woher Training/Spieltag geöffnet wurden, und wird beim Wechsel in einen anderen Tab gelöscht (`showTab`). Die Rücksprung-Funktion `returnToPlayerStatsFromEvent` ist derzeit an keinen Knopf angeschlossen. Empfehlung für P6: eigene Variable `notifReturn` nach demselben Muster. `closeTrainingDetail()` und `closeMatchday()` prüfen sie und öffnen dann die Benachrichtigungsliste statt der Trainings-/Spieltagsliste. Das passt zu E-32 („genau eine Ebene zurück, dahin, wo man vorher war“). Spieler (Spielerkarte ist ein Dialog) und Einstellungen: Rückfallebene, die Glocke führt jederzeit zur Liste.
+
+**Umgesetzt in DEV (16.12.2026, Frage 1: A):** Spieltag → Spieler-Menü → Sperrausgleich „Vormerkung zurücknehmen“: Symbol `event_busy` → `undo`, wie bei „Nominierungsvormerkung zurücknehmen“. Eine Stelle in `index.html`, keine anderen Änderungen. Damit steht `event_busy` nur noch für „abgesagt“. Status: 🟣 In DEV, Prüfung durch Dich offen (Spieltag öffnen, gesperrten Spieler mit vorgemerktem Sperrausgleich antippen, Menü ansehen).

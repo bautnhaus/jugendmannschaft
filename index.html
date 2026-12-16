@@ -2558,7 +2558,7 @@ function matchdayPlayerOptionsHtml(player,md){
     actions.push("<button type=\"button\" onclick=\"closeMatchdayPlayerOptions();openNominationReminderAction('create','"+player.id+"')\">"+materialIcon('event_available')+" Nominierung vormerken</button>");
   if(info.blocked)actions.push("<button type=\"button\" onclick=\"closeMatchdayPlayerOptions();openE05MatchdayAction('grant','"+player.id+"')\">"+materialIcon('verified')+" Ausnahme erteilen</button>");
   if(info.exception)actions.push("<button type=\"button\" onclick=\"closeMatchdayPlayerOptions();openE05MatchdayAction('revoke','"+player.id+"','"+info.exception.id+"')\">"+materialIcon('undo')+" Ausnahme zurücknehmen</button>");
-  if(reset)actions.push("<button type=\"button\" onclick=\"closeMatchdayPlayerOptions();openE05MatchdayAction('cancelReset','"+player.id+"','"+reset.id+"')\">"+materialIcon('event_busy')+" Vormerkung zurücknehmen</button>");
+  if(reset)actions.push("<button type=\"button\" onclick=\"closeMatchdayPlayerOptions();openE05MatchdayAction('cancelReset','"+player.id+"','"+reset.id+"')\">"+materialIcon('undo')+" Vormerkung zurücknehmen</button>");
   else if(md.status==='planned'&&String(md.date||'')>=todayISO()&&!((md.selected||[]).includes(player.id))&&player.active!==false&&!resetAlreadyApplied)
     actions.push("<button type=\"button\" onclick=\"closeMatchdayPlayerOptions();openE05MatchdayAction('scheduleReset','"+player.id+"')\">"+materialIcon('event_available')+" Sperrausgleich vormerken</button>");
   return actions.length?actions.join(''):'<span class="matchdayPlayerOptionsEmpty">Keine Optionen verfügbar</span>';
