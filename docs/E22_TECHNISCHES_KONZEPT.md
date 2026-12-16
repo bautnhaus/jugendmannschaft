@@ -145,5 +145,5 @@ Stand 16.12.2026: E24 ist in PROD. Die Wechselfunktion `public.e24_transfer_play
 | P3 | Trigger Kader, Vormerkung, Sperre, Ereignisse (5, 6, 10, 15) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P3) |
 | P4 | Trigger Spieler, Mitglieder, Rollen (7–9) und Mannschaftswechsel (16, auf `player_team_transfers`) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P4) |
 | P5 | Löschprozess (Aufbewahrung) – **in DEV ausgeführt 16.12.2026** (DB-MIG-2026-E22-P5; P5b: `pg_cron` und täglicher Lauf, DB-MIG-2026-E22-P5B) |
-| P6 | Frontend: Glocke, Liste, Lesestatus (nach Design-System-Eintrag) |
+| P6 | Frontend: Glocke, Liste, Lesestatus (nach Design-System-Eintrag) – **in DEV umgesetzt und auf dem iPhone geprüft 16.12.2026** (Commits `b7ca300`, `b4a07d9`; E-33) |
 | P7 | DEV-Praxistest iPhone gegen AK-01 bis AK-19 |
