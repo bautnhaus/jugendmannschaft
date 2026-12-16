@@ -1212,7 +1212,7 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 
 ## 16.12.2026 – E22 Paket P1: Grundgerüst für Benachrichtigungen (DEV)
 
-- Migration `20261213160000_e22_p1_notifications_foundation_dev.sql` in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-E22-P1 in `DB_MIGRATION_LOG.md`.
+- Migration `20261216051105_e22_p1_notifications_foundation_dev` (Datei `20261213160000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt (zuvor einmal ohne Ledger ausgeführt, entfernt und neu angelegt); Nachweis DB-MIG-2026-E22-P1 in `DB_MIGRATION_LOG.md`.
 - Neu: Tabelle `user_notifications` (nur eigene Meldungen sichtbar, Schreiben nur über interne Funktionen), Funktionen zum Zählen und Als-gelesen-Markieren, interne Erzeugungsfunktion mit den Regeln R1, R3, R6 (inkl. E24-Wechsel) und R7.
 - Noch keine Auslöser: Es entstehen keine Benachrichtigungen. Keine bestehenden Daten oder Objekte geändert.
-- Rollback-Quelle: `supabase/rollback/20261213160000_e22_p1_notifications_foundation_dev_rollback.sql` (nicht ausgeführt).
+- Rollback-Quelle: `supabase/rollback/20261213160000_e22_p1_notifications_foundation_dev_rollback.sql` (einmalig für die Neuanlage ausgeführt).
