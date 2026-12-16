@@ -2442,3 +2442,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Offen:** Ersten Lauf (Nacht zum 17.12.2026) in `e22_private.purge_runs` bzw. `cron.job_run_details` lesend prüfen (eigene Freigabe).
 - **Rollback:** `supabase/rollback/20261216161000_e22_p5b_notifications_purge_schedule_dev_rollback.sql` (md5 `1f165450ba69daf9b50d86cb9df5e131`), nicht ausgeführt; entfernt den Zeitplan und schaltet `pg_cron` nur aus, wenn kein anderer Zeitplan existiert.
 - **Wirkung für Nutzer:** keine sichtbare; Benachrichtigungen werden nach den Fristen aus D07/E22 §6 automatisch gelöscht.
+
+### DB-MIG-2026-E22-P4B – E22 Paket P4b: Rollen-Meldungen je Änderung (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Anlass:** DEV-Praxistest 16.12.2026: Rolle geben und später entziehen ohne Lesen dazwischen ergab nach R3 eine Sammelmeldung „hat deine Rollen … geändert“ (unklar).
+- **Freigabe des Nutzers:** „Änderung an der Rollen Meldung bitte umsetzen“ und „Ja“ auf die Vorlage mit vollständigem SQL, Zweck und Zielumgebung DEV.
+- **Quelle:** `supabase/migrations/20261216180000_e22_p4b_role_notifications_per_change_dev.sql` (md5 `3c8061f1b2e841601db4ce6e3085aba1`, 4194 Byte); unverändert übergeben. Lokal nicht getestet (Änderung je Funktion eine Zeile); Prüfung im DEV-Praxistest.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e22_p4b_role_notifications_per_change_dev`, Ergebnis `success`. Ledger-Version: bei der nächsten lesenden Nachkontrolle nachtragen.
+- **Betroffene Objekte:** `e22_private.on_team_role_change()`, `e22_private.on_club_role_change()` (`create or replace`). Gruppenschlüssel von Ereignis 9 um `txid_current()` ergänzt: eine Meldung je Vorgang. Trigger, Empfänger, params unverändert; bestehende Benachrichtigungen unverändert.
+- **Begleitend gelesen (read-only, freigegeben):** Fremdschlüssel von `public.matchday_players`: `matchday_id → matchdays` und `player_id → players`, beide `on delete cascade`. Folge: Das Frontend löscht beim Spieltag-Löschen den Kader nicht mehr selbst (vorher entstand dadurch die Meldung „alle Spieler aus dem Kader entfernt“).
+- **Rollback:** `supabase/rollback/20261216180000_e22_p4b_role_notifications_per_change_dev_rollback.sql` (md5 `f4d053bb4a92d9a90e1a49313d5a000b`), nicht ausgeführt; stellt beide Funktionen auf den Stand von P4 zurück. Rückbau-Reihenfolge: P5b → P5 → P4b → P4 → P3 → P2 → P1.
+- **Wirkung für Nutzer:** Jede Rollenänderung erscheint als eigene Meldung („… hat dir die Rolle … gegeben/entzogen“).

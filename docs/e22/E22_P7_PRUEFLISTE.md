@@ -29,14 +29,15 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 | ✅ | Ein Mitglied in die Mannschaft einladen | „… wurde der Mannschaft als … hinzugefügt.“ Wer einlädt, bekommt nichts | Meldung 8, AK-11 |
 |  | ↳ 16.12.: Meldung kam beim dritten Trainer an; Einladender und Eingeladener bekamen richtig keine | | |
 | ✅ | Einem Mitglied eine Rolle geben oder wegnehmen | Nur die betroffene Person bekommt „… hat dir die Rolle … gegeben/entzogen.“ | Meldung 9 |
-|  | ↳ 16.12.: Geben und Wegnehmen ohne Lesen dazwischen ergibt „… hat deine Rollen … geändert.“ Text unscharf, **später verbessern** (Datenbank merkt sich die Reihenfolge nicht) | | |
+|  | ↳ 16.12.: Geben und Wegnehmen ohne Lesen dazwischen ergab „… hat deine Rollen … geändert.“ Behoben mit P4b (eine Meldung je Änderung). **Erneut prüfen** | | |
 | ✅ | Kader eines Spieltags dreimal hintereinander ändern, ohne dazwischen zu lesen | **Eine** Meldung mit „zuletzt von …“ | AK-12 |
-| ☐ | Mehrere Trainings einer Serie auf einmal absagen | **Eine** Sammelmeldung „… hat n Trainings der Serie … abgesagt.“ | AK-13 |
-|  | ↳ 16.12.: mit vergangenen Terminen getestet, richtig keine Meldung. **Offen:** mit einer Serie in der Zukunft prüfen | | |
+| ✅ | Mehrere Trainings einer Serie auf einmal absagen | **Eine** Sammelmeldung „… hat n Trainings der Serie … abgesagt.“ | AK-13 |
+|  | ↳ 16.12.: vergangene Termine richtig ohne Meldung; Serie in der Zukunft ergab „… hat 2 Trainings einer Serie abgesagt.“ | | |
 | ✅ | Datum eines **vergangenen** Trainings ändern | **Keine** Meldung | AK-14 |
 | ✅ | Vergangenes Training als durchgeführt abschließen und eine Karte nachtragen | Zwei Meldungen | AK-14 |
 | ✅ | Eine gelbe oder rote Karte mit Begründung erfassen | In der Meldung steht **keine** Begründung | AK-17 |
-| ☐ | Einen Spieltag löschen, dann seine alte Meldung antippen | Hinweis „Dieser Eintrag ist nicht mehr vorhanden.“ | AK-18 |
+| ✅ | Einen Spieltag löschen, dann seine alte Meldung antippen | Hinweis „Dieser Eintrag ist nicht mehr vorhanden.“ | AK-18 |
+|  | ↳ 16.12.: Hinweis kam. Nebenbefund: Löschen erzeugte zusätzlich „alle Spieler aus dem Kader entfernt“ (behoben, App löscht den Kader nicht mehr selbst). **Erneut prüfen** | | |
 
 ## 3. Wer sieht was
 
@@ -45,7 +46,7 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 | ☐ | Mit einem Trainer-Konto die Liste öffnen | Nur Meldungen der eigenen Mannschaft | AK-07 |
 | ☐ | Als Vereinsadmin oder Superadmin in eine Mannschaft wechseln und dort etwas ändern lassen | Vereinsadmin/Superadmin bekommt nur Rollen-Meldungen (9) | AK-08 |
 |  | ↳ 16.12.: Ohne gewählte Mannschaft fehlte die Zahl an der Glocke (behoben). Meldungen aus einer anderen Mannschaft stehen jetzt mit Mannschaftsnamen in der Liste und zeigen beim Antippen „Öffne zuerst die Mannschaft …“ (Variante A). **Erneut prüfen** | | |
-| ☐ | Einem Konto die Mannschaftsrolle wegnehmen, dann mit diesem Konto die Liste öffnen | Meldungen dieser Mannschaft sind sofort weg | AK-09 |
+| ✅ | Einem Konto die Mannschaftsrolle wegnehmen, dann mit diesem Konto die Liste öffnen | Meldungen dieser Mannschaft sind sofort weg | AK-09 |
 
 ## 4. Automatische Vorgänge ohne Meldung
 
@@ -60,7 +61,8 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 | | Prüfung | AK |
 |---|---|---|
 | ✅ | Einzelwechsel: abgebende und aufnehmende Mannschaft bekommen je eine Meldung | AK-20 |
-| ☐ | Sammelwechsel (mehrere Spieler): je Mannschaft **eine** Sammelmeldung | AK-21 |
+| ✅ | Sammelwechsel (mehrere Spieler): je Mannschaft **eine** Sammelmeldung | AK-21 |
+|  | ↳ 16.12.: aufnehmend „2 Spieler sind zurück in eurer Mannschaft.“, ohne Pfeil | |
 | ✅ | Wer den Wechsel macht, bekommt keine Meldung | AK-22 |
 | ✅ | Keine Extra-Meldungen durch den Wechsel (z. B. „auf inaktiv gesetzt“) | AK-23 |
 | ☐ | Ältere Meldungen zum gewechselten Spieler bleiben bei der alten Mannschaft | AK-10 |

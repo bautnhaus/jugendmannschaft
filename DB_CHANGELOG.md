@@ -1241,3 +1241,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Neu: Löschfunktion (gelesen nach 30 Tagen, spätestens nach 90 Tagen, bei Rollenverlust), sofortiges Löschen beim Verlust der letzten Rolle in einer Mannschaft, Protokoll nur mit Anzahlen.
 - **Supabase-Erweiterung `pg_cron` in DEV eingeschaltet** (1.6.4); einziger Zeitplan: `e22-purge-notifications` täglich 02:17 UTC.
 - Rollback-Quellen: `supabase/rollback/20261216161000_…_rollback.sql` (zuerst), dann `supabase/rollback/20261216160000_…_rollback.sql` (beide nicht ausgeführt).
+
+## 16.12.2026 – E22 Paket P4b: Rollen-Meldungen je Änderung (DEV)
+
+- Migration `e22_p4b_role_notifications_per_change_dev` (Datei `20261216180000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P4B in `DB_MIGRATION_LOG.md`.
+- Geändert: Rollen-Meldungen (Ereignis 9) werden nicht mehr über mehrere Vorgänge zusammengefasst; Änderungen im selben Vorgang bleiben eine Meldung.
+- Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261216180000_e22_p4b_role_notifications_per_change_dev_rollback.sql` (nicht ausgeführt).
