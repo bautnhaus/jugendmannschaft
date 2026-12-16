@@ -2270,6 +2270,27 @@ html[data-theme] :is(.trainingLevelStars,.playerListStars,.playerCardStars) .sta
 
 /* Positions-Chips: helle Schrift auf dunkler Positionsfarbe (nur hell; dunkel haben die Chips eine neutrale Fläche) */
 html[data-theme="light"] .playerListPosition.isOnDark{color:var(--header-fg)}
+/* E22 Benachrichtigungen (E-33): Glocke mit Zähler im Kopfbereich, Liste als eigene Seite. Nur Tokens, keine Dark-Regel nötig. */
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--space-3)) 0;color:var(--header-fg)}
+header button.iconButton.notifBell:is(:hover,:active){background:transparent}
+.notifCount{position:absolute;top:calc(-1 * var(--space-1));left:calc(50% + var(--space-1));box-sizing:border-box;min-width:var(--size-tag);height:var(--size-tag);padding:0 var(--space-2);border-radius:var(--radius-pill);background:var(--accent-fill);color:var(--on-accent);font-size:var(--fs-micro);font-weight:var(--fw-semibold);line-height:var(--size-tag);text-align:center;box-shadow:0 0 0 2px var(--header-bg)}
+#notifications .notifToolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0 0 var(--space-5)}
+#notifications .notifUnread{font-size:var(--fs-caption);color:var(--muted)}
+#notifications .rrSection.notifDay{margin:var(--space-5) 0 var(--space-3);color:var(--text-soft)}
+#notifications .rrList + .rrSection.notifDay{margin-top:var(--space-6)}
+#notifications .rrRow.notifRow{position:relative;display:flex;align-items:flex-start;width:100%;text-align:left;cursor:pointer}
+#notifications .rrRow.notifRow.unread{background:var(--tone-info-bg)}
+#notifications .notifBody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+#notifications .notifText{font-size:var(--fs-body-s);line-height:var(--lh-body);font-weight:var(--fw-regular);color:var(--text);overflow-wrap:anywhere}
+#notifications .unread .notifText{font-weight:var(--fw-semibold)}
+#notifications .notifDot{position:absolute;left:2px;top:calc(var(--space-5) + 8px);width:8px;height:8px;border-radius:var(--radius-pill);background:var(--accent-fill)}
+#notifications .rrRow > .notifIcon{font-size:24px;color:var(--text-soft)}
+#notifications .rrRow > .notifIcon.tInfo{color:var(--tone-info-fg)}
+#notifications .rrRow > .notifIcon.tSuccess{color:var(--tone-success-fg)}
+#notifications .rrRow > .notifIcon.tDanger{color:var(--tone-danger-fg)}
+#notifications .rrRow > .notifChev{font-size:18px;color:var(--chev);align-self:center}
+#notifications .notifSr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 
 
@@ -2318,7 +2339,7 @@ html[data-theme="light"] .playerListPosition.isOnDark{color:var(--header-fg)}
 </div>
 
 <div id="appView" class="hidden">
-<header><h1>KADAssist</h1><small id="headerSub" class="hidden">Kader · Training · Spieltag</small></header>
+<header><h1>KADAssist</h1><small id="headerSub" class="hidden">Kader · Training · Spieltag</small><button type="button" id="notifBell" class="iconButton notifBell" aria-label="Benachrichtigungen" onclick="window.openNotifications()"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><span id="notifCount" class="notifCount hidden" aria-hidden="true"></span></button></header>
 <main>
   <div class="tabs dashboardLegacyTabs"><button data-tab="dashboard">Dashboard</button><button data-tab="players">Spieler</button><button data-tab="trainings">Training</button><button data-tab="matchday">Spieltag</button><button id="settingsTab" data-tab="settings">Mehr</button></div>
   <section id="dashboard" class="tab dashboardPage">
@@ -2394,6 +2415,7 @@ html[data-theme="light"] .playerListPosition.isOnDark{color:var(--header-fg)}
   </div>
   </div>
 </section>
+  <section id="notifications" class="tab hidden"><div class="detailHeader"><button type="button" class="iconBack" aria-label="Zurück" onclick="window.closeNotifications()"><span class="material-symbols-outlined" aria-hidden="true">arrow_back_ios_new</span></button><h2>Benachrichtigungen</h2></div><div id="notificationsContent"></div></section>
 </main>
 <nav class="appBottomNav" aria-label="Hauptnavigation">
   <button type="button" data-tab="dashboard" class="active"><span class="material-symbols-outlined">dashboard</span><span>Dashboard</span></button>
@@ -2632,6 +2654,8 @@ let matchdayListSearch='';
 let matchdayListSort='lastName';
 let recommendedSquadSize=16;
 let playerEventReturn=null;
+/* E22: Rücksprung von Training/Spieltag zur Benachrichtigungsliste (Muster wie playerEventReturn) */
+let notifItems=[],notifUnread=0,notifReturn=null,notifPrevTab='dashboard',notifLoadSeq=0;
 let playerSubViewStack=[];
 
 const $=id=>document.getElementById(id);
@@ -2836,7 +2860,7 @@ window.addTrainerToTeam=async()=>{
     showStatus('Mitglied konnte nicht eingeladen werden: '+(e?.message||e),'error');
   }
 };
-window.logout=async()=>{clearPrivateImageCache();clubMemberOnlyMode=false;currentProfileDisplayName='';currentWelcomeClub=null;currentWelcomeTeamName='';currentWelcomeSeasonName='';if(supabase&&contextReadOnly){try{await getClient().rpc('clear_team_context');}catch(e){console.warn('Mannschaftskontext konnte nicht gelöscht werden:',e);}}if(supabase)await supabase.auth.signOut();currentUser=null;team=null;season=null;clubOnlyMode=false;isSuperAdmin=false;currentClubId=null;canManageClub=false;contextReadOnly=false;adminContextActive=false;$('superAdminPanel')?.classList.add('hidden');$('clubAdminPanel')?.classList.add('hidden');$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');setLoginMsg('Abgemeldet.');};
+window.logout=async()=>{clearPrivateImageCache();notifItems=[];notifUnread=0;notifReturn=null;renderNotifBadge();clubMemberOnlyMode=false;currentProfileDisplayName='';currentWelcomeClub=null;currentWelcomeTeamName='';currentWelcomeSeasonName='';if(supabase&&contextReadOnly){try{await getClient().rpc('clear_team_context');}catch(e){console.warn('Mannschaftskontext konnte nicht gelöscht werden:',e);}}if(supabase)await supabase.auth.signOut();currentUser=null;team=null;season=null;clubOnlyMode=false;isSuperAdmin=false;currentClubId=null;canManageClub=false;contextReadOnly=false;adminContextActive=false;$('superAdminPanel')?.classList.add('hidden');$('clubAdminPanel')?.classList.add('hidden');$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');setLoginMsg('Abgemeldet.');};
 
 async function loadApp(){
   const c=getClient();
@@ -3043,7 +3067,7 @@ async function loadApp(){
   $('accountInfo').textContent=currentUser?.email?`Angemeldet als ${currentUser.email} · Rolle: ${currentRoleLabel}`:'';if($('accountEmail'))$('accountEmail').value=currentUser?.email||'';if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsTab'))$('settingsTab').textContent='Mehr';if($('settingsMainSub'))$('settingsMainSub').textContent=role==='admin'?'Mannschaft und App verwalten.':'Verwalte hier deinen Zugang zur Mannschafts-App.';if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';
   document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',role!=='admin'||(contextReadOnly&&!isSuperAdmin)||!!window.teamContextTransition));
   if(contextReadOnly){if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsTab'))$('settingsTab').textContent='Mehr';if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';if(isSuperAdmin){await loadSuperAdminClubs();const clubSelect=$('superAdminClubSelect');if(clubSelect&&currentClubId)clubSelect.value=currentClubId;await populateAdminContextTeams('superAdminTeamSelect',currentClubId);}else{await populateAdminContextTeams('clubAdminTeamSelect',currentClubId);}const teamSelect=$(isSuperAdmin?'superAdminTeamSelect':'clubAdminTeamSelect');if(teamSelect&&team)teamSelect.value=team;const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!canManageClub||contextReadOnly||!!window.teamContextTransition);const platform=$('superAdminPanel');if(platform&&isSuperAdmin)platform.classList.remove('hidden');}
-  $('loginView').classList.add('hidden');if(!window.teamContextTransition)$('appView').classList.remove('hidden');renderAll();
+  $('loginView').classList.add('hidden');if(!window.teamContextTransition)$('appView').classList.remove('hidden');renderAll();refreshNotifCount();
 }
 
 async function dbInsert(table,row){const {data,error}=await getClient().from(table).insert(row).select().single();if(error)throw error;return data;}
@@ -3744,7 +3768,7 @@ function rememberListScroll(tab){const el=document.getElementById(tab);listScrol
 function restoreListScroll(tab){const y=listScrollReturn[tab]||0;delete listScrollReturn[tab];window.scrollTo(0,y);}
 function toggleTrainingOpen(id){playerEventReturn=null;if(!trainingOpenId)rememberListScroll('trainings');trainingOpenId=id;trainingNoteOpen=false;trainingDetailMode='responses';trainingResponseFilter='all';trainingAttendanceFilter='all';trainingSearchText='';trainingTeamTab=0;if(document.querySelector('#trainings').classList.contains('hidden')){showTab('trainings');return;}renderTrainings();scrollPageTop();}
 window.toggleTrainingOpen=toggleTrainingOpen;
-function closeTrainingDetail(){trainingOpenId=null;trainingNoteOpen=false;renderTrainings();restoreListScroll('trainings');}
+function closeTrainingDetail(){trainingOpenId=null;trainingNoteOpen=false;renderTrainings();if(notifReturn){const r=notifReturn;notifReturn=null;delete listScrollReturn.trainings;window.openNotifications(r.scrollY,true);return;}restoreListScroll('trainings');}
 function openTrainingNote(id){trainingOpenId=id;trainingNoteOpen=true;renderTrainings();}
 window.openTrainingNote=openTrainingNote;
 function closeTrainingNote(){trainingNoteOpen=false;renderTrainings();}
@@ -4128,7 +4152,7 @@ async function reassignOpenTeamSuspensions(){
 }
 window.saveMatchday=async()=>{try{const values=readMatchdayForm('matchday');const md=await dbInsert('matchdays',{team_id:team,season_id:season?.id||null,...values});const local={id:md.id,date:md.match_date,name:md.name||'',opponent:md.opponent||'',gameType:md.game_type||'',kickoffTime:md.kickoff_time||'',durationMinutes:md.duration_minutes,location:md.location||'',notes:md.notes||'',status:md.status??'planned',selected:[],attendance:{},played:{},recommendation:[],trainerAttendance:{},teams:{},goalkeepers:{},playerRows:[]};state.matchdays=[local,...state.matchdays].sort((a,b)=>b.date.localeCompare(a.date));currentMatchdayId=local.id;matchdaySelection=new Set();closeModal();renderMatchday();try{const reassigned=await reassignOpenTeamSuspensions();if(reassigned){await loadMatchdaySuspensions(local.id,true);renderMatchday();}}catch(suspensionError){showStatus('Spieltag wurde angelegt, aber offene Sperren konnten nicht neu zugeordnet werden: '+(suspensionError.message||suspensionError),'error');return;}showStatus('Spieltag angelegt.','ok');}catch(e){showStatus('Spieltag konnte nicht angelegt werden: '+(e.message||e),'error');}};
 window.openMatchday=id=>{playerEventReturn=null;if(!currentMatchdayId)rememberListScroll('matchday');currentMatchdayId=id;matchdaySuspensionLoadedFor=null;matchdayNominationRemindersLoadedFor=null;matchdaySelection=new Set(state.matchdays.find(x=>x.id===id)?.selected||[]);if(document.querySelector('#matchday').classList.contains('hidden'))showTab('matchday');renderMatchday();scrollPageTop();Promise.all([loadMatchdaySuspensions(id,true),loadMatchdayNominationReminders(id,true)]).then(()=>{if(currentMatchdayId===id)renderMatchday();});};
-window.closeMatchday=()=>{currentMatchdayId=null;matchdayNoteOpen=false;renderMatchday();restoreListScroll('matchday');};
+window.closeMatchday=()=>{currentMatchdayId=null;matchdayNoteOpen=false;renderMatchday();if(notifReturn){const r=notifReturn;notifReturn=null;delete listScrollReturn.matchday;window.openNotifications(r.scrollY,true);return;}restoreListScroll('matchday');};
 let matchdayNoteOpen=false;
 window.openMatchdayNote=()=>{matchdayNoteOpen=true;renderMatchday();};
 window.closeMatchdayNote=()=>{matchdayNoteOpen=false;renderMatchday();};
@@ -5682,8 +5706,164 @@ window.openMehrPage=(page)=>{
 
 
 
-window.showTab=id=>{if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;const tabChanged=!!document.getElementById(id)?.classList.contains('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly||!!window.teamContextTransition);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();if(canManageClub)window.renderClubMembers();}}if(tabChanged)scrollPageTop();};
+window.showTab=id=>{notifReturn=null;if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;const tabChanged=!!document.getElementById(id)?.classList.contains('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly||!!window.teamContextTransition);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();if(canManageClub)window.renderClubMembers();}}if(tabChanged)scrollPageTop();};
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+/* E22 Benachrichtigungen (E-33). Glocke mit Zähler im Kopfbereich, Liste als eigene Seite.
+   Laden beim App-Start, beim Zurückkehren in die App und beim Öffnen der Liste (keine Echtzeit).
+   Texte nach Spezifikation §9a. Lesestatus nur über die RPCs e22_mark_notifications_read / e22_mark_all_notifications_read. */
+const NOTIF_WEEKDAYS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const NOTIF_ROLE_LABELS={admin:'Mannschaftsadmin',trainer:'Trainer',club_admin:'Vereinsadmin'};
+const NOTIF_EVENT_WORDS={positive_star:['einen Stern','Stern','Sterne'],yellow_card:['eine gelbe Karte','gelbe Karte','gelbe Karten'],red_card:['eine rote Karte','rote Karte','rote Karten']};
+function notifDay(d,withWeekday){const x=d?new Date(String(d).slice(0,10)+'T00:00:00'):null;if(!x||isNaN(x))return '';const s=String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+'.';return withWeekday?NOTIF_WEEKDAYS[x.getDay()]+', '+s:s;}
+function notifClock(t){return t?String(t).slice(0,5)+' Uhr':'';}
+function notifWhen(d,t){const day=notifDay(d,true);return t?day+', '+notifClock(t):day;}
+function notifList(arr){const a=arr.filter(Boolean);return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];}
+function notifRoles(roles){return notifList((roles||[]).map(r=>NOTIF_ROLE_LABELS[r]||r));}
+function notifText(n){
+  const p=n.params||{},a=esc(n.actor_name||'Jemand'),opp=p.opponent?' gegen '+esc(p.opponent):'',k=Array.isArray(p.ids)?p.ids.length:1;
+  const series=p.series_name?'der Serie ‚'+esc(p.series_name)+'‘':'einer Serie',pn=esc(p.player_name||'einen Spieler');
+  switch(n.event_type){
+    case 'training_cancelled':return k>1?`${a} hat ${k} Trainings ${series} abgesagt.`:`${a} hat das Training am ${notifWhen(p.date,p.time)} abgesagt.`;
+    case 'training_rescheduled':if(k>1)return `${a} hat ${k} Trainings ${series} verschoben.`;
+      return String(p.old_date)===String(p.date)?`${a} hat das Training am ${notifDay(p.date)} auf ${notifClock(p.time)} verschoben.`:`${a} hat das Training vom ${notifDay(p.old_date)} auf ${notifWhen(p.date,p.time)} verschoben.`;
+    case 'training_done':return `${a} hat das Training am ${notifDay(p.date)} als durchgeführt abgeschlossen${Number(p.total)>0?` (${Number(p.present)||0} von ${Number(p.total)} anwesend)`:''}.`;
+    case 'matchday_created':return `${a} hat einen Spieltag am ${notifWhen(p.date,p.time)}${opp} angelegt.`;
+    case 'matchday_cancelled':return `${a} hat den Spieltag${opp} am ${notifDay(p.date)} abgesagt.`;
+    case 'matchday_rescheduled':return String(p.old_date)===String(p.date)?`${a} hat den Spieltag${opp} am ${notifDay(p.date)} auf ${notifClock(p.time)} verschoben.`:`${a} hat den Spieltag${opp} vom ${notifDay(p.old_date)} auf ${notifWhen(p.date,p.time)} verschoben.`;
+    case 'matchday_done':return `${a} hat den Spieltag${opp} am ${notifDay(p.date)} als durchgeführt abgeschlossen.`;
+    case 'squad_changed':{const size=Number(p.squad_size)||0;return size?`${a} hat den Kader für den Spieltag am ${notifDay(p.date)} geändert (${size} Spieler).`:`${a} hat alle Spieler aus dem Kader für den Spieltag am ${notifDay(p.date)} entfernt.`;}
+    case 'player_suspended':return `${esc(p.player_name||'Ein Spieler')} ist ${p.matchday_date?'für den Spieltag am '+notifDay(p.matchday_date):'für den nächsten Spieltag'} gesperrt (${p.suspension_type==='red'?'rote Karte':'gelbe Karten'}).`;
+    case 'player_joined':return p.reactivated?`${a} hat ${pn} wieder aktiviert.`:`${a} hat ${pn} in die Mannschaft aufgenommen.`;
+    case 'player_left':return `${a} hat ${pn} auf inaktiv gesetzt.`;
+    case 'member_joined':{const roles=notifRoles(p.roles);return `${p.member_name?esc(p.member_name):'Ein neues Mitglied'} wurde der Mannschaft${roles?' als '+esc(roles):''} hinzugefügt.`;}
+    case 'role_changed':{const ids=Array.isArray(p.ids)?p.ids:[],added=[...new Set(ids.filter(x=>x?.action==='added').map(x=>x.role))],removed=[...new Set(ids.filter(x=>x?.action==='removed').map(x=>x.role))];
+      if(p.scope==='club'){if(added.length&&!removed.length)return `${a} hat dich zum Vereinsadmin gemacht.`;if(removed.length&&!added.length)return `${a} hat dir die Rolle Vereinsadmin entzogen.`;return `${a} hat deine Rolle im Verein geändert.`;}
+      const place=p.team_name?' in '+esc(p.team_name):'',both=added.some(r=>removed.includes(r)),word=list=>(list.length>1?'die Rollen ':'die Rolle ')+esc(notifRoles(list));
+      if(both||(!added.length&&!removed.length))return `${a} hat deine Rollen${place} geändert.`;
+      if(added.length&&removed.length)return `${a} hat dir ${word(added)}${place} gegeben und ${word(removed)} entzogen.`;
+      return added.length?`${a} hat dir ${word(added)}${place} gegeben.`:`${a} hat dir ${word(removed)}${place} entzogen.`;}
+    case 'nomination_reminder_created':return `${a} hat ${pn} für eine Nominierung vorgemerkt${p.source_matchday_date?' (fehlte am '+notifDay(p.source_matchday_date)+')':''}.`;
+    case 'nomination_reminder_cancelled':return `${a} hat die Vormerkung für ${pn} zurückgenommen.`;
+    case 'behavior_events_recorded':{const ev=(Array.isArray(p.ids)?p.ids:[]).filter(x=>x&&NOTIF_EVENT_WORDS[x.type]),at='beim Training am '+notifDay(p.training_date);
+      if(ev.length===1)return `${a} hat ${at} ${NOTIF_EVENT_WORDS[ev[0].type][0]} für ${esc(ev[0].player_name||'einen Spieler')} erfasst.`;
+      const parts=Object.keys(NOTIF_EVENT_WORDS).map(t=>{const c=ev.filter(x=>x.type===t).length;return c?c+' '+NOTIF_EVENT_WORDS[t][c===1?1:2]:'';}).filter(Boolean);
+      return `${a} hat ${at} ${ev.length||k} Ereignisse erfasst${parts.length?' ('+parts.join(', ')+')':''}.`;}
+    case 'player_transferred':{const pl=Array.isArray(p.players)?p.players:[],teams=Array.isArray(p.teams)?p.teams:[],count=Number(p.count)||pl.length||1,back=p.kind==='return';
+      if(p.direction==='out'){if(count===1)return `${esc(pl[0]?.player_name||'Ein Spieler')} ist${pl[0]?.team_name?' zu '+esc(pl[0].team_name):''} gewechselt.`;
+        return `${count} Spieler sind gewechselt${teams.length?' ('+teams.map(t=>(Number(t.count)||0)+' zu '+esc(t.team_name||'einer anderen Mannschaft')).join(', ')+')':''}.`;}
+      if(count===1)return back?`${esc(pl[0]?.player_name||'Ein Spieler')} ist zurück in eurer Mannschaft.`:`${esc(pl[0]?.player_name||'Ein Spieler')} ist neu in eurer Mannschaft${pl[0]?.team_name?' (vorher '+esc(pl[0].team_name)+')':''}.`;
+      if(back)return `${count} Spieler sind zurück in eurer Mannschaft.`;
+      const from=teams.length===1?esc(teams[0].team_name||''):teams.map(t=>(Number(t.count)||0)+' aus '+esc(t.team_name||'einer anderen Mannschaft')).join(', ');
+      return `${count} Spieler sind neu in eurer Mannschaft${from?' (vorher '+from+')':''}.`;}
+  }
+  return 'Es gibt eine Änderung in Deiner Mannschaft.';
+}
+function notifIcon(n){
+  const p=n.params||{};
+  switch(n.event_type){
+    case 'training_cancelled':case 'matchday_cancelled':return ['event_busy','tDanger'];
+    case 'player_suspended':return ['block','tDanger'];
+    case 'training_done':case 'matchday_done':return ['check_circle','tSuccess'];
+    case 'nomination_reminder_created':return ['event_available','tInfo'];
+    case 'nomination_reminder_cancelled':return ['undo','tInfo'];
+    case 'training_rescheduled':case 'matchday_rescheduled':return ['edit_calendar',''];
+    case 'matchday_created':return ['emoji_events',''];
+    case 'squad_changed':return ['apparel',''];
+    case 'player_joined':return ['person_add',''];
+    case 'player_left':return ['person_remove',''];
+    case 'player_transferred':return [p.direction==='out'?'person_remove':'person_add',''];
+    case 'behavior_events_recorded':return ['flag',''];
+  }
+  return ['manage_accounts',''];
+}
+function notifSym(name,cls=''){return '<span class="material-symbols-outlined'+(cls?' '+cls:'')+'" aria-hidden="true">'+esc(name)+'</span>';}
+function notifDayGroup(ts){const d=new Date(ts),t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const diff=Math.round((t-x)/86400000);return diff<=0?'Heute':diff===1?'Gestern':'Älter';}
+function notifMeta(n){
+  const ts=new Date(n.updated_at||n.created_at),group=notifDayGroup(ts),min=Math.floor((Date.now()-ts.getTime())/60000);
+  const when=group==='Älter'?ts.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):(group==='Heute'&&min<1?'gerade eben':group==='Heute'&&min<60?'vor '+min+' Min.':String(ts.getHours()).padStart(2,'0')+':'+String(ts.getMinutes()).padStart(2,'0')+' Uhr');
+  const merged=n.updated_at&&n.created_at&&new Date(n.updated_at).getTime()!==new Date(n.created_at).getTime();
+  return (n.actor_name?(merged?'zuletzt von ':'')+esc(n.actor_name)+' · ':'')+when;
+}
+function renderNotifBadge(){
+  const bell=$('notifBell'),cnt=$('notifCount');if(!bell||!cnt)return;
+  cnt.textContent=notifUnread>99?'99+':String(notifUnread);cnt.classList.toggle('hidden',!notifUnread);
+  bell.setAttribute('aria-label',notifUnread?'Benachrichtigungen, '+notifUnread+' ungelesen':'Benachrichtigungen');
+}
+async function refreshNotifCount(){
+  if(!currentUser||!supabase)return;
+  try{const {data,error}=await getClient().rpc('e22_get_unread_notification_count');if(error)throw error;notifUnread=Number(data)||0;renderNotifBadge();}
+  catch(e){console.warn('Benachrichtigungen konnten nicht gezählt werden:',e?.message||e);}
+}
+async function loadNotifications(){
+  const seq=++notifLoadSeq;
+  const {data,error}=await getClient().from('user_notifications').select('id,club_id,team_id,event_type,target_type,target_id,actor_name,params,created_at,updated_at,read_at').order('updated_at',{ascending:false}).limit(200);
+  if(error)throw error;if(seq!==notifLoadSeq)return;
+  notifItems=data||[];
+}
+function renderNotifications(){
+  const box=$('notificationsContent');if(!box)return;
+  const unread=notifItems.filter(n=>!n.read_at).length;
+  let html='';
+  if(!notifItems.length){
+    html='<div class="notice neutral withIcon">'+notifSym('notifications')+'<div><b>Keine Benachrichtigungen</b>Hier erscheinen Änderungen in Deiner Mannschaft, zum Beispiel abgesagte Trainings oder neue Sperren.</div></div>';
+  }else{
+    if(unread)html+='<div class="notifToolbar"><span class="notifUnread">'+unread+' ungelesen</span><button type="button" class="accent md" onclick="window.markAllNotificationsRead()">'+notifSym('done_all')+'Alle als gelesen</button></div>';
+    let group='';
+    notifItems.forEach(n=>{
+      const g=notifDayGroup(n.updated_at||n.created_at),[icon,tone]=notifIcon(n),isUnread=!n.read_at;
+      if(g!==group){html+=(group?'</div>':'')+'<h3 class="rrSection notifDay">'+g+'</h3><div class="rrList">';group=g;}
+      html+='<button type="button" class="rrRow notifRow'+(isUnread?' unread':'')+'" onclick="window.openNotification(\''+esc(n.id)+'\')">'+(isUnread?'<span class="notifDot" aria-hidden="true"></span>':'')+notifSym(icon,'notifIcon'+(tone?' '+tone:''))+'<span class="notifBody"><span class="notifText">'+(isUnread?'<span class="notifSr">Ungelesen: </span>':'')+notifText(n)+'</span><span class="rrRowSub">'+notifMeta(n)+'</span></span>'+notifSym('arrow_forward_ios','notifChev')+'</button>';
+    });
+    html+='</div>';
+  }
+  box.innerHTML=html;
+}
+window.openNotifications=async(scrollY=null,keepPrev=false)=>{
+  const current=[...document.querySelectorAll('section.tab')].find(s=>!s.classList.contains('hidden'))?.id;
+  if(!keepPrev&&current&&current!=='notifications')notifPrevTab=current;
+  showTab('notifications');renderNotifications();
+  if(scrollY!=null)window.scrollTo(0,scrollY);
+  try{await loadNotifications();notifUnread=notifItems.filter(n=>!n.read_at).length;renderNotifBadge();if(!$('notifications')?.classList.contains('hidden')){renderNotifications();if(scrollY!=null)window.scrollTo(0,scrollY);}}
+  catch(e){showStatus('Benachrichtigungen konnten nicht geladen werden. Prüfe Deine Verbindung und versuche es noch einmal.','error');}
+};
+window.closeNotifications=()=>{notifReturn=null;showTab(notifPrevTab&&notifPrevTab!=='notifications'?notifPrevTab:'dashboard');};
+window.markAllNotificationsRead=async()=>{
+  try{const {error}=await getClient().rpc('e22_mark_all_notifications_read');if(error)throw error;const now=new Date().toISOString();notifItems.forEach(n=>{if(!n.read_at)n.read_at=now;});notifUnread=0;renderNotifBadge();renderNotifications();}
+  catch(e){showStatus('Das hat nicht geklappt. Versuche es noch einmal.','error');}
+};
+function notifFindTarget(n){
+  const p=n.params||{},id=n.target_id;
+  const hasTraining=x=>state.trainings.some(t=>t.id===x),hasMatchday=x=>state.matchdays.some(m=>m.id===x),hasPlayer=x=>state.players.some(s=>s.id===x)||state.inactivePlayers.some(s=>s.id===x);
+  if(n.team_id&&n.team_id!==team)return null;
+  switch(n.target_type){
+    case 'training':return id&&hasTraining(id)?{kind:'training',id}:null;
+    case 'matchday':return id&&hasMatchday(id)?{kind:'matchday',id}:null;
+    case 'player':{
+      if(n.event_type==='player_transferred'&&(Number(p.count)||0)>1)return {kind:'tab',tab:'players'};
+      if(n.event_type.startsWith('nomination_reminder'))return {kind:'tab',tab:'matchday'};
+      return id&&hasPlayer(id)?{kind:'player',id}:null;}
+    case 'member':return {kind:'mehr',page:'management'};
+    case 'role':return {kind:'mehr',page:'personal'};
+  }
+  return {kind:'tab',tab:'dashboard'};
+}
+window.openNotification=async id=>{
+  const n=notifItems.find(x=>x.id===id);if(!n)return;
+  const scrollY=window.scrollY;
+  if(!n.read_at){n.read_at=new Date().toISOString();notifUnread=Math.max(0,notifUnread-1);renderNotifBadge();renderNotifications();
+    try{const {error}=await getClient().rpc('e22_mark_notifications_read',{p_ids:[n.id]});if(error)throw error;}catch(e){console.warn('Gelesen-Status konnte nicht gespeichert werden:',e?.message||e);}}
+  let target=notifFindTarget(n);
+  /* Ziel fehlt in den geladenen Daten: einmal neu laden (z. B. Spieltag nach dem App-Start angelegt), dann erneut prüfen. */
+  if(!target&&(!n.team_id||n.team_id===team)&&['training','matchday','player'].includes(n.target_type)){try{await loadApp();}catch(e){console.warn(e);}target=notifFindTarget(n);}
+  if(!target){showStatus('Dieser Eintrag ist nicht mehr vorhanden.');return;}
+  if(target.kind==='training'){toggleTrainingOpen(target.id);notifReturn={scrollY};return;}
+  if(target.kind==='matchday'){window.openMatchday(target.id);notifReturn={scrollY};return;}
+  notifReturn=null;
+  if(target.kind==='player'){showTab('players');window.openPlayerCard(target.id);return;}
+  if(target.kind==='mehr'){showTab('settings');window.openMehrPage(target.page);return;}
+  showTab(target.tab);
+};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||$('appView')?.classList.contains('hidden'))return;refreshNotifCount();if(!$('notifications')?.classList.contains('hidden'))window.openNotifications(window.scrollY);});
 function renderAll(){$('dashboardPlayerCount').textContent=state.players.length;$('dashboardTrainingCount').textContent=state.trainings.length;$('dashboardMatchdayCount').textContent=state.matchdays.length;renderPlayers();renderTrainings();renderPositionSettings();renderTrainerList();renderMatchday();renderDashboard();}
 
 function isInvitationLink(){

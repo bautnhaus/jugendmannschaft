@@ -61,7 +61,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-30 | Vereinsliste und Verwaltungsansichten ohne Karte in Karte | Komponenten-Nutzung | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `bilder/E-30_vereine.png`, `bilder/E-30_verein.png`, `mockup/E-30_vereinsliste_umbau.py` |
 | E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | ✅ in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d ✅ (auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-31_heute_*.png` |
 | E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
-| E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | 🟢 Entschieden (16.12.2026, laut Deiner Rückmeldung „Ich folge deinen Empfehlungen“). Symbol-Umstellung Sperrausgleich ✅ auf DEV geprüft, Umsetzung Glocke/Liste mit E22 P6 | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
+| E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | 🟣 In DEV seit 16.12.2026 (E22 P6: Glocke und Liste), Prüfung auf dem iPhone offen. Entschieden 16.12.2026. Symbol-Umstellung Sperrausgleich ✅ auf DEV geprüft | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -988,7 +988,7 @@ Nicht geprüft: Ansicht als Trainer ohne Adminrechte und Dunkelmodus der Mehr-Se
 
 ## E-33 · Benachrichtigungen: Glocke, Liste, Symbole (E22)
 
-**Status:** 🟢 Entschieden am 16.12.2026 laut Deiner Rückmeldung „Ich folge deinen Empfehlungen“ (Frage 1: A, Frage 2: A). Die Umsetzung von Glocke und Liste kommt mit E22 P6. Ursprünglich 🟡 Vorschlag. Grundlage sind die vom Product Owner freigegebenen Entwürfe aus dem E22-Chat (`docs/e22/E22_hifi_v1_light.png`, `…_dark.png`, `E22_hifi_v1.css`, Spezifikation §8 und §9). Der Design-System-Abgleich ist gemacht. Der Icon-Katalog in `DESIGN_SYSTEM.md` §7 und die Komponenten in §4 sind nachgeführt.
+**Status:** 🟣 In DEV seit 16.12.2026 (E22 P6), Prüfung auf dem iPhone steht noch aus. Vorher 🟢 Entschieden am 16.12.2026 laut Deiner Rückmeldung „Ich folge deinen Empfehlungen“ (Frage 1: A, Frage 2: A). Ursprünglich 🟡 Vorschlag. Grundlage sind die vom Product Owner freigegebenen Entwürfe aus dem E22-Chat (`docs/e22/E22_hifi_v1_light.png`, `…_dark.png`, `E22_hifi_v1.css`, Spezifikation §8 und §9). Der Design-System-Abgleich ist gemacht. Der Icon-Katalog in `DESIGN_SYSTEM.md` §7 und die Komponenten in §4 sind nachgeführt.
 
 **Voraussetzung AK-19 (Kopfbereich bleibt stehen):** schon erledigt. `overflow-x:clip` an `html` und `body`, ✅ auf DEV auf dem iPhone geprüft am 12.12.2026, seit 13.12.2026 auch in PROD. Siehe `PRUEFUNG_APP_2026-12-11.md`, Nebenbefund „Kopfbereich scrollt weg“. Für E22 ist hier nichts mehr zu tun. Die beiden Zeilen `html{…overflow-x:hidden;overflow-x:clip…}` und `body{…}` bleiben unverändert.
 
