@@ -2657,6 +2657,7 @@ let recommendedSquadSize=16;
 let playerEventReturn=null;
 /* E22: Rücksprung von Training/Spieltag zur Benachrichtigungsliste (Muster wie playerEventReturn) */
 let notifItems=[],notifUnread=0,notifReturn=null,notifPrevTab='dashboard',notifLoadSeq=0;
+const notifTeamNames={};
 let playerSubViewStack=[];
 
 const $=id=>document.getElementById(id);
@@ -2951,7 +2952,7 @@ async function loadApp(){
       document.querySelectorAll('.adminOnly').forEach(x=>x.classList.add('hidden'));
       const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');
       const clubPanel=$('clubAdminPanel');if(clubPanel)clubPanel.classList.add('hidden');
-      $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+      $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');refreshNotifCount();
       await loadSuperAdminClubs();
       window.showTab('settings');
       return;
@@ -2981,7 +2982,7 @@ async function loadApp(){
       document.querySelectorAll('.adminOnly').forEach(x=>x.classList.add('hidden'));
       const panel=$('clubAdminPanel');if(panel)panel.classList.remove('hidden');
       await populateAdminContextTeams('clubAdminTeamSelect',currentClubId);
-      $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+      $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');refreshNotifCount();
       window.showTab('settings');
       return;
     }
@@ -2996,7 +2997,7 @@ async function loadApp(){
       document.querySelectorAll('.adminOnly').forEach(x=>x.classList.add('hidden'));
       $('superAdminPanel')?.classList.add('hidden');
       $('clubAdminPanel')?.classList.add('hidden');
-      $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+      $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');refreshNotifCount();
       window.showTab('dashboard');
       return;
     }
@@ -5784,7 +5785,8 @@ function notifMeta(n){
   const ts=new Date(n.updated_at||n.created_at),group=notifDayGroup(ts),min=Math.floor((Date.now()-ts.getTime())/60000);
   const when=group==='Älter'?ts.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):(group==='Heute'&&min<1?'gerade eben':group==='Heute'&&min<60?'vor '+min+' Min.':String(ts.getHours()).padStart(2,'0')+':'+String(ts.getMinutes()).padStart(2,'0')+' Uhr');
   const merged=n.updated_at&&n.created_at&&new Date(n.updated_at).getTime()!==new Date(n.created_at).getTime();
-  return (n.actor_name?(merged?'zuletzt von ':'')+esc(n.actor_name)+' · ':'')+when;
+  const teamName=notifOtherTeam(n)?notifTeamNames[n.team_id]:'';
+  return (teamName?esc(teamName)+' · ':'')+(n.actor_name?(merged?'zuletzt von ':'')+esc(n.actor_name)+' · ':'')+when;
 }
 function renderNotifBadge(){
   const bell=$('notifBell'),cnt=$('notifCount');if(!bell||!cnt)return;
@@ -5801,6 +5803,9 @@ async function loadNotifications(){
   const {data,error}=await getClient().from('user_notifications').select('id,club_id,team_id,event_type,target_type,target_id,actor_name,params,created_at,updated_at,read_at').order('updated_at',{ascending:false}).limit(200);
   if(error)throw error;if(seq!==notifLoadSeq)return;
   notifItems=data||[];
+  /* Variante A: eine Liste für alles. Meldungen anderer Mannschaften zeigen den Mannschaftsnamen. */
+  const missing=[...new Set(notifItems.map(n=>n.team_id).filter(id=>id&&!(id in notifTeamNames)))];
+  if(missing.length){try{const {data:teams}=await getClient().from('teams').select('id,name').in('id',missing);(teams||[]).forEach(t=>{notifTeamNames[t.id]=t.name||'';});}catch(e){console.warn('Mannschaftsnamen nicht verfügbar:',e?.message||e);}missing.forEach(id=>{if(!(id in notifTeamNames))notifTeamNames[id]='';});}
 }
 function renderNotifications(){
   const box=$('notificationsContent');if(!box)return;
@@ -5814,7 +5819,7 @@ function renderNotifications(){
     notifItems.forEach(n=>{
       const g=notifDayGroup(n.updated_at||n.created_at),[icon,tone]=notifIcon(n),isUnread=!n.read_at;
       if(g!==group){html+=(group?'</div>':'')+'<h3 class="rrSection notifDay">'+g+'</h3><div class="rrList">';group=g;}
-      html+='<button type="button" class="rrRow notifRow'+(isUnread?' unread':'')+'" onclick="window.openNotification(\''+esc(n.id)+'\')">'+(isUnread?'<span class="notifDot" aria-hidden="true"></span>':'')+notifSym(icon,'notifIcon'+(tone?' '+tone:''))+'<span class="notifBody"><span class="notifText">'+(isUnread?'<span class="notifSr">Ungelesen: </span>':'')+notifText(n)+'</span><span class="rrRowSub">'+notifMeta(n)+'</span></span>'+(notifNoTarget(n)?'':notifSym('arrow_forward_ios','notifChev'))+'</button>';
+      html+='<button type="button" class="rrRow notifRow'+(isUnread?' unread':'')+'" onclick="window.openNotification(\''+esc(n.id)+'\')">'+(isUnread?'<span class="notifDot" aria-hidden="true"></span>':'')+notifSym(icon,'notifIcon'+(tone?' '+tone:''))+'<span class="notifBody"><span class="notifText">'+(isUnread?'<span class="notifSr">Ungelesen: </span>':'')+notifText(n)+'</span><span class="rrRowSub">'+notifMeta(n)+'</span></span>'+(notifNoTarget(n)||notifOtherTeam(n)?'':notifSym('arrow_forward_ios','notifChev'))+'</button>';
     });
     html+='</div>';
   }
@@ -5852,11 +5857,14 @@ function notifFindTarget(n){
 }
 /* Sammelwechsel (mehrere Spieler): kein einzelnes Ziel. Antippen markiert nur als gelesen, die Zeile hat keinen Pfeil. */
 function notifNoTarget(n){return n.event_type==='player_transferred'&&(Number(n.params?.count)||0)>1;}
+/* Meldung gehört zu einer anderen als der geöffneten Mannschaft */
+function notifOtherTeam(n){return !!n.team_id&&n.team_id!==team;}
 window.openNotification=async id=>{
   const n=notifItems.find(x=>x.id===id);if(!n)return;
   const scrollY=window.scrollY;
   if(!n.read_at){n.read_at=new Date().toISOString();notifUnread=Math.max(0,notifUnread-1);renderNotifBadge();renderNotifications();window.scrollTo(0,scrollY);
     try{const {error}=await getClient().rpc('e22_mark_notifications_read',{p_ids:[n.id]});if(error)throw error;}catch(e){console.warn('Gelesen-Status konnte nicht gespeichert werden:',e?.message||e);}}
+  if(notifOtherTeam(n)){const name=notifTeamNames[n.team_id];showStatus(name?'Öffne zuerst die Mannschaft '+name+', um diesen Eintrag zu sehen.':'Öffne zuerst die passende Mannschaft, um diesen Eintrag zu sehen.');return;}
   let target=notifFindTarget(n);
   /* Ziel fehlt in den geladenen Daten: einmal neu laden (z. B. Spieltag nach dem App-Start angelegt), dann erneut prüfen. */
   if(!target&&(!n.team_id||n.team_id===team)&&['training','matchday','player'].includes(n.target_type)){try{await loadApp();}catch(e){console.warn(e);}target=notifFindTarget(n);}

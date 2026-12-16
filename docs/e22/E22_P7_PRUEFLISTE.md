@@ -26,8 +26,8 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 
 | | Schritt | Erwartung | AK |
 |---|---|---|---|
-| ☐ | Ein Mitglied in die Mannschaft einladen | „… wurde der Mannschaft als … hinzugefügt.“ Wer einlädt, bekommt nichts | Meldung 8, AK-11 |
-|  | ↳ 16.12.: Eingeladener hat richtig keine Meldung bekommen. **Offen:** bei BautNhaus nachsehen | | |
+| ✅ | Ein Mitglied in die Mannschaft einladen | „… wurde der Mannschaft als … hinzugefügt.“ Wer einlädt, bekommt nichts | Meldung 8, AK-11 |
+|  | ↳ 16.12.: Meldung kam beim dritten Trainer an; Einladender und Eingeladener bekamen richtig keine | | |
 | ✅ | Einem Mitglied eine Rolle geben oder wegnehmen | Nur die betroffene Person bekommt „… hat dir die Rolle … gegeben/entzogen.“ | Meldung 9 |
 |  | ↳ 16.12.: Geben und Wegnehmen ohne Lesen dazwischen ergibt „… hat deine Rollen … geändert.“ Text unscharf, **später verbessern** (Datenbank merkt sich die Reihenfolge nicht) | | |
 | ✅ | Kader eines Spieltags dreimal hintereinander ändern, ohne dazwischen zu lesen | **Eine** Meldung mit „zuletzt von …“ | AK-12 |
@@ -44,6 +44,7 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 |---|---|---|---|
 | ☐ | Mit einem Trainer-Konto die Liste öffnen | Nur Meldungen der eigenen Mannschaft | AK-07 |
 | ☐ | Als Vereinsadmin oder Superadmin in eine Mannschaft wechseln und dort etwas ändern lassen | Vereinsadmin/Superadmin bekommt nur Rollen-Meldungen (9) | AK-08 |
+|  | ↳ 16.12.: Ohne gewählte Mannschaft fehlte die Zahl an der Glocke (behoben). Meldungen aus einer anderen Mannschaft stehen jetzt mit Mannschaftsnamen in der Liste und zeigen beim Antippen „Öffne zuerst die Mannschaft …“ (Variante A). **Erneut prüfen** | | |
 | ☐ | Einem Konto die Mannschaftsrolle wegnehmen, dann mit diesem Konto die Liste öffnen | Meldungen dieser Mannschaft sind sofort weg | AK-09 |
 
 ## 4. Automatische Vorgänge ohne Meldung
