@@ -2369,3 +2369,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Rollback:** `supabase/rollback/20261215100400_e24_paket_4b2_restore_transfer_history_prod_rollback.sql` (md5 `ff4f20ec82bdd1cfaccbe3d2d4085b7f`), nicht ausgeführt.
 - **Zugehörige Edge Functions:** `ap-br02-restore-preview` und `create-backup-package` (R5, eigene Freigaben).
 - **Wirkung für Nutzer:** keine sichtbare bis R5; Wiederherstellungen laufen wie bisher.
+
+### DB-MIG-2026-E22-P1 – E22 Paket P1: Benachrichtigungen, Grundgerüst (DEV, 16.12.2026)
+
+- **Status: In DEV ausgeführt am 16.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die Vorlage mit vollständigem SQL, Zweck, Zielumgebung DEV und lesender Nachkontrolle.
+- **Quelle:** `supabase/migrations/20261213160000_e22_p1_notifications_foundation_dev.sql` (md5 `be88c9efefdad0bd45344530d4c748ed`, 10721 Byte, Stand `develop` Commit `a130257`); unverändert übergeben. Die Kopfzeile „ENTWURF – NICHT AUSGEFÜHRT“ in der Datei bleibt bewusst stehen, damit die Prüfsumme dem ausgeführten Text entspricht; maßgeblich ist dieser Eintrag. Vorher lokal getestet (PostgreSQL 16, inkl. Nachbau der E24-Wechselmarkierung).
+- **Ausführung:** Supabase-MCP `execute_sql` (eine Transaktion, `begin … commit`), Ergebnis ohne Fehler. **Kein Eintrag im Migrations-Ledger** (nicht über `apply_migration` ausgeführt). Preflight in der Migration bestanden.
+- **Betroffene Objekte (alle neu):** Schema `e22_private`; Tabelle `public.user_notifications` mit 4 Indizes (davon 1 eindeutig für ungelesene Zeilen je Empfänger und Gruppe), RLS aktiv, 1 SELECT-Policy `user_notifications_select_own`; Funktionen `public.e22_get_unread_notification_count()`, `public.e22_mark_notifications_read(uuid[])`, `public.e22_mark_all_notifications_read()`, `e22_private.team_recipients(uuid)`, `e22_private.notify(text,uuid,uuid,text,uuid,text,jsonb,uuid[],boolean)`. Keine bestehenden Tabellen, Funktionen, Trigger oder Policies geändert; keine Trigger angelegt.
+- **Nachkontrolle (read-only, Systemkatalog):** Tabelle vorhanden; RLS an; 1 Policy; 0 Zeilen; `authenticated` darf nicht schreiben; `anon` darf nicht lesen und nicht zählen; `authenticated` hat keinen Zugriff auf `e22_private`; `authenticated` darf markieren; `public.e24_transfer_in_progress()` vorhanden (Wechselprüfung aktiv). Alle Werte wie erwartet.
+- **Rollback:** `supabase/rollback/20261213160000_e22_p1_notifications_foundation_dev_rollback.sql` (md5 `6fb2ef3e632235a493b221f9b9a5c44d`), nicht ausgeführt; nur nach gesonderter Freigabe. Bricht ab, sobald Trigger aus P2–P4 die Funktionen nutzen.
+- **Wirkung für Nutzer:** keine sichtbare; es entstehen noch keine Benachrichtigungen (Auslöser folgen in P2–P4, Oberfläche in P6).

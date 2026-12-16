@@ -1209,3 +1209,10 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `20261215191802_e24_paket_4b2_restore_transfer_history_prod` (Datei `20261215100400_…_prod.sql`) in Supabase PROD ausgeführt; Nachweis DB-MIG-2026-E24-4B2-PROD in `DB_MIGRATION_LOG.md`.
 - Inhalt identisch mit DEV: Kopie der Spieler-ID im Wechselprotokoll, Belege für Backup-Format 1 oder 2, Beleg- und Apply-Funktion übernehmen Zeiträume und fehlende Wechsel. Keine bestehenden Daten geändert.
 - Rollback-Quelle: `supabase/rollback/20261215100400_e24_paket_4b2_restore_transfer_history_prod_rollback.sql` (nicht ausgeführt).
+
+## 16.12.2026 – E22 Paket P1: Grundgerüst für Benachrichtigungen (DEV)
+
+- Migration `20261213160000_e22_p1_notifications_foundation_dev.sql` in Supabase DEV ausgeführt; Nachweis DB-MIG-2026-E22-P1 in `DB_MIGRATION_LOG.md`.
+- Neu: Tabelle `user_notifications` (nur eigene Meldungen sichtbar, Schreiben nur über interne Funktionen), Funktionen zum Zählen und Als-gelesen-Markieren, interne Erzeugungsfunktion mit den Regeln R1, R3, R6 (inkl. E24-Wechsel) und R7.
+- Noch keine Auslöser: Es entstehen keine Benachrichtigungen. Keine bestehenden Daten oder Objekte geändert.
+- Rollback-Quelle: `supabase/rollback/20261213160000_e22_p1_notifications_foundation_dev_rollback.sql` (nicht ausgeführt).
