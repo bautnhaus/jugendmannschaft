@@ -2668,8 +2668,9 @@ const SUPABASE_URL='https://pzazqvvoruqnqhcorbwx.supabase.co';
 // AP-BR02 Etappe B6 (10.12.2026): Wiederherstellung in DEV und PROD freigeschaltet (DB-Teil und Edge Functions in PROD seit B4/B5).
 // Zum erneuten Abschalten in PROD: const RESTORE_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
 const RESTORE_ENABLED=true;
-// E24: Mannschaftswechsel nur in DEV, bis Paket 2a, 3 und 4 gemeinsam für PROD freigegeben sind (T-07).
-const TRANSFER_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
+// E24 R8: Mannschaftswechsel in DEV und PROD eingeschaltet (T-07: Pakete 2a, 3 und 4 in PROD).
+// Zum erneuten Abschalten nur in PROD: const TRANSFER_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
+const TRANSFER_ENABLED=true;
 if(TRANSFER_ENABLED)document.getElementById('playerTransferEntry')?.classList.remove('hidden');
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_hNQoCezONeov2Zfv_Sg7GA_ns2poaJq';
 function config(){return {url:SUPABASE_URL,key:SUPABASE_PUBLISHABLE_KEY}}
