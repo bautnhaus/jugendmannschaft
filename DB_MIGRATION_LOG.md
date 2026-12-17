@@ -2313,6 +2313,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** Alle vier entsprechen in ihrer Logik den Nachbildungen im Testgerüst von 2a und 3a: Vereinsadmin des Vereins oder Superadmin mit geöffnetem Verein (`can_manage_club_context`, `is_club_admin`); Team-Admin oder Superadmin mit geöffneter Mannschaft (`is_team_admin`). Damit gilt in PROD: **Wechseln dürfen Vereinsadmins und Superadmins im geöffneten Verein**, wie in DEV getestet.
 - **Bewertung:** Grenze aus R2 geschlossen. Keine Änderung an den PROD-Fassungen nötig.
 
+
+### DB-READ-2026-12-17-01 – PROD: Lese-Regeln der Tabelle `teams` (E22 PROD-Plan, 17.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ok passt“ auf die Frage, ob die lesende Abfrage der RLS-Regeln von `teams` in PROD gestartet werden darf.
+- **Abfrage:** `select policyname, cmd, roles, qual from pg_policies where schemaname = 'public' and tablename = 'teams' order by policyname;` (nur Systemkatalog).
+- **Befund:** `teams_select` (SELECT, `is_team_member(id)`), `teams_select_context_admin` (SELECT, `can_manage_club_context(club_id)`), `teams_update` (UPDATE, `is_team_admin(id)`).
+- **Bewertung:** Andere Mannschaften des Vereins sehen nur Vereinsadmins bzw. Superadmins im gewählten Verein; Trainer und Mannschaftsadmins nur die eigene Mannschaft. Grundlage für die PROD-Testmannschaft im E22-Release-Plan (Schritt R6).
 ### DB-MIG-2026-E24-2A-PROD – E24 Paket 2a: Wechselvorgang am Server (PROD, 15.12.2026)
 
 - **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.1.
