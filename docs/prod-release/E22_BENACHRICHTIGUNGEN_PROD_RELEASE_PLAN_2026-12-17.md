@@ -49,7 +49,20 @@ Für jedes Paket entsteht eine PROD-Datei als Kopie der in DEV ausgeführten Dat
 | 7 | `20261216161000_e22_p5b_notifications_purge_schedule_dev.sql` | `…_e22_p5b_…_prod.sql` |
 | 8 | `20261218120000_club_create_without_admin_dev.sql` (außerhalb E22) | `…_club_create_without_admin_prod.sql` |
 
-Dazu je eine Rollback-Datei für PROD. md5-Werte werden hier nachgetragen, sobald die Dateien erstellt sind. Die Pakete laufen einzeln in der DEV-Reihenfolge, damit PROD genau so entsteht wie DEV (P2 ersetzt `notify` aus P1, P4b ersetzt zwei Funktionen aus P4).
+Dazu je eine Rollback-Datei für PROD.
+
+**Erstellt am 18.12.2026 (R0):** Rumpf je Datei byte-gleich mit DEV (md5 Rumpf PROD = DEV), nur der Kopf nennt PROD. Noch nichts ausgeführt.
+
+| Paket | PROD-Migration (`supabase/migrations/`) | md5 Datei | Rollback (`supabase/rollback/`) | md5 Datei |
+|---|---|---|---|---|
+| P1 | `20261218200000_e22_p1_notifications_foundation_prod.sql` | `557ad43d7b1bbbb6059d4fa5218465f1` | `…200000_…_prod_rollback.sql` | `6df67a0324728744d312ccce28a3f580` |
+| P2 | `20261218200100_e22_p2_training_matchday_triggers_prod.sql` | `05574e0c16b3f72f88faf39de0c62c59` | `…200100_…_prod_rollback.sql` | `94be8130e432cba5e7283b70f582a0e5` |
+| P3 | `20261218200200_e22_p3_squad_suspension_reminder_events_prod.sql` | `3918d15c4f991da27f97792cf93760f1` | `…200200_…_prod_rollback.sql` | `d82518c9861aa9147a9f68a12b6da137` |
+| P4 | `20261218200300_e22_p4_players_members_roles_transfers_prod.sql` | `64c72d8ee51d089c0ab50db3160b24ee` | `…200300_…_prod_rollback.sql` | `94a96476be8aeecbcf502d06a308d1d6` |
+| P4b | `20261218200400_e22_p4b_role_notifications_per_change_prod.sql` | `3cc3487066770766c5be3b182b7927cd` | `…200400_…_prod_rollback.sql` | `f941da66ef86384fe6c6c530c4b47f62` |
+| P5 | `20261218200500_e22_p5_notifications_retention_prod.sql` | `d3b50e643eab63717e7540554d618ea8` | `…200500_…_prod_rollback.sql` | `01d76da04b94cd951c8f96ebca377307` |
+| P5b | `20261218200600_e22_p5b_notifications_purge_schedule_prod.sql` | `841b66b93b7a11938ced736313df523d` | `…200600_…_prod_rollback.sql` | `0435813a9c8130cf220afa226e6cd7fb` |
+| 8 | `20261218200700_club_create_without_admin_prod.sql` | `3e7f9618809008448aa30932c45d3704` | `…200700_…_prod_rollback.sql` | `ce93b91b27d65c4c8bb25ef55bbb51b6` | Die Pakete laufen einzeln in der DEV-Reihenfolge, damit PROD genau so entsteht wie DEV (P2 ersetzt `notify` aus P1, P4b ersetzt zwei Funktionen aus P4).
 
 ## 4. Schritt R1 – PROD-Vorprüfung (nur lesend)
 
@@ -129,7 +142,7 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 | Schritt | Freigabe |
 |---|---|
 | Plan | offen |
-| R0 PROD-Dateien erstellen und pushen | offen |
+| R0 PROD-Dateien erstellen und pushen | erstellt 18.12.2026, Push nach Freigabe |
 | R1 PROD-Vorprüfung (lesend, DEV-Vergleich) | offen |
 | R2 Sicherung erstellt | offen (Product Owner) |
 | R3 P1–P5 und Paket 8 in PROD | offen |
