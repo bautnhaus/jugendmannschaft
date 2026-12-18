@@ -149,6 +149,6 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 | R2 Sicherung erstellt | erledigt 18.12.2026 (Product Owner: „Backup ist erstellt“) |
 | R3 P1–P5 und Paket 8 in PROD | ausgeführt 18.12.2026, ohne Abweichung (DB-MIG-2026-E22-R3-PROD) |
 | R4 P5b `pg_cron` in PROD | ausgeführt 18.12.2026; PROD-Funktionen und -Trigger identisch mit DEV (DB-READ-2026-12-18-05) |
-| R5 Deploy PROD | offen |
+| R5 Deploy PROD | erledigt 18.12.2026 21:41 (Lauf „Deploy PROD“ #33, grün, Stand `b01b40e`; `main` = `develop` = `b01b40e`; Glocke in PROD sichtbar). Hinweis im Lauf nur zur Node-Version der Actions, ohne Wirkung. Rückweg: „Rollback PROD“ auf `68d3463` |
 | Testverein in PROD anlegen (nach R5, „Neu einladen“), Testmannschaft und zwei Test-Konten | offen (Product Owner) |
 | R6 Sichtprüfung | offen (Product Owner) |
