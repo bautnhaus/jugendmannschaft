@@ -81,6 +81,8 @@ Geprüft wird:
 
 Das vollständige SQL lege ich vor der Ausführung zur Freigabe vor. Abweichungen sind ein Haltepunkt: erst bewerten, dann weiter.
 
+**Ergebnis 18.12.2026 (DB-READ-2026-12-18-03 PROD / -04 DEV): bestanden.** E22 fehlt in PROD; Spalten aller 19 Tabellen gleich DEV; Trigger gleich DEV ohne `e22_*`; Kaskade beim Spieltag vorhanden; `pg_cron` verfügbar und aus; letzte Ledger-Version PROD `20261215191802`. `admin_create_club` in PROD inhaltlich gleich der alten DEV-Fassung, nur anders geschrieben – kein Hindernis für Paket 8 (Rückweg stellt die Logik wieder her, nicht den genauen Wortlaut).
+
 ## 5. Schritt R2 – Sicherung
 
 Wie bei E24: vor R3 ein frisches Backup der PROD-Mannschaften über die App-Sicherung („Daten & Sicherung“ → „Backup erstellen“). E22 ändert keine bestehenden Daten; die Sicherung ist reine Vorsicht.
@@ -143,8 +145,8 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 |---|---|
 | Plan | offen |
 | R0 PROD-Dateien erstellen und pushen | erstellt 18.12.2026, Push nach Freigabe |
-| R1 PROD-Vorprüfung (lesend, DEV-Vergleich) | offen |
-| R2 Sicherung erstellt | offen (Product Owner) |
+| R1 PROD-Vorprüfung (lesend, DEV-Vergleich) | bestanden 18.12.2026 |
+| R2 Sicherung erstellt | erledigt 18.12.2026 (Product Owner: „Backup ist erstellt“) |
 | R3 P1–P5 und Paket 8 in PROD | offen |
 | R4 P5b `pg_cron` in PROD | offen |
 | R5 Deploy PROD | offen |

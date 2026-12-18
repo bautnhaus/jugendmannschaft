@@ -2340,6 +2340,21 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** `admin_create_club(p_name, p_short_name, p_home_venue_*, p_training_location_differs, p_training_venue_*, p_club_admin_user_id uuid default null)` – nur Superadmin; bricht mit „Bitte einen Vereinsadmin auswählen“ ab, wenn `p_club_admin_user_id` leer ist; prüft Konto vorhanden, kein Superadmin, in keinem Verein; legt `clubs`, `club_members`, `club_member_roles` (`club_admin`) an und setzt `user_club_context` des Superadmins auf den neuen Verein. `admin_list_club_admin_candidates()` – nur Superadmin; Konten mit E-Mail, ohne Superadmin-Rolle, ohne Vereinszugehörigkeit.
 - **Bewertung:** Für Weg B genügt es, einen leeren `p_club_admin_user_id` zuzulassen (Verein zunächst ohne Admin); die Einladung des Vereinsadmins läuft danach über die bestehende Edge Function `invite-member` (Rolle `club_admin`). Die Funktion liegt nicht als Migration im Repository.
 
+### DB-READ-2026-12-18-03 / -04 – E22-Release R1: PROD-Vorprüfung mit DEV-Vergleich (18.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. -03 = PROD `qdugtpzgefpswnnqbusd`, -04 = DEV `pzazqvvoruqnqhcorbwx` (gleiche Abfrage zum Vergleich).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage einmal in PROD und einmal in DEV ausgeführt werden darf (SQL vorher vollständig vorgelegt; md5 der Abfrage `0d4274bdd8c3d599be1eb705db531431`, Kopie im Release-Plan Abschnitt 4 beschrieben).
+- **Abfrage:** nur Systemkatalog: E22-Objekte, 19 Basistabellen (md5 über Spaltenname:Typ, Triggernamen), Fremdschlüssel `matchday_players` → `matchdays`, drei Funktionen, `pg_cron`, letzte Ledger-Version, Definition `admin_create_club`.
+- **Befund PROD:**
+  - a) E22 nicht vorhanden (kein `e22_private`, keine `user_notifications`, 0 E22-Funktionen, 0 E22-Trigger). ✅
+  - b) alle 19 Tabellen vorhanden; **Spalten-Prüfsummen bei allen 19 Tabellen gleich DEV**; Trigger in PROD = Trigger in DEV ohne die 13 `e22_*`-Trigger (keine weitere Abweichung). ✅
+  - c) `matchday_players_matchday_id_fkey` mit `on delete cascade`. ✅
+  - d) `e24_transfer_in_progress`, `is_super_admin`, `admin_create_club` vorhanden. ✅
+  - e) `pg_cron` verfügbar, nicht eingeschaltet. ✅
+  - f) letzte Ledger-Version PROD `20261215191802` (DEV `20261218175121`).
+  - g) `admin_create_club` in PROD: **inhaltlich gleich** der alten DEV-Fassung (gleiche Prüfungen, Meldungen, Einfügungen, Kontext-Setzung), aber **anders geschrieben** (Großschreibung, Windows-Zeilenenden, Umbrüche). Bewertung: kein Hindernis. Paket 8 ersetzt die Funktion durch die DEV-Schreibweise mit der Änderung; der PROD-Rückweg stellt die alte Logik in DEV-Schreibweise her (inhaltlich gleich, Wortlaut nicht byte-gleich). Wortlaut PROD hier gesichert durch diese Abfrage.
+- **Bewertung:** Keine Abweichung, die R3 verhindert. R1 bestanden.
+
 ### DB-MIG-2026-CLUB-CREATE-NO-ADMIN – Verein anlegen ohne Vereinsadmin (DEV, 18.12.2026)
 
 - **Status: In DEV ausgeführt am 18.12.2026.** Projekt `pzazqvvoruqnqhcorbwx`.
