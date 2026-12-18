@@ -2348,6 +2348,20 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-18-07 / -08 / -09 – PROD-Vergleich: Mannschaft anlegen durch Vereinsadmin (18.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. -07 = PROD `qdugtpzgefpswnnqbusd`, -08 = DEV `pzazqvvoruqnqhcorbwx` (gleiche Abfrage), -09 = PROD (Definition `admin_list_team_admin_candidates`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die vorgelegte Vergleichsabfrage einmal in PROD und einmal in DEV ausgeführt werden darf; „Ja“ auf die Frage, ob die Definition von `admin_list_team_admin_candidates` in PROD gelesen werden darf.
+- **Abfrage -07/-08:** md5 von `pg_get_functiondef` (exakt und ohne Leerraum/kleingeschrieben) für `public.admin_create_team` und `public.admin_list_team_admin_candidates`, dazu die Definition von `admin_create_team`.
+
+| Funktion | md5 exakt PROD | md5 exakt DEV | md5 ohne Leerraum PROD | md5 ohne Leerraum DEV |
+|---|---|---|---|---|
+| `admin_create_team` | `b213fdd024fbc93cf7f238a6e0559c23` | `2b9f93190f78bf94008c64eabda75eb4` | `795ba40f9fe2bef0ec696c890fb15229` | `03d4e5b8bef61b7f1bceebe3f594cbf2` |
+| `admin_list_team_admin_candidates` | `9458aedfd716b7b2f9c7ec9bf27c5c15` | `5506c32f7a84bfb075fd49bbfc422b18` | `0a285e330a7743a07c702b9d145a62d9` | `7846567315ccad70d7857b7a9b34c6a3` |
+
+- **Befund:** Die Prüfsummen weichen nur wegen der Schreibweise ab (PROD ohne `AS` bei Tabellen-Aliassen, andere Zeilenumbrüche). Beide Funktionen wurden Zeile für Zeile verglichen und sind **inhaltlich gleich**: Zugriff für Superadmin mit genau diesem ausgewählten Verein oder für Vereinsadmin dieses Vereins; gleiche Prüfungen, gleiche Kandidatenliste (Vereinsmitglieder ohne Mannschaft), gleiches Anlegen von Mannschaft, Mannschaftsadmin-Rollen und optionaler Saison.
+- **Folge:** Der App-Commit `2c8bd71` (Mannschaft anlegen in der Vereinsansicht) braucht in PROD keine Datenbankänderung.
+
 ### DB-READ-2026-12-18-06 – DEV: Darf ein Vereinsadmin Mannschaften anlegen? (18.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
