@@ -13,7 +13,8 @@
 | Datenbank P2–P4b | Trigger für Ereignisse 1–10, 12, 14–16 (Training, Spieltag, Kader, Sperre, Vormerkung, Ereignisse, Spieler, Mitglieder, Rollen, Wechsel) | ab jetzt entstehen Meldungen (noch unsichtbar bis zum App-Teil) |
 | Datenbank P5 | Löschfunktion (30/90 Tage, Rollenverlust), sofortiges Löschen bei Rollenverlust, Protokoll | keine sichtbare |
 | Datenbank P5b | Supabase-Erweiterung `pg_cron` einschalten, täglicher Löschlauf 02:17 UTC | keine sichtbare |
-| App | `index.html`: Glocke mit Zähler, Seite „Benachrichtigungen“, Rücksprung, Variante A (andere Mannschaft), Spieltag löschen ohne Kader-Meldung; dazu E-33-Symbol `undo` im Sperrausgleich und E-07 Hover nur mit Maus | Glocke und Liste sichtbar |
+| Datenbank Verein anlegen (außerhalb E22, seit 18.12.) | `admin_create_club` erlaubt Verein zunächst ohne Vereinsadmin | keine, bis die App live ist |
+| App | `index.html`: Glocke mit Zähler, Seite „Benachrichtigungen“, Rücksprung, Variante A (andere Mannschaft), Spieltag löschen ohne Kader-Meldung; dazu E-33-Symbol `undo` im Sperrausgleich und E-07 Hover nur mit Maus; außerhalb E22: Korrektur Superadmin-Einladung/Verwaltungsseiten (`6841ed4`) und Formular „Neuen Verein anlegen“ mit „Neu einladen“ (`c3c4a27`) | Glocke und Liste sichtbar; neuer Verein mit eingeladenem Vereinsadmin möglich |
 
 **Reihenfolge:** erst die Datenbank, dann am selben Tag die App. Die App ohne Datenbank würde beim Zählen Fehler erzeugen. Die Datenbank ohne App ist unschädlich: Meldungen entstehen und werden sichtbar, sobald die App live ist.
 
@@ -28,9 +29,10 @@
 | P4b | DB-MIG-2026-E22-P4B | `20261216203655` |
 | P5 | DB-MIG-2026-E22-P5 | `20261216171234` |
 | P5b | DB-MIG-2026-E22-P5B, erster Lauf 17.12.2026 erfolgreich | `20261216171606` |
-| App | Commits `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`, `6841ed4` (+ Design-System `55c2bdd`) | – |
+| Verein anlegen | DB-MIG-2026-CLUB-CREATE-NO-ADMIN, Praxistest 18.12.2026 bestanden (Testverein angelegt, Einladung angenommen) | `20261218175121` |
+| App | Commits `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`, `6841ed4`, `c3c4a27` (+ Design-System `55c2bdd`) | – |
 
-Praxistest auf dem iPhone in DEV: `docs/e22/E22_P7_PRUEFLISTE.md`. Bestanden: AK-01–03, 05–09, 11–14, 17–23 und der erste Löschlauf. **Noch offen:** AK-04 (leere Liste), AK-10, AK-15 (automatische Vorgänge ohne Meldung), AK-16 mit Testdaten. Vorschlag: AK-04 und AK-15 vor dem Release in DEV nachholen, AK-10 und AK-16 dürfen nachlaufen (Erinnerungen für 18.01. und 17.03.2027 sind angelegt).
+Praxistest auf dem iPhone in DEV: `docs/e22/E22_P7_PRUEFLISTE.md`. Bestanden: AK-01–03, 05–09, 11–14, 17–23 und der erste Löschlauf. **Stand 18.12.2026:** AK-15 bestanden, AK-04 nicht nachstellbar (akzeptiert). **Noch offen:** AK-10 und AK-16 mit Testdaten; beide dürfen nachlaufen (Erinnerungen für 18.01. und 17.03.2027 sind angelegt).
 
 ## 3. Quellen für PROD (Schritt R0)
 
@@ -45,6 +47,7 @@ Für jedes Paket entsteht eine PROD-Datei als Kopie der in DEV ausgeführten Dat
 | 5 | `20261216180000_e22_p4b_role_notifications_per_change_dev.sql` | `…_e22_p4b_…_prod.sql` |
 | 6 | `20261216160000_e22_p5_notifications_retention_dev.sql` | `…_e22_p5_…_prod.sql` |
 | 7 | `20261216161000_e22_p5b_notifications_purge_schedule_dev.sql` | `…_e22_p5b_…_prod.sql` |
+| 8 | `20261218120000_club_create_without_admin_dev.sql` (außerhalb E22) | `…_club_create_without_admin_prod.sql` |
 
 Dazu je eine Rollback-Datei für PROD. md5-Werte werden hier nachgetragen, sobald die Dateien erstellt sind. Die Pakete laufen einzeln in der DEV-Reihenfolge, damit PROD genau so entsteht wie DEV (P2 ersetzt `notify` aus P1, P4b ersetzt zwei Funktionen aus P4).
 
@@ -61,6 +64,7 @@ Geprüft wird:
 - `public.e24_transfer_in_progress()` vorhanden (Wechsel bleiben stumm, R6).
 - `pg_cron` in PROD verfügbar (`pg_available_extensions`), aber noch nicht eingeschaltet.
 - Letzte Ledger-Version in PROD.
+- `public.admin_create_club` in PROD gleich der DEV-Fassung **vor** der Änderung (md5 der Funktionsdefinition gegen den Rumpf der Rückweg-Datei); sonst Haltepunkt, weil Paket 8 die Funktion ersetzt.
 
 Das vollständige SQL lege ich vor der Ausführung zur Freigabe vor. Abweichungen sind ein Haltepunkt: erst bewerten, dann weiter.
 
@@ -70,7 +74,7 @@ Wie bei E24: vor R3 ein frisches Backup der PROD-Mannschaften über die App-Sich
 
 ## 6. Schritt R3 – Datenbank P1 bis P5 in PROD
 
-- Jedes Paket einzeln über `apply_migration`, Inhalt = PROD-Datei unverändert, in der Reihenfolge aus Abschnitt 3 (P1, P2, P3, P4, P4b, P5).
+- Jedes Paket einzeln über `apply_migration`, Inhalt = PROD-Datei unverändert, in der Reihenfolge aus Abschnitt 3 (P1, P2, P3, P4, P4b, P5), danach Paket 8 (Verein anlegen ohne Vereinsadmin).
 - Jede Datei prüft sich selbst (Preflight); bei Abweichung wird nichts übernommen.
 - Nach jedem Paket eine kurze lesende Nachkontrolle (Objekte und Trigger vorhanden, Ledger-Eintrag). Vorschlag: eine Freigabe für die Kette P1–P5 mit Halt bei der ersten Abweichung; auf Wunsch auch je Paket einzeln.
 - Dokumentation je Paket: `DB_MIGRATION_LOG.md` (DB-MIG-2026-E22-Px-PROD) und `DB_CHANGELOG.md`.
@@ -84,7 +88,7 @@ Wie bei E24: vor R3 ein frisches Backup der PROD-Mannschaften über die App-Sich
 
 ## 8. Schritt R5 – App in PROD veröffentlichen
 
-- Unmittelbar davor: `main..develop` prüfen. Erwartete App-Änderungen an `index.html` (Stand 17.12.2026): `55c2bdd` (Design-System, E-33 `undo`), `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`, `6841ed4` (Korrektur 18.12., siehe unten). Alle übrigen Commits seitdem sind Dokumentation. Kommt ein weiterer App-Commit dazu, wird er vorher bewertet.
+- Unmittelbar davor: `main..develop` prüfen. Erwartete App-Änderungen an `index.html` (Stand 17.12.2026): `55c2bdd` (Design-System, E-33 `undo`), `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`, `6841ed4` (Korrektur 18.12., siehe unten), `c3c4a27` (Formular „Neuen Verein anlegen“, braucht Paket 8). Alle übrigen Commits seitdem sind Dokumentation. Kommt ein weiterer App-Commit dazu, wird er vorher bewertet.
 - Design-System-Chat vorab informieren, weil `55c2bdd` und die E-07-Änderung mitgehen.
 - Ablauf „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` wird per Fast-Forward nachgestellt.
 - **Mitgenommene Korrektur `6841ed4` (18.12.2026, kein Teil von E22, Fehler auch in PROD):** (1) Superadmin geht im Mannschaftskontext zurück bis zur Vereinsliste – die App vergaß dabei den Verein, „Mitglied einladen“ meldete „Mannschafts-/Vereinskontext unvollständig“. (2) Seit E24 Paket 4c (15.12.) lief „Verwaltung → Mitglieder und Rollen / Kadergröße / Positionen“ auf einen Skriptfehler (Verweis auf entfernte Karte `backupDiagnosticCard`). Beides in DEV vom Product Owner geprüft („Passt“, 18.12.2026). In R6 zusätzlich prüfen: Einladung als Superadmin auf diesem Weg und Öffnen von Kadergröße/Positionen.
@@ -101,7 +105,7 @@ Wie bei E24: vor R3 ein frisches Backup der PROD-Mannschaften über die App-Sich
 
 Ein zweiter Testverein ist derzeit nicht möglich: Ein Superadmin kann einen neuen Verein nur mit einem bestehenden Konto ohne Vereinszugehörigkeit als Vereinsadmin anlegen (siehe Abschnitt 11, offener Punkt).
 
-**Änderung 18.12.2026:** Der Product Owner möchte keine Testmannschaft im Produktivverein, sondern einen eigenen Testverein daneben, damit der Produktivverein ungestört bleibt. Das setzt voraus, dass die Lücke beim Anlegen eines Vereins (Abschnitt 11) vorher gelöst ist. Bis dahin ist R6 blockiert.
+**Änderung 18.12.2026:** Der Product Owner möchte keine Testmannschaft im Produktivverein, sondern einen eigenen Testverein daneben, damit der Produktivverein ungestört bleibt. **Gelöst** mit Paket 8 und `c3c4a27` (in DEV bestanden am 18.12.2026). Ablauf in PROD: nach R5 legt der Product Owner als Superadmin den Testverein mit „Neu einladen“ an (Name klar als Test erkennbar), der Vereinsadmin legt eine Testmannschaft an und lädt zwei Test-Konten ein, dazu einige Testspieler. Erst danach R6. Der Testverein bleibt für spätere Releases bestehen. Zusätzlich in R6 prüfen: Verein anlegen mit „Neu einladen“ hat geklappt.
 
 ## 10. Rückweg
 
@@ -118,7 +122,7 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 - E-33 und E22-Doku auf „in PROD“ setzen (`ENTSCHEIDUNGEN.md`, Spezifikation §11, Konzept §10).
 - Erinnerungen für die Löschfristen (18.01.2027 und 17.03.2027) prüfen dann auch PROD (mit eigener Freigabe).
 - Offene Punkte: AK-10, AK-16 (Testdaten), Verbesserungen für später (Meldung beim Löschen eines Spieltags; D07-Ergänzung).
-- Offener Punkt außerhalb E22: Neuen Verein mit **neuem** Vereinsadmin per Einladung anlegen (heute nur mit bestehendem Konto ohne Verein möglich; Befund 17.12.2026).
+- ~~Offener Punkt außerhalb E22: Neuen Verein mit neuem Vereinsadmin per Einladung anlegen~~ – gelöst am 18.12.2026 (Paket 8, `c3c4a27`), geht mit diesem Release nach PROD.
 
 ## 12. Freigaben
 
@@ -128,8 +132,8 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 | R0 PROD-Dateien erstellen und pushen | offen |
 | R1 PROD-Vorprüfung (lesend, DEV-Vergleich) | offen |
 | R2 Sicherung erstellt | offen (Product Owner) |
-| Testverein in PROD anlegen (statt Testmannschaft), zwei Test-Konten einladen | blockiert: Verein anlegen mit neuem Vereinsadmin noch nicht möglich |
-| R3 P1–P5 in PROD | offen |
+| R3 P1–P5 und Paket 8 in PROD | offen |
 | R4 P5b `pg_cron` in PROD | offen |
 | R5 Deploy PROD | offen |
+| Testverein in PROD anlegen (nach R5, „Neu einladen“), Testmannschaft und zwei Test-Konten | offen (Product Owner) |
 | R6 Sichtprüfung | offen (Product Owner) |
