@@ -100,6 +100,8 @@ Wie bei E24: vor R3 ein frisches Backup der PROD-Mannschaften über die App-Sich
 
 Ein zweiter Testverein ist derzeit nicht möglich: Ein Superadmin kann einen neuen Verein nur mit einem bestehenden Konto ohne Vereinszugehörigkeit als Vereinsadmin anlegen (siehe Abschnitt 11, offener Punkt).
 
+**Änderung 18.12.2026:** Der Product Owner möchte keine Testmannschaft im Produktivverein, sondern einen eigenen Testverein daneben, damit der Produktivverein ungestört bleibt. Das setzt voraus, dass die Lücke beim Anlegen eines Vereins (Abschnitt 11) vorher gelöst ist. Bis dahin ist R6 blockiert.
+
 ## 10. Rückweg
 
 In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
@@ -125,7 +127,7 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 | R0 PROD-Dateien erstellen und pushen | offen |
 | R1 PROD-Vorprüfung (lesend, DEV-Vergleich) | offen |
 | R2 Sicherung erstellt | offen (Product Owner) |
-| Testmannschaft in PROD anlegen, zwei Test-Konten einladen | offen (Product Owner, vor R6) |
+| Testverein in PROD anlegen (statt Testmannschaft), zwei Test-Konten einladen | blockiert: Verein anlegen mit neuem Vereinsadmin noch nicht möglich |
 | R3 P1–P5 in PROD | offen |
 | R4 P5b `pg_cron` in PROD | offen |
 | R5 Deploy PROD | offen |

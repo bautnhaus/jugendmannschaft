@@ -17,7 +17,7 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 | ✅ | Glocke zeigt die Anzahl ungelesener Meldungen, bei 0 keine Zahl | AK-01 |
 | ✅ | Neueste Meldung oben, mit Text, Name und Uhrzeit | AK-02 |
 | ✅ | Ungelesen und gelesen gut unterscheidbar, hell **und** dunkel | AK-03 |
-| ☐ | Leere Liste: Hinweis „Keine Benachrichtigungen“ (z. B. bei einem frischen Konto) | AK-04 |
+| ➖ | Leere Liste: Hinweis „Keine Benachrichtigungen“ (z. B. bei einem frischen Konto) – nicht nachstellbar: Jede Einladung vergibt eine Rolle, darum hat ein neues Konto sofort die Rollen-Meldung (18.12. geprüft, so in Ordnung). Leere Liste wurde in der Testansicht geprüft. | AK-04 |
 | ✅ | Antippen öffnet das Ziel und macht die Meldung gelesen | AK-05 |
 | ✅ | „Alle als gelesen“: Zahl an der Glocke verschwindet sofort | AK-06 |
 | ✅ | Kopfbereich mit Glocke bleibt beim Scrollen stehen | AK-19 |
@@ -52,9 +52,9 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 
 | | Schritt | Erwartung | AK |
 |---|---|---|---|
-| ☐ | Spieltag anlegen, wenn eine offene Sperre wartet (Sperre wird automatisch zugeordnet) | Keine zusätzliche Meldung für die Neuzuordnung | AK-15 |
-| ☐ | Vorgemerkten Spieler nominieren (Vormerkung erfüllt) | Keine Meldung „Vormerkung zurückgenommen“ | AK-15 |
-| ☐ | Backup einspielen (nur wenn ohnehin geplant) | Keine Meldungen durch die Wiederherstellung | AK-15 |
+| ✅ | Spieltag anlegen, wenn eine offene Sperre wartet (Sperre wird automatisch zugeordnet) | Keine zusätzliche Meldung für die Neuzuordnung | AK-15 |
+| ✅ | Vorgemerkten Spieler nominieren (Vormerkung erfüllt) | Keine Meldung „Vormerkung zurückgenommen“ | AK-15 |
+| ➖ | Backup einspielen (nur wenn ohnehin geplant) | Keine Meldungen durch die Wiederherstellung – nicht eigens getestet, kein Backup geplant | AK-15 |
 
 ## 5. Mannschaftswechsel (E24)
 
@@ -78,3 +78,5 @@ Grundregel: **Wer etwas ändert, bekommt selbst keine Meldung.** Deshalb immer m
 **Rückmeldung:** Schreib einfach die Nummer der Zeile und „passt“ oder was anders war, gern mit Bildschirmfoto oder Video.
 
 **Stand 17.12.2026:** Offen und derzeit nicht nachstellbar: AK-04 (leere Liste), Teil 4 (AK-15), AK-10, AK-16 mit Testdaten. Werden bei Gelegenheit bzw. vor dem PROD-Rollout nachgeholt.
+
+**Stand 18.12.2026:** AK-15 (Sperre, Vormerkung) ✅. AK-04 nicht nachstellbar und akzeptiert. Weiter offen: AK-10, AK-16 mit Testdaten. Für den PROD-Test (R6) ist statt einer Testmannschaft im Produktivverein ein eigener Testverein gewünscht.
