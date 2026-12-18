@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-18-06 – DEV: Darf ein Vereinsadmin Mannschaften anlegen? (18.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja und ja“ auf die Frage, ob die vorgelegte Abfrage lesend in DEV ausgeführt werden darf.
+- **Abfrage:** `pg_get_functiondef` von `public.admin_create_team`, `public.admin_list_team_admin_candidates`, `public.can_manage_club_context` und `public.is_club_admin`.
+- **Befund:** Der Server lässt Vereinsadmins bereits zu. `admin_create_team` und `admin_list_team_admin_candidates` erlauben einen Superadmin mit genau diesem ausgewählten Verein **oder** einen Vereinsadmin dieses Vereins (`club_members` + `club_member_roles.role = 'club_admin'`). Die Sperre liegt nur in der App: `createSuperAdminTeam` verlangt `isSuperAdmin`, und der Knopf „+ Mannschaft anlegen“ steht nur in einer Ansicht, die Vereinsadmins nicht sehen.
+- **Folge:** Für „Vereinsadmin legt Mannschaft an“ ist keine Datenbankänderung nötig, nur eine App-Änderung. PROD wurde nicht gelesen; vor einem PROD-Release ist die PROD-Definition gegen DEV zu vergleichen (eigene Freigabe).
+
 ### DB-READ-2026-12-18-05 – DEV: Vergleich der E22-Funktionen und -Trigger mit PROD (18.12.2026)
 
 - **Status:** nur gelesen. Projekt DEV `pzazqvvoruqnqhcorbwx`. Freigabe wie oben („Ja und ja“).
