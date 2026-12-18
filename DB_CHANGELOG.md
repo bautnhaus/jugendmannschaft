@@ -1247,3 +1247,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `e22_p4b_role_notifications_per_change_dev` (Datei `20261216180000_…_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E22-P4B in `DB_MIGRATION_LOG.md`.
 - Geändert: Rollen-Meldungen (Ereignis 9) werden nicht mehr über mehrere Vorgänge zusammengefasst; Änderungen im selben Vorgang bleiben eine Meldung.
 - Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261216180000_e22_p4b_role_notifications_per_change_dev_rollback.sql` (nicht ausgeführt).
+
+## 18.12.2026 – Verein anlegen ohne Vereinsadmin (DEV)
+
+- Migration `club_create_without_admin_dev` (Datei `20261218120000_club_create_without_admin_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-CLUB-CREATE-NO-ADMIN in `DB_MIGRATION_LOG.md`.
+- Geändert: `public.admin_create_club` erlaubt einen leeren Vereinsadmin; der Vereinsadmin wird danach über die Einladung (Rolle Vereinsadmin) ergänzt. Mit gewähltem Konto unverändert.
+- Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261218120000_club_create_without_admin_dev_rollback.sql` (nicht ausgeführt).

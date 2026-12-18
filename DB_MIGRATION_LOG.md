@@ -2340,9 +2340,12 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** `admin_create_club(p_name, p_short_name, p_home_venue_*, p_training_location_differs, p_training_venue_*, p_club_admin_user_id uuid default null)` – nur Superadmin; bricht mit „Bitte einen Vereinsadmin auswählen“ ab, wenn `p_club_admin_user_id` leer ist; prüft Konto vorhanden, kein Superadmin, in keinem Verein; legt `clubs`, `club_members`, `club_member_roles` (`club_admin`) an und setzt `user_club_context` des Superadmins auf den neuen Verein. `admin_list_club_admin_candidates()` – nur Superadmin; Konten mit E-Mail, ohne Superadmin-Rolle, ohne Vereinszugehörigkeit.
 - **Bewertung:** Für Weg B genügt es, einen leeren `p_club_admin_user_id` zuzulassen (Verein zunächst ohne Admin); die Einladung des Vereinsadmins läuft danach über die bestehende Edge Function `invite-member` (Rolle `club_admin`). Die Funktion liegt nicht als Migration im Repository.
 
-### DB-MIG-2026-CLUB-CREATE-NO-ADMIN – Verein anlegen ohne Vereinsadmin (DEV, vorbereitet 18.12.2026)
+### DB-MIG-2026-CLUB-CREATE-NO-ADMIN – Verein anlegen ohne Vereinsadmin (DEV, 18.12.2026)
 
-- **Status: vorbereitet, NICHT ausgeführt.** Ziel DEV `pzazqvvoruqnqhcorbwx`. Ausführung nur nach ausdrücklicher Freigabe über `apply_migration`.
+- **Status: In DEV ausgeführt am 18.12.2026.** Projekt `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Fragen, ob die Dateien hochgeladen (Commit `c3c4a27`) und die Migration danach in DEV ausgeführt werden darf, mit Nachkontrolle.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `club_create_without_admin_dev`, Datei unverändert übergeben, Ergebnis `success`. **Ledger-Version `20261218175121`** (weicht vom Dateinamen ab). Pre- und Postflight erfolgreich.
+- **Nachkontrolle (read-only):** neue Fassung aktiv (md5 der Funktionsdefinition `b3a24b951112185359743837ae16f0d3`); `authenticated` darf ausführen, `anon` nicht; Ledger-Eintrag vorhanden.
 - **Anlass:** Weg B (Product Owner, 18.12.2026): Vereinsadmin direkt im Formular „Neuen Verein anlegen“ einladen. Grundlage DB-READ-2026-12-18-02.
 - **Quelle:** `supabase/migrations/20261218120000_club_create_without_admin_dev.sql` (md5 `d23135c51e82703729b7f42a30a759e9`, 5942 Byte).
 - **Änderung:** `public.admin_create_club` erlaubt `p_club_admin_user_id = null`; dann nur Verein anlegen und Kontext des Superadmins setzen. Mit gewähltem Konto unverändert (alle Prüfungen, Mitgliedschaft, Rolle `club_admin`). Signatur, Rückgabe, Rechte unverändert; Pre- und Postflight in der Datei.
