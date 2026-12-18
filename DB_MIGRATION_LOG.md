@@ -2321,6 +2321,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Abfrage:** `select policyname, cmd, roles, qual from pg_policies where schemaname = 'public' and tablename = 'teams' order by policyname;` (nur Systemkatalog).
 - **Befund:** `teams_select` (SELECT, `is_team_member(id)`), `teams_select_context_admin` (SELECT, `can_manage_club_context(club_id)`), `teams_update` (UPDATE, `is_team_admin(id)`).
 - **Bewertung:** Andere Mannschaften des Vereins sehen nur Vereinsadmins bzw. Superadmins im gewählten Verein; Trainer und Mannschaftsadmins nur die eigene Mannschaft. Grundlage für die PROD-Testmannschaft im E22-Release-Plan (Schritt R6).
+
+### DB-READ-2026-12-18-01 – DEV: Kontext-Funktionen für die Einladung als Superadmin (18.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Anlass:** Als Superadmin im gewählten Mannschaftskontext meldet „Mitglied einladen“: „Der ausgewählte Mannschafts-/Vereinskontext ist unvollständig. Bitte Seite neu laden.“ (Prüfung im Browser, noch vor dem Serveraufruf).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** `select p.proname, pg_get_function_result(p.oid), pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('get_selected_team_context', 'get_team_trainers_v2');` (nur Systemkatalog).
+- **Befund:** `get_selected_team_context()` liefert `TABLE(team_id uuid, team_name text, club_id uuid)` aus `user_team_context` + `teams`, nur für Superadmin oder Vereinsadmin des Vereins. `get_team_trainers_v2(p_team_id)` erlaubt Mannschaftsadmin oder Superadmin mit gewähltem Kontext (`has_selected_team_context`), sonst Fehler 42501.
+- **Bewertung:** Beide Funktionen liefern den Verein bzw. erlauben den Superadmin-Kontext. Die Vermutung „Verein fehlt in der Antwort“ ist widerlegt; die Ursache liegt im Zustand der App, nicht in der Datenbank.
 ### DB-MIG-2026-E24-2A-PROD – E24 Paket 2a: Wechselvorgang am Server (PROD, 15.12.2026)
 
 - **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.1.
