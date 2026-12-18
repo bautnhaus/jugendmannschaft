@@ -28,7 +28,7 @@
 | P4b | DB-MIG-2026-E22-P4B | `20261216203655` |
 | P5 | DB-MIG-2026-E22-P5 | `20261216171234` |
 | P5b | DB-MIG-2026-E22-P5B, erster Lauf 17.12.2026 erfolgreich | `20261216171606` |
-| App | Commits `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e` (+ Design-System `55c2bdd`) | – |
+| App | Commits `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`, `6841ed4` (+ Design-System `55c2bdd`) | – |
 
 Praxistest auf dem iPhone in DEV: `docs/e22/E22_P7_PRUEFLISTE.md`. Bestanden: AK-01–03, 05–09, 11–14, 17–23 und der erste Löschlauf. **Noch offen:** AK-04 (leere Liste), AK-10, AK-15 (automatische Vorgänge ohne Meldung), AK-16 mit Testdaten. Vorschlag: AK-04 und AK-15 vor dem Release in DEV nachholen, AK-10 und AK-16 dürfen nachlaufen (Erinnerungen für 18.01. und 17.03.2027 sind angelegt).
 
@@ -84,9 +84,10 @@ Wie bei E24: vor R3 ein frisches Backup der PROD-Mannschaften über die App-Sich
 
 ## 8. Schritt R5 – App in PROD veröffentlichen
 
-- Unmittelbar davor: `main..develop` prüfen. Erwartete App-Änderungen an `index.html` (Stand 17.12.2026): `55c2bdd` (Design-System, E-33 `undo`), `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`. Alle übrigen Commits seitdem sind Dokumentation. Kommt ein weiterer App-Commit dazu, wird er vorher bewertet.
+- Unmittelbar davor: `main..develop` prüfen. Erwartete App-Änderungen an `index.html` (Stand 17.12.2026): `55c2bdd` (Design-System, E-33 `undo`), `b7ca300`, `b4a07d9`, `69b7ad0`, `34111e1`, `f1b246e`, `6841ed4` (Korrektur 18.12., siehe unten). Alle übrigen Commits seitdem sind Dokumentation. Kommt ein weiterer App-Commit dazu, wird er vorher bewertet.
 - Design-System-Chat vorab informieren, weil `55c2bdd` und die E-07-Änderung mitgehen.
 - Ablauf „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` wird per Fast-Forward nachgestellt.
+- **Mitgenommene Korrektur `6841ed4` (18.12.2026, kein Teil von E22, Fehler auch in PROD):** (1) Superadmin geht im Mannschaftskontext zurück bis zur Vereinsliste – die App vergaß dabei den Verein, „Mitglied einladen“ meldete „Mannschafts-/Vereinskontext unvollständig“. (2) Seit E24 Paket 4c (15.12.) lief „Verwaltung → Mitglieder und Rollen / Kadergröße / Positionen“ auf einen Skriptfehler (Verweis auf entfernte Karte `backupDiagnosticCard`). Beides in DEV vom Product Owner geprüft („Passt“, 18.12.2026). In R6 zusätzlich prüfen: Einladung als Superadmin auf diesem Weg und Öffnen von Kadergröße/Positionen.
 - Rückweg vorher festhalten: „Rollback PROD“ mit Vorgabe `68d3463` (heutiger Stand von `main`).
 
 ## 9. Schritt R6 – Sichtprüfung in PROD (iPhone)
