@@ -2340,6 +2340,20 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** `admin_create_club(p_name, p_short_name, p_home_venue_*, p_training_location_differs, p_training_venue_*, p_club_admin_user_id uuid default null)` – nur Superadmin; bricht mit „Bitte einen Vereinsadmin auswählen“ ab, wenn `p_club_admin_user_id` leer ist; prüft Konto vorhanden, kein Superadmin, in keinem Verein; legt `clubs`, `club_members`, `club_member_roles` (`club_admin`) an und setzt `user_club_context` des Superadmins auf den neuen Verein. `admin_list_club_admin_candidates()` – nur Superadmin; Konten mit E-Mail, ohne Superadmin-Rolle, ohne Vereinszugehörigkeit.
 - **Bewertung:** Für Weg B genügt es, einen leeren `p_club_admin_user_id` zuzulassen (Verein zunächst ohne Admin); die Einladung des Vereinsadmins läuft danach über die bestehende Edge Function `invite-member` (Rolle `club_admin`). Die Funktion liegt nicht als Migration im Repository.
 
+### DB-MIG-2026-E22-P5B-PROD – E22 P5b: täglicher Löschlauf in PROD (18.12.2026)
+
+- **Status: In PROD ausgeführt am 18.12.2026.** Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.
+- **Freigabe des Nutzers:** „Ja und ja“ auf die Fragen, ob die R3-Protokolle hochgeladen (Commit `bfaaf57`) und R4 in PROD ausgeführt werden darf (`pg_cron` einschalten, Zeitplan anlegen), danach lesende Vergleichsabfrage in DEV.
+- **Ausführung:** `apply_migration`, Name `e22_p5b_notifications_purge_schedule_prod`, PROD-Datei unverändert, Ergebnis `success`. **Ledger-Version `20261218203749`**.
+- **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
+- **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
+
+### DB-READ-2026-12-18-05 – DEV: Vergleich der E22-Funktionen und -Trigger mit PROD (18.12.2026)
+
+- **Status:** nur gelesen. Projekt DEV `pzazqvvoruqnqhcorbwx`. Freigabe wie oben („Ja und ja“).
+- **Abfrage:** md5 von `pg_get_functiondef` je Funktion in `e22_private`, `public.e22_*` und `public.admin_create_club`; md5 über alle `e22_*`-Triggerdefinitionen.
+- **Befund:** **Alle 20 Funktions-Prüfsummen und die Trigger-Prüfsumme (`50ba3ae232f067aa72ddf6d90b8fc85f`) sind in DEV und PROD identisch.** PROD entspricht damit genau dem in DEV getesteten Stand.
+
 ### DB-MIG-2026-E22-R3-PROD – E22 P1–P5 und Paket 8 (Verein anlegen ohne Vereinsadmin) in PROD (18.12.2026)
 
 - **Status: In PROD ausgeführt am 18.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R3.
@@ -2357,7 +2371,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 | P5 | `e22_p5_notifications_retention_prod` | `20261218203523` | success; Protokolltabelle, 16 interne Funktionen, 13 E22-Trigger |
 | 8 | `club_create_without_admin_prod` | `20261218203605` | success; Postflight bestätigt neue Fassung |
 
-- **Abschluss-Nachkontrolle PROD (read-only):** md5 aller E22-Funktionen und von `admin_create_club` erhoben; `admin_create_club` = `b3a24b951112185359743837ae16f0d3` (**gleich DEV** nach DB-MIG-2026-CLUB-CREATE-NO-ADMIN); md5 der 13 E22-Triggerdefinitionen `50ba3ae232f067aa72ddf6d90b8fc85f`; `anon` darf `admin_create_club` nicht ausführen; 0 Benachrichtigungen vorhanden; Ledger enthält genau die 7 neuen Einträge. Vergleich der übrigen md5 mit DEV: offen (eigene Freigabe).
+- **Abschluss-Nachkontrolle PROD (read-only):** md5 aller E22-Funktionen und von `admin_create_club` erhoben; `admin_create_club` = `b3a24b951112185359743837ae16f0d3` (**gleich DEV** nach DB-MIG-2026-CLUB-CREATE-NO-ADMIN); md5 der 13 E22-Triggerdefinitionen `50ba3ae232f067aa72ddf6d90b8fc85f`; `anon` darf `admin_create_club` nicht ausführen; 0 Benachrichtigungen vorhanden; Ledger enthält genau die 7 neuen Einträge. Vergleich mit DEV: alle identisch (DB-READ-2026-12-18-05).
 - **Nicht ausgeführt:** P5b (R4, `pg_cron`, eigene Freigabe); App-Deploy (R5).
 - **Rollback:** PROD-Rückweg-Dateien `supabase/rollback/20261218200[0-7]00_*_prod_rollback.sql`, nicht ausgeführt; Reihenfolge rückwärts (8, P5, P4b, P4, P3, P2, P1). Paket-8-Rückweg stellt die alte Logik in DEV-Schreibweise her (siehe R1, Punkt g).
 - **Wirkung für Nutzer:** Ab jetzt entstehen in PROD Benachrichtigungen im Hintergrund; sichtbar erst mit dem App-Deploy (R5). Bestehende Daten unverändert.

@@ -1257,5 +1257,5 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 ## 18.12.2026 – E22 Benachrichtigungen P1–P5 und Verein anlegen ohne Vereinsadmin (PROD)
 
 - In Supabase PROD über die Migrationsfunktion angelegt: E22 P1, P2, P3, P4, P4b, P5 und Paket 8 (`admin_create_club` ohne Pflicht-Vereinsadmin); Nachweis DB-MIG-2026-E22-R3-PROD in `DB_MIGRATION_LOG.md`.
-- Neu in PROD: Tabelle `user_notifications` (RLS), Schema `e22_private`, 3 RPCs für die App, 13 Trigger, Löschfunktion und Protokoll. Nächtlicher Löschlauf (P5b) noch nicht eingeschaltet.
+- Neu in PROD: Tabelle `user_notifications` (RLS), Schema `e22_private`, 3 RPCs für die App, 13 Trigger, Löschfunktion und Protokoll. Nächtlicher Löschlauf (P5b) danach am selben Tag eingeschaltet: Supabase-Erweiterung `pg_cron` in PROD an, Zeitplan `e22-purge-notifications` täglich 02:17 UTC (DB-MIG-2026-E22-P5B-PROD).
 - Keine bestehenden Daten geändert. Rollback-Quellen: `supabase/rollback/20261218200[0-7]00_*_prod_rollback.sql` (nicht ausgeführt).

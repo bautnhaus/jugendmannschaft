@@ -148,7 +148,7 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 | R1 PROD-Vorprüfung (lesend, DEV-Vergleich) | bestanden 18.12.2026 |
 | R2 Sicherung erstellt | erledigt 18.12.2026 (Product Owner: „Backup ist erstellt“) |
 | R3 P1–P5 und Paket 8 in PROD | ausgeführt 18.12.2026, ohne Abweichung (DB-MIG-2026-E22-R3-PROD) |
-| R4 P5b `pg_cron` in PROD | offen |
+| R4 P5b `pg_cron` in PROD | ausgeführt 18.12.2026; PROD-Funktionen und -Trigger identisch mit DEV (DB-READ-2026-12-18-05) |
 | R5 Deploy PROD | offen |
 | Testverein in PROD anlegen (nach R5, „Neu einladen“), Testmannschaft und zwei Test-Konten | offen (Product Owner) |
 | R6 Sichtprüfung | offen (Product Owner) |
