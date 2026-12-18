@@ -2330,6 +2330,25 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Abfrage:** `select p.proname, pg_get_function_result(p.oid), pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('get_selected_team_context', 'get_team_trainers_v2');` (nur Systemkatalog).
 - **Befund:** `get_selected_team_context()` liefert `TABLE(team_id uuid, team_name text, club_id uuid)` aus `user_team_context` + `teams`, nur für Superadmin oder Vereinsadmin des Vereins. `get_team_trainers_v2(p_team_id)` erlaubt Mannschaftsadmin oder Superadmin mit gewähltem Kontext (`has_selected_team_context`), sonst Fehler 42501.
 - **Bewertung:** Beide Funktionen liefern den Verein bzw. erlauben den Superadmin-Kontext. Die Vermutung „Verein fehlt in der Antwort“ ist widerlegt; die Ursache liegt im Zustand der App, nicht in der Datenbank.
+
+### DB-READ-2026-12-18-02 – DEV: Funktionen zum Anlegen eines Vereins (18.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Anlass:** Ein neuer Verein lässt sich nur mit einem bestehenden Konto ohne Verein als Vereinsadmin anlegen; Product Owner wählt Weg B (Vereinsadmin direkt im Formular einladen).
+- **Freigabe des Nutzers:** „Ja, Weg B mit Einladung im Formular, Abfrage freigegeben“.
+- **Abfrage:** `select p.proname, pg_get_function_identity_arguments(p.oid), pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('admin_create_club', 'admin_list_club_admin_candidates');` (nur Systemkatalog).
+- **Befund:** `admin_create_club(p_name, p_short_name, p_home_venue_*, p_training_location_differs, p_training_venue_*, p_club_admin_user_id uuid default null)` – nur Superadmin; bricht mit „Bitte einen Vereinsadmin auswählen“ ab, wenn `p_club_admin_user_id` leer ist; prüft Konto vorhanden, kein Superadmin, in keinem Verein; legt `clubs`, `club_members`, `club_member_roles` (`club_admin`) an und setzt `user_club_context` des Superadmins auf den neuen Verein. `admin_list_club_admin_candidates()` – nur Superadmin; Konten mit E-Mail, ohne Superadmin-Rolle, ohne Vereinszugehörigkeit.
+- **Bewertung:** Für Weg B genügt es, einen leeren `p_club_admin_user_id` zuzulassen (Verein zunächst ohne Admin); die Einladung des Vereinsadmins läuft danach über die bestehende Edge Function `invite-member` (Rolle `club_admin`). Die Funktion liegt nicht als Migration im Repository.
+
+### DB-MIG-2026-CLUB-CREATE-NO-ADMIN – Verein anlegen ohne Vereinsadmin (DEV, vorbereitet 18.12.2026)
+
+- **Status: vorbereitet, NICHT ausgeführt.** Ziel DEV `pzazqvvoruqnqhcorbwx`. Ausführung nur nach ausdrücklicher Freigabe über `apply_migration`.
+- **Anlass:** Weg B (Product Owner, 18.12.2026): Vereinsadmin direkt im Formular „Neuen Verein anlegen“ einladen. Grundlage DB-READ-2026-12-18-02.
+- **Quelle:** `supabase/migrations/20261218120000_club_create_without_admin_dev.sql` (md5 `d23135c51e82703729b7f42a30a759e9`, 5942 Byte).
+- **Änderung:** `public.admin_create_club` erlaubt `p_club_admin_user_id = null`; dann nur Verein anlegen und Kontext des Superadmins setzen. Mit gewähltem Konto unverändert (alle Prüfungen, Mitgliedschaft, Rolle `club_admin`). Signatur, Rückgabe, Rechte unverändert; Pre- und Postflight in der Datei.
+- **Lokal geprüft (PostgreSQL 16, Nachbau der beteiligten Tabellen):** alte Fassung lehnt leeren Admin ab; neue Fassung legt Verein ohne Admin an, mit freiem Konto wie bisher; Konto schon in Verein, Superadmin als Admin und Nicht-Superadmin werden weiter abgewiesen; Rollback stellt das alte Verhalten wieder her.
+- **Rollback:** `supabase/rollback/20261218120000_club_create_without_admin_dev_rollback.sql` (md5 `56debe414b667a0cf1a66bf92a04da0f`), Wortlaut der gelesenen DEV-Fassung.
+- **App:** `index.html` – Formular mit Auswahl „Neu einladen“ (Name, E-Mail) oder „Bestehendes Konto“; nach dem Anlegen Einladung über `invite-member` (Rolle `club_admin`). Schlägt die Einladung fehl, bleibt der Verein bestehen, mit Hinweis.
 ### DB-MIG-2026-E24-2A-PROD – E24 Paket 2a: Wechselvorgang am Server (PROD, 15.12.2026)
 
 - **Status: In PROD ausgeführt am 15.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R4.1.
