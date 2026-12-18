@@ -2340,6 +2340,28 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** `admin_create_club(p_name, p_short_name, p_home_venue_*, p_training_location_differs, p_training_venue_*, p_club_admin_user_id uuid default null)` – nur Superadmin; bricht mit „Bitte einen Vereinsadmin auswählen“ ab, wenn `p_club_admin_user_id` leer ist; prüft Konto vorhanden, kein Superadmin, in keinem Verein; legt `clubs`, `club_members`, `club_member_roles` (`club_admin`) an und setzt `user_club_context` des Superadmins auf den neuen Verein. `admin_list_club_admin_candidates()` – nur Superadmin; Konten mit E-Mail, ohne Superadmin-Rolle, ohne Vereinszugehörigkeit.
 - **Bewertung:** Für Weg B genügt es, einen leeren `p_club_admin_user_id` zuzulassen (Verein zunächst ohne Admin); die Einladung des Vereinsadmins läuft danach über die bestehende Edge Function `invite-member` (Rolle `club_admin`). Die Funktion liegt nicht als Migration im Repository.
 
+### DB-MIG-2026-E22-R3-PROD – E22 P1–P5 und Paket 8 (Verein anlegen ohne Vereinsadmin) in PROD (18.12.2026)
+
+- **Status: In PROD ausgeführt am 18.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Release-Schritt R3.
+- **Freigabe des Nutzers:** „Ja und ja“ auf die Fragen, ob Protokoll und Plan hochgeladen (Commit `553f7aa`) und danach R3 in PROD ausgeführt werden darf (P1, P2, P3, P4, P4b, P5, Paket 8 nacheinander, mit Nachkontrolle und Halt bei der ersten Abweichung).
+- **Voraussetzungen:** R1 bestanden (DB-READ-2026-12-18-03/-04), R2 Sicherung durch den Product Owner erstellt.
+- **Quellen:** PROD-Dateien aus R0 (Commit `2d7ebda`), je Datei unverändert über Supabase-MCP `apply_migration` übergeben; md5 siehe Release-Plan Abschnitt 3.
+
+| Paket | Name im Ledger | Ledger-Version PROD | Ergebnis |
+|---|---|---|---|
+| P1 | `e22_p1_notifications_foundation_prod` | `20261218202906` | success; Schema, Tabelle mit RLS, 1 Policy, 3 RPCs, 2 interne Funktionen |
+| P2 | `e22_p2_training_matchday_triggers_prod` | `20261218203209` | success; 5 interne Funktionen, Trigger Trainings/Spieltage |
+| P3 | `e22_p3_squad_suspension_reminder_events_prod` | `20261218203336` | success; 9 interne Funktionen, 7 E22-Trigger |
+| P4 | `e22_p4_players_members_roles_transfers_prod` | `20261218203439` | success; 14 interne Funktionen, 12 E22-Trigger |
+| P4b | `e22_p4b_role_notifications_per_change_prod` | `20261218203458` | success; beide Rollen-Funktionen mit Vorgangsnummer |
+| P5 | `e22_p5_notifications_retention_prod` | `20261218203523` | success; Protokolltabelle, 16 interne Funktionen, 13 E22-Trigger |
+| 8 | `club_create_without_admin_prod` | `20261218203605` | success; Postflight bestätigt neue Fassung |
+
+- **Abschluss-Nachkontrolle PROD (read-only):** md5 aller E22-Funktionen und von `admin_create_club` erhoben; `admin_create_club` = `b3a24b951112185359743837ae16f0d3` (**gleich DEV** nach DB-MIG-2026-CLUB-CREATE-NO-ADMIN); md5 der 13 E22-Triggerdefinitionen `50ba3ae232f067aa72ddf6d90b8fc85f`; `anon` darf `admin_create_club` nicht ausführen; 0 Benachrichtigungen vorhanden; Ledger enthält genau die 7 neuen Einträge. Vergleich der übrigen md5 mit DEV: offen (eigene Freigabe).
+- **Nicht ausgeführt:** P5b (R4, `pg_cron`, eigene Freigabe); App-Deploy (R5).
+- **Rollback:** PROD-Rückweg-Dateien `supabase/rollback/20261218200[0-7]00_*_prod_rollback.sql`, nicht ausgeführt; Reihenfolge rückwärts (8, P5, P4b, P4, P3, P2, P1). Paket-8-Rückweg stellt die alte Logik in DEV-Schreibweise her (siehe R1, Punkt g).
+- **Wirkung für Nutzer:** Ab jetzt entstehen in PROD Benachrichtigungen im Hintergrund; sichtbar erst mit dem App-Deploy (R5). Bestehende Daten unverändert.
+
 ### DB-READ-2026-12-18-03 / -04 – E22-Release R1: PROD-Vorprüfung mit DEV-Vergleich (18.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. -03 = PROD `qdugtpzgefpswnnqbusd`, -04 = DEV `pzazqvvoruqnqhcorbwx` (gleiche Abfrage zum Vergleich).

@@ -1253,3 +1253,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `club_create_without_admin_dev` (Datei `20261218120000_club_create_without_admin_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-CLUB-CREATE-NO-ADMIN in `DB_MIGRATION_LOG.md`.
 - Geändert: `public.admin_create_club` erlaubt einen leeren Vereinsadmin; der Vereinsadmin wird danach über die Einladung (Rolle Vereinsadmin) ergänzt. Mit gewähltem Konto unverändert.
 - Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261218120000_club_create_without_admin_dev_rollback.sql` (nicht ausgeführt).
+
+## 18.12.2026 – E22 Benachrichtigungen P1–P5 und Verein anlegen ohne Vereinsadmin (PROD)
+
+- In Supabase PROD über die Migrationsfunktion angelegt: E22 P1, P2, P3, P4, P4b, P5 und Paket 8 (`admin_create_club` ohne Pflicht-Vereinsadmin); Nachweis DB-MIG-2026-E22-R3-PROD in `DB_MIGRATION_LOG.md`.
+- Neu in PROD: Tabelle `user_notifications` (RLS), Schema `e22_private`, 3 RPCs für die App, 13 Trigger, Löschfunktion und Protokoll. Nächtlicher Löschlauf (P5b) noch nicht eingeschaltet.
+- Keine bestehenden Daten geändert. Rollback-Quellen: `supabase/rollback/20261218200[0-7]00_*_prod_rollback.sql` (nicht ausgeführt).
