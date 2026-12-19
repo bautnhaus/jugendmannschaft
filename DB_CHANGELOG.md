@@ -1272,3 +1272,10 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `e06_team_formation_modes_prod` (Datei `20261219200000_e06_team_formation_modes_prod.sql`) in Supabase PROD über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E06-TF1-PROD in `DB_MIGRATION_LOG.md`, Ledger `20261219150025`.
 - Neu in PROD: Tabelle `public.team_formation_modes` mit RLS (8 Policies), gleich wie DEV.
 - Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261219200000_e06_team_formation_modes_prod_rollback.sql` (nicht ausgeführt).
+
+## 19.12.2026 – E21 Löschfristen Paket L1: Zeitstempel (DEV)
+
+- Migration `e21_l1_retention_timestamps_dev` (Datei `20261219235000_e21_l1_retention_timestamps_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E21-L1 in `DB_MIGRATION_LOG.md`.
+- Neu: Schema `e21_private` (kein Zugriff für Nutzer) mit `player_retention` und `account_access_end`; Trigger auf `players` und den fünf Berechtigungstabellen halten fest, seit wann ein Spieler inaktiv ist (nicht bei Mannschaftswechsel), wann seine Notiz zuletzt geändert wurde und seit wann ein Konto keine Berechtigung mehr hat (D07, Entscheidung T03).
+- Startwerte = Einführungsdatum. Keine bestehenden App-Daten geändert, nichts gelöscht; Sicherung/Wiederherstellung unverändert.
+- Rollback-Quelle: `supabase/rollback/20261219235000_e21_l1_retention_timestamps_dev_rollback.sql` (nicht ausgeführt).

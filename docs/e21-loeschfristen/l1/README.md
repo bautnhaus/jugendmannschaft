@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L1: Zeitstempel für die Löschfristen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50542324913). **Nicht in DEV, nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50542324913). **In DEV ausgeführt am 19.12.2026** (Ledger `20261219214221`, DB-MIG-2026-E21-L1). **PROD: nicht ausgeführt.**
 - **Löscht nichts.** Legt nur fest, ab wann Fristen laufen (D07 §4: „eindeutiger Fristauslöser und Zeitstempel“).
 - **Grundlage:** Entscheidung T03 (Deaktivieren = Ausscheiden), D07 Zusatzregeln 2, 3 und 9; Bestandsaufnahme `docs/legal/D07_BESTANDSAUFNAHME_2026-12-19.md`.
 

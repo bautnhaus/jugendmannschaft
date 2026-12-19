@@ -2682,3 +2682,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Lokal getestet** (PostgreSQL 16, Ausgangsstand = DEV-Datei LVL5B, md5 `b32fc600…` wie DEV): Ergebnis `477e7773…`; Superadmin ohne Kontext wird abgelehnt, mit Kontext gespeichert, Teammitglied gespeichert, Rechte unverändert; zweiter Lauf bricht ab; Rückweg ergibt `b32fc600…`, zweiter Lauf bricht ab.
 - **Rollback:** `supabase/rollback/20261219233000_save_player_align_prod_dev_rollback.sql` (md5 `918808c3a452da03baceb6df4cb9a618`), nicht ausgeführt; stellt den Stand von DB-MIG-2026-LVL5B wieder her, ändert keine Daten.
 - **Nachprüfung DEV (nur lesend):** 1 Fassung der Funktion; md5 `477e7773ce95a7428b728ea3fb0d3614` (= PROD); Kontextprüfung `has_selected_team_context` vorhanden; SECURITY DEFINER; `authenticated` darf ausführen, `anon` nicht; Ledger-Eintrag vorhanden. ✅
+
+### DB-MIG-2026-E21-L1 – E21 Löschfristen Paket L1: Zeitstempel (DEV, ausgeführt 19.12.2026)
+
+- **Status:** In DEV ausgeführt am 19.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L1 in Supabase DEV eingespielt und danach lesend nachkontrolliert werden darf.
+- **Quelle:** `supabase/migrations/20261219235000_e21_l1_retention_timestamps_dev.sql` (md5 `c8f5bc1baeb1c99b6821a0be0d5817bf`, = `docs/e21-loeschfristen/l1/migration_draft.sql`), vor der Ausführung gepusht (Commit `af62c53`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l1_retention_timestamps_dev`, Ergebnis `success`. **Ledger-Version `20261219214221`**.
+- **Wirkung:** Neues Schema `e21_private` mit `player_retention` (inaktiv seit, Notiz geändert) und `account_access_end` (ohne Berechtigung seit), 3 Funktionen, 6 Trigger (`players` sowie `club_members`, `club_member_roles`, `team_members`, `team_member_roles`, `global_user_roles`). Keine App-Tabelle geändert, nichts gelöscht.
+- **Nachkontrolle (nur lesend, freigegeben):** Schema 1, Tabellen 2, Trigger 6 (alle aktiv); „inaktiv seit“ gesetzt 2 (von 4 inaktiven Spielern; die übrigen 2 sind durch Mannschaftswechsel inaktiv und erhalten bewusst kein Datum, D07 Zusatzregel 9); „Notiz geändert“ gesetzt 8 (= 8 Spieler mit Notiz laut L0); Konten ohne Berechtigung 0 (= L0); kein Schemazugriff für `authenticated`/`anon`.
+- **Tests vorab:** isoliert lokal PostgreSQL 16 und CI PostgreSQL 17.6 (Lauf 50542324913), 44 Prüfschritte grün.
+- **Rollback:** `supabase/rollback/20261219235000_e21_l1_retention_timestamps_dev_rollback.sql` (md5 `d2ac3d53335480de958530d6842080ae`), nicht ausgeführt.
