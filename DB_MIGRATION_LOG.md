@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-19-05 – PROD: E21 Löschfristen, Paket L0 Zählung (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob dieselbe lesende Abfrage in Supabase PROD ausgeführt werden darf.
+- **Abfrage:** wörtlich wie DB-READ-2026-12-19-04 (`docs/e21-loeschfristen/L0_NUR_LESEN_ZAEHLUNG.sql`, md5 `59f753996be75d8eb7117bc9cd6634d3`). Nur Anzahlen, keine Personendaten.
+- **Befund:** Saisons 1 (mit `end_date`; nicht fällig). Trainings 29 (**5 ohne Saison**; 0 außerhalb ihrer Saison; 0 fällig). Spieltage 7 (**1 ohne Saison**; 0 fällig). Spieler 45 (**11 inaktiv**; 1 mit Notiz; 0 mit Foto; **1 inaktiver Spieler mit Notiz**). Zugehörigkeitszeiträume 45 offen, 0 durch Wechsel beendet. Konten 9 (0 offene Einladungen; **1 Konto ohne jede Rolle**). Profile mit Profilbild 1. `restore_attempts` 0, `restore_receipts` 1, `e22_private.purge_runs` 1, `user_notifications` 20. Dateien: `club-assets` 1, `profile-avatars` 1; kein weiterer Bucket, also keine Exportdateien auf dem Server.
+- **Bewertung:** In PROD ist nach D07 heute keine saisonbezogene Frist fällig. Fristen mit Fristbeginn „Ausscheiden“ bzw. „Ende der letzten Berechtigung“ sind mangels Datum nicht bestimmbar (11 inaktive Spieler, davon 1 mit Notiz; 1 Konto ohne Rolle). Vor L5: 5 Trainings und 1 Spieltag ohne Saison zuordnen oder Regel festlegen.
+
 ### DB-READ-2026-12-19-04 – DEV: E21 Löschfristen, Paket L0 Zählung (19.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
