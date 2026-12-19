@@ -1,0 +1,28 @@
+# KADAssist – Release Notes E06: Teams „Gleich stark“ oder „Nach Stärke“
+
+**Release-Status:** Entwurf – noch nicht in PROD
+**Ziel:** PROD
+**Feature:** E06 Mannschaftsbildung – Teambildung „Gleich stark“ oder „Nach Stärke“
+
+## Neu in KADAssist
+
+Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und am Spieltag.
+
+- **Gleich stark** (wie bisher, immer vorausgewählt): Alle Teams sind etwa gleich stark.
+- **Nach Stärke** (neu): Team 1 ist am stärksten, dann absteigend. Gut für Leistungsgruppen im Training oder Turniere mit unterschiedlich starken Gruppen.
+- Die Stärke wird wie bisher berechnet: Level im Spielerprofil und Trainingsbeteiligung. Sterne aus Ereignissen zählen nicht.
+- Die Teams bleiben gleich groß und heißen weiter „Team 1“, „Team 2“ usw.
+- Über den Teams steht „Nach Stärke eingeteilt.“ Der Hinweis bleibt nach dem Schließen der App und ist für alle Trainer der Mannschaft sichtbar.
+- Spieler kannst Du wie bisher von Hand in ein anderes Team verschieben. Die App ordnet danach nichts neu.
+
+## Hinweise
+
+- Die App empfiehlt, Du entscheidest: Die Einteilung ist ein Vorschlag.
+- Torwarte werden bei der Einteilung weiterhin nicht gesondert berücksichtigt.
+- Die Einteilungsart ist noch nicht Teil von Backup und Wiederherstellung. Nach einer Wiederherstellung sind die Teams da, der Hinweis „Nach Stärke eingeteilt“ fehlt dann.
+
+## Veröffentlichung
+
+- **Datenbank PROD:** offen
+- **Frontend PROD:** offen
+- **PROD-Sichtprüfung:** offen

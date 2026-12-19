@@ -1,7 +1,7 @@
 # E06 – Anforderung: Teambildung „Gleich stark“ oder „Nach Stärke“
 
 - **Epic:** E06 Mannschaftsbildung und Spielformen (Anforderung innerhalb von E06, keine eigene Epic-ID)
-- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI freigegeben (19.12.2026). Datenbankänderung in DEV ausgeführt (19.12.2026, DB-MIG-2026-E06-TF1). Frontend in DEV umgesetzt (19.12.2026). DEV-Praxistest auf dem iPhone steht aus (§8).
+- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI freigegeben (19.12.2026). Datenbankänderung in DEV ausgeführt (19.12.2026, DB-MIG-2026-E06-TF1). Frontend in DEV umgesetzt (19.12.2026). DEV-Praxistest auf dem iPhone bestanden (19.12.2026, §9). PROD-Release-Plan als Entwurf: `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`.
 - **Grenzen:** nur Fachspezifikation. Kein Code, keine Datenbankänderung ohne gesonderte Freigabe.
 
 ## 1. Ziel
@@ -55,7 +55,8 @@ Beim Bilden der Teams kann der Trainer wählen, ob die Teams **gleich stark** ei
 1. ~~Userflow/Wireframe des erweiterten Dialogs und des Hinweises~~ – freigegeben 19.12.2026.
 2. ~~High-Fidelity-UI (§7)~~ – freigegeben 19.12.2026.
 3. ~~Datenbankänderung für T-08~~ – in DEV ausgeführt 19.12.2026: Tabelle `team_formation_modes`, DB-MIG-2026-E06-TF1, Ledger `20261219124200`.
-4. ~~Umsetzung in DEV~~ – 19.12.2026 (§8). Danach DEV-Praxistest auf dem iPhone, dann PROD-Release-Plan.
+4. ~~Umsetzung in DEV~~ – 19.12.2026 (§8). ~~DEV-Praxistest~~ – bestanden 19.12.2026 (§9).
+5. PROD-Release nach Plan `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`, Release Notes `docs/prod-release/RELEASE_NOTES_E06_TEAMBILDUNG_2026-12-19.md`.
 
 ## 7. UI-Festlegung (High-Fidelity, freigegeben 19.12.2026)
 
@@ -106,3 +107,11 @@ Geändert nur `index.html`:
 - Backup, Wiederherstellung und Service Worker unverändert.
 
 Prüfung ohne Datenbank (`node tools/e06-frontend-check/check.cjs`, echte `index.html` mit Stub): 21 von 21 OK, u. a. AK-01 bis AK-08, AK-10, T-11, T-13, Sonderfall ohne Level. AK-09 und AK-11 sowie das Zusammenspiel mit der echten Datenbank prüft der DEV-Praxistest.
+
+## 9. DEV-Praxistest (iPhone, `https://dev.kadassist.de`, 19.12.2026)
+
+**Ergebnis: bestanden** (Product Owner: „alles OK“). Geprüft nach Checkliste mit 14 Schritten:
+- Training: Auswahl mit „Gleich stark“ vorausgewählt (AK-01), „Nach Stärke“ mit 2 und 3 Teams abgestuft (AK-03, AK-04), gleich große Teams (AK-06), Hinweis und Teamnamen (AK-08), Verschieben von Hand mit bleibendem Hinweis (AK-10), Hinweis nach Neustart und auf anderem Konto/Gerät (AK-09), „Gleich stark“ ohne Hinweis (AK-02), 1 Team ohne Hinweis (T-11).
+- Spieltag: Auswahl, „Nach Stärke“ mit Hinweis, Hinweis nach erneutem Öffnen (AK-01, AK-08, AK-09).
+- Darstellung hell und dunkel auf dem iPhone (AK-11).
+- AK-05 und AK-07 automatisch geprüft (`tools/e06-frontend-check/check.cjs`), da in DEV ohne Level-lose Spieler bzw. auf dem Handy schwer sichtbar.
