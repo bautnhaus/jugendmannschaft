@@ -114,11 +114,11 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 
 | Schritt | Freigabe |
 |---|---|
-| Plan | offen |
-| R0 PROD-Dateien erstellen und pushen | erstellt 19.12.2026, Push offen |
+| Plan | freigegeben 19.12.2026 („A und ja“) |
+| R0 PROD-Dateien erstellen und pushen | erstellt und gepusht 19.12.2026 |
 | R1 Vorprüfung (lesend, PROD und DEV) | offen |
 | R2 Sicherung erstellt | offen |
 | R3 Datenbank in PROD | offen |
-| E-34 Entscheidung (A/B/C) | offen |
+| E-34 Entscheidung (A/B/C) | **A** (19.12.2026): E-34 vorher in DEV auf dem iPhone prüfen, dann beides zusammen veröffentlichen |
 | R4 Deploy PROD | offen |
 | R5 Sichtprüfung | offen |
