@@ -2711,3 +2711,12 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, freigegeben):** Schema 1, Tabellen 2, Trigger 6 (alle aktiv); „inaktiv seit“ gesetzt 2 (von 4 inaktiven Spielern; die übrigen 2 sind durch Mannschaftswechsel inaktiv und erhalten bewusst kein Datum, D07 Zusatzregel 9); „Notiz geändert“ gesetzt 8 (= 8 Spieler mit Notiz laut L0); Konten ohne Berechtigung 0 (= L0); kein Schemazugriff für `authenticated`/`anon`.
 - **Tests vorab:** isoliert lokal PostgreSQL 16 und CI PostgreSQL 17.6 (Lauf 50542324913), 44 Prüfschritte grün.
 - **Rollback:** `supabase/rollback/20261219235000_e21_l1_retention_timestamps_dev_rollback.sql` (md5 `d2ac3d53335480de958530d6842080ae`), nicht ausgeführt.
+
+### DB-MIG-2026-E21-L1-PROD – E21 Löschfristen Paket L1: Zeitstempel (PROD, 19.12.2026)
+
+- **Status:** In PROD ausgeführt am 19.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E21_L1_PROD_RELEASE_PLAN_2026-12-19.md`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L1 in PROD eingespielt und danach lesend nachkontrolliert werden darf (R3 + R4). Vorher R1 bestanden (DB-READ-2026-12-19-07) und Sicherung durch den Product Owner erstellt (R2).
+- **Quelle:** `supabase/migrations/20261219235500_e21_l1_retention_timestamps_prod.sql` (md5 `4fa553754a16748ac39e96a3f8651b18`; Rumpf ab Zeile 3 = DEV-Datei `c8f5bc1baeb1c99b6821a0be0d5817bf`), vor der Ausführung gepusht (Commit `c8fafdf`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l1_retention_timestamps_prod`, Ergebnis `success`. **Ledger-Version `20261219215932`**.
+- **Nachkontrolle R4 (nur lesend):** Schema 1, Tabellen 2, Trigger 6 (alle aktiv); „inaktiv seit“ 11 (= R1, = alle 11 inaktiven Spieler); „Notiz geändert“ 1 (= R1); Konten ohne Berechtigung 1 (= R1); kein Schemazugriff für `authenticated`/`anon`. **R4 bestanden.**
+- **Rollback:** `supabase/rollback/20261219235500_e21_l1_retention_timestamps_prod_rollback.sql` (md5 `b64e28478bea02977ed9eba80ee5831a`), nicht ausgeführt.

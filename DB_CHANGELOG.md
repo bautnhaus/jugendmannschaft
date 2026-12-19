@@ -1279,3 +1279,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Neu: Schema `e21_private` (kein Zugriff für Nutzer) mit `player_retention` und `account_access_end`; Trigger auf `players` und den fünf Berechtigungstabellen halten fest, seit wann ein Spieler inaktiv ist (nicht bei Mannschaftswechsel), wann seine Notiz zuletzt geändert wurde und seit wann ein Konto keine Berechtigung mehr hat (D07, Entscheidung T03).
 - Startwerte = Einführungsdatum. Keine bestehenden App-Daten geändert, nichts gelöscht; Sicherung/Wiederherstellung unverändert.
 - Rollback-Quelle: `supabase/rollback/20261219235000_e21_l1_retention_timestamps_dev_rollback.sql` (nicht ausgeführt).
+
+## 19.12.2026 – E21 Löschfristen Paket L1: Zeitstempel (PROD)
+
+- Migration `e21_l1_retention_timestamps_prod` (Datei `20261219235500_e21_l1_retention_timestamps_prod.sql`) in Supabase PROD über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E21-L1-PROD in `DB_MIGRATION_LOG.md`.
+- Neu in PROD: Schema `e21_private` mit `player_retention` und `account_access_end`, gleich wie DEV. Startwerte 11 / 1 / 1. Keine App-Daten geändert, nichts gelöscht.
+- Rollback-Quelle: `supabase/rollback/20261219235500_e21_l1_retention_timestamps_prod_rollback.sql` (nicht ausgeführt).
