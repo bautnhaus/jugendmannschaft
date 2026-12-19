@@ -2348,6 +2348,20 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-19-03 – PROD: Vorprüfung R1 für E06 Teambildung (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Plan freigegeben ist und die Vorprüfung R1 in PROD ausgeführt werden darf.
+- **Abfrage:** wie in `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md` §4 (nur Systemkatalog).
+- **Befund – bestanden, wie DEV:** `team_formation_modes` fehlt; `trainings.id` und `matchdays.id` sind `uuid`; `global_user_roles` vorhanden; `has_selected_team_context(p_team_id uuid)` und `is_team_member(p_team_id uuid)` vorhanden; 16 Policies auf `training_players`/`matchday_players` (DEV 8 + 8); `gen_random_uuid` verfügbar; letzte Ledger-Version PROD `20261218203749`.
+
+### DB-READ-2026-12-19-02 – DEV: Zugriffsregeln und Trigger der Teamzuordnungen für E06 (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die vorgelegte lesende Abfrage (Schritt 4a der E06-Anforderung).
+- **Abfrage:** Policies von `training_players`, `matchday_players`, `trainings`, `matchdays`; Signaturen `is_team_member`/`is_team_admin`/`can_manage_team`; Trigger der Teamzuordnungen; Tabellenrechte `authenticated`/`anon`; `to_regclass('public.team_formation_modes')`.
+- **Befund:** Teamzuordnungen je 8 Policies (Teammitglied, Kontext-Admin lesend, Superadmin im Kontext schreibend); `can_manage_team` existiert nicht; an `training_players` nur die Prüfung auf aktive Spieler, an `matchday_players` zusätzlich E05/E22/E23-Trigger; `authenticated` mit vollen Tabellenrechten, `anon` ohne; Name `team_formation_modes` frei. Grundlage für DB-MIG-2026-E06-TF1.
+
 ### DB-READ-2026-12-19-01 – PROD: erster nächtlicher Löschlauf E22 (19.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.

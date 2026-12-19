@@ -1,7 +1,7 @@
 # E06 Teambildung „Gleich stark“ / „Nach Stärke“ – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** Entwurf. **Nichts in PROD ausgeführt.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** freigegeben 19.12.2026. R1 bestanden; Datenbank und App in PROD noch nicht geändert. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E06_ANFORDERUNG_TEAMBILDUNG_NACH_STAERKE.md` (§7 UI, §8 Umsetzung, §9 DEV-Praxistest), `docs/SUPABASE_CHANGE_CONTROL.md`. Aufbau wie `E22_BENACHRICHTIGUNGEN_PROD_RELEASE_PLAN_2026-12-17.md`.
 
@@ -94,9 +94,9 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 
 | Schritt | Freigabe |
 |---|---|
-| Plan | offen |
+| Plan | freigegeben 19.12.2026 („Ja“) |
 | R0 PROD-Dateien erstellen und pushen | erstellt 19.12.2026 |
-| R1 PROD-Vorprüfung (lesend) | offen |
+| R1 PROD-Vorprüfung (lesend) | **bestanden 19.12.2026** (DB-READ-2026-12-19-03): Tabelle fehlt, Voraussetzungen wie DEV, letzte Ledger-Version `20261218203749` |
 | R2 Sicherung erstellt | offen |
 | R3 Datenbank in PROD | offen |
 | R4 Deploy PROD | offen |
