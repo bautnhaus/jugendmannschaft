@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L1: Zeitstempel für die Löschfristen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) siehe `.github/workflows/e21-l1-ci.yml`. **Nicht in DEV, nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50542324913). **Nicht in DEV, nicht in PROD.**
 - **Löscht nichts.** Legt nur fest, ab wann Fristen laufen (D07 §4: „eindeutiger Fristauslöser und Zeitstempel“).
 - **Grundlage:** Entscheidung T03 (Deaktivieren = Ausscheiden), D07 Zusatzregeln 2, 3 und 9; Bestandsaufnahme `docs/legal/D07_BESTANDSAUFNAHME_2026-12-19.md`.
 
@@ -24,7 +24,7 @@
 | `rollback_draft.sql` | `d2ac3d53335480de958530d6842080ae` |
 | `test/run.sh`, `test/bootstrap.sql`, `test/before.sql`, `test/assertions.sql` | isolierte Prüfung auf Basis der E24-Testumgebung (1a + 2a) |
 
-## Geprüft (isoliert, 33 Prüfungen)
+## Geprüft (isoliert, 44 Prüfschritte)
 
 Startwerte (inkl. Wechsel-Ausnahme); keine Rechte für Nutzer; deaktivieren, bearbeiten, reaktivieren; Notiz anlegen, unverändert, ändern, leeren; neue Spieler aktiv/inaktiv/mit Notiz; Nutzer kann Fristdaten nicht ändern; Wechsel und Rückkehr ohne Datum (Zusatzregel 9); Löschen eines Spielers; Konten mit mehreren Rollen, letzte Rolle weg, neue Berechtigung, früheres Datum bleibt, Superadmin, unbekanntes Konto, Konto gelöscht; Rückweg vor und nach L1; zweite Ausführung abgebrochen; erneute Ausführung nach Rückweg.
 
