@@ -2622,5 +2622,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `players_level_herausragend_dev`, Datei vorher gepusht mit Commit `827ef60`, unverändert übergeben (md5 `9c9fd09b670e5a4f17ebaca1d5752e1c`). Ergebnis `success`. **Ledger-Version `20261219195216`** (weicht vom Dateinamen ab).
 - **Nachkontrolle (read-only):** Regel `players_level_check` = NULL oder Einsteiger/Fortgeschritten/Stark/Profi/Herausragend, geprüft (`convalidated = true`). Level-Verteilung unverändert: Einsteiger 8, Fortgeschritten 11, Stark 6, Profi 11, ohne Level 16, Herausragend 0. Ledger-Eintrag vorhanden.
 - **Rollback:** `supabase/rollback/20261219210000_players_level_herausragend_dev_rollback.sql` (md5 `0c2713b4d3275bb3bf5b883490aea0c1`), nicht ausgeführt. Bricht ab, solange Spieler „Herausragend“ haben (ändert keine Daten); lokal geprüft. Vorher Frontend auf den Stand ohne „Herausragend“ zurücksetzen.
-- **Frontend:** `index.html` (5. Stufe, Sterne-Anzeige auf 5, Gewicht 5 in Teambildung/Sortierung). Nach der Ausführung in DEV gepusht.
+- **Frontend:** `index.html` (5. Stufe, Sterne-Anzeige auf 5, Gewicht 5 in Teambildung/Sortierung). Nach der Ausführung in DEV gepusht. Speichern scheiterte noch an `save_player_with_positions`, siehe DB-MIG-2026-LVL5B.
 - **Wirkung für Nutzer:** keine, bis das Frontend veröffentlicht ist.
+
+### DB-MIG-2026-LVL5B – Spieler speichern mit Level „Herausragend“ (DEV, vorbereitet 19.12.2026)
+
+- **Status: Vorbereitet, NICHT ausgeführt.** Wartet auf Freigabe des Product Owners. PROD nicht betroffen.
+- **Anlass:** Test des Product Owners in DEV nach DB-MIG-2026-LVL5: Speichern mit „Herausragend“ ergab „Ungültiges Level“. Ursache: `public.save_player_with_positions` prüft das Level mit einer eigenen Liste (vier Stufen). Diese Funktion lag nicht im Repository und wurde bei LVL5 übersehen.
+- **Lesende Prüfung vorher (Freigabe „Ja“):** Funktionstext aus DEV gelesen; Suche in `public`/`private` nach weiteren Funktionen mit `'Profi'` ergab keine weitere Stelle.
+- **Quelle:** `supabase/migrations/20261219220000_save_player_level_herausragend_dev.sql` (md5 `5028bcd3b6abb07cac370587fc05cc26`). Nur die Level-Liste wird um `'Herausragend'` ergänzt; restlicher Text unverändert. Rechte bleiben (CREATE OR REPLACE).
+- **Benennung:** Erlaubte Level stehen an drei Stellen und müssen gleich lauten: Prüfregel `players_level_check`, diese Funktion, App (`LEVELS` in `index.html`).
+- **Lokal getestet** (PostgreSQL 16, Ersatzfunktionen für Anmeldung/Berechtigung): alter Stand lehnt „Herausragend“ ab; neuer Stand speichert „Herausragend“, „Profi“ und ohne Level, lehnt „Weltklasse“ ab; Rückweg lehnt „Herausragend“ wieder ab.
+- **Rollback:** `supabase/rollback/20261219220000_save_player_level_herausragend_dev_rollback.sql` (md5 `fb0adedc10c08bebb67a5ebae17ef892`), nicht ausgeführt; stellt die gelesene Fassung wieder her, ändert keine Daten.
