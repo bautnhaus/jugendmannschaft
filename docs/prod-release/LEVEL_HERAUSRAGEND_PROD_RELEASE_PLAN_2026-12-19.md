@@ -1,7 +1,7 @@
 # Level-Stufe „Herausragend“ (5 Sterne) – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** R0 bis R4 erledigt (Datenbank und App in PROD, zusammen mit E-34). R5 (Sichtprüfung) offen. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** abgeschlossen 19.12.2026. R0 bis R5 erledigt, in PROD (zusammen mit E-34). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** DB-MIG-2026-LVL5 und DB-MIG-2026-LVL5B in `DB_MIGRATION_LOG.md`. Aufbau wie `E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`.
 
@@ -130,4 +130,9 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | E-34 Entscheidung (A/B/C) | **A** (19.12.2026): E-34 vorher in DEV auf dem iPhone prüfen, dann beides zusammen veröffentlichen |
 | Tour-Bilder mit 5 Sternen | neu erzeugt 19.12.2026 (`coach.cjs` + `build_tour.py`): Bilder 4–7 geändert, 1–3 und Tour-Seite unverändert; `tools/e34-check` 56/56 OK, E06-Prüfung OK |
 | R4 Deploy PROD | **erledigt 19.12.2026 21:18** (Lauf „Deploy PROD“ #36, grün, Stand `e49eb97`; `main` = `e49eb97`). Vorher geprüft: App-/Tour-Commits seit `0c3dd02` nur `736f461`, `c84eaec` (E-34), `23c8176` (Herausragend), `e49eb97` (Tour-Bilder). Rückweg: „Rollback PROD“ auf `0c3dd02` |
-| R5 Sichtprüfung | offen |
+| R5 Sichtprüfung | **bestanden 19.12.2026** (Product Owner: „R5 bestanden“), im Testverein auf dem iPhone, einschließlich E-34 Hinweis und Tour. **Level „Herausragend“ ist damit in PROD abgeschlossen.** |
+
+## 11. Offen für später
+
+- **DEV angleichen:** In DEV fehlt in `save_player_with_positions` die Prüfung des Mannschaftskontexts für Superadmins, die PROD hat (§4a). Eigener Punkt, mit eigener Freigabe.
+- **Weitere Stufe:** an drei Stellen mit demselben Wort ergänzen: Prüfregel `players_level_check`, Funktion `save_player_with_positions`, App (`LEVELS`). Vorher in DEV **und** PROD den Funktionstext lesen, weil beide abweichen können.

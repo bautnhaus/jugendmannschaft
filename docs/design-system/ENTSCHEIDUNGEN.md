@@ -62,7 +62,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | ✅ in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d ✅ (auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-31_heute_*.png` |
 | E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
 | E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | ✅ Umgesetzt (16.12.2026, E22 P6: Glocke und Liste, auf dem iPhone in DEV geprüft laut Deiner Rückmeldung „Passt“). Entschieden 16.12.2026. Symbol-Umstellung Sperrausgleich ✅ auf DEV geprüft. **In PROD seit 18.12.2026** (Deploy R5, Stand `b01b40e`), Sichtprüfung R6 in PROD bestanden am 19.12.2026 | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
-| E-34 | Hinweis „Neu in KADAssist“ auf der Startseite (einmalig, mit Tour) | Komponenten-Nutzung + Icon | 🟣 In DEV (19.12.2026), Prüfung auf dem iPhone offen | `bilder/E34_Neuigkeit_vorher_nachher_{hell,dunkel}.png`, `mockup/E34_neuigkeit_mockup.cjs`, `tools/e34-check/check.cjs` |
+| E-34 | Hinweis „Neu in KADAssist“ auf der Startseite (einmalig, mit Tour) | Komponenten-Nutzung + Icon | ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #36, `e49eb97`) | `bilder/E34_Neuigkeit_vorher_nachher_{hell,dunkel}.png`, `mockup/E34_neuigkeit_mockup.cjs`, `tools/e34-check/check.cjs` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -1048,7 +1048,7 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 
 ## E-34 · Hinweis „Neu in KADAssist“ auf der Startseite
 
-**Status:** 🟣 In DEV (19.12.2026), Prüfung auf dem iPhone offen. Vorher 🟢 Entschieden am 19.12.2026 laut Deiner Rückmeldung „E-34 freigegeben“ (Punkte 1–5).
+**Status:** ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #36, `e49eb97`, zusammen mit Level „Herausragend“; Sichtprüfung bestanden). Davor 🟣 In DEV (19.12.2026, iPhone „Ja“/„Passt“). Vorher 🟢 Entschieden am 19.12.2026 laut Deiner Rückmeldung „E-34 freigegeben“ (Punkte 1–5).
 
 **Problem:** Neue Funktionen (zuerst E06 „Teams nach Stärke“) sollen die Trainer in der App erfahren, mit einer kurzen Bildertour. Die Glocke (E-33) zeigt nur Ereignisse aus der Mannschaft und bräuchte für Neuigkeiten eine Datenbankänderung.
 

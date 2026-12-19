@@ -1,7 +1,7 @@
 # E-34 Hinweis „Neu in KADAssist“ mit Tour Teambildung – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** Variante A entschieden 19.12.2026 (Product Owner: „E-34 zusammen mit „Herausragend“ veröffentlichen, wenn das fertig ist“). **Wartet** auf „Herausragend“ (DEV-Test und PROD-Datenbank LVL5/LVL5B, anderer Chat). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** abgeschlossen 19.12.2026. Veröffentlicht zusammen mit Level „Herausragend“ (Variante A): „Deploy PROD“ #36, Stand `e49eb97`, Tour-Bilder vorher mit 5 Sternen neu erzeugt (`e49eb97`, e34-check 56/56 OK). Sichtprüfung in PROD bestanden (Product Owner: „R5 bestanden“). Ablauf und Nachweise: `LEVEL_HERAUSRAGEND_PROD_RELEASE_PLAN_2026-12-19.md`. Rückweg: „Rollback PROD“ auf `0c3dd02`.
 - **Grundlage:** `docs/design-system/ENTSCHEIDUNGEN.md` (E-34), `docs/prod-release/RELEASE_NOTES_E06_TEAMBILDUNG_2026-12-19.md` (Abschnitt „Tour für Trainer“).
 
 ## 1. Umfang
