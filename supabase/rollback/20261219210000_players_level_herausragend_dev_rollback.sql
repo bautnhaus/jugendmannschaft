@@ -1,17 +1,17 @@
 -- Rückweg zu DB-MIG-2026-LVL5 · DEV
 -- Stellt die alte Prüfregel (vier Stufen) wieder her.
--- Bricht ab, solange noch Spieler das Level „Weltklasse“ haben. Es werden KEINE Daten geändert:
+-- Bricht ab, solange noch Spieler das Level „Herausragend“ haben. Es werden KEINE Daten geändert:
 -- diese Spieler müssen vorher in der App auf eine andere Stufe gesetzt werden.
--- Vorher Frontend auf den Stand ohne „Weltklasse“ zurücksetzen.
+-- Vorher Frontend auf den Stand ohne „Herausragend“ zurücksetzen.
 
 begin;
 
 do $$
 declare v_count integer;
 begin
-  select count(*) into v_count from public.players where level = 'Weltklasse';
+  select count(*) into v_count from public.players where level = 'Herausragend';
   if v_count > 0 then
-    raise exception 'Abbruch: % Spieler haben noch das Level Weltklasse.', v_count;
+    raise exception 'Abbruch: % Spieler haben noch das Level Herausragend.', v_count;
   end if;
 end $$;
 
