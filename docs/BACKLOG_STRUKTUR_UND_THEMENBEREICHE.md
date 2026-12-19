@@ -47,7 +47,7 @@
 - E10 „Benutzeroberfläche und Designsystem“: Das verbindliche Design System (`docs/design-system/`) ist umgesetzt, die ganze App wurde dagegen geprüft und bereinigt (Teile A–C); **in PROD seit 13.12.2026**. Übersicht: `docs/prod-release/DESIGN_SYSTEM_PROD_UEBERSICHT_2026-12-13.md`. Neue UI-Entscheidungen werden in `docs/design-system/ENTSCHEIDUNGEN.md` fortgeführt.
 - AP-BR02 „Backup und Wiederherstellung“ (Arbeitspaket ohne Epic-ID): neues Backup und Wiederherstellung **in PROD seit 09./10.12.2026**. Offen: Wappen-Sichtprüfung in PROD mit zweitem Verein, große Backups. Themenbereich-Zuordnung noch nicht entschieden.
 - E21 „Rechtliches und Datenschutz“: Entscheidungen T01/T02 und Löschfristenmatrix D07 v1.0 fachlich freigegeben (17.11.2026, Zusatzregel 9 am 13.12.2026). Juristische Abschlussprüfung und technische Umsetzung der Löschfristen offen. Der Stand der privaten Bildspeicherung (T01, IMG-SEC-01 bis -04) ist gegen das Entscheidungsregister abzugleichen. Quellen: `docs/legal/`.
-- E06 „Mannschaftsbildung und Spielformen“ (offen): Anforderung „Teambildung gleich stark oder nach Stärke“ am 19.12.2026 fachlich geklärt, Spezifikation `docs/E06_ANFORDERUNG_TEAMBILDUNG_NACH_STAERKE.md`; Userflow/UI, Datenbankänderung (gesonderte Freigabe) und Umsetzung offen. Vorgemerkt für E06: „möglichst ein Torwart je Team“ bei der Teambildung, für beide Varianten.
+- E06 „Mannschaftsbildung und Spielformen“ (offen): Anforderung „Teambildung gleich stark oder nach Stärke“ am 19.12.2026 fachlich geklärt, Spezifikation `docs/E06_ANFORDERUNG_TEAMBILDUNG_NACH_STAERKE.md`; **in PROD seit 19.12.2026** (Release Notes `docs/prod-release/RELEASE_NOTES_E06_TEAMBILDUNG_2026-12-19.md`). Offen für später: Einteilungsart in Backup/Wiederherstellung (AP-BR02). Vorgemerkt für E06: „möglichst ein Torwart je Team“ bei der Teambildung, für beide Varianten.
 - Die Zuordnung ist keine neue Statusabnahme. Statusangaben bleiben in den jeweiligen Epic-Dokumentationen maßgeblich.
 
 ## 4. Neue Idee ohne Epic-ID erfassen
@@ -83,4 +83,4 @@ PROD (`main`) entspricht DEV (`develop`); `develop` enthält nur zusätzliche Do
 
 | Idee | Themenbereich | Beschreibung | Status |
 |---|---|---|---|
-| Teambildung: gleich stark oder nach Stärke | Mannschaftsbildung und Spielformen | Am 19.12.2026 fachlich geklärt und als **Anforderung in E06** übernommen (siehe Hinweise in Abschnitt 3). | übernommen in E06 |
+| Teambildung: gleich stark oder nach Stärke | Mannschaftsbildung und Spielformen | Am 19.12.2026 fachlich geklärt und als **Anforderung in E06** übernommen (siehe Hinweise in Abschnitt 3). | in PROD seit 19.12.2026 (E06) |

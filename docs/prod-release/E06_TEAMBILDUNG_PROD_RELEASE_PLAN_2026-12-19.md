@@ -1,7 +1,7 @@
 # E06 Teambildung „Gleich stark“ / „Nach Stärke“ – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** freigegeben 19.12.2026. R1 bestanden, R2 erledigt, R3 ausgeführt, R4 veröffentlicht. R5 Sichtprüfung offen. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** freigegeben 19.12.2026. abgeschlossen 19.12.2026. R1 bis R5 erledigt, in PROD. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E06_ANFORDERUNG_TEAMBILDUNG_NACH_STAERKE.md` (§7 UI, §8 Umsetzung, §9 DEV-Praxistest), `docs/SUPABASE_CHANGE_CONTROL.md`. Aufbau wie `E22_BENACHRICHTIGUNGEN_PROD_RELEASE_PLAN_2026-12-17.md`.
 
@@ -87,7 +87,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 
 ## 10. Nach dem Release
 
-- Spezifikation, Backlog und Release Notes auf „in PROD“ setzen.
+- ~~Spezifikation und Release Notes auf „in PROD“ setzen~~ – erledigt 19.12.2026.
 - Offen für später: Einteilungsart in Backup/Wiederherstellung (AP-BR02), „ein Torwart je Team“ (E06).
 
 ## 11. Freigaben
@@ -100,4 +100,4 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R2 Sicherung erstellt | erledigt 19.12.2026 (Product Owner: „Backup ist erstellt“) |
 | R3 Datenbank in PROD | **ausgeführt 19.12.2026** ohne Abweichung (DB-MIG-2026-E06-TF1-PROD, Ledger `20261219150025`) |
 | R4 Deploy PROD | **erledigt 19.12.2026 16:25** (Lauf „Deploy PROD“ #35, grün, Stand `0c3dd02`; `main` = `develop` = `0c3dd02`). Vorher geprüft: einziger App-Commit seit `e0db215` ist `c9d4a9f`. Rückweg: „Rollback PROD“ auf `e0db215` |
-| R5 Sichtprüfung | offen |
+| R5 Sichtprüfung | **bestanden 19.12.2026** (Product Owner: „R5 bestanden“), im Testverein auf dem iPhone. **E06 Teambildung ist damit in PROD abgeschlossen.** |

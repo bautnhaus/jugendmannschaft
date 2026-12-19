@@ -1,7 +1,7 @@
 # E06 – Anforderung: Teambildung „Gleich stark“ oder „Nach Stärke“
 
 - **Epic:** E06 Mannschaftsbildung und Spielformen (Anforderung innerhalb von E06, keine eigene Epic-ID)
-- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI freigegeben (19.12.2026). Datenbankänderung in DEV ausgeführt (19.12.2026, DB-MIG-2026-E06-TF1). Frontend in DEV umgesetzt (19.12.2026). DEV-Praxistest auf dem iPhone bestanden (19.12.2026, §9). PROD-Release-Plan als Entwurf: `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`.
+- **Status:** **in PROD seit 19.12.2026** (Deploy `0c3dd02`, Datenbank DB-MIG-2026-E06-TF1-PROD). DEV-Praxistest (§9) und PROD-Sichtprüfung bestanden.
 - **Grenzen:** nur Fachspezifikation. Kein Code, keine Datenbankänderung ohne gesonderte Freigabe.
 
 ## 1. Ziel
@@ -56,7 +56,7 @@ Beim Bilden der Teams kann der Trainer wählen, ob die Teams **gleich stark** ei
 2. ~~High-Fidelity-UI (§7)~~ – freigegeben 19.12.2026.
 3. ~~Datenbankänderung für T-08~~ – in DEV ausgeführt 19.12.2026: Tabelle `team_formation_modes`, DB-MIG-2026-E06-TF1, Ledger `20261219124200`.
 4. ~~Umsetzung in DEV~~ – 19.12.2026 (§8). ~~DEV-Praxistest~~ – bestanden 19.12.2026 (§9).
-5. PROD-Release nach Plan `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`, Release Notes `docs/prod-release/RELEASE_NOTES_E06_TEAMBILDUNG_2026-12-19.md`.
+5. ~~PROD-Release~~ – abgeschlossen 19.12.2026, Plan `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`, Release Notes `docs/prod-release/RELEASE_NOTES_E06_TEAMBILDUNG_2026-12-19.md`.
 
 ## 7. UI-Festlegung (High-Fidelity, freigegeben 19.12.2026)
 

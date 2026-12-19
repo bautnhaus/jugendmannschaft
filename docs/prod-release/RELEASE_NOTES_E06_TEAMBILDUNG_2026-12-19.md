@@ -1,6 +1,6 @@
 # KADAssist – Release Notes E06: Teams „Gleich stark“ oder „Nach Stärke“
 
-**Release-Status:** Entwurf – noch nicht in PROD
+**Release-Status:** veröffentlicht – in PROD seit 19.12.2026 (Deploy-Commit `0c3dd02`)
 **Ziel:** PROD
 **Feature:** E06 Mannschaftsbildung – Teambildung „Gleich stark“ oder „Nach Stärke“
 
@@ -25,4 +25,6 @@ Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und 
 
 - **Datenbank PROD:** am 19.12.2026 ausgeführt (eine Migration, Ledger `20261219150025`), Nachkontrolle bestanden.
 - **Frontend PROD:** Deploy am 19.12.2026 (GitHub „Deploy PROD“ #35, Run `50504669561`, Commit `0c3dd02`).
-- **PROD-Sichtprüfung:** offen
+- **PROD-Sichtprüfung:** 19.12.2026 bestanden (Testverein, iPhone).
+
+Diese Release Notes sind final (Stand 19.12.2026).
