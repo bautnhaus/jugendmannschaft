@@ -1,7 +1,7 @@
 # Level-Stufe „Herausragend“ (5 Sterne) – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** vorbereitet, wartet auf Freigabe. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** R0 bis R3 erledigt (Datenbank in PROD). R4 (App) offen. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** DB-MIG-2026-LVL5 und DB-MIG-2026-LVL5B in `DB_MIGRATION_LOG.md`. Aufbau wie `E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`.
 
@@ -125,8 +125,8 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | Plan | freigegeben 19.12.2026 („A und ja“) |
 | R0 PROD-Dateien erstellen und pushen | erstellt und gepusht 19.12.2026 |
 | R1 Vorprüfung (lesend, PROD und DEV) | ausgeführt 19.12.2026 (DB-READ-2026-12-19-LVL5-R1). **Haltepunkt:** PROD-Funktion weicht ab (`fn_md5` `83284476248d5678df152d2d690ec713` statt `1da9ffc003b209b73da61f8f8c9a5c5b`). DEV-Gegenprobe `b32fc600a6b637e9350382223162a523` = erwartet (Berechnung bestätigt). Sonst wie erwartet: PROD-Regel 4 Stufen, 1 Fassung, einzige Funktion mit Level-Liste ist `save_player_with_positions`, `authenticated` darf, `anon` nicht, 0 Spieler „Herausragend“, letzte Ledger-Version `20261219150025`. Unterschied geklärt (§4a), PROD-Datei 2 neu geschrieben und lokal getestet |
-| R2 Sicherung erstellt | offen |
-| R3 Datenbank in PROD | offen |
+| R2 Sicherung erstellt | erledigt 19.12.2026 (Product Owner: „Backup ist erstellt“) |
+| R3 Datenbank in PROD | **ausgeführt 19.12.2026** ohne Abweichung (DB-MIG-2026-LVL5-PROD Ledger `20261219201158`, DB-MIG-2026-LVL5B-PROD Ledger `20261219201235`); Nachkontrolle bestanden, `fn_md5` `477e7773…`, Kontextprüfung erhalten |
 | E-34 Entscheidung (A/B/C) | **A** (19.12.2026): E-34 vorher in DEV auf dem iPhone prüfen, dann beides zusammen veröffentlichen |
 | R4 Deploy PROD | offen |
 | R5 Sichtprüfung | offen |

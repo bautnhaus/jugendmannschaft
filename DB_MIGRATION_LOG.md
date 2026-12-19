@@ -2637,3 +2637,22 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `save_player_level_herausragend_dev`, Datei vorher gepusht mit Commit `74cc551`, unverändert übergeben. Ergebnis `success`. **Ledger-Version `20261219195954`.**
 - **Nachkontrolle (read-only):** eine Fassung der Funktion, neue Level-Liste mit „Herausragend“ vorhanden, weiterhin SECURITY DEFINER, `authenticated` darf ausführen, `anon` nicht. Ledger-Eintrag vorhanden.
 - **Rollback:** `supabase/rollback/20261219220000_save_player_level_herausragend_dev_rollback.sql` (md5 `fb0adedc10c08bebb67a5ebae17ef892`), nicht ausgeführt; stellt die gelesene Fassung wieder her, ändert keine Daten.
+
+### DB-MIG-2026-LVL5-PROD – Neue Level-Stufe „Herausragend“ (PROD, 19.12.2026)
+
+- **Status: In PROD ausgeführt am 19.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Backup ist erstellt, R3 ausführen“ (Plan `docs/prod-release/LEVEL_HERAUSRAGEND_PROD_RELEASE_PLAN_2026-12-19.md`, R3). Vorher R1 (lesend) mit Haltepunkt zur Funktion, geklärt; R2 Sicherung durch den Product Owner.
+- **Quelle:** `supabase/migrations/20261219230000_players_level_herausragend_prod.sql` (md5 `9db798d40c9245fb095412b5285bc9a8`, Rumpf byte-gleich mit DEV), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `players_level_herausragend_prod`, Ergebnis `success`. **Ledger-Version `20261219201158`.**
+- **Nachkontrolle (read-only):** Regel mit 5 Stufen, geprüft (`convalidated = true`), 0 Spieler „Herausragend“.
+- **Rollback:** `supabase/rollback/20261219230000_players_level_herausragend_prod_rollback.sql` (md5 `a858e0e28f64a9976165d0d93bba6b52`), nicht ausgeführt.
+
+### DB-MIG-2026-LVL5B-PROD – Spieler speichern mit Level „Herausragend“ (PROD, 19.12.2026)
+
+- **Status: In PROD ausgeführt am 19.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`. Freigabe wie oben.
+- **Besonderheit:** Die PROD-Funktion weicht von DEV ab (strengere Prüfung des Mannschaftskontexts für Superadmins). Die Migration nimmt den PROD-Text aus der Datenbank und ersetzt nur die Level-Liste, mit md5-Prüfung vorher (`83284476248d5678df152d2d690ec713`) und nachher (`477e7773ce95a7428b728ea3fb0d3614`). Details im Release-Plan §4a.
+- **Quelle:** `supabase/migrations/20261219230100_save_player_level_herausragend_prod.sql` (md5 `249c35b6354a4eeb395f0f36bf6feb50`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `save_player_level_herausragend_prod`, Ergebnis `success`. **Ledger-Version `20261219201235`.**
+- **Nachkontrolle (read-only):** eine Fassung, `fn_md5` = `477e7773ce95a7428b728ea3fb0d3614` wie erwartet, Kontextprüfung für Superadmins weiterhin vorhanden, SECURITY DEFINER, `authenticated` darf ausführen, `anon` nicht.
+- **Rollback:** `supabase/rollback/20261219230100_save_player_level_herausragend_prod_rollback.sql` (md5 `8e1ec55b5738304d0870c3b26f30428f`), nicht ausgeführt; gleiches Verfahren rückwärts.
+- **Wirkung für Nutzer:** keine, bis die App in PROD veröffentlicht ist (R4).
