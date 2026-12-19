@@ -2610,3 +2610,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** Tabelle vorhanden, RLS an, 8 Policies, 0 Zeilen, `anon` ohne Rechte, Ledger-Eintrag `20261219150025`. Alle Werte wie in DEV.
 - **Rollback:** `supabase/rollback/20261219200000_e06_team_formation_modes_prod_rollback.sql` (md5 `dbe1b0392aac545fd42ccda20297a25f`), nicht ausgeführt; vorher App mit „Rollback PROD“ auf `e0db215` zurücksetzen.
 - **Wirkung für Nutzer:** keine, bis die App in PROD veröffentlicht ist (R4).
+
+### DB-MIG-2026-LVL5 – Neue Level-Stufe „Weltklasse“ (5 Sterne) (DEV, vorbereitet 19.12.2026)
+
+- **Status: Vorbereitet, NICHT ausgeführt.** Wartet auf Freigabe des Product Owners. PROD nicht betroffen.
+- **Anlass:** Wunsch des Product Owners: „Wir brauchen bei den Level eine weitere Stufe: 5 Sterne Weltklasse“.
+- **Quelle:** `supabase/migrations/20261219210000_players_level_weltklasse_dev.sql` (md5 `ba7f45dbb92e9fc43277c953666bcccc`). Erweitert nur die Prüfregel `players_level_check` um `'Weltklasse'`; bricht ab, wenn die Regel fehlt.
+- **Lokal getestet** (PostgreSQL 16, Wegwerf-Datenbank): vorher wird „Weltklasse“ abgelehnt, nach der Migration erlaubt, andere Werte weiter abgelehnt, bestehende Zeilen unverändert.
+- **Rollback:** `supabase/rollback/20261219210000_players_level_weltklasse_dev_rollback.sql` (md5 `ef4ce397e906972f756f2f66612daa42`), nicht ausgeführt. Bricht ab, solange Spieler „Weltklasse“ haben (ändert keine Daten); lokal geprüft. Vorher Frontend auf den Stand ohne „Weltklasse“ zurücksetzen.
+- **Frontend:** `index.html` (5. Stufe, Sterne-Anzeige auf 5, Gewicht 5 in Teambildung/Sortierung). Erst nach Ausführung der Migration in DEV pushen.
+- **Wirkung für Nutzer:** keine, bis das Frontend veröffentlicht ist.
