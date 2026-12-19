@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-19-04 – DEV: E21 Löschfristen, Paket L0 Zählung (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die vorgelegte lesende Abfrage in Supabase DEV ausgeführt werden darf.
+- **Abfrage:** `docs/e21-loeschfristen/L0_NUR_LESEN_ZAEHLUNG.sql` (md5 `59f753996be75d8eb7117bc9cd6634d3`), ohne Kommentarzeilen wörtlich übergeben. Nur Anzahlen, keine Personendaten.
+- **Befund:** Saisons 5 (davon 2 ohne `end_date`; keine mit Saisonende älter als 2 bzw. 3 Jahre). Trainings 39 (0 ohne Saison; 26 in einer Saison ohne `end_date`; 0 außerhalb ihrer Saison; 0 fällig). Spieltage 27 (**4 ohne Saison**; 0 außerhalb ihrer Saison; 0 fällig). Spieler 53 (4 inaktiv; 8 mit Notiz; 2 mit `photo_path`; 0 mit `photo_data`; 0 inaktive mit Foto oder Notiz). Zugehörigkeitszeiträume 51 offen, 8 durch Wechsel beendet. Konten 19 (3 eingeladen und nie bestätigt, davon 0 älter als 90 Tage; 0 ohne jede Rolle). Profile mit Profilbild 2. `restore_attempts` 11, `restore_receipts` 36, `e22_private.purge_runs` 3, `user_notifications` 57. Dateien: `club-assets` 1, `player-photos` 2, **`profile-avatars` 4** (bei nur 2 Profilen mit Profilbild); kein weiterer Bucket, also keine Exportdateien auf dem Server.
+- **Bewertung:** In DEV ist keine Frist fällig; echte Tests „Frist erreicht“ brauchen künstliche Altdaten in einer abgeschotteten Umgebung. Vor L5 klären: Saisons ohne Saisonende und Spieltage ohne Saison. Vor L6a/L7 klären: Profilbild-Dateien ohne Verweis im Profil.
+
 ### DB-READ-2026-12-19-03 – PROD: Vorprüfung R1 für E06 Teambildung (19.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
