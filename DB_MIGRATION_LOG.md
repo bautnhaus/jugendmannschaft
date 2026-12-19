@@ -2348,6 +2348,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-19-01 – PROD: erster nächtlicher Löschlauf E22 (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Mach die Abfrage“ auf die Frage, ob die vorgelegte Abfrage lesend in PROD ausgeführt werden darf.
+- **Abfrage:** `cron.job` mit `cron.job_run_details` für den Job `e22-purge-notifications`, die letzten 3 Läufe.
+- **Befund:** Ein Lauf am 19.12.2026 um 02:17:00 UTC (03:17 Uhr Berlin), Status `succeeded`, Meldung „1 row“, Dauer etwa 0,1 Sekunden. Der Löschlauf in PROD arbeitet wie geplant (R4). „1 row“ ist nur die Rückgabe des Aufrufs, nicht die Zahl gelöschter Meldungen. Da Meldungen in PROD erst seit dem 18.12.2026 entstehen, war noch keine älter als die Aufbewahrungsfrist.
+
 ### DB-READ-2026-12-18-07 / -08 / -09 – PROD-Vergleich: Mannschaft anlegen durch Vereinsadmin (18.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. -07 = PROD `qdugtpzgefpswnnqbusd`, -08 = DEV `pzazqvvoruqnqhcorbwx` (gleiche Abfrage), -09 = PROD (Definition `admin_list_team_admin_candidates`).
