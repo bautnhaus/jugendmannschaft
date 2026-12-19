@@ -1,7 +1,7 @@
 # E-34 Hinweis „Neu in KADAssist“ mit Tour Teambildung – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** Entwurf, **Haltepunkt H1 offen** (siehe §3). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** Variante A entschieden 19.12.2026 (Product Owner: „E-34 zusammen mit „Herausragend“ veröffentlichen, wenn das fertig ist“). **Wartet** auf „Herausragend“ (DEV-Test und PROD-Datenbank LVL5/LVL5B, anderer Chat). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **Grundlage:** `docs/design-system/ENTSCHEIDUNGEN.md` (E-34), `docs/prod-release/RELEASE_NOTES_E06_TEAMBILDUNG_2026-12-19.md` (Abschnitt „Tour für Trainer“).
 
 ## 1. Umfang
@@ -34,7 +34,7 @@ Kein Cache-Wechsel nötig (`sw.js` lädt immer zuerst aus dem Netz).
 
 **Folge bei Deploy jetzt:** Die App in PROD böte „Herausragend“ an, die PROD-Datenbank lehnt den Wert ab (`players_level_check`, `save_player_with_positions`). Speichern eines Spielers mit „Herausragend“ schlüge fehl. Darum **kein Deploy PROD, solange H1 offen ist.**
 
-Auflösung (Entscheidung Product Owner):
+Auflösung (entschieden 19.12.2026: **A**):
 - **A (empfohlen):** E-34 zusammen mit „Herausragend“ veröffentlichen, sobald dort DEV-Test und die PROD-Datenbankschritte (LVL5, LVL5B) erledigt sind. Ein Deploy für beides.
 - B: E-34 vorziehen. Geht nur, wenn „Herausragend“ vorübergehend von `develop` genommen wird oder der Deploy-Ablauf einen bestimmten Stand veröffentlichen kann. Beides greift in den anderen Chat bzw. den PROD-Ablauf ein und braucht eine eigene Freigabe.
 
@@ -43,13 +43,14 @@ Auflösung (Entscheidung Product Owner):
 ## 4. Schritt R1 – Vorprüfung (ohne Datenbank)
 
 Unmittelbar vor R2:
-1. `main..develop` prüfen: nur freigegebene App-Commits, H1 aufgelöst.
-2. `tools/e34-check/check.cjs` und `tools/e06-frontend-check/check.cjs` auf dem Stand laufen lassen.
-3. Rückweg festhalten: „Rollback PROD“ mit dem dann aktuellen `main` (heute `0c3dd02`).
+1. `main..develop` prüfen: nur freigegebene App-Commits; „Herausragend“ in DEV getestet, LVL5 und LVL5B in PROD ausgeführt und nachkontrolliert.
+2. Tour-Bilder mit 5 Sternen neu erzeugen (`coach.cjs`, `build_tour.py`), ansehen, auf `develop` legen.
+3. `tools/e34-check/check.cjs` und `tools/e06-frontend-check/check.cjs` auf dem Stand laufen lassen.
+4. Rückweg festhalten: „Rollback PROD“ mit dem dann aktuellen `main` (heute `0c3dd02`).
 
 ## 5. Schritt R2 – App in PROD veröffentlichen
 
-Ablauf „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` wird per Fast-Forward nachgestellt.
+Ein gemeinsamer Ablauf „Deploy PROD“ (`workflow_dispatch`) für E-34 und „Herausragend“ auf dem geprüften `develop`-Stand; `main` wird per Fast-Forward nachgestellt.
 
 ## 6. Schritt R3 – Sichtprüfung in PROD (iPhone)
 
