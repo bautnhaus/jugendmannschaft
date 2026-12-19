@@ -134,7 +134,7 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 
 ## 11. Nach dem Release
 
-- E-33 und E22-Doku auf „in PROD“ setzen (`ENTSCHEIDUNGEN.md`, Spezifikation §11, Konzept §10).
+- ~~E-33 und E22-Doku auf „in PROD“ setzen (`ENTSCHEIDUNGEN.md`, Spezifikation §11, Konzept §10).~~ – erledigt am 19.12.2026.
 - Erinnerungen für die Löschfristen (18.01.2027 und 17.03.2027) prüfen dann auch PROD (mit eigener Freigabe).
 - Offene Punkte: AK-10, AK-16 (Testdaten), Verbesserungen für später (Meldung beim Löschen eines Spieltags; D07-Ergänzung).
 - ~~Offener Punkt außerhalb E22: Neuen Verein mit neuem Vereinsadmin per Einladung anlegen~~ – gelöst am 18.12.2026 (Paket 8, `c3c4a27`), geht mit diesem Release nach PROD.
@@ -151,5 +151,5 @@ Für die meisten Probleme reicht Schritt 1 oder das Entfernen einzelner Trigger;
 | R4 P5b `pg_cron` in PROD | ausgeführt 18.12.2026; PROD-Funktionen und -Trigger identisch mit DEV (DB-READ-2026-12-18-05) |
 | R5 Deploy PROD | erledigt 18.12.2026 21:41 (Lauf „Deploy PROD“ #33, grün, Stand `b01b40e`; `main` = `develop` = `b01b40e`; Glocke in PROD sichtbar). Hinweis im Lauf nur zur Node-Version der Actions, ohne Wirkung. Rückweg: „Rollback PROD“ auf `68d3463` |
 | Nachtrag-Deploy „Mannschaft anlegen“ | erledigt 18.12.2026 (Lauf „Deploy PROD“, grün; `main` = `develop` = `e0db215`). App-Commit `2c8bd71`: Plus-Knopf neben „Mannschaften im Verein“ für Vereinsadmin und Superadmin; vorher war das Anlegen von Mannschaften in der App für niemanden erreichbar. Keine Datenbankänderung; PROD-Funktionen inhaltlich gleich DEV (DB-READ-2026-12-18-07 bis -09). In DEV vom Product Owner geprüft („Ja funktioniert“). |
-| Testverein in PROD anlegen (nach R5, „Neu einladen“), Testmannschaft und zwei Test-Konten | Testverein angelegt, Einladung angenommen; Testmannschaft vom Vereinsadmin angelegt (18.12.2026). Zwei Test-Konten und Testspieler: offen (Product Owner) |
-| R6 Sichtprüfung | offen (Product Owner) |
+| Testverein in PROD anlegen (nach R5, „Neu einladen“), Testmannschaft und zwei Test-Konten | Testverein angelegt, Einladung angenommen; Testmannschaft vom Vereinsadmin angelegt (18.12.2026). Zwei Test-Konten und Testspieler angelegt (19.12.2026). Erledigt |
+| R6 Sichtprüfung | **bestanden 19.12.2026** (Product Owner: „Alles ok, R6 bestanden“). Geprüft in PROD auf dem iPhone: Glocke auf allen Seiten, Meldung von Konto A kommt bei Konto B an (Training absagen/planen, Kader), Antippen öffnet das Ziel und „Zurück“ führt zur Liste, „Alle als gelesen“ setzt den Zähler auf 0, hell und dunkel ohne hängenden grauen Kreis, keine Meldungen im Produktivverein; dazu Superadmin-Einladung nach Rückweg zur Vereinsliste (`6841ed4`) und Öffnen von Kadergröße/Positionen. Der erste nächtliche Löschlauf in PROD lief erfolgreich (DB-READ-2026-12-19-01). **E22 ist damit in PROD abgeschlossen.** |
