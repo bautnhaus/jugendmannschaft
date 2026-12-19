@@ -1,7 +1,7 @@
 # E06 – Anforderung: Teambildung „Gleich stark“ oder „Nach Stärke“
 
 - **Epic:** E06 Mannschaftsbildung und Spielformen (Anforderung innerhalb von E06, keine eigene Epic-ID)
-- **Status:** fachlich geklärt (19.12.2026). Userflow/Wireframe, UI, Umsetzung und Tests stehen aus.
+- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI zur Freigabe vorgelegt (§7). Datenbankänderung, Umsetzung und Tests stehen aus.
 - **Grenzen:** nur Fachspezifikation. Kein Code, keine Datenbankänderung ohne gesonderte Freigabe.
 
 ## 1. Ziel
@@ -27,6 +27,10 @@ Beim Bilden der Teams kann der Trainer wählen, ob die Teams **gleich stark** ei
 | T-07 | Vorauswahl | Im Dialog ist immer „Gleich stark“ vorausgewählt. |
 | T-08 | Speichern | Die gewählte Variante wird je Training bzw. Spieltag gespeichert, damit der Hinweis dauerhaft und für alle Trainer sichtbar ist. Dafür ist eine kleine Datenbankänderung nötig (gesonderte Freigabe, DEV zuerst, später PROD-Release). |
 | T-09 | Unverändert | Manuelles Verschieben einzelner Spieler wie heute; danach keine automatische Neuoptimierung. Produktprinzip: Die App empfiehlt, der Trainer entscheidet. |
+| T-10 | Speicherort (19.12.2026) | Eigene kleine Tabelle mit einer Zeile je Training bzw. Spieltag (Weg B). Keine neue Spalte an `trainings`/`matchdays`, weil die Wiederherstellung (AP-BR02) diese Zeilen vollständig vergleicht und sonst abbrechen würde. Die Einteilungsart ist vorerst **nicht** im Backup; nach einer Wiederherstellung sind die Teams da, der Hinweis fehlt (bekannte Lücke, später in AP-BR02 nachziehen). |
+| T-11 | 1 Team (19.12.2026) | Die Auswahl bleibt sichtbar. Bei 1 Team erscheint kein Hinweis „Nach Stärke eingeteilt“. |
+| T-12 | Spieler ohne Level (19.12.2026) | Level ist beim Anlegen und Bearbeiten Pflicht. Ohne Level gibt es Spieler nur noch aus Altdaten oder einer Wiederherstellung. Die reihum-Verteilung (T-05) bleibt als stille Absicherung; der gelbe Hinweis erscheint nur, wenn der Fall eintritt. |
+| T-13 | Teams neu bilden (19.12.2026) | Der Dialog startet wieder mit „Gleich stark“. Die neue Wahl ersetzt die gespeicherte Einteilungsart. |
 
 ## 4. Akzeptanzkriterien
 
@@ -48,7 +52,45 @@ Beim Bilden der Teams kann der Trainer wählen, ob die Teams **gleich stark** ei
 - „Möglichst ein Torwart je Team“ bei der Teambildung, für „Gleich stark“ und „Nach Stärke“ gemeinsam.
 
 ## 6. Nächste Schritte
-1. Userflow/Wireframe des erweiterten Dialogs und des Hinweises (nach `docs/design-system/`).
-2. High-Fidelity-UI, Freigabe.
+1. ~~Userflow/Wireframe des erweiterten Dialogs und des Hinweises~~ – freigegeben 19.12.2026.
+2. High-Fidelity-UI (§7), Freigabe.
 3. Datenbankänderung für T-08 vorlegen (vollständiges SQL, Zweck, Zielumgebung DEV) und nach Freigabe ausführen.
 4. Umsetzung in DEV, DEV-Praxistest auf dem iPhone, danach PROD-Release-Plan.
+
+## 7. UI-Festlegung (High-Fidelity, Entwurf 19.12.2026)
+
+Bilder (390px und 360px, hell und dunkel, echte App mit eingesetztem Vorschlag):
+- Wireframe (freigegeben): `docs/design-system/bilder/E06_Teambildung_1_dialog_*.png`, `…_2_teams_*.png`
+- High-Fidelity: `docs/design-system/bilder/E06_Teambildung_3_hifi_training_*.png`, `…_4_hifi_spieltag_*.png`, `…_5_hifi_360px_*.png`
+- Werkzeug: `docs/design-system/mockup/E06_teambildung_mockup.cjs`, `E06_teambildung_hifi.cjs` und die zugehörigen `*_compose.py`
+
+Nur vorhandene Bausteine, keine neue Komponente, kein neues Symbol, keine neue Farbe (kein `E-xx` nötig).
+
+### 7.1 Dialog „Wie viele Teams?“ (Training und Spieltag)
+| Element | Festlegung |
+|---|---|
+| Reihenfolge | Titel · Satz „N Spieler sind für dieses Training/diesen Spieltag ausgewählt.“ · **Feld „Einteilung“** · Teamzahlen (unverändert) · Hinweis zur Empfehlung (unverändert) |
+| Beschriftung | „Einteilung“, 14/600 (`--fs-body-s`, `--fw-semibold`), Abstand nach oben `--space-5`, nach unten `--space-2` |
+| Umschalter | Segmented Control E-03 (`.trainingSegmented`), zwei gleich breite Hälften (Raster 1fr 1fr), Höhe `--seg-h` (38px), Texte „Gleich stark“ · „Nach Stärke“. Aktiv: `--seg-active-bg`, 600 |
+| Erklärsatz | `muted small` direkt darunter (`--space-2`). „Alle Teams sind etwa gleich stark.“ bzw. „Team 1 ist am stärksten, dann absteigend.“ Wechselt sofort mit der Auswahl |
+| Vorauswahl | immer „Gleich stark“ (T-07, T-13) |
+| Bedienung | Umschalter ändert nur die Auswahl. Erst der Tipp auf eine Teamzahl bildet und speichert die Teams (wie heute) |
+| Barrierefreiheit | `role="radiogroup"` mit `aria-labelledby` auf „Einteilung“, Knöpfe `role="radio"` + `aria-checked`. Erklärsatz `aria-live="polite"`. Der Zustand ist zusätzlich an der Schriftstärke erkennbar |
+
+### 7.2 Hinweis über den Teams (Training und Spieltag)
+| Element | Festlegung |
+|---|---|
+| Wann | Nur wenn die gespeicherte Einteilung „Nach Stärke“ ist **und** mehr als 1 Team besteht |
+| Ort | Zwischen „Teams neu bilden“ und den Team-Tabs, Abstand oben `--space-5` |
+| Aussehen | Hinweis E-12, Ton `neutral` (`.notice.neutral.small`), ohne Symbol |
+| Text | „**Nach Stärke eingeteilt.** Team 1 ist am stärksten, dann absteigend.“ |
+| Sonderfall | Nur wenn mindestens ein Spieler in den Teams kein Level hat: zweiter Hinweis Ton `warning` darunter. „**1 Spieler ohne Level, bitte prüfen.** Spieler ohne Level werden reihum auf die Teams verteilt.“ bzw. „**N Spieler ohne Level, bitte prüfen.** …“. Zahl aus den aktuellen Spielerprofilen |
+| Verschieben | Nach manuellem Verschieben bleiben beide Hinweise (T-09, AK-10) |
+| Teamnamen | Unverändert „Team 1/2/…“ (Spieltag mit Anzahl „Team 1 (4)“) |
+
+### 7.3 Prüfliste §10 (Entwurf)
+- Nur Tokens: neue Regeln nutzen nur `--space-*`, `--fs-*`, `--fw-*` und die E-03/E-12-Klassen. Keine Hex-Werte, kein `!important`, keine Inline-Größen.
+- Hell und dunkel bei 360 und 390px gerendert: kein Umbruch und nichts abgeschnitten im Umschalter (gemessen), 4 Team-Tabs am Spieltag passen bei 360px.
+- Antippflächen: Umschalter 38px nach E-03 (festgelegte Segmenthöhe), Teamzahl-Knöpfe ≥ 44px wie heute.
+- Dialogtyp „Auswahl“ nach §5: ✕ oben, kein Fuß (unverändert).
+- Texte nach §9: Du-Form, keine Technikbegriffe, Singular/Plural beim Hinweis ohne Level.
