@@ -1,7 +1,7 @@
 # E06 – Anforderung: Teambildung „Gleich stark“ oder „Nach Stärke“
 
 - **Epic:** E06 Mannschaftsbildung und Spielformen (Anforderung innerhalb von E06, keine eigene Epic-ID)
-- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI freigegeben (19.12.2026). Datenbankänderung in DEV ausgeführt (19.12.2026, DB-MIG-2026-E06-TF1). Frontend-Umsetzung und Tests stehen aus.
+- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI freigegeben (19.12.2026). Datenbankänderung in DEV ausgeführt (19.12.2026, DB-MIG-2026-E06-TF1). Frontend in DEV umgesetzt (19.12.2026). DEV-Praxistest auf dem iPhone steht aus (§8).
 - **Grenzen:** nur Fachspezifikation. Kein Code, keine Datenbankänderung ohne gesonderte Freigabe.
 
 ## 1. Ziel
@@ -55,7 +55,7 @@ Beim Bilden der Teams kann der Trainer wählen, ob die Teams **gleich stark** ei
 1. ~~Userflow/Wireframe des erweiterten Dialogs und des Hinweises~~ – freigegeben 19.12.2026.
 2. ~~High-Fidelity-UI (§7)~~ – freigegeben 19.12.2026.
 3. ~~Datenbankänderung für T-08~~ – in DEV ausgeführt 19.12.2026: Tabelle `team_formation_modes`, DB-MIG-2026-E06-TF1, Ledger `20261219124200`.
-4. Umsetzung in DEV, DEV-Praxistest auf dem iPhone, danach PROD-Release-Plan.
+4. ~~Umsetzung in DEV~~ – 19.12.2026 (§8). Danach DEV-Praxistest auf dem iPhone, dann PROD-Release-Plan.
 
 ## 7. UI-Festlegung (High-Fidelity, freigegeben 19.12.2026)
 
@@ -94,3 +94,15 @@ Nur vorhandene Bausteine, keine neue Komponente, kein neues Symbol, keine neue F
 - Antippflächen: Umschalter 38px nach E-03 (festgelegte Segmenthöhe), Teamzahl-Knöpfe ≥ 44px wie heute.
 - Dialogtyp „Auswahl“ nach §5: ✕ oben, kein Fuß (unverändert).
 - Texte nach §9: Du-Form, keine Technikbegriffe, Singular/Plural beim Hinweis ohne Level.
+
+## 8. Umsetzung in DEV (19.12.2026)
+
+Geändert nur `index.html`:
+- **Laden:** Die Einteilungsart wird je Training und Spieltag aus `team_formation_modes` gelesen. Fehlt sie oder gibt es einen Lesefehler, gilt „Gleich stark“; die App lädt trotzdem.
+- **Dialog „Wie viele Teams?“:** Feld „Einteilung“ (Segmented Control) nach §7.1, beim Öffnen immer „Gleich stark“.
+- **Einteilung:** „Gleich stark“ unverändert (`makeBalancedTeams`). „Nach Stärke“ neu (`makeStrengthTeams`): Spieler ohne Level reihum, danach die übrigen nach Stärke (80 % Level + 20 % Trainingsbeteiligung) ab Team 1; Teamgrößen wie bisher.
+- **Speichern:** Erst die Teams, danach die Einteilungsart (Upsert je Training/Spieltag). Klappt nur der zweite Schritt nicht, meldet die App: „Die Teams sind gespeichert, die Einteilungsart aber nicht … Bilde die Teams bitte neu.“
+- **Hinweise:** nach §7.2 im Training und am Spieltag. Verschieben von Hand ändert die Einteilungsart nicht.
+- Backup, Wiederherstellung und Service Worker unverändert.
+
+Prüfung ohne Datenbank (`node tools/e06-frontend-check/check.cjs`, echte `index.html` mit Stub): 21 von 21 OK, u. a. AK-01 bis AK-08, AK-10, T-11, T-13, Sonderfall ohne Level. AK-09 und AK-11 sowie das Zusammenspiel mit der echten Datenbank prüft der DEV-Praxistest.
