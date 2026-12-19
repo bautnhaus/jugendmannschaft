@@ -40,10 +40,13 @@
 
 **Hinweise zur Einordnung:**
 - E04a (Vereins- und Mannschaftsmodell) ist bereits in PROD; E04 (Saisonverwaltung und Saisonübergänge) bleibt ein eigenständiges Epic.
-- E24 „Spielerwechsel zwischen Mannschaften innerhalb eines Vereins“ ist am 13.12.2026 als eigenständiges Epic beschlossen (kein Unterpunkt von E04). Status: fachlich spezifiziert, nicht umgesetzt. Spezifikation: `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md`. Abhängigkeit: Ein Wechsel zu einem geplanten Stichtag gehört zu E04, das dafür den E24-Mechanismus nutzen soll; weitere Abhängigkeiten (E05/E23, E10, E17, E22, AP-BR02, D07) sind in der Spezifikation, Abschnitt 7, dokumentiert.
+- E24 „Spielerwechsel zwischen Mannschaften innerhalb eines Vereins“ ist am 13.12.2026 als eigenständiges Epic beschlossen (kein Unterpunkt von E04). **Status: umgesetzt und in PROD** (Release 15./16.12.2026, `main` = `68d3463`, Mannschaftswechsel in PROD eingeschaltet). Offen: ersten echten Wechsel in PROD gemeinsam beobachten; ab dann ist der Rückweg „Schalter aus“, nicht „Datenbank zurück“. Spezifikation: `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md`; Release: `docs/prod-release/E24_PAKET_2_BIS_4_UND_IMG_SEC_04_PROD_RELEASE_PREPARATION_2026-12-15.md`. Abhängigkeit: Ein Wechsel zu einem geplanten Stichtag gehört zu E04, das dafür den E24-Mechanismus nutzen soll; weitere Abhängigkeiten (E05/E23, E10, E17, E22, AP-BR02, D07) sind in der Spezifikation, Abschnitt 7, dokumentiert.
 - E12 (Elternkonten) ist eine perspektivische Idee und nicht Bestandteil der aktuellen ersten Benachrichtigungs- oder Funktionsiteration.
-- E22 (Benachrichtigungen) ist neu und fachlich noch in Ausarbeitung. Die erste Iteration soll sich auf den aktuellen KADAssist-Umfang konzentrieren; Push und E-Mail sind zunächst nicht vorgesehen.
+- E22 „Benachrichtigungen“ (erste Iteration, nur In-App) ist **umgesetzt und in PROD** (Datenbank 18.12.2026, PROD-Prüfung R6 bestanden 19.12.2026). Offen: AK-10 und AK-16 laufen mit Testdaten nach (Erinnerungen 18.01. und 17.03.2027); Ergänzung D07 (gesonderte Freigabe). Für später: Ereignisse 11 und 13, Meldung beim Löschen eines Spieltags. Nicht Teil von v1: Push, E-Mail, Eltern-/Spieleraccounts. Spezifikation: `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md`; Release: `docs/prod-release/E22_BENACHRICHTIGUNGEN_PROD_RELEASE_PLAN_2026-12-17.md`.
 - E23 „Nominierung für einen kommenden Spieltag vormerken“ ist **abgeschlossen**: umgesetzt, in DEV vollständig abgenommen (12.12.2026) und seit 18.11.2026 in PROD (PROD-Sichtprüfung 12.12.2026). Details: `docs/prod-release/E23_PROD_RELEASE_PREPARATION_2026-11-18.md`, Abschnitt 7.
+- E10 „Benutzeroberfläche und Designsystem“: Das verbindliche Design System (`docs/design-system/`) ist umgesetzt, die ganze App wurde dagegen geprüft und bereinigt (Teile A–C); **in PROD seit 13.12.2026**. Übersicht: `docs/prod-release/DESIGN_SYSTEM_PROD_UEBERSICHT_2026-12-13.md`. Neue UI-Entscheidungen werden in `docs/design-system/ENTSCHEIDUNGEN.md` fortgeführt.
+- AP-BR02 „Backup und Wiederherstellung“ (Arbeitspaket ohne Epic-ID): neues Backup und Wiederherstellung **in PROD seit 09./10.12.2026**. Offen: Wappen-Sichtprüfung in PROD mit zweitem Verein, große Backups. Themenbereich-Zuordnung noch nicht entschieden.
+- E21 „Rechtliches und Datenschutz“: Entscheidungen T01/T02 und Löschfristenmatrix D07 v1.0 fachlich freigegeben (17.11.2026, Zusatzregel 9 am 13.12.2026). Juristische Abschlussprüfung und technische Umsetzung der Löschfristen offen. Der Stand der privaten Bildspeicherung (T01, IMG-SEC-01 bis -04) ist gegen das Entscheidungsregister abzugleichen. Quellen: `docs/legal/`.
 - Die Zuordnung ist keine neue Statusabnahme. Statusangaben bleiben in den jeweiligen Epic-Dokumentationen maßgeblich.
 
 ## 4. Neue Idee ohne Epic-ID erfassen
@@ -59,3 +62,18 @@ Erst nach fachlicher Klärung wird entschieden, ob daraus ein eigenständiges Ep
 ## 5. Beispiel
 
 Themenbereich **Kaderplanung und Kaderempfehlung** bleibt dauerhaft bestehen. E05 kann seinen eigenen Abschlussstatus behalten. Die später ergänzte Funktion „Nominierung für einen kommenden Spieltag vormerken“ wird als eigenständiges E23 geführt und öffnet E05 nicht erneut.
+
+## 6. Gesamtstand (19.12.2026)
+
+PROD (`main`) entspricht DEV (`develop`); `develop` enthält nur zusätzliche Dokumentation.
+
+| Epic / Paket | Stand | Offene Restpunkte |
+|---|---|---|
+| E10 Design System | in PROD (13.12.2026) | – |
+| E23 Vormerkung | abgeschlossen, in PROD (18.11.2026) | – |
+| E24 Mannschaftswechsel | in PROD (16.12.2026) | ersten echten Wechsel beobachten |
+| E22 Benachrichtigungen v1 | in PROD (18./19.12.2026) | AK-10, AK-16 (Jan./März 2027), D07-Ergänzung, Ereignisse 11/13 |
+| AP-BR02 Backup/Wiederherstellung | in PROD (10.12.2026) | Wappen-Prüfung mit zweitem Verein, große Backups |
+| E21 Datenschutz | fachlich freigegeben | juristische Prüfung, technische Umsetzung Löschfristen, Abgleich T01 |
+
+**Nächste Schwerpunkte (Vorschlag, nicht beschlossen):** E21 technische Umsetzung der Löschfristen; danach bzw. parallel fachlich E04 Saisonwechsel (soll den E24-Mechanismus nutzen). Weitere Kandidaten: E02/E16 Randfälle und serverseitige Negativtests, E15 FAQ, E14 Navigation, E19 Spieltagsabschluss.
