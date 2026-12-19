@@ -2278,6 +2278,10 @@ html[data-theme] :is(.trainingLevelStars,.playerListStars,.playerCardStars) .sta
 
 /* Positions-Chips: helle Schrift auf dunkler Positionsfarbe (nur hell; dunkel haben die Chips eine neutrale Fläche) */
 html[data-theme="light"] .playerListPosition.isOnDark{color:var(--header-fg)}
+/* E-34 Hinweis „Neu in KADAssist“ auf der Startseite: Hinweis (E-12) mit Button accent md und Icon-Button ghost. Nur Tokens. */
+html[data-theme] .notice.appNews{margin:var(--space-5) 0}
+html[data-theme] .appNewsActions{margin:var(--space-4) 0 0}
+html[data-theme] .appNews button.appNewsClose{margin:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0 0}
 /* E22 Benachrichtigungen (E-33): Glocke mit Zähler im Kopfbereich, Liste als eigene Seite. Nur Tokens, keine Dark-Regel nötig. */
 header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--space-3)) 0;color:var(--header-fg)}
@@ -2364,6 +2368,7 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
         </div>
       </div>
     </div>
+    <div id="appNewsSlot"></div>
     <div id="clubMemberWelcome" class="card hidden"><h3>Vereinsmitgliedschaft aktiv</h3><p>Du bist als Vereinsmitglied registriert. Dir ist noch keine Mannschaft zugeordnet. Sobald eine Mannschaftsrolle hinterlegt ist, wird der Mannschaftsbereich freigeschaltet.</p></div>
     <div class="card" id="dashboardStatsCard"><div class="statsGrid"><div><div class="muted">Spieler</div><div id="dashboardPlayerCount" class="stat">0</div></div><div><div class="muted">Trainings</div><div id="dashboardTrainingCount" class="stat">0</div></div><div><div class="muted">Spieltage</div><div id="dashboardMatchdayCount" class="stat">0</div></div></div></div>
     <div id="dashboardEvents" class="dashboardEvents"></div>
@@ -5000,11 +5005,27 @@ async function loadDashboardWelcomeClub(){
   }
   renderDashboardWelcomeContext();
 }
+/* E-34 Hinweis „Neu in KADAssist“: einmal je Gerät, bis zum Datum in „until“. Für die nächste Neuerung nur APP_NEWS austauschen (neue id). */
+const APP_NEWS={id:'2026-12-e06-teambildung',title:'Neu: Teams nach Stärke',text:'Beim Teams bilden wählst Du jetzt „Gleich stark“ oder „Nach Stärke“. Die Tour zeigt Dir in 6 Schritten, wie es geht.',url:'neu/teambildung.html',until:'2027-03-31'};
+const APP_NEWS_KEY='kadassist-news-seen';
+/* Symbole über notifSym() (E-33): Material Symbol mit aria-hidden, damit Screenreader den Symbolnamen nicht vorlesen. */
+function appNewsSeen(){try{return localStorage.getItem(APP_NEWS_KEY)===APP_NEWS.id;}catch(_){return false;}}
+function renderAppNews(){
+  const slot=$('appNewsSlot');if(!slot)return;
+  const show=Boolean(team)&&!clubMemberOnlyMode&&todayISO()<=APP_NEWS.until&&!appNewsSeen();
+  slot.innerHTML=show?'<div class="notice withIcon appNews" role="region" aria-label="Neu in KADAssist">'+notifSym('new_releases')+'<div><b>'+esc(APP_NEWS.title)+'</b>'+esc(APP_NEWS.text)+'<div class="appNewsActions"><button type="button" class="accent md" onclick="window.closeAppNews(true)">Tour ansehen'+notifSym('arrow_forward')+'</button></div></div><button type="button" class="iconButton appNewsClose" aria-label="Hinweis schließen" onclick="window.closeAppNews(false)">'+notifSym('close')+'</button></div>':'';
+}
+window.closeAppNews=openTour=>{
+  try{localStorage.setItem(APP_NEWS_KEY,APP_NEWS.id);}catch(_){}
+  if(openTour)window.open(APP_NEWS.url,'_blank','noopener');
+  const slot=$('appNewsSlot');if(slot)slot.innerHTML='';
+};
 function renderDashboard(){
   const greeting=$('dashboardGreeting'),teamSeason=$('dashboardTeamSeason'),events=$('dashboardEvents');
   if(!greeting||!teamSeason||!events)return;
   greeting.textContent=dashboardGreeting();
   renderDashboardWelcomeContext();
+  renderAppNews();
   const memberWelcome=$('clubMemberWelcome'),statsCard=$('dashboardStatsCard');
   if(clubMemberOnlyMode){
     memberWelcome?.classList.remove('hidden');

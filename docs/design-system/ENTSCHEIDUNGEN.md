@@ -62,6 +62,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-31 | Bereich „Mehr“: einheitlicher Seitenaufbau, Namen und Wege | Konsistenz + UX | ✅ in Etappen: E-31a ✅ (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung), E-31b ✅, E-31c ✅, E-31d ✅ (auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-31_heute_*.png` |
 | E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
 | E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | ✅ Umgesetzt (16.12.2026, E22 P6: Glocke und Liste, auf dem iPhone in DEV geprüft laut Deiner Rückmeldung „Passt“). Entschieden 16.12.2026. Symbol-Umstellung Sperrausgleich ✅ auf DEV geprüft. **In PROD seit 18.12.2026** (Deploy R5, Stand `b01b40e`), Sichtprüfung R6 in PROD bestanden am 19.12.2026 | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
+| E-34 | Hinweis „Neu in KADAssist“ auf der Startseite (einmalig, mit Tour) | Komponenten-Nutzung + Icon | 🟣 In DEV (19.12.2026), Prüfung auf dem iPhone offen | `bilder/E34_Neuigkeit_vorher_nachher_{hell,dunkel}.png`, `mockup/E34_neuigkeit_mockup.cjs`, `tools/e34-check/check.cjs` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -1044,3 +1045,30 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 **Navigation „Zurück“ zur Liste (E22 §8):** Es gibt kein fertiges Muster, aber eine passende Vorlage. `playerEventReturn` merkt sich, woher Training/Spieltag geöffnet wurden, und wird beim Wechsel in einen anderen Tab gelöscht (`showTab`). Die Rücksprung-Funktion `returnToPlayerStatsFromEvent` ist derzeit an keinen Knopf angeschlossen. Empfehlung für P6: eigene Variable `notifReturn` nach demselben Muster. `closeTrainingDetail()` und `closeMatchday()` prüfen sie und öffnen dann die Benachrichtigungsliste statt der Trainings-/Spieltagsliste. Das passt zu E-32 („genau eine Ebene zurück, dahin, wo man vorher war“). Spieler (Spielerkarte ist ein Dialog) und Einstellungen: Rückfallebene, die Glocke führt jederzeit zur Liste.
 
 **Umgesetzt in DEV (16.12.2026, Frage 1: A):** Spieltag → Spieler-Menü → Sperrausgleich „Vormerkung zurücknehmen“: Symbol `event_busy` → `undo`, wie bei „Nominierungsvormerkung zurücknehmen“. Eine Stelle in `index.html`, keine anderen Änderungen. Damit steht `event_busy` nur noch für „abgesagt“. Status: ✅ auf DEV geprüft laut Deiner Rückmeldung „Icon ist angepasst“ (16.12.2026).
+
+## E-34 · Hinweis „Neu in KADAssist“ auf der Startseite
+
+**Status:** 🟣 In DEV (19.12.2026), Prüfung auf dem iPhone offen. Vorher 🟢 Entschieden am 19.12.2026 laut Deiner Rückmeldung „E-34 freigegeben“ (Punkte 1–5).
+
+**Problem:** Neue Funktionen (zuerst E06 „Teams nach Stärke“) sollen die Trainer in der App erfahren, mit einer kurzen Bildertour. Die Glocke (E-33) zeigt nur Ereignisse aus der Mannschaft und bräuchte für Neuigkeiten eine Datenbankänderung.
+
+**Festlegung (nutzt vorhandene Komponenten):**
+
+| Teil | Festlegung | Grundlage |
+|---|---|---|
+| Ort | Startseite, direkt unter der Begrüßung, über den Kennzahlen | E-26 |
+| Hinweis | `.notice.withIcon` im Ton `info` (Standard), Symbol 20 `new_releases`, Titel 16/600 „Neu: …“, ein bis zwei Sätze Text, `role="region"` mit `aria-label="Neu in KADAssist"` | E-12 |
+| Tour-Knopf | Button accent md „Tour ansehen“ mit `arrow_forward` rechts | E-04 |
+| Schließen | Icon-Button ghost md (40) mit `close`, rechts oben, `aria-label="Hinweis schließen"` | E-07, E-28 |
+| Abstände | Hinweis `--space-5` oben und unten, Knopfzeile `--space-4` über dem Knopf, ✕ um `--space-3` nach außen gezogen | Tokens |
+
+**Verhalten (Punkte 1–5):**
+1. Sichtbar für alle, die eine Mannschaft geöffnet haben. Reine Vereinsmitglieder und Ansichten ohne Mannschaft zeigen ihn nicht.
+2. Antippen von ✕ oder „Tour ansehen“ blendet ihn aus. Die App merkt sich das je Gerät (`localStorage`, Schlüssel `kadassist-news-seen` = Kennung der Neuigkeit). Keine Datenbank.
+3. Sichtbar bis zum Datum `until` (für E06: 31.03.2027), danach blendet die App ihn von selbst aus.
+4. Die Tour öffnet sich in einem neuen Fenster: `neu/teambildung.html` (kadassist.de/neu/teambildung.html). Die Seite nutzt die Tokens (`docs/design-system/tokens/tokens.css`) und das Theme der App, lädt nichts von fremden Servern und hat „Zurück zur App“.
+5. Für die nächste Neuerung nur `APP_NEWS` in `index.html` austauschen (neue `id`, Titel, Text, Tour-Adresse, Datum). Eine neue `id` zeigt den Hinweis allen wieder.
+
+**Icon-Katalog (E-28), neu:** `new_releases` = „Neu in KADAssist“ (nur diese Bedeutung).
+
+**Umsetzung in DEV (19.12.2026):** `index.html` (Platz `#appNewsSlot`, `APP_NEWS`, `renderAppNews()`, `closeAppNews()`, CSS `.appNews*` nur mit Tokens), Tour `neu/teambildung.html` mit Bildern `neu/teambildung/*.webp`, gebaut mit `docs/prod-release/e06-tour/build_tour.py`. Prüfung `tools/e34-check/check.cjs`: 44/44 OK (Aufbau, Maße bei 360 und 390 px hell und dunkel, ✕, Tour, Wer sieht ihn nicht, Zeitraum, Tour-Seite ohne fremde Server).

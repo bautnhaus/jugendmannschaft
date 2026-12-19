@@ -1,5 +1,6 @@
 // E06 Tour · Bilder aus der echten index.html (Stub statt Supabase, erfundene Testspieler).
 //   OUT=<Ordner> node docs/prod-release/e06-tour/shots.cjs
+//   Danach die Bilder in WebP umwandeln (585 × 1140, Qualität 74) und nach neu/teambildung/ legen, dann build_tour.py ausführen.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const REPO=path.resolve(__dirname,'../../..');const OUT=process.env.OUT||'/tmp/e06-tour';fs.mkdirSync(OUT,{recursive:true});
 const STUB=`const chain=()=>{const p=new Proxy(function(){}, {get(_,k){if(k==='then')return (res,rej)=>Promise.resolve({data:[],error:null}).then(res,rej);return ()=>p;}});return p;};

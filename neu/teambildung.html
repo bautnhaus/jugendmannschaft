@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neu in KADAssist: Teams nach Stärke</title>
+<link rel="stylesheet" href="../docs/design-system/tokens/tokens.css">
+<script>/* Theme wie in der App (gleicher Schlüssel, E-01): „System“ wird in light/dark aufgelöst und folgt dem Gerät. */
+(function(){const mq=matchMedia('(prefers-color-scheme: dark)');let v='system';try{v=localStorage.getItem('kaderkompass-theme-preference')||'system';}catch(_){}
+const set=()=>{const r=v==='light'||v==='dark'?v:(mq.matches?'dark':'light');document.documentElement.setAttribute('data-theme',r);document.documentElement.style.colorScheme=r;};set();mq.addEventListener('change',set);})();</script>
+<style>
+/* Nur Tokens aus docs/design-system/tokens/tokens.css. Feste Werte nur für Schatten und den Handy-Rahmen (Bild). */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-body);line-height:var(--lh-body);overflow-x:clip}
+.band{padding:var(--space-6) var(--space-6)}
+.top{background:var(--header-bg);color:var(--header-fg);padding-bottom:calc(var(--space-6) * 6)}
+.top p.k{margin:0 0 var(--space-3);font-weight:var(--fw-semibold)}
+h1{margin:0;font-size:var(--fs-display);line-height:var(--lh-title);font-weight:var(--fw-bold);max-width:36rem}
+.top p.lead{margin:var(--space-3) 0 0;max-width:38rem}
+.tour{max-width:1040px;margin:calc(var(--space-6) * -5) auto 0;padding:0 var(--space-5)}
+.track{list-style:none;margin:0;padding:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--radius-sheet);background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgb(15 23 42/.16)}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:calc(var(--space-6) * 2);align-items:center;padding:calc(var(--space-6) * 1.5)}
+.phone{margin:0;border:8px solid var(--header-bg);border-radius:32px;overflow:hidden;background:var(--header-bg);aspect-ratio:390/760;box-shadow:0 8px 24px rgb(15 23 42/.22)}
+.phone img{display:block;width:100%;height:100%;object-fit:cover}
+img.d{display:none}
+html[data-theme="dark"] img.l{display:none}
+html[data-theme="dark"] img.d{display:block}
+html[data-theme="dark"] .phone{border-color:var(--line-strong)}
+.num{margin:0;color:var(--accent);font-size:var(--fs-body-s);font-weight:var(--fw-semibold)}
+.txt h2{margin:var(--space-2) 0 var(--space-3);font-size:var(--fs-title-l);font-weight:var(--fw-bold);line-height:var(--lh-title)}
+.txt p{max-width:30rem}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:var(--space-6) 0 0}
+button.go,a.go{display:inline-flex;align-items:center;justify-content:center;min-height:var(--size-lg);padding:0 var(--space-6);border-radius:var(--radius-control);border:1px solid var(--line-strong);background:var(--card);color:var(--text);font-family:inherit;font-size:var(--fs-body);font-weight:var(--fw-semibold);cursor:pointer;text-decoration:none}
+.go.next,.go.app{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+button:disabled{opacity:.5;cursor:default}
+.dots{display:flex;gap:2px;flex-wrap:nowrap;justify-content:center}
+.dot{width:20px;height:var(--size-lg);border:0;background:none;cursor:pointer;position:relative}
+.dot::after{content:"";position:absolute;inset:19px 3px;border-radius:var(--radius-pill);background:var(--line-strong)}
+.dot[aria-current=true]::after{background:var(--accent-fill)}
+:is(button,a):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.facts{max-width:1040px;margin:0 auto}
+.facts h2{font-size:var(--fs-title-l);font-weight:var(--fw-bold);margin:var(--space-6) 0 var(--space-5)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--space-5)}
+.grid div{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-5)}
+.grid b{display:block;margin-bottom:var(--space-1);font-size:var(--fs-title-s);font-weight:var(--fw-semibold)}
+.grid p{margin:0;color:var(--muted);font-size:var(--fs-body-s)}
+.small{margin:var(--space-6) 0 0;color:var(--muted);font-size:var(--fs-caption)}
+.back{margin:var(--space-6) 0 0}
+@media(max-width:640px){.slide{grid-template-columns:minmax(0,1fr);justify-items:center;gap:var(--space-6);padding:var(--space-6)}.phone{width:min(78vw,300px)}.txt{width:100%}}
+</style></head><body>
+<header class="band top"><p class="k">Neu in KADAssist</p><h1>Teams gleich stark oder nach Stärke</h1>
+<p class="lead">Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und am Spieltag. Die Tour zeigt Dir in 6 Schritten, wie es geht.</p></header>
+<main>
+<section class="tour" aria-label="Tour in 6 Schritten">
+<ol class="track" id="track"><li class="slide" id="schritt-1" aria-label="Schritt 1 von 6">
+<figure class="phone"><img class="l" alt="Teams bilden" width="390" height="760" src="teambildung/1_teams_bilden_light.webp"><img class="d" alt="Teams bilden" width="390" height="760" src="teambildung/1_teams_bilden_dark.webp" loading="lazy"></figure>
+<div class="txt"><p class="num">Schritt 1 von 6</p><h2>Teams bilden</h2><p>Öffne ein Training und wechsle zu „Teams“. Tippe auf „Teams bilden“ – oder auf „Teams neu bilden“, wenn es schon Teams gibt.</p></div></li><li class="slide" id="schritt-2" aria-label="Schritt 2 von 6">
+<figure class="phone"><img class="l" alt="Einteilung wählen" width="390" height="760" src="teambildung/2_dialog_gleich_light.webp" loading="lazy"><img class="d" alt="Einteilung wählen" width="390" height="760" src="teambildung/2_dialog_gleich_dark.webp" loading="lazy"></figure>
+<div class="txt"><p class="num">Schritt 2 von 6</p><h2>Einteilung wählen</h2><p>Neu im Dialog „Wie viele Teams?“ ist das Feld „Einteilung“. „Gleich stark“ ist immer vorausgewählt. Das ist die Einteilung wie bisher.</p></div></li><li class="slide" id="schritt-3" aria-label="Schritt 3 von 6">
+<figure class="phone"><img class="l" alt="„Nach Stärke“ antippen" width="390" height="760" src="teambildung/3_dialog_staerke_light.webp" loading="lazy"><img class="d" alt="„Nach Stärke“ antippen" width="390" height="760" src="teambildung/3_dialog_staerke_dark.webp" loading="lazy"></figure>
+<div class="txt"><p class="num">Schritt 3 von 6</p><h2>„Nach Stärke“ antippen</h2><p>Tippe auf „Nach Stärke“ und danach auf die Teamzahl. Erst der Tipp auf die Teamzahl bildet die Teams.</p></div></li><li class="slide" id="schritt-4" aria-label="Schritt 4 von 6">
+<figure class="phone"><img class="l" alt="Team 1 ist am stärksten" width="390" height="760" src="teambildung/4_hinweis_light.webp" loading="lazy"><img class="d" alt="Team 1 ist am stärksten" width="390" height="760" src="teambildung/4_hinweis_dark.webp" loading="lazy"></figure>
+<div class="txt"><p class="num">Schritt 4 von 6</p><h2>Team 1 ist am stärksten</h2><p>Die Teams sind abgestuft: Team 1 am stärksten, dann absteigend. Der Hinweis bleibt stehen, auch nach dem Schließen der App und für alle Trainer Deiner Mannschaft.</p></div></li><li class="slide" id="schritt-5" aria-label="Schritt 5 von 6">
+<figure class="phone"><img class="l" alt="Du entscheidest" width="390" height="760" src="teambildung/5_verschieben_light.webp" loading="lazy"><img class="d" alt="Du entscheidest" width="390" height="760" src="teambildung/5_verschieben_dark.webp" loading="lazy"></figure>
+<div class="txt"><p class="num">Schritt 5 von 6</p><h2>Du entscheidest</h2><p>Die App macht einen Vorschlag. Verschiebe Spieler wie gewohnt über das Auswahlfeld. Danach ordnet die App nichts neu, und der Hinweis bleibt.</p></div></li><li class="slide" id="schritt-6" aria-label="Schritt 6 von 6">
+<figure class="phone"><img class="l" alt="Am Spieltag genauso" width="390" height="760" src="teambildung/6_spieltag_light.webp" loading="lazy"><img class="d" alt="Am Spieltag genauso" width="390" height="760" src="teambildung/6_spieltag_dark.webp" loading="lazy"></figure>
+<div class="txt"><p class="num">Schritt 6 von 6</p><h2>Am Spieltag genauso</h2><p>Unter Spieltag → Teams funktioniert es gleich. Praktisch zum Beispiel für ein Turnier mit Teams in unterschiedlich starken Gruppen.</p></div></li></ol>
+<div class="nav"><button type="button" class="go" id="prev">Zurück</button><div class="dots"><button type="button" class="dot" aria-label="Schritt 1"></button><button type="button" class="dot" aria-label="Schritt 2"></button><button type="button" class="dot" aria-label="Schritt 3"></button><button type="button" class="dot" aria-label="Schritt 4"></button><button type="button" class="dot" aria-label="Schritt 5"></button><button type="button" class="dot" aria-label="Schritt 6"></button></div><button type="button" class="go next" id="next">Weiter</button></div>
+</section>
+<section class="band facts" aria-labelledby="gut"><h2 id="gut">Gut zu wissen</h2><div class="grid"><div><b>So wird die Stärke berechnet</b><p>Wie bisher aus dem Level im Spielerprofil (zählt am meisten) und der Trainingsbeteiligung. Bei gleichem Level kommt ins stärkere Team, wer öfter im Training war.</p></div><div><b>Sterne aus Ereignissen zählen nicht</b><p>Positive Sterne aus Trainingsereignissen ändern die Einteilung nicht.</p></div><div><b>Gleich große Teams</b><p>Die Teams sind gleich groß wie bisher und heißen weiter „Team 1“, „Team 2“ usw.</p></div><div><b>Torwart wie bisher</b><p>Torwarte werden nicht gesondert verteilt. Wähle den Torwart wie gewohnt je Team.</p></div><div><b>Beim nächsten Mal wieder „Gleich stark“</b><p>Bei „Teams neu bilden“ ist immer „Gleich stark“ vorausgewählt. Bei nur einem Team gibt es keinen Hinweis.</p></div><div><b>Backup</b><p>Die Einteilungsart ist noch nicht im Backup. Nach einer Wiederherstellung sind die Teams da, nur der Hinweis „Nach Stärke eingeteilt“ fehlt.</p></div></div>
+<p class="small">Die Bilder zeigen die App mit erfundenen Testspielern.</p>
+<p class="back"><a class="go app" id="toApp" href="../">Zurück zur App</a></p></section>
+</main>
+<script>
+{
+const track=document.getElementById('track'),slides=[...track.children],dots=[...document.querySelectorAll('.dot')],prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const show=i=>{i=Math.max(0,Math.min(slides.length-1,i));track.scrollTo({left:slides[i].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+const mark=i=>{cur=i;dots.forEach((d,k)=>d.setAttribute('aria-current',String(k===i)));prev.disabled=i===0;next.textContent=i===slides.length-1?'Von vorn':'Weiter';};
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&x.intersectionRatio>.6)mark(slides.indexOf(x.target));}),{root:track,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+prev.addEventListener('click',()=>show(cur-1));
+next.addEventListener('click',()=>show(cur===slides.length-1?0:cur+1));
+dots.forEach((d,k)=>d.addEventListener('click',()=>show(k)));
+addEventListener('keydown',x=>{if(x.key==='ArrowRight')show(cur+1);if(x.key==='ArrowLeft')show(cur-1);});
+/* Von der App in einem neuen Fenster geöffnet: Fenster schließen. Sonst zur App wechseln. */
+document.getElementById('toApp').addEventListener('click',x=>{x.preventDefault();window.close();setTimeout(()=>{location.href='../';},300);});
+mark(0);
+}
+</script></body></html>

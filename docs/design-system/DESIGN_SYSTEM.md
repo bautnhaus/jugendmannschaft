@@ -72,6 +72,7 @@ Zahlenfarben für Zusagen und Absagen: `--yes` / `--no` (E-09).
 | **Toast** | unten über der Navigation, r10, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen | E-24 |
 | **Glocke mit Zähler** | Icon-Button ghost md im Kopfbereich, `--header-fg`, `notifications`, `aria-label` mit Anzahl. Zähler: Pille 20, 12/600, `--accent-fill`/`--on-accent`, Ring 2px `--header-bg`, ab 100 „99+“, bei 0 ausgeblendet. Blau, nicht Rot | E-33 |
 | **Benachrichtigungsliste** | Listengruppe je Tagesgruppe „Heute / Gestern / Älter“ (16/600 `--text-soft`). Zeile: Symbol 24 im Ton, Text 14, Meta 13 `--muted`, Pfeil. Ungelesen: Punkt `--accent-fill`, Text 600, Fläche `--tone-info-bg`. „Alle als gelesen“: Button accent md mit `done_all` | E-33 |
+| **Hinweis „Neu in KADAssist“** | Startseite unter der Begrüßung: Hinweis `info` mit `new_releases`, Titel „Neu: …“, Button accent md „Tour ansehen“, Icon-Button ghost md `close` mit `aria-label`. Einmal je Gerät, bis zu einem Datum | E-34 |
 | **Technische Details** | nur Superadmin, Aufklappbereich, Monospace 12px, Badge „nur Superadmin“ `neutral` | E-21 |
 
 ## 5 · Dialoge
@@ -143,6 +144,7 @@ Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materi
 | Zurücknehmen (Vormerkung, Ausnahme) | `undo` | E-33 |
 | Ereignisse erfasst | `flag` | E-33. `star` bleibt der Leistungsstufe |
 | Spieler aufgenommen / ausgeschieden | `person_add` / `person_remove` | E-33, auch „Aus Verein entfernen“ |
+| Neu in KADAssist | `new_releases` | E-34: Hinweis auf der Startseite. Nur diese Bedeutung |
 | Mannschaftswechsel | `sync_alt` | E24, Ergänzung zu E-28 (13.12.2026): Knopf „Spieler wechseln“, Wechsel-Hinweise auf der Spielerkarte |
 
 Bewusst **nicht** genutzt: `recommend` (Kaderempfehlung, laut Deiner Entscheidung vom 11.12.2026).
