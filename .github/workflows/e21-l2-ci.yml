@@ -1,0 +1,44 @@
+name: E21 Paket L2 isolated PostgreSQL CI
+# Prüft den SQL-Entwurf L2 (Trockenlauf, Protokoll, Sperren) in einer isolierten
+# PostgreSQL-17.6-Instanz. Kein Zugriff auf Supabase DEV oder PROD.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'docs/e21-loeschfristen/l2/**'
+      - 'docs/e21-loeschfristen/l1/**'
+      - 'docs/e24-paket-1a/migration_draft.sql'
+      - 'docs/e24-paket-2a/**'
+      - '.github/workflows/e21-l2-ci.yml'
+  workflow_dispatch:
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e21_l2_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d e21_l2_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: e21_l2_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated L2 checks
+        run: bash docs/e21-loeschfristen/l2/test/run.sh
