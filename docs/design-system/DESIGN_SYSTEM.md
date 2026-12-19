@@ -72,7 +72,7 @@ Zahlenfarben für Zusagen und Absagen: `--yes` / `--no` (E-09).
 | **Toast** | unten über der Navigation, r10, Icon `--yes`/`--no`. Erfolg 3,5 s, Fehler bleibt bis zum Antippen | E-24 |
 | **Glocke mit Zähler** | Icon-Button ghost md im Kopfbereich, `--header-fg`, `notifications`, `aria-label` mit Anzahl. Zähler: Pille 20, 12/600, `--accent-fill`/`--on-accent`, Ring 2px `--header-bg`, ab 100 „99+“, bei 0 ausgeblendet. Blau, nicht Rot | E-33 |
 | **Benachrichtigungsliste** | Listengruppe je Tagesgruppe „Heute / Gestern / Älter“ (16/600 `--text-soft`). Zeile: Symbol 24 im Ton, Text 14, Meta 13 `--muted`, Pfeil. Ungelesen: Punkt `--accent-fill`, Text 600, Fläche `--tone-info-bg`. „Alle als gelesen“: Button accent md mit `done_all` | E-33 |
-| **Hinweis „Neu in KADAssist“** | Startseite unter der Begrüßung: Hinweis `info` mit `new_releases`, Titel „Neu: …“, Button accent md „Tour ansehen“, Icon-Button ghost md `close` mit `aria-label`. Einmal je Gerät, bis zu einem Datum | E-34 |
+| **Hinweis „Neu in KADAssist“** | Startseite unter der Begrüßung: Hinweis `info` mit `new_releases`, vor dem Titel das Etikett „Neu“ (Badge-Maße, gefüllt `--accent-fill`/`--on-accent`), Button **primary** md „Tour ansehen“ (der einzige primary der Startseite), Icon-Button ghost md `close` mit `aria-label`. Einmal je Gerät, bis zu einem Datum | E-34, E-35 |
 | **Technische Details** | nur Superadmin, Aufklappbereich, Monospace 12px, Badge „nur Superadmin“ `neutral` | E-21 |
 
 ## 5 · Dialoge

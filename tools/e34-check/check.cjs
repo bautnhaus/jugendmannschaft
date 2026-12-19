@@ -42,11 +42,11 @@ const shown=page=>page.evaluate(()=>!!document.querySelector('#appNewsSlot .appN
  for(const W of [360,390])for(const theme of ['light','dark']){
   const {ctx,page,errs}=await open(b,{W,theme,now:'2026-12-20T10:00:00Z'});await dash(page);
   const m=await page.evaluate(()=>{const n=document.querySelector('.appNews');if(!n)return null;const r=s=>n.querySelector(s).getBoundingClientRect();
-   return {title:n.querySelector('b').textContent,tour:n.querySelector('button.accent').textContent.replace('arrow_forward','').trim(),close:n.querySelector('.appNewsClose').getAttribute('aria-label'),
+   return {title:n.querySelector('b').textContent,badge:n.querySelector('b .appNewsBadge')?.textContent,badgeH:Math.round(r('.appNewsBadge').height),tour:n.querySelector('button.primary').textContent.replace('arrow_forward','').trim(),close:n.querySelector('.appNewsClose').getAttribute('aria-label'),
     hidden:[...n.querySelectorAll('.material-symbols-outlined')].every(s=>s.getAttribute('aria-hidden')==='true'),
-    tourH:Math.round(r('button.accent').height),closeH:Math.round(r('.appNewsClose').height),overflow:document.documentElement.scrollWidth>innerWidth,
+    tourH:Math.round(r('button.primary').height),closeH:Math.round(r('.appNewsClose').height),overflow:document.documentElement.scrollWidth>innerWidth,
     after:n.parentElement.nextElementSibling.id,before:n.parentElement.previousElementSibling.className};});
-  check(`Hinweis sichtbar ${W} ${theme}`,m&&m.title==='Neu: Teams nach Stärke'&&m.tour==='Tour ansehen'&&m.close==='Hinweis schließen',JSON.stringify(m));
+  check(`Hinweis sichtbar ${W} ${theme}`,m&&m.title==='NeuTeams nach Stärke'&&m.badge==='Neu'&&m.badgeH===22&&m.tour==='Tour ansehen'&&m.close==='Hinweis schließen',JSON.stringify(m));
   check(`Symbole für Screenreader ausgeblendet ${W} ${theme}`,m&&m.hidden);
   check(`Knöpfe 40px, nichts zu breit ${W} ${theme}`,m&&m.tourH>=40&&m.closeH>=40&&!m.overflow,JSON.stringify(m));
   check(`Position unter der Begrüßung ${W} ${theme}`,m&&m.before==='dashboardWelcome'&&m.after==='clubMemberWelcome',JSON.stringify(m));
@@ -63,7 +63,7 @@ const shown=page=>page.evaluate(()=>!!document.querySelector('#appNewsSlot .appN
   await ctx.close();}
  // 3 · Tour ansehen öffnet die Tour in neuem Fenster und blendet aus
  {const {ctx,page}=await open(b,{now:'2026-12-20T10:00:00Z'});await dash(page);
-  const [pop]=await Promise.all([ctx.waitForEvent('page'),page.click('.appNews button.accent')]);
+  const [pop]=await Promise.all([ctx.waitForEvent('page'),page.click('.appNews button.primary')]);
   await pop.waitForLoadState();
   check('Tour öffnet sich in neuem Fenster',pop.url()==='https://app.local/neu/teambildung.html',pop.url());
   check('Tour ansehen blendet aus und merkt sich das',!(await shown(page))&&await page.evaluate(()=>localStorage.getItem('kadassist-news-seen'))==='2026-12-e06-teambildung');

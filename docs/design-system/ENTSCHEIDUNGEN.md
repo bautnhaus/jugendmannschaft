@@ -63,6 +63,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-32 | Ein Zurück-Pfeil je Seite (Vereins- und Mannschaftsverwaltung) | Navigation | ✅ Umgesetzt (12.12.2026, auf DEV geprüft laut Deiner Rückmeldung „Passt“) | `bilder/E-32_ein_zurueck_pfeil.png`, `mockup/C5-7_E-32_umbau.py` |
 | E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | ✅ Umgesetzt (16.12.2026, E22 P6: Glocke und Liste, auf dem iPhone in DEV geprüft laut Deiner Rückmeldung „Passt“). Entschieden 16.12.2026. Symbol-Umstellung Sperrausgleich ✅ auf DEV geprüft. **In PROD seit 18.12.2026** (Deploy R5, Stand `b01b40e`), Sichtprüfung R6 in PROD bestanden am 19.12.2026 | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
 | E-34 | Hinweis „Neu in KADAssist“ auf der Startseite (einmalig, mit Tour) | Komponenten-Nutzung + Icon | ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #36, `e49eb97`) | `bilder/E34_Neuigkeit_vorher_nachher_{hell,dunkel}.png`, `mockup/E34_neuigkeit_mockup.cjs`, `tools/e34-check/check.cjs` |
+| E-35 | Hinweis „Neu in KADAssist“ stärker hervorheben (Etikett „Neu“, Haupt-Knopf) | Komponenten-Nutzung | 🟣 In DEV (19.12.2026), entschieden 19.12.2026 (Variante „1+2“) | `bilder/E35_Neuigkeit_hervorheben_{hell,dunkel}.png`, `mockup/E35_neuigkeit_hervorheben_{mockup.cjs,compose.py}`, `tools/e34-check/check.cjs` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -1072,3 +1073,30 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 **Icon-Katalog (E-28), neu:** `new_releases` = „Neu in KADAssist“ (nur diese Bedeutung).
 
 **Umsetzung in DEV (19.12.2026):** `index.html` (Platz `#appNewsSlot`, `APP_NEWS`, `renderAppNews()`, `closeAppNews()`, CSS `.appNews*` nur mit Tokens), Tour `neu/teambildung.html` mit Bildern `neu/teambildung/<1–7>_<light|dark>.webp`. Texte in `docs/prod-release/e06-tour/steps.json`, Bilder mit `coach.cjs`, Seite mit `build_tour.py` und `tour_template.html`. Prüfung `tools/e34-check/check.cjs`: 56/56 OK (Aufbau, Maße bei 360 und 390 px hell und dunkel, ✕, Tour, wer ihn nicht sieht, Zeitraum, Tour-Seite: nur Bilder, Bild passt ganz auf den Schirm, Blättern, „Fertig“, keine fremden Server).
+
+---
+
+## E-35 · Hinweis „Neu in KADAssist“ stärker hervorheben
+
+**Status:** 🟣 In DEV (19.12.2026). 🟢 Entschieden am 19.12.2026 laut Deiner Rückmeldung „1+2“.
+
+**Problem:** Der Hinweis aus E-34 (Ton `info`, Knopf accent) sieht aus wie die hervorgehobene Karte „Nächstes Training“ und der Knopf „Trainings öffnen“. Er fällt auf der Startseite zu wenig auf (Rückmeldung mit iPhone-Bild, PROD).
+
+**Geprüfte Varianten** (Bilder `bilder/E35_Neuigkeit_hervorheben_{hell,dunkel}.png`, 360 px):
+- 1+2: Tour-Knopf als primary, Etikett „Neu“ vor dem Titel. **Gewählt.**
+- 1+2+4: zusätzlich Symbol weiß im blauen Kreis. Nicht gewählt.
+- 5: dunkle Fläche wie der Toast. Nicht gewählt (wirkt im Dunkelmodus kaum, weil der Toast dort `--surface-3` nutzt).
+- Neue Farbe: verworfen, §2 schließt Orange und Lila aus, und jeder Ton hat eine feste Bedeutung (§3).
+
+**Festlegung:**
+
+| Teil | Festlegung | Grundlage |
+|---|---|---|
+| Tour-Knopf | Button **primary** md „Tour ansehen“ mit `arrow_forward` rechts (statt accent). Die Startseite hat sonst keinen primary, „eine primary je Ansicht“ bleibt erfüllt | E-04 |
+| Etikett „Neu“ | Vor dem Titel im `<b>`: Pille mit Badge-Maßen (22 px, 12/600, `--radius-pill`, Innenabstand `--space-3`, Abstand rechts `--space-3`). **Gefüllt** mit `--accent-fill` und `--on-accent`, weil ein `info`-Badge auf der `info`-Fläche verschwindet. Nur in diesem Hinweis | E-05 (Ergänzung) |
+| Titel | ohne „Neu:“, z. B. „Teams nach Stärke“. Das Etikett liefert das „Neu“ | E-34 |
+| Rest | unverändert wie E-34 (Fläche, Symbol, ✕, Abstände, Verhalten) | E-34 |
+
+**Umsetzung in DEV (19.12.2026):** `index.html`: `APP_NEWS.title` ohne „Neu:“, `renderAppNews()` setzt `<span class="appNewsBadge">Neu</span>` vor den Titel, Knopf `primary md`, CSS `.appNewsBadge` nur mit Tokens. Die Tour-Seite (`neu/teambildung.html`) bleibt unverändert. Prüfung `tools/e34-check/check.cjs` angepasst (Etikett „Neu“, 22 px, Knopf primary): 56/56 OK. E06-Prüfung: alle OK.
+
+**Prüfkriterien:** Etikett und Knopf in hell und dunkel gut lesbar (`--on-accent` auf `--accent-fill`, wie bei allen primary-Knöpfen); bei 360 px kein Überlauf; Knopf 40 px, ✕ 40 px; kein weiterer primary auf der Startseite.
