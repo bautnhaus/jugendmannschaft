@@ -77,3 +77,9 @@ PROD (`main`) entspricht DEV (`develop`); `develop` enthält nur zusätzliche Do
 | E21 Datenschutz | fachlich freigegeben | juristische Prüfung, technische Umsetzung Löschfristen, Abgleich T01 |
 
 **Nächste Schwerpunkte (Vorschlag, nicht beschlossen):** E21 technische Umsetzung der Löschfristen; danach bzw. parallel fachlich E04 Saisonwechsel (soll den E24-Mechanismus nutzen). Weitere Kandidaten: E02/E16 Randfälle und serverseitige Negativtests, E15 FAQ, E14 Navigation, E19 Spieltagsabschluss.
+
+## 7. Ideen ohne Epic-ID
+
+| Idee | Themenbereich | Beschreibung | Status |
+|---|---|---|---|
+| Teambildung: gleich stark oder nach Stärke | Mannschaftsbildung und Spielformen (Bezug E06) | Beim Bilden der Teams soll der Trainer wählen können, ob die Teams gleich stark eingeteilt werden (wie heute) oder nach Stärke, z. B. ein stärkeres und ein schwächeres Team. Anlass: Training in Leistungsgruppen. Offene Fragen: Training und/oder Spieltag, Abstufung bei 3–4 Teams, Sichtbarkeit der Einstufung, Rolle der Trainingsbeteiligung, Torwart, Voreinstellung. | Idee, noch nicht konkretisiert (aufgenommen 19.12.2026) |
