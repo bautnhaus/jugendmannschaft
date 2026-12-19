@@ -2,8 +2,9 @@
 
 Aktueller Dokumentationsstand: 19.12.2026
 
-- [Datenschutz-Entscheidungsregister](KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md) – T01 private Bildspeicherung (in PROD), T02 einheitliche Löschfristen
+- [Datenschutz-Entscheidungsregister](KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md) – T01 private Bildspeicherung (in PROD), T02 einheitliche Löschfristen, T03–T05 Löschfristen-Umsetzung
 - [D07 – Aufbewahrungs- und Löschfristenmatrix Version 1.0](D07_LOESCHFRISTENMATRIX_V1_0.md) – mit Ergänzungen vom 13.12.2026 (Zusatzregel 9, E24) und 19.12.2026 (In-App-Benachrichtigungen, E22)
+- [D07 – Bestandsaufnahme Löschfristen (19.12.2026)](D07_BESTANDSAUFNAHME_2026-12-19.md) – welche Daten wo liegen, Fristbeginn, Lücken
 - [Offene Punkte Recht und Datenschutz](OFFENE_PUNKTE_RECHT.md) – Kontakt-E-Mail, fehlende Betreiberangaben, juristisch zu prüfende Fragen, überholte Befunde des Prüfberichts vom 17.11.2026
 
 ## Freigabestatus

@@ -1,6 +1,6 @@
 # KadAssist – Entscheidungsregister Datenschutz
 
-Stand: 19.12.2026 (T01-Status und E22-Ergänzung nachgetragen; ursprünglicher Stand 17.11.2026)
+Stand: 19.12.2026 (T01-Status, E22-Ergänzung und Entscheidungen T03–T05 nachgetragen; ursprünglicher Stand 17.11.2026)
 
 Dieses Register hält die fachlichen Datenschutzentscheidungen fest. Es ersetzt weder die vollständigen Rechtsdokumente noch eine juristische Prüfung.
 
@@ -32,9 +32,28 @@ Dieses Register hält die fachlichen Datenschutzentscheidungen fest. Es ersetzt 
 - **Ergänzung 13.12.2026 (E24):** Zusatzregel 9 – Mannschaftswechsel im selben Verein ist kein Ausscheiden.
 - **Ergänzung 19.12.2026 (E22):** Neue Datenkategorie „In-App-Benachrichtigungen“ (gelesene 30 Tage nach dem Lesen, ungelesene 90 Tage nach Erstellung, sofort bei Entzug der Mannschaftsrolle). Vom Product Owner am 19.12.2026 als D07-Ergänzung angenommen. Dies ist die bisher **einzige technisch umgesetzte** D07-Frist (in PROD seit 18.12.2026, erster Lauf 19.12.2026 geprüft).
 
+## T03 – „Ausscheiden“ eines Spielers für die Löschfristen
+
+- **Entscheidung (Product Owner, 19.12.2026):** Für die Löschfristen gilt das **Deaktivieren** eines Spielers als Ausscheiden. Beim Deaktivieren speichert das System automatisch das Datum; beim Wiederaktivieren wird es wieder entfernt. Ein Mannschaftswechsel im selben Verein ist kein Ausscheiden (D07 Zusatzregel 9).
+- **Abgrenzung zu E24:** E24 T-01 („inaktiv heißt nicht ausgeschieden“) gilt weiterhin für die Zugehörigkeitszeiträume (der Zeitraum bleibt offen). Für die Löschfristen ist dagegen T03 maßgeblich.
+- **Status:** Fachlich entschieden, technisch nicht umgesetzt.
+
+## T04 – Löschen statt Anonymisieren bei saisonbezogenen Daten
+
+- **Entscheidung (Product Owner, 19.12.2026):** Nach Ablauf der saisonbezogenen Fristen (D07: Training 2 Jahre, Spieltage/Einsätze/Historie 3 Jahre) werden die Daten **gelöscht**, nicht anonymisiert. Das schließt Namenskopien (`*_name_snapshot`) und Protokolle (`*_audit`) dieser Einträge ein.
+- **Begründung:** Echte Anonymisierung (D07 Zusatzregel 6) ist schwer nachweisbar; Löschen ist einfacher und sicherer.
+- **Juristisch zu prüfen:** ob Löschen in allen Fällen ausreicht bzw. angemessen ist.
+- **Status:** Fachlich entschieden, technisch nicht umgesetzt.
+
+## T05 – Keine Rückkehr gelöschter Daten durch Wiederherstellung
+
+- **Entscheidung (Product Owner, 19.12.2026):** Der Server merkt sich, welche Einträge wegen Fristablauf gelöscht wurden – nur Tabelle, Kennung, Kategorie und Datum, keine Inhalte. Eine Wiederherstellung (AP-BR02) ergänzt diese Einträge nicht wieder. Das setzt D07 Zusatzregel 8 um.
+- **Reihenfolge:** Muss umgesetzt sein, bevor die erste echte Löschung von Daten läuft, die eine Wiederherstellung zurückbringen könnte.
+- **Status:** Fachlich entschieden, technisch nicht umgesetzt.
+
 ## Hinweis zu Kürzeln
 
-Der technische Datenschutz-Prüfbericht vom 17.11.2026 (Rechtspaket 0.5) nummeriert seine **Befunde** ebenfalls mit T01–T12. Diese Befund-Nummern sind nicht identisch mit den **Entscheidungen** T01/T02 in diesem Register (z. B. Befund T02 = externe Ressourcen von Google Fonts/jsDelivr).
+Der technische Datenschutz-Prüfbericht vom 17.11.2026 (Rechtspaket 0.5) nummeriert seine **Befunde** ebenfalls mit T01–T12. Diese Befund-Nummern sind nicht identisch mit den **Entscheidungen** T01–T05 in diesem Register (z. B. Befund T02 = externe Ressourcen von Google Fonts/jsDelivr).
 
 ## Verbindliche Projektgrenzen
 
