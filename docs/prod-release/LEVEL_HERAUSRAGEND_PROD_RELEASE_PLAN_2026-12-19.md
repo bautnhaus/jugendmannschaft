@@ -128,5 +128,6 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R2 Sicherung erstellt | erledigt 19.12.2026 (Product Owner: „Backup ist erstellt“) |
 | R3 Datenbank in PROD | **ausgeführt 19.12.2026** ohne Abweichung (DB-MIG-2026-LVL5-PROD Ledger `20261219201158`, DB-MIG-2026-LVL5B-PROD Ledger `20261219201235`); Nachkontrolle bestanden, `fn_md5` `477e7773…`, Kontextprüfung erhalten |
 | E-34 Entscheidung (A/B/C) | **A** (19.12.2026): E-34 vorher in DEV auf dem iPhone prüfen, dann beides zusammen veröffentlichen |
+| Tour-Bilder mit 5 Sternen | neu erzeugt 19.12.2026 (`coach.cjs` + `build_tour.py`): Bilder 4–7 geändert, 1–3 und Tour-Seite unverändert; `tools/e34-check` 56/56 OK, E06-Prüfung OK |
 | R4 Deploy PROD | offen |
 | R5 Sichtprüfung | offen |
