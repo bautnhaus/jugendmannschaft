@@ -29,6 +29,6 @@ Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und 
 
 ## Tour für Trainer
 
-Eine kurze Bildertour in sechs Schritten liegt unter `neu/teambildung.html` (in der App-Adresse: kadassist.de/neu/teambildung.html, hell und dunkel). Die App weist auf der Startseite einmalig darauf hin (Design-Entscheidung E-34). Die Bilder erzeugt `docs/prod-release/e06-tour/shots.cjs` aus der echten App mit erfundenen Testspielern, die Seite baut `docs/prod-release/e06-tour/build_tour.py`.
+Eine kurze Bildertour in sieben Bildern (Hervorhebung und Sprechblase im Bild, zum Durchwischen) liegt unter `neu/teambildung.html` (in der App-Adresse: kadassist.de/neu/teambildung.html, hell und dunkel). Die App weist auf der Startseite einmalig darauf hin (Design-Entscheidung E-34). Die Bilder erzeugt `docs/prod-release/e06-tour/coach.cjs` aus der echten App mit erfundenen Testspielern (Texte in `steps.json`), die Seite baut `docs/prod-release/e06-tour/build_tour.py`.
 
 Diese Release Notes sind final (Stand 19.12.2026).

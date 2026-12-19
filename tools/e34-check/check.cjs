@@ -84,13 +84,25 @@ const shown=page=>page.evaluate(()=>!!document.querySelector('#appNewsSlot .appN
  for(const W of [360,390])for(const theme of ['light','dark']){
   const {ctx,page,errs,ext}=await open(b,{W,theme});
   await page.goto('https://app.local/neu/teambildung.html');await page.waitForTimeout(600);
-  const t=await page.evaluate(()=>({theme:document.documentElement.getAttribute('data-theme'),overflow:document.documentElement.scrollWidth>innerWidth,
-   slides:document.querySelectorAll('.slide').length,img:(()=>{const i=[...document.querySelectorAll('#schritt-1 img')].find(x=>getComputedStyle(x).display!=='none');return i&&i.complete&&i.naturalWidth>0?i.getAttribute('src'):null;})(),
-   tokens:getComputedStyle(document.body).backgroundColor!=='rgba(0, 0, 0, 0)'&&getComputedStyle(document.documentElement).getPropertyValue('--accent-fill').trim()!=='',back:document.getElementById('toApp')?.getAttribute('href'),small:[...document.querySelectorAll('button.go,a.go')].every(x=>x.getBoundingClientRect().height>=44)}));
-  check(`Tour ${W} ${theme}: Tokens geladen, Theme wie App, 6 Schritte, Bild geladen, nichts zu breit`,t.theme===theme&&t.slides===6&&t.img&&t.img.endsWith(`_${theme}.webp`)&&!t.overflow&&t.small&&t.back==='../'&&t.tokens,JSON.stringify(t));
-  check(`Tour ${W} ${theme}: lädt nichts von fremden Servern`,ext.length===0,ext.join(','));
-  check(`Tour ${W} ${theme}: keine Fehler`,!errs.length,errs.join(' | '));
+  const t=await page.evaluate(()=>{const img=[...document.querySelectorAll('.slide:first-child img')].find(x=>getComputedStyle(x).display!=='none');const ir=img.getBoundingClientRect(),nav=document.querySelector('.nav').getBoundingClientRect(),bar=document.querySelector('.bar').getBoundingClientRect();
+   return {theme:document.documentElement.getAttribute('data-theme'),overflow:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,
+   tokens:getComputedStyle(document.body).backgroundColor!=='rgba(0, 0, 0, 0)'&&getComputedStyle(document.documentElement).getPropertyValue('--accent-fill').trim()!=='',
+   slides:document.querySelectorAll('.slide').length,img:img.complete&&img.naturalWidth>0?img.getAttribute('src'):null,alt:img.alt,
+   fits:ir.top>=bar.bottom-1&&ir.bottom<=nav.top+1&&ir.width>=200,onlyImages:[...document.querySelectorAll('.slide')].every(sl=>sl.textContent.trim()===''),
+   close:!!document.getElementById('close'),small:[...document.querySelectorAll('button.go')].every(x=>x.getBoundingClientRect().height>=44)};});
+  check(`Tour ${W} ${theme}: Tokens geladen, Theme wie App, 7 Bilder, Bild passt ganz auf den Schirm`,t.theme===theme&&t.tokens&&t.slides===7&&t.img&&t.img.endsWith(`1_${theme}.webp`)&&t.fits&&!t.overflow&&t.small&&t.close,JSON.stringify(t));
+  check(`Tour ${W} ${theme}: nur Bilder, Text als Bildbeschreibung`,t.onlyImages&&t.alt.startsWith('Schritt 1 von 7: Teams bilden.'),t.alt);
   if(SHOTS&&W===390)await page.screenshot({path:`${SHOTS}/E34_tour_${theme}.png`});
+  await page.click('#next');await page.waitForTimeout(700);
+  const cur=await page.evaluate(()=>[...document.querySelectorAll('.dot')].findIndex(d=>d.getAttribute('aria-current')==='true'));
+  for(let k=0;k<5;k++){await page.click('#next');await page.waitForTimeout(600);}
+  const last=await page.evaluate(()=>document.getElementById('next').textContent);
+  check(`Tour ${W} ${theme}: Weiter blättert, am Ende „Fertig“`,cur===1&&last==='Fertig',cur+' '+last);
+  const extTour=[...ext];
+  await page.click('#next');await page.waitForTimeout(900);
+  check(`Tour ${W} ${theme}: „Fertig“ führt zurück zur App`,page.url()==='https://app.local/',page.url());
+  check(`Tour ${W} ${theme}: lädt nichts von fremden Servern`,extTour.length===0,extTour.join(','));
+  check(`Tour ${W} ${theme}: keine Fehler`,!errs.length,errs.join(' | '));
   await ctx.close();}
  await b.close();
  console.log(`\n${ok} OK, ${bad} FAIL`);process.exit(bad?1:0);

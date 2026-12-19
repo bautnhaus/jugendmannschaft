@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neu in KADAssist: Teams nach Stärke</title>
+<link rel="stylesheet" href="../docs/design-system/tokens/tokens.css">
+<script>/* Theme wie in der App (gleicher Schlüssel, E-01): „System“ wird in light/dark aufgelöst und folgt dem Gerät. */
+(function(){const mq=matchMedia('(prefers-color-scheme: dark)');let v='system';try{v=localStorage.getItem('kaderkompass-theme-preference')||'system';}catch(_){}
+const set=()=>{const r=v==='light'||v==='dark'?v:(mq.matches?'dark':'light');document.documentElement.setAttribute('data-theme',r);document.documentElement.style.colorScheme=r;};set();mq.addEventListener('change',set);})();</script>
+<style>
+/* Nur Tokens. Feste Werte nur für Schatten und den Handy-Rahmen. */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--header-bg);color:var(--header-fg);font-family:var(--font-sans);font-size:var(--fs-body);display:flex;flex-direction:column;overflow:hidden}
+main{display:contents}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:calc(var(--space-3) + env(safe-area-inset-top)) var(--space-5) var(--space-3)}
+.bar h1{margin:0;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title)}
+.track{flex:1 1 auto;list-style:none;margin:0;padding:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:var(--space-2) var(--space-5);min-height:0;height:100%}
+.slide img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border:6px solid var(--line-strong);border-radius:28px;box-shadow:0 10px 30px rgb(0 0 0/.35)}
+img.d{display:none}
+html[data-theme="dark"] img.l{display:none}
+html[data-theme="dark"] img.d{display:block}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:var(--space-3) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom))}
+.go{display:inline-flex;align-items:center;justify-content:center;min-width:96px;min-height:var(--size-lg);padding:0 var(--space-6);border-radius:var(--radius-control);border:1px solid var(--line-strong);background:transparent;color:var(--header-fg);font-family:inherit;font-size:var(--fs-body);font-weight:var(--fw-semibold);cursor:pointer}
+.go.next{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--on-accent)}
+.go.close{min-width:0}
+.go:disabled{opacity:.5;cursor:default}
+.dots{display:flex;gap:2px;justify-content:center}
+.dot{width:18px;height:var(--size-lg);border:0;background:none;cursor:pointer;position:relative}
+.dot::after{content:"";position:absolute;inset:19px 3px;border-radius:var(--radius-pill);background:var(--line-strong)}
+.dot[aria-current=true]::after{background:var(--accent-fill)}
+button:focus-visible{outline:3px solid var(--accent-fill);outline-offset:2px}
+</style></head><body>
+<header class="bar"><h1>Neu: Teams nach Stärke</h1><button type="button" class="go close" id="close">Schließen</button></header>
+<main><ol class="track" id="track" aria-label="Tour in {{N}} Schritten">{{SLIDES}}</ol></main>
+<nav class="nav" aria-label="Tour"><button type="button" class="go" id="prev">Zurück</button><div class="dots">{{DOTS}}</div><button type="button" class="go next" id="next">Weiter</button></nav>
+<script>
+{
+const track=document.getElementById('track'),slides=[...track.children],dots=[...document.querySelectorAll('.dot')],prev=document.getElementById('prev'),next=document.getElementById('next');
+let cur=0;
+const show=i=>{i=Math.max(0,Math.min(slides.length-1,i));track.scrollTo({left:slides[i].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+const mark=i=>{cur=i;dots.forEach((d,k)=>d.setAttribute('aria-current',String(k===i)));prev.disabled=i===0;next.textContent=i===slides.length-1?'Fertig':'Weiter';};
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&x.intersectionRatio>.6)mark(slides.indexOf(x.target));}),{root:track,threshold:[.6]});
+slides.forEach(s=>io.observe(s));
+/* Von der App in einem neuen Fenster geöffnet: Fenster schließen. Sonst zur App wechseln. */
+const leave=()=>{window.close();setTimeout(()=>{location.href='../';},300);};
+prev.addEventListener('click',()=>show(cur-1));
+next.addEventListener('click',()=>cur===slides.length-1?leave():show(cur+1));
+document.getElementById('close').addEventListener('click',leave);
+dots.forEach((d,k)=>d.addEventListener('click',()=>show(k)));
+addEventListener('keydown',x=>{if(x.key==='ArrowRight')show(cur+1);if(x.key==='ArrowLeft')show(cur-1);if(x.key==='Escape')leave();});
+mark(0);
+}
+</script></body></html>

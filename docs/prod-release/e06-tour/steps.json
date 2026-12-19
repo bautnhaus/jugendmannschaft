@@ -1,0 +1,55 @@
+[
+ {
+  "title": "Teams bilden",
+  "text": "Öffne ein Training, wechsle zu „Teams“ und tippe auf „Teams bilden“."
+ },
+ {
+  "neu": true,
+  "title": "Einteilung wählen",
+  "text": "Hier wählst Du jetzt, wie eingeteilt wird. „Gleich stark“ ist vorausgewählt – so wie bisher."
+ },
+ {
+  "neu": true,
+  "title": "„Nach Stärke“ antippen",
+  "text": "Tippe auf „Nach Stärke“ und danach auf die Teamzahl. Erst dann werden die Teams gebildet."
+ },
+ {
+  "neu": true,
+  "title": "Team 1 ist am stärksten",
+  "text": "Die Teams sind abgestuft: Team 1 am stärksten, dann absteigend. Der Hinweis bleibt für alle Trainer der Mannschaft sichtbar."
+ },
+ {
+  "title": "Du entscheidest",
+  "text": "Die App macht nur einen Vorschlag. Verschiebe Spieler wie gewohnt in ein anderes Team. Die App ordnet danach nichts neu."
+ },
+ {
+  "neu": true,
+  "title": "Am Spieltag genauso",
+  "text": "Unter Spieltag → Teams funktioniert es gleich – praktisch zum Beispiel für ein Turnier mit unterschiedlich starken Gruppen."
+ },
+ {
+  "title": "Gut zu wissen",
+  "list": [
+   [
+    "star",
+    "So wird die Stärke berechnet",
+    "Aus dem Level im Spielerprofil und der Trainingsbeteiligung. Sterne aus Ereignissen zählen nicht."
+   ],
+   [
+    "front_hand",
+    "Torwart wie bisher",
+    "Torwarte werden nicht gesondert verteilt."
+   ],
+   [
+    "restart_alt",
+    "Beim nächsten Mal wieder „Gleich stark“",
+    "„Gleich stark“ ist immer vorausgewählt."
+   ],
+   [
+    "download",
+    "Backup",
+    "Die Einteilungsart ist noch nicht im Backup. Nach einer Wiederherstellung fehlt nur der Hinweis „Nach Stärke eingeteilt“."
+   ]
+  ]
+ }
+]
