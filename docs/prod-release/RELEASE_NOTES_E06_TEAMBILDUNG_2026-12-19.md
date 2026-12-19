@@ -24,5 +24,5 @@ Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und 
 ## Veröffentlichung
 
 - **Datenbank PROD:** am 19.12.2026 ausgeführt (eine Migration, Ledger `20261219150025`), Nachkontrolle bestanden.
-- **Frontend PROD:** offen
+- **Frontend PROD:** Deploy am 19.12.2026 (GitHub „Deploy PROD“ #35, Run `50504669561`, Commit `0c3dd02`).
 - **PROD-Sichtprüfung:** offen

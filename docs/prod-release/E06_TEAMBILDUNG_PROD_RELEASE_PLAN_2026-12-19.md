@@ -1,7 +1,7 @@
 # E06 Teambildung „Gleich stark“ / „Nach Stärke“ – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** freigegeben 19.12.2026. R1 bestanden, R2 erledigt, R3 ausgeführt. App in PROD noch nicht veröffentlicht. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** freigegeben 19.12.2026. R1 bestanden, R2 erledigt, R3 ausgeführt, R4 veröffentlicht. R5 Sichtprüfung offen. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E06_ANFORDERUNG_TEAMBILDUNG_NACH_STAERKE.md` (§7 UI, §8 Umsetzung, §9 DEV-Praxistest), `docs/SUPABASE_CHANGE_CONTROL.md`. Aufbau wie `E22_BENACHRICHTIGUNGEN_PROD_RELEASE_PLAN_2026-12-17.md`.
 
@@ -99,5 +99,5 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 | R1 PROD-Vorprüfung (lesend) | **bestanden 19.12.2026** (DB-READ-2026-12-19-03): Tabelle fehlt, Voraussetzungen wie DEV, letzte Ledger-Version `20261218203749` |
 | R2 Sicherung erstellt | erledigt 19.12.2026 (Product Owner: „Backup ist erstellt“) |
 | R3 Datenbank in PROD | **ausgeführt 19.12.2026** ohne Abweichung (DB-MIG-2026-E06-TF1-PROD, Ledger `20261219150025`) |
-| R4 Deploy PROD | offen |
+| R4 Deploy PROD | **erledigt 19.12.2026 16:25** (Lauf „Deploy PROD“ #35, grün, Stand `0c3dd02`; `main` = `develop` = `0c3dd02`). Vorher geprüft: einziger App-Commit seit `e0db215` ist `c9d4a9f`. Rückweg: „Rollback PROD“ auf `e0db215` |
 | R5 Sichtprüfung | offen |
