@@ -2444,9 +2444,11 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const CONFIG_KEY='jugendmannschaft_supabase_config_v1';
 const DEFAULT_POSITIONS=['Torwart','Abwehr','Mittelfeld','Sturm','Trainer'];
-const LEVELS=['Einsteiger','Fortgeschritten','Stark','Profi'];
-const LEVEL_LABELS={Einsteiger:'Einsteiger',Fortgeschritten:'Fortgeschritten',Stark:'Stark',Profi:'Profi'};
-const LEVEL_STARS={Einsteiger:1,Fortgeschritten:2,Stark:3,Profi:4};
+const LEVELS=['Einsteiger','Fortgeschritten','Stark','Profi','Herausragend'];
+const LEVEL_LABELS={Einsteiger:'Einsteiger',Fortgeschritten:'Fortgeschritten',Stark:'Stark',Profi:'Profi',Herausragend:'Herausragend'};
+// Weitere Stufe: hier und in der Datenbank-Prüfregel players_level_check mit genau demselben Wort ergänzen.
+const LEVEL_STARS={Einsteiger:1,Fortgeschritten:2,Stark:3,Profi:4,Herausragend:5};
+const LEVEL_MAX_STARS=LEVELS.length;
 const POSITION_ICONS={Torwart:'front_hand',Tor:'front_hand',Abwehr:'shield',Mittelfeld:'groups',Sturm:'sports_soccer'};
 const PREFERRED_FOOT_ICONS={links:'barefoot',rechts:'barefoot',beidfüßig:'all_inclusive'};
 const POSITION_ORDER=['Torwart','Abwehr','Mittelfeld','Sturm'];
@@ -2461,7 +2463,7 @@ let playerEventStats={};
 let playerEventStatsTeam=null;
 let playerEventStatsSeason=null;
 let playerEventStatsLoading=false;
-const LEVEL_POINTS={Einsteiger:1,Fortgeschritten:2,Stark:3,Profi:4};
+const LEVEL_POINTS={Einsteiger:1,Fortgeschritten:2,Stark:3,Profi:4,Herausragend:5};
 const POSITION_COLORS=['#dbeafe','#dcfce7','#fef3c7','#fee2e2','#ede9fe','#cffafe','#fce7f3','#e2e8f0'];
 let supabase=null, currentUser=null, team=null, season=null, role='trainer', currentTeamRoles=[], currentClubId=null, canManageClub=false, clubOnlyMode=false, clubMemberOnlyMode=false, isSuperAdmin=false, contextReadOnly=false, openingAdminContext=false, adminContextActive=false;
 let currentProfileDisplayName='';
@@ -3095,7 +3097,7 @@ function canManagePlayerLifecycle(){return role==='admin'||(isSuperAdmin&&adminC
 function canViewInactivePlayers(){return canManagePlayerLifecycle()||(contextReadOnly&&canManageClub&&!!team);}
 function adminGuard(){if(contextReadOnly&&!isSuperAdmin){showStatus('Als Vereinsadmin kannst du diesen Mannschaftskontext nur ansehen.','error');return false}if(role!=='admin'&&!(contextReadOnly&&isSuperAdmin)){showStatus('Diese Funktion ist nur für Admins verfügbar.','error');return false}return true;}
 
-function levelStarsHtml(n){n=Math.max(0,Math.min(4,Number(n)||0));return Array.from({length:4},(_,i)=>`<i class="material-symbols-outlined starIcon${i<n?' isFilled':''}" aria-hidden="true">star</i>`).join('');}
+function levelStarsHtml(n){n=Math.max(0,Math.min(LEVEL_MAX_STARS,Number(n)||0));return Array.from({length:LEVEL_MAX_STARS},(_,i)=>`<i class="material-symbols-outlined starIcon${i<n?' isFilled':''}" aria-hidden="true">star</i>`).join('');}
 function materialIcon(name,extra=''){return `<span class="material-symbols-outlined ${extra}">${esc(name)}</span>`;}
 function positionIconName(name){return POSITION_ICONS[name]||'sports';}
 function playerAvatarHtml(photo=''){if(!photo)return `<div class="playerAvatar">${materialIcon('account_circle')}</div>`;const value=String(photo);const image=value.startsWith('data:')||/^https?:\/\//i.test(value)?'<img src="'+esc(value)+'" alt="Spielerfoto">':privateImageMarkup('player-photos',value,'Spielerfoto');return `<div class="playerPhoto">${image}</div>`;}
@@ -3271,7 +3273,7 @@ function top16RankMap(){return new Map(top16Ranking().map((p,i)=>[p.id,i]));}
 function sortedPlayers(){const arr=[...state.players];const cmpText=(a,b)=>String(a||'').localeCompare(String(b||''),'de',{sensitivity:'base'});const rankMap=top16RankMap();arr.sort((a,b)=>{const A=attendanceStats(a),B=attendanceStats(b);let v=0;if(playerSort.key==='firstName')v=cmpText(a.first_name,b.first_name);else if(playerSort.key==='lastName')v=cmpText(a.last_name,b.last_name);else if(playerSort.key==='training')v=(B.rate-A.rate)||trainingRecencyCompare(a,b)||matchdayFairnessCompare(a,b);else if(playerSort.key==='top16')v=rankMap.get(a.id)-rankMap.get(b.id);else v=cmpText(displayName(a),displayName(b));if(v===0)v=cmpText(displayName(a),displayName(b));return playerSort.key==='top16'?v:(playerSort.dir==='asc'?v:-v);});return arr;}
 function isSquad(p){const rank=top16Ranking();return rank.slice(0,Math.max(1,Number(recommendedSquadSize)||16)).some(x=>x.id===p.id);}
 
-function levelBadge(level){if(!level)return '<span class="badge">kein Level</span>';const c=level==='Profi'?'outstanding':level==='Stark'?'strong':level==='Fortgeschritten'?'medium':'weak';return `<span class="badge ${c}">${esc(LEVEL_LABELS[level]||level)}</span>`;}
+function levelBadge(level){if(!level)return '<span class="badge">kein Level</span>';const c=(level==='Herausragend'||level==='Profi')?'outstanding':level==='Stark'?'strong':level==='Fortgeschritten'?'medium':'weak';return `<span class="badge ${c}">${esc(LEVEL_LABELS[level]||level)}</span>`;}
 window.setPlayerSort=key=>{playerSort={key,dir:'asc'};renderPlayers();};
 async function loadPlayerEventStats(force=false){
   if(!team||!season?.id)return;

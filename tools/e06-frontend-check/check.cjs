@@ -25,11 +25,11 @@ let fails=0;const ok=(c,l)=>{console.log((c?'OK   ':'FEHLER ')+l);if(!c)fails++;
  const res=await page.evaluate(()=>{
   const id=n=>'e0600000-0000-4000-8000-'+String(n).padStart(12,'0');const T=id(1000);
   __x.ctx({team:T,role:'admin',user:{id:'u'}});
-  const lv=['Profi','Stark','Fortgeschritten','Einsteiger'];
-  const players=Array.from({length:17},(_,i)=>({id:id(i+1),team_id:T,name:'S'+i,first_name:'Spieler',last_name:String.fromCharCode(65+i),level:lv[i%4],active:true,positions:[],created_at:'2026-08-01T10:00:00Z'}));
+  const lv=['Herausragend','Profi','Stark','Fortgeschritten','Einsteiger'];
+  const players=Array.from({length:17},(_,i)=>({id:id(i+1),team_id:T,name:'S'+i,first_name:'Spieler',last_name:String.fromCharCode(65+i),level:lv[i%5],active:true,positions:[],created_at:'2026-08-01T10:00:00Z'}));
   const st=__x.st();
   // Trainingsbeteiligung: gleiche Level unterscheiden sich nur durch die Teilnahme (AK-05)
-  const trainings=Array.from({length:10},(_,k)=>{const at={};players.forEach((p,i)=>{if(k<(i%10))at[p.id]=true;});return {id:id(500+k),date:'2026-11-'+String(k+1).padStart(2,'0'),status:'done',attendance:at,teams:{},goalkeepers:{},overrides:{},trainerAttendance:{}};});
+  const trainings=Array.from({length:17},(_,k)=>{const at={};players.forEach((p,i)=>{if(k<i)at[p.id]=true;});return {id:id(500+k),date:'2026-11-'+String(k+1).padStart(2,'0'),status:'done',attendance:at,teams:{},goalkeepers:{},overrides:{},trainerAttendance:{}};});
   st.players=players;st.trainings=trainings;
   const out={};
   // AK-02: „Gleich stark“ unverändert (gleiche Funktion wie vorher)
