@@ -2699,6 +2699,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Lokal getestet** (PostgreSQL 16, Ausgangsstand = DEV-Datei LVL5B, md5 `b32fc600…` wie DEV): Ergebnis `477e7773…`; Superadmin ohne Kontext wird abgelehnt, mit Kontext gespeichert, Teammitglied gespeichert, Rechte unverändert; zweiter Lauf bricht ab; Rückweg ergibt `b32fc600…`, zweiter Lauf bricht ab.
 - **Rollback:** `supabase/rollback/20261219233000_save_player_align_prod_dev_rollback.sql` (md5 `918808c3a452da03baceb6df4cb9a618`), nicht ausgeführt; stellt den Stand von DB-MIG-2026-LVL5B wieder her, ändert keine Daten.
 - **Nachprüfung DEV (nur lesend):** 1 Fassung der Funktion; md5 `477e7773ce95a7428b728ea3fb0d3614` (= PROD); Kontextprüfung `has_selected_team_context` vorhanden; SECURITY DEFINER; `authenticated` darf ausführen, `anon` nicht; Ledger-Eintrag vorhanden. ✅
+- **Test in DEV durch den Product Owner (19.12.2026):** „In DEV getestet, klappt“. ✅
 
 ### DB-MIG-2026-E21-L1 – E21 Löschfristen Paket L1: Zeitstempel (DEV, ausgeführt 19.12.2026)
 
