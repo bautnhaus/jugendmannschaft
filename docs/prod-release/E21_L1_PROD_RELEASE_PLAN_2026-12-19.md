@@ -74,7 +74,7 @@ union all select 'letzte Ledger-Version', coalesce(max(version), '-') from supab
 
 | Schritt | Ergebnis |
 |---|---|
-| R1 | offen |
+| R1 | **bestanden 19.12.2026** (DB-READ-2026-12-19-07): Ausgangsstand wie erwartet; erwartete Startwerte 11 / 1 / 1; letzte Ledger-Version `20261219201235` |
 | R2 | offen |
 | R3 | offen |
 | R4 | offen |
