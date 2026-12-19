@@ -27,4 +27,8 @@ Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und 
 - **Frontend PROD:** Deploy am 19.12.2026 (GitHub „Deploy PROD“ #35, Run `50504669561`, Commit `0c3dd02`).
 - **PROD-Sichtprüfung:** 19.12.2026 bestanden (Testverein, iPhone).
 
+## Tour für Trainer
+
+Eine kurze Bildertour in sechs Schritten liegt in `docs/prod-release/e06-tour/tour.html` (zum Öffnen im Browser, hell und dunkel). Die Bilder erzeugt `docs/prod-release/e06-tour/shots.cjs` aus der echten App mit erfundenen Testspielern.
+
 Diese Release Notes sind final (Stand 19.12.2026).
