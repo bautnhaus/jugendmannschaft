@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L1 – PROD-Release-Plan
 
 - **Stand:** 19.12.2026
-- **Status:** R1–R4 erledigt (19.12.2026), R5 offen. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **L1 in PROD abgeschlossen** (R1–R5 am 19.12.2026). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l1/README.md`, Entscheidung T03 (`docs/legal/KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md`), D07.
 
@@ -78,4 +78,4 @@ union all select 'letzte Ledger-Version', coalesce(max(version), '-') from supab
 | R2 | **erledigt 19.12.2026**: Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“) |
 | R3 | **ausgeführt 19.12.2026** (DB-MIG-2026-E21-L1-PROD), Ledger `20261219215932` |
 | R4 | **bestanden 19.12.2026**: Schema, 2 Tabellen, 6 aktive Trigger; Startwerte 11 / 1 / 1 = R1; kein Nutzerzugriff |
-| R5 | offen |
+| R5 | **bestanden 19.12.2026** (DB-READ-2026-12-19-08): Testspieler im Testverein – Notizdatum gesetzt, „inaktiv seit“ nach Reaktivierung leer |

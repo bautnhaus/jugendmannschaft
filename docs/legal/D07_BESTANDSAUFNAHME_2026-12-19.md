@@ -39,7 +39,7 @@ Jedes Paket braucht vor der Ausführung eine eigene Freigabe. Bis einschließlic
 | Paket | Inhalt |
 |---|---|
 | L0 | Nur lesende Zählung (DEV, danach PROD), `docs/e21-loeschfristen/L0_NUR_LESEN_ZAEHLUNG.sql` |
-| L1 | Zeitstempel: Deaktivierungsdatum (T03), Änderungsdatum Spielernotiz, Ende der letzten Berechtigung; bestehende Inaktive erhalten das Einführungsdatum |
+| L1 ✅ in PROD 19.12.2026 | Zeitstempel: Deaktivierungsdatum (T03), Änderungsdatum Spielernotiz, Ende der letzten Berechtigung; bestehende Inaktive erhalten das Einführungsdatum |
 | L2 | Trockenlauf-Zählfunktion, datensparsames Protokoll, Sperr-/Ausnahmeliste, Liste gelöschter Kennungen (T05) |
 | L3 | Wiederherstellung überspringt nach Frist gelöschte Einträge (T05) |
 | L4 | Erste echte Löschung: nie angenommene Einladungen (90 Tage), eigene Protokolle (12 Monate) |

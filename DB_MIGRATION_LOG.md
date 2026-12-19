@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-19-08 – PROD: E21 L1 Sichtprüfung R5 (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die vorgelegte lesende Abfrage in PROD ausgeführt werden darf.
+- **Vorher in der PROD-App (Product Owner, Testverein):** Testspieler „Testspieler drei“: Notiz geändert, deaktiviert, wieder aktiviert.
+- **Abfrage:** `players` (nur `active`) mit `e21_private.player_retention`, Namenssuche „drei“; ausgegeben nur Status und Zeitstempel.
+- **Befund:** 2 Treffer. Testspieler: aktiv, „inaktiv seit“ leer (nach Reaktivierung entfernt), „Notiz geändert“ 19.12.2026 22:01:52 UTC (4 Minuten alt). Zweiter Treffer: ein anderer, inaktiver Spieler mit Startwert „inaktiv seit“ = Einführungszeitpunkt 21:59:32 UTC (erwartet). **R5 bestanden.**
+
 ### DB-READ-2026-12-19-07 – PROD: E21 L1 Vorprüfung R1 (19.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
