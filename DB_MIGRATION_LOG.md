@@ -2611,13 +2611,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Rollback:** `supabase/rollback/20261219200000_e06_team_formation_modes_prod_rollback.sql` (md5 `dbe1b0392aac545fd42ccda20297a25f`), nicht ausgeführt; vorher App mit „Rollback PROD“ auf `e0db215` zurücksetzen.
 - **Wirkung für Nutzer:** keine, bis die App in PROD veröffentlicht ist (R4).
 
-### DB-MIG-2026-LVL5 – Neue Level-Stufe „Herausragend“ (5 Sterne) (DEV, vorbereitet 19.12.2026)
+### DB-MIG-2026-LVL5 – Neue Level-Stufe „Herausragend“ (5 Sterne) (DEV, 19.12.2026)
 
-- **Status: Vorbereitet, NICHT ausgeführt.** Wartet auf Freigabe des Product Owners. PROD nicht betroffen.
+- **Status: In DEV ausgeführt am 19.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die Vorlage mit SQL, Zielumgebung DEV, Reihenfolge (Datei pushen → DEV ausführen → lesend prüfen → App pushen).
 - **Anlass:** Wunsch des Product Owners nach einer fünften Stufe (5 Sterne). Zuerst „Weltklasse“ vorgeschlagen, auf Wunsch des Product Owners in „Herausragend“ geändert (klingt weniger endgültig).
 - **Benennung:** Der Wert in der Datenbank ist genau das Wort in der App (`LEVELS` in `index.html`), damit es keine Missverständnisse gibt. Eine weitere Stufe später an beiden Stellen mit demselben Wort ergänzen; die Sterne-Anzeige richtet sich nach der Anzahl der Stufen.
 - **Quelle:** `supabase/migrations/20261219210000_players_level_herausragend_dev.sql` (md5 `9c9fd09b670e5a4f17ebaca1d5752e1c`). Erweitert nur die Prüfregel `players_level_check` um `'Herausragend'`; bricht ab, wenn die Regel fehlt.
 - **Lokal getestet** (PostgreSQL 16, Wegwerf-Datenbank): vorher wird „Herausragend“ abgelehnt, nach der Migration erlaubt, andere Werte weiter abgelehnt, bestehende Zeilen unverändert.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `players_level_herausragend_dev`, Datei vorher gepusht mit Commit `827ef60`, unverändert übergeben (md5 `9c9fd09b670e5a4f17ebaca1d5752e1c`). Ergebnis `success`. **Ledger-Version `20261219195216`** (weicht vom Dateinamen ab).
+- **Nachkontrolle (read-only):** Regel `players_level_check` = NULL oder Einsteiger/Fortgeschritten/Stark/Profi/Herausragend, geprüft (`convalidated = true`). Level-Verteilung unverändert: Einsteiger 8, Fortgeschritten 11, Stark 6, Profi 11, ohne Level 16, Herausragend 0. Ledger-Eintrag vorhanden.
 - **Rollback:** `supabase/rollback/20261219210000_players_level_herausragend_dev_rollback.sql` (md5 `0c2713b4d3275bb3bf5b883490aea0c1`), nicht ausgeführt. Bricht ab, solange Spieler „Herausragend“ haben (ändert keine Daten); lokal geprüft. Vorher Frontend auf den Stand ohne „Herausragend“ zurücksetzen.
-- **Frontend:** `index.html` (5. Stufe, Sterne-Anzeige auf 5, Gewicht 5 in Teambildung/Sortierung). Erst nach Ausführung der Migration in DEV pushen.
+- **Frontend:** `index.html` (5. Stufe, Sterne-Anzeige auf 5, Gewicht 5 in Teambildung/Sortierung). Nach der Ausführung in DEV gepusht.
 - **Wirkung für Nutzer:** keine, bis das Frontend veröffentlicht ist.
