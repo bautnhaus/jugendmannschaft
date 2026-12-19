@@ -31,3 +31,23 @@
 | Temporäre Exportdateien auf dem Server (7 Tage) | keine gefunden: `create-backup-package` liefert die Sicherung direkt an das Gerät | – | – | lesend bestätigen, dass kein Bucket Exporte enthält |
 | Datenbank-Backups (max. 35 Tage) | Supabase-Server: unbestätigt (Free-Plan, `PROJECT_CONTEXT.md`); verschlüsselte Sicherungsdateien auf Geräten | – | Dateien auf Geräten nicht steuerbar (Zusatzregel 7) | Abgleich bei Wiederherstellung (T05) |
 | In-App-Benachrichtigungen (30/90 Tage) | `user_notifications` | `read_at` / `created_at` | **ja, in PROD seit 18.12.2026** | – |
+
+## 3. Paketfolge (vom Product Owner freigegeben am 19.12.2026)
+
+Jedes Paket braucht vor der Ausführung eine eigene Freigabe. Bis einschließlich L3 wird nichts gelöscht.
+
+| Paket | Inhalt |
+|---|---|
+| L0 | Nur lesende Zählung (DEV, danach PROD), `docs/e21-loeschfristen/L0_NUR_LESEN_ZAEHLUNG.sql` |
+| L1 | Zeitstempel: Deaktivierungsdatum (T03), Änderungsdatum Spielernotiz, Ende der letzten Berechtigung; bestehende Inaktive erhalten das Einführungsdatum |
+| L2 | Trockenlauf-Zählfunktion, datensparsames Protokoll, Sperr-/Ausnahmeliste, Liste gelöschter Kennungen (T05) |
+| L3 | Wiederherstellung überspringt nach Frist gelöschte Einträge (T05) |
+| L4 | Erste echte Löschung: nie angenommene Einladungen (90 Tage), eigene Protokolle (12 Monate) |
+| L5 | Saisonbezogene Daten inkl. Namenskopien und Protokollen (T04) |
+| L6a / L6b | Fotos und Notizen / Spieler-Stammdaten |
+| L7 | Konten |
+| PROD | je Paket eigener Release-Plan (Vorprüfung, Sicherung, Einzelschritte, Nachkontrolle) |
+
+Nicht in den Paketen: eigene Funktion „Konto löschen“ für Nutzer; Entscheidung über ein Protokoll für Rollenänderungen.
+
+**Hinweis für L7:** `ap_br02_private.restore_attempts` und `restore_receipts` verweisen mit `ON DELETE RESTRICT` auf `auth.users`. Solange dort Zeilen eines Nutzers liegen, kann sein Konto nicht gelöscht werden; L4 (Protokolle aufräumen) muss das berücksichtigen.
