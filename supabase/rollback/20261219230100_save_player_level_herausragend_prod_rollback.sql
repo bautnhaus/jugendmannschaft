@@ -1,128 +1,36 @@
--- Rückweg zu DB-MIG-2026-LVL5B · PROD
--- Stellt die Funktion public.save_player_with_positions mit der alten Level-Liste (vier Stufen)
--- wieder her (Text wie am 19.12.2026 aus DEV gelesen). Daten werden nicht verändert.
+-- Rückweg zu DB-MIG-2026-LVL5B-PROD · PROD
+-- Nimmt 'Herausragend' wieder aus der Level-Liste von public.save_player_with_positions.
+-- Bricht ab, wenn die Funktion nicht exakt dem Stand nach der Migration entspricht. Daten werden
+-- nicht verändert. Ergebnis = gelesener PROD-Stand vom 19.12.2026 (md5 83284476248d5678df152d2d690ec713).
 
--- PROD-Fassung: Rumpf ab "begin;" byte-gleich mit der in DEV ausgeführten Datei 20261219220000_save_player_level_herausragend_dev_rollback.sql.
 begin;
 
-CREATE OR REPLACE FUNCTION public.save_player_with_positions(p_player_id uuid, p_team_id uuid, p_name text, p_first_name text, p_last_name text, p_birth_year integer, p_preferred_foot text, p_level text, p_photo_data text, p_notes text, p_position_ids uuid[])
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
-DECLARE
-  v_team_id uuid;
-  v_player_id uuid;
-  v_position_ids uuid[] := COALESCE(p_position_ids, ARRAY[]::uuid[]);
-  v_is_super_admin boolean;
-BEGIN
-  IF auth.uid() IS NULL THEN
-    RAISE EXCEPTION 'Nicht angemeldet' USING errcode = '42501';
-  END IF;
+do $$
+declare
+  v_oid  oid;
+  v_def  text;
+  v_new  text;
+  v_from text := $q$'Einsteiger', 'Fortgeschritten', 'Stark', 'Profi', 'Herausragend'$q$ || chr(13);
+  v_to   text := $q$'Einsteiger', 'Fortgeschritten', 'Stark', 'Profi'$q$ || chr(13);
+begin
+  select p.oid into strict v_oid
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname = 'save_player_with_positions';
 
-  v_is_super_admin := public.is_super_admin();
+  v_def := pg_get_functiondef(v_oid);
+  if md5(v_def) <> '477e7773ce95a7428b728ea3fb0d3614' then
+    raise exception 'Abbruch: save_player_with_positions weicht vom erwarteten Stand ab (md5 %).', md5(v_def);
+  end if;
+  if (length(v_def) - length(replace(v_def, v_from, ''))) / length(v_from) <> 1 then
+    raise exception 'Abbruch: Level-Liste nicht genau einmal gefunden.';
+  end if;
 
-  IF p_name IS NULL OR btrim(p_name) = '' THEN
-    RAISE EXCEPTION 'Name fehlt' USING errcode = '22023';
-  END IF;
+  v_new := replace(v_def, v_from, v_to);
+  execute v_new;
 
-  IF p_level IS NOT NULL AND p_level NOT IN ('Einsteiger', 'Fortgeschritten', 'Stark', 'Profi') THEN
-    RAISE EXCEPTION 'Ungültiges Level' USING errcode = '22023';
-  END IF;
-
-  IF p_preferred_foot IS NOT NULL AND p_preferred_foot NOT IN ('links', 'rechts', 'beidfüßig') THEN
-    RAISE EXCEPTION 'Ungültiger bevorzugter Fuß' USING errcode = '22023';
-  END IF;
-
-  IF p_birth_year IS NOT NULL AND (p_birth_year < 1900 OR p_birth_year > EXTRACT(YEAR FROM CURRENT_DATE)::integer) THEN
-    RAISE EXCEPTION 'Ungültiges Geburtsjahr' USING errcode = '22023';
-  END IF;
-
-  IF p_player_id IS NULL THEN
-    v_team_id := p_team_id;
-
-    IF v_team_id IS NULL OR (
-      NOT v_is_super_admin
-      AND NOT public.is_team_member(v_team_id)
-    ) THEN
-      RAISE EXCEPTION 'Keine Berechtigung für diese Mannschaft' USING errcode = '42501';
-    END IF;
-
-    IF EXISTS (
-      SELECT 1
-      FROM unnest(v_position_ids) AS requested(position_id)
-      LEFT JOIN public.positions pos ON pos.id = requested.position_id
-      WHERE pos.id IS NULL OR pos.team_id <> v_team_id
-    ) THEN
-      RAISE EXCEPTION 'Mindestens eine Position gehört nicht zur Mannschaft' USING errcode = '23514';
-    END IF;
-
-    INSERT INTO public.players (
-      team_id, name, first_name, last_name, birth_year, preferred_foot,
-      level, photo_data, notes, active
-    )
-    VALUES (
-      v_team_id, p_name, p_first_name, p_last_name, p_birth_year,
-      p_preferred_foot, p_level, p_photo_data, p_notes, true
-    )
-    RETURNING id INTO v_player_id;
-  ELSE
-    SELECT p.team_id
-    INTO v_team_id
-    FROM public.players p
-    WHERE p.id = p_player_id
-    FOR UPDATE;
-
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'Spieler nicht gefunden' USING errcode = 'P0002';
-    END IF;
-
-    IF v_is_super_admin AND p_team_id IS DISTINCT FROM v_team_id THEN
-      RAISE EXCEPTION 'Bitte den passenden Teamkontext angeben' USING errcode = '42501';
-    END IF;
-
-    IF NOT v_is_super_admin AND NOT public.is_team_member(v_team_id) THEN
-      RAISE EXCEPTION 'Keine Berechtigung für diesen Spieler' USING errcode = '42501';
-    END IF;
-
-    IF p_team_id IS NOT NULL AND p_team_id <> v_team_id THEN
-      RAISE EXCEPTION 'Die Mannschaftszuordnung eines Spielers kann nicht geändert werden' USING errcode = '42501';
-    END IF;
-
-    IF EXISTS (
-      SELECT 1
-      FROM unnest(v_position_ids) AS requested(position_id)
-      LEFT JOIN public.positions pos ON pos.id = requested.position_id
-      WHERE pos.id IS NULL OR pos.team_id <> v_team_id
-    ) THEN
-      RAISE EXCEPTION 'Mindestens eine Position gehört nicht zur Mannschaft' USING errcode = '23514';
-    END IF;
-
-    UPDATE public.players
-    SET name = p_name,
-        first_name = p_first_name,
-        last_name = p_last_name,
-        birth_year = p_birth_year,
-        preferred_foot = p_preferred_foot,
-        level = p_level,
-        photo_data = p_photo_data,
-        notes = p_notes
-    WHERE id = p_player_id;
-
-    v_player_id := p_player_id;
-  END IF;
-
-  DELETE FROM public.player_positions WHERE player_id = v_player_id;
-
-  INSERT INTO public.player_positions (player_id, position_id)
-  SELECT v_player_id, requested.position_id
-  FROM (
-    SELECT DISTINCT unnest(v_position_ids) AS position_id
-  ) requested;
-
-  RETURN v_player_id;
-END;
-$function$;
+  if md5(pg_get_functiondef(v_oid)) <> '83284476248d5678df152d2d690ec713' then
+    raise exception 'Abbruch: Ergebnis weicht ab (md5 %).', md5(pg_get_functiondef(v_oid));
+  end if;
+end $$;
 
 commit;

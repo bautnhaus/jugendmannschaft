@@ -10,7 +10,7 @@
 | Teil | Inhalt | Wirkung für Nutzer |
 |---|---|---|
 | Datenbank 1 | Prüfregel `players_level_check` erlaubt zusätzlich `'Herausragend'` | keine |
-| Datenbank 2 | Funktion `save_player_with_positions`: nur die Level-Liste um `'Herausragend'` ergänzt, sonst unverändert | keine |
+| Datenbank 2 | Funktion `save_player_with_positions`: nur die Level-Liste um `'Herausragend'` ergänzt, sonst unverändert. **Die PROD-Funktion weicht von DEV ab** (strengere Prüfung für Superadmins); die Migration nimmt deshalb den PROD-Text aus der Datenbank und ersetzt nur die Liste | keine |
 | App | `index.html` (Commit `23c8176`): fünfte Stufe „Herausragend“, Sterne-Anzeige mit 5 Sternen, Gewicht 5 in Teambildung und Sortierung | Neue Auswahl im Spielerformular; alle Spieler sehen 5 Sterne statt 4 (ein Profi hat 4 von 5 gefüllt) |
 
 **Benennung:** Die erlaubten Level stehen an drei Stellen und lauten überall gleich: Prüfregel, Funktion, App (`LEVELS`).
@@ -29,14 +29,14 @@
 
 ## 3. Schritt R0 – Quellen für PROD
 
-Kopie der in DEV ausgeführten Dateien. Nur der Kopf nennt PROD; der Rumpf ab `begin;` ist byte-gleich.
+Datei 1 ist eine Kopie der in DEV ausgeführten Datei (Rumpf ab `begin;` byte-gleich). **Datei 2 nicht:** Nach R1 neu geschrieben (siehe §4a), weil die PROD-Funktion von DEV abweicht.
 
 | Datei | md5 Datei | md5 Rumpf (= DEV) |
 |---|---|---|
 | `supabase/migrations/20261219230000_players_level_herausragend_prod.sql` | `9db798d40c9245fb095412b5285bc9a8` | `0cb415104f6be859664f44569513330c` |
-| `supabase/migrations/20261219230100_save_player_level_herausragend_prod.sql` | `2663cc72b8d51a5aa6afcaa95c4c5f22` | `1f939c1d1f836dc0a71b5f3c7d7dfac7` |
+| `supabase/migrations/20261219230100_save_player_level_herausragend_prod.sql` | `249c35b6354a4eeb395f0f36bf6feb50` | eigene PROD-Fassung (§4a) |
 | `supabase/rollback/20261219230000_players_level_herausragend_prod_rollback.sql` | `a858e0e28f64a9976165d0d93bba6b52` | `960eb9f6bedf039246773eee8f661542` |
-| `supabase/rollback/20261219230100_save_player_level_herausragend_prod_rollback.sql` | `83d2fb024b4483074615f45b49698eab` | `10722196b24f9039f70ae68afeace159` |
+| `supabase/rollback/20261219230100_save_player_level_herausragend_prod_rollback.sql` | `8e1ec55b5738304d0870c3b26f30428f` | eigene PROD-Fassung (§4a) |
 
 ## 4. Schritt R1 – Vorprüfung (nur lesend, PROD und DEV)
 
@@ -64,6 +64,14 @@ select
   (select max(version) from supabase_migrations.schema_migrations)                     as letzte_ledger_version;
 ```
 
+## 4a. Ergebnis R1 und neue PROD-Datei 2
+
+- **Unterschied PROD zu DEV** (Funktionstext in PROD lesend abgefragt, Freigabe „Ja“): Die PROD-Fassung von `save_player_with_positions` prüft bei Superadmins zusätzlich den gewählten Mannschaftskontext (`has_selected_team_context`, beim Anlegen und beim Bearbeiten) und meldet „Mannschaft fehlt“, wenn keine Mannschaft übergeben wird. Außerdem andere Formatierung, Kommentare und Windows-Zeilenenden. Die DEV-Fassung hätte diese Prüfung in PROD entfernt.
+- **Neue PROD-Datei 2:** liest den Funktionstext aus PROD, prüft ihn per md5 (`83284476248d5678df152d2d690ec713`), ersetzt nur die Level-Liste (muss genau einmal vorkommen), legt die Funktion damit neu an und prüft das Ergebnis per md5 (`477e7773ce95a7428b728ea3fb0d3614`). Jede Abweichung bricht ab, ohne etwas zu ändern. Kein abgeschriebener Funktionstext.
+- **Rückweg 2:** dasselbe Verfahren rückwärts, Ergebnis wieder `83284476…`.
+- **Lokal getestet** (PostgreSQL 16, PROD-Text exakt nachgebaut, md5 `83284476…` bestätigt): Migration ergibt `477e7773…`, „Herausragend“ wird gespeichert, „Weltklasse“ abgelehnt, Kontextprüfung bleibt, Rechte unverändert; zweiter Lauf bricht ab; Rückweg ergibt wieder `83284476…`, zweiter Lauf bricht ab.
+- **Nebenbefund DEV:** In DEV fehlt die Kontextprüfung für Superadmins in dieser Funktion (DEV ist weniger streng als PROD). Nicht Teil dieses Releases; eigener Punkt.
+
 ## 5. Schritt R2 – Sicherung
 
 Vor R3 ein frisches Backup der PROD-Mannschaften über die App („Daten & Sicherung“ → „Backup erstellen“). Die Änderung lässt alle Daten unverändert; die Sicherung ist reine Vorsicht.
@@ -72,7 +80,7 @@ Vor R3 ein frisches Backup der PROD-Mannschaften über die App („Daten & Siche
 
 1. `apply_migration`, Name `players_level_herausragend_prod`, Inhalt = PROD-Datei 1 unverändert.
 2. `apply_migration`, Name `save_player_level_herausragend_prod`, Inhalt = PROD-Datei 2 unverändert.
-3. Nachkontrolle (lesend): R1-Abfrage erneut. Erwartet: Regel mit 5 Stufen, `fn_md5` = `b32fc600a6b637e9350382223162a523` (wie DEV), Rechte unverändert, 2 neue Ledger-Einträge.
+3. Nachkontrolle (lesend): R1-Abfrage erneut. Erwartet: Regel mit 5 Stufen, `fn_md5` = `477e7773ce95a7428b728ea3fb0d3614` (PROD-Text mit neuer Liste, nicht DEV), Rechte unverändert, 2 neue Ledger-Einträge.
 4. Dokumentation: `DB_MIGRATION_LOG.md` (DB-MIG-2026-LVL5-PROD, DB-MIG-2026-LVL5B-PROD).
 
 ## 7. Schritt R4 – App in PROD veröffentlichen
@@ -116,7 +124,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 |---|---|
 | Plan | freigegeben 19.12.2026 („A und ja“) |
 | R0 PROD-Dateien erstellen und pushen | erstellt und gepusht 19.12.2026 |
-| R1 Vorprüfung (lesend, PROD und DEV) | ausgeführt 19.12.2026 (DB-READ-2026-12-19-LVL5-R1). **Haltepunkt:** PROD-Funktion weicht ab (`fn_md5` `83284476248d5678df152d2d690ec713` statt `1da9ffc003b209b73da61f8f8c9a5c5b`). DEV-Gegenprobe `b32fc600a6b637e9350382223162a523` = erwartet (Berechnung bestätigt). Sonst wie erwartet: PROD-Regel 4 Stufen, 1 Fassung, einzige Funktion mit Level-Liste ist `save_player_with_positions`, `authenticated` darf, `anon` nicht, 0 Spieler „Herausragend“, letzte Ledger-Version `20261219150025`. PROD-Datei 2 darf so nicht ausgeführt werden; Unterschied klären |
+| R1 Vorprüfung (lesend, PROD und DEV) | ausgeführt 19.12.2026 (DB-READ-2026-12-19-LVL5-R1). **Haltepunkt:** PROD-Funktion weicht ab (`fn_md5` `83284476248d5678df152d2d690ec713` statt `1da9ffc003b209b73da61f8f8c9a5c5b`). DEV-Gegenprobe `b32fc600a6b637e9350382223162a523` = erwartet (Berechnung bestätigt). Sonst wie erwartet: PROD-Regel 4 Stufen, 1 Fassung, einzige Funktion mit Level-Liste ist `save_player_with_positions`, `authenticated` darf, `anon` nicht, 0 Spieler „Herausragend“, letzte Ledger-Version `20261219150025`. Unterschied geklärt (§4a), PROD-Datei 2 neu geschrieben und lokal getestet |
 | R2 Sicherung erstellt | offen |
 | R3 Datenbank in PROD | offen |
 | E-34 Entscheidung (A/B/C) | **A** (19.12.2026): E-34 vorher in DEV auf dem iPhone prüfen, dann beides zusammen veröffentlichen |
