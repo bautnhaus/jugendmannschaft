@@ -2657,11 +2657,12 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Rollback:** `supabase/rollback/20261219230100_save_player_level_herausragend_prod_rollback.sql` (md5 `8e1ec55b5738304d0870c3b26f30428f`), nicht ausgeführt; gleiches Verfahren rückwärts.
 - **Wirkung für Nutzer:** keine, bis die App in PROD veröffentlicht ist (R4).
 
-### DB-MIG-2026-LVL5C – save_player_with_positions in DEV an PROD angleichen (DEV, vorbereitet 19.12.2026)
+### DB-MIG-2026-LVL5C – save_player_with_positions in DEV an PROD angleichen (DEV, ausgeführt 19.12.2026)
 
-- **Status: Vorbereitet, NICHT ausgeführt.** Wartet auf Freigabe des Product Owners. PROD nicht betroffen.
+- **Status: In DEV ausgeführt am 19.12.2026.** Freigabe des Product Owners: „Ja“. Ledger-Version `20261219205657` (`save_player_align_prod_dev`). PROD nicht betroffen.
 - **Anlass:** Nebenbefund aus R1 des PROD-Release „Herausragend“: In PROD prüft die Funktion für Superadmins den gewählten Mannschaftskontext (`has_selected_team_context`) und meldet „Mannschaft fehlt“; in DEV fehlt das. Auftrag des Product Owners: „DEV-Funktion an PROD angleichen“.
 - **Quelle:** `supabase/migrations/20261219233000_save_player_align_prod_dev.sql` (md5 `413c2fa9ebb30904650b975d6644266e`). Setzt die DEV-Funktion exakt auf den PROD-Text (md5 `477e7773ce95a7428b728ea3fb0d3614`, wie in PROD nach DB-MIG-2026-LVL5B-PROD). Abbruch, wenn DEV vorher nicht `b32fc600a6b637e9350382223162a523` ist oder das Ergebnis abweicht. Rechte bleiben.
 - **Wirkung:** Superadmins können in DEV Spieler nur noch im ausgewählten Mannschaftskontext anlegen/bearbeiten (wie PROD). Teammitglieder unverändert.
 - **Lokal getestet** (PostgreSQL 16, Ausgangsstand = DEV-Datei LVL5B, md5 `b32fc600…` wie DEV): Ergebnis `477e7773…`; Superadmin ohne Kontext wird abgelehnt, mit Kontext gespeichert, Teammitglied gespeichert, Rechte unverändert; zweiter Lauf bricht ab; Rückweg ergibt `b32fc600…`, zweiter Lauf bricht ab.
 - **Rollback:** `supabase/rollback/20261219233000_save_player_align_prod_dev_rollback.sql` (md5 `918808c3a452da03baceb6df4cb9a618`), nicht ausgeführt; stellt den Stand von DB-MIG-2026-LVL5B wieder her, ändert keine Daten.
+- **Nachprüfung DEV (nur lesend):** 1 Fassung der Funktion; md5 `477e7773ce95a7428b728ea3fb0d3614` (= PROD); Kontextprüfung `has_selected_team_context` vorhanden; SECURITY DEFINER; `authenticated` darf ausführen, `anon` nicht; Ledger-Eintrag vorhanden. ✅

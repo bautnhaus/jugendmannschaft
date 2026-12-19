@@ -134,5 +134,5 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 
 ## 11. Offen für später
 
-- **DEV angleichen:** In DEV fehlt in `save_player_with_positions` die Prüfung des Mannschaftskontexts für Superadmins, die PROD hat (§4a). Eigener Punkt, mit eigener Freigabe.
+- ~~**DEV angleichen**~~ – erledigt am 19.12.2026 (DB-MIG-2026-LVL5C): DEV-Funktion `save_player_with_positions` ist jetzt textgleich mit PROD (md5 `477e7773…`).
 - **Weitere Stufe:** an drei Stellen mit demselben Wort ergänzen: Prüfregel `players_level_check`, Funktion `save_player_with_positions`, App (`LEVELS`). Vorher in DEV **und** PROD den Funktionstext lesen, weil beide abweichen können.
