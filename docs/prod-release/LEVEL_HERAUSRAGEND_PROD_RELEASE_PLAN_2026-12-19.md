@@ -116,7 +116,7 @@ In umgekehrter Reihenfolge, jeweils nur nach Freigabe:
 |---|---|
 | Plan | freigegeben 19.12.2026 („A und ja“) |
 | R0 PROD-Dateien erstellen und pushen | erstellt und gepusht 19.12.2026 |
-| R1 Vorprüfung (lesend, PROD und DEV) | offen |
+| R1 Vorprüfung (lesend, PROD und DEV) | ausgeführt 19.12.2026 (DB-READ-2026-12-19-LVL5-R1). **Haltepunkt:** PROD-Funktion weicht ab (`fn_md5` `83284476248d5678df152d2d690ec713` statt `1da9ffc003b209b73da61f8f8c9a5c5b`). DEV-Gegenprobe `b32fc600a6b637e9350382223162a523` = erwartet (Berechnung bestätigt). Sonst wie erwartet: PROD-Regel 4 Stufen, 1 Fassung, einzige Funktion mit Level-Liste ist `save_player_with_positions`, `authenticated` darf, `anon` nicht, 0 Spieler „Herausragend“, letzte Ledger-Version `20261219150025`. PROD-Datei 2 darf so nicht ausgeführt werden; Unterschied klären |
 | R2 Sicherung erstellt | offen |
 | R3 Datenbank in PROD | offen |
 | E-34 Entscheidung (A/B/C) | **A** (19.12.2026): E-34 vorher in DEV auf dem iPhone prüfen, dann beides zusammen veröffentlichen |
