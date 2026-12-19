@@ -23,6 +23,6 @@ Beim Bilden der Teams wählst Du jetzt, wie eingeteilt wird – im Training und 
 
 ## Veröffentlichung
 
-- **Datenbank PROD:** offen
+- **Datenbank PROD:** am 19.12.2026 ausgeführt (eine Migration, Ledger `20261219150025`), Nachkontrolle bestanden.
 - **Frontend PROD:** offen
 - **PROD-Sichtprüfung:** offen

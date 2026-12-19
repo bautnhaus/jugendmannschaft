@@ -2599,3 +2599,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** Tabelle vorhanden, RLS an, 8 Policies, 0 Zeilen, `anon` ohne Rechte; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
 - **Rollback:** `supabase/rollback/20261219120000_e06_team_formation_modes_dev_rollback.sql` (md5 `937cf4a9aa12252342da5f7ccf850fdb`), nicht ausgeführt; entfernt nur die neue Tabelle. Vorher Frontend auf den Stand ohne E06-Teambildung zurücksetzen.
 - **Wirkung für Nutzer:** zunächst keine; sichtbar erst mit der Frontend-Umsetzung in DEV.
+
+### DB-MIG-2026-E06-TF1-PROD – E06 Teambildung: Einteilungsart je Training/Spieltag (PROD, 19.12.2026)
+
+- **Status: In PROD ausgeführt am 19.12.2026** (Europe/Berlin). Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Backup ist erstellt, R3 ausführen“ (Plan `docs/prod-release/E06_TEAMBILDUNG_PROD_RELEASE_PLAN_2026-12-19.md`, Schritt R3). Vorher R1 bestanden (DB-READ-2026-12-19-03), R2 Sicherung durch den Product Owner erstellt.
+- **Quelle:** `supabase/migrations/20261219200000_e06_team_formation_modes_prod.sql` (md5 `f548a4f5de5eab90bdcf6f2feb93db07`, gepusht mit Commit `a926d6d`); unverändert übergeben. Rumpf ab `begin;` byte-gleich mit der DEV-Datei (md5 Rumpf `ce3d37de744314922a8b6ff7b63e8f26`).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e06_team_formation_modes_prod`, Ergebnis `success`. **Ledger-Version `20261219150025`.**
+- **Betroffene Objekte (alle neu):** wie DB-MIG-2026-E06-TF1 (DEV): Tabelle `public.team_formation_modes`, RLS an, 8 Policies, Rechte nur für `authenticated`. Bestehende Tabellen, Daten, Funktionen und Trigger unverändert.
+- **Nachkontrolle (read-only):** Tabelle vorhanden, RLS an, 8 Policies, 0 Zeilen, `anon` ohne Rechte, Ledger-Eintrag `20261219150025`. Alle Werte wie in DEV.
+- **Rollback:** `supabase/rollback/20261219200000_e06_team_formation_modes_prod_rollback.sql` (md5 `dbe1b0392aac545fd42ccda20297a25f`), nicht ausgeführt; vorher App mit „Rollback PROD“ auf `e0db215` zurücksetzen.
+- **Wirkung für Nutzer:** keine, bis die App in PROD veröffentlicht ist (R4).

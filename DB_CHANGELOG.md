@@ -1266,3 +1266,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Neu: Tabelle `public.team_formation_modes` mit RLS (8 Policies wie bei den Teamzuordnungen). Eine Zeile je Training oder Spieltag, `mode` = `balanced` (Gleich stark) oder `by_strength` (Nach Stärke); fehlt die Zeile, gilt Gleich stark.
 - Bewusst nicht im Backup und nicht in der Wiederherstellung (T-10, bekannte Lücke für AP-BR02).
 - Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261219120000_e06_team_formation_modes_dev_rollback.sql` (nicht ausgeführt).
+
+## 19.12.2026 – E06 Teambildung: Einteilungsart je Training/Spieltag (PROD)
+
+- Migration `e06_team_formation_modes_prod` (Datei `20261219200000_e06_team_formation_modes_prod.sql`) in Supabase PROD über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E06-TF1-PROD in `DB_MIGRATION_LOG.md`, Ledger `20261219150025`.
+- Neu in PROD: Tabelle `public.team_formation_modes` mit RLS (8 Policies), gleich wie DEV.
+- Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261219200000_e06_team_formation_modes_prod_rollback.sql` (nicht ausgeführt).
