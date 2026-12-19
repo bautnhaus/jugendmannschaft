@@ -73,9 +73,9 @@ PROD (`main`) entspricht DEV (`develop`); `develop` enthält nur zusätzliche Do
 | E10 Design System | in PROD (13.12.2026) | – |
 | E23 Vormerkung | abgeschlossen, in PROD (18.11.2026) | – |
 | E24 Mannschaftswechsel | in PROD (16.12.2026) | ersten echten Wechsel beobachten |
-| E22 Benachrichtigungen v1 | in PROD (18./19.12.2026) | AK-10, AK-16 (Jan./März 2027), D07-Ergänzung, Ereignisse 11/13 |
+| E22 Benachrichtigungen v1 | in PROD (18./19.12.2026) | AK-10, AK-16 (Jan./März 2027), Ereignisse 11/13 (D07-Ergänzung erledigt 19.12.2026) |
 | AP-BR02 Backup/Wiederherstellung | in PROD (10.12.2026) | Wappen-Prüfung mit zweitem Verein, große Backups |
-| E21 Datenschutz | fachlich freigegeben | juristische Prüfung, technische Umsetzung Löschfristen, Abgleich T01 |
+| E21 Datenschutz | D07 fachlich freigegeben; T01 in PROD (Abgleich 19.12.2026) | juristische Prüfung, technische Umsetzung Löschfristen; offene Punkte: `docs/legal/OFFENE_PUNKTE_RECHT.md` |
 
 **Nächste Schwerpunkte (Vorschlag, nicht beschlossen):** E21 technische Umsetzung der Löschfristen; danach bzw. parallel fachlich E04 Saisonwechsel (soll den E24-Mechanismus nutzen). Weitere Kandidaten: E02/E16 Randfälle und serverseitige Negativtests, E15 FAQ, E14 Navigation, E19 Spieltagsabschluss.
 
