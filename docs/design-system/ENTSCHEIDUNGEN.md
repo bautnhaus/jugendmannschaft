@@ -1099,4 +1099,6 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 
 **Umsetzung in DEV (19.12.2026):** `index.html`: `APP_NEWS.title` ohne „Neu:“, `renderAppNews()` setzt `<span class="appNewsBadge">Neu</span>` vor den Titel, Knopf `primary md`, CSS `.appNewsBadge` nur mit Tokens. Die Tour-Seite (`neu/teambildung.html`) bleibt unverändert. Prüfung `tools/e34-check/check.cjs` angepasst (Etikett „Neu“, 22 px, Knopf primary): 56/56 OK. E06-Prüfung: alle OK.
 
+**Nachtrag (19.12.2026, laut Deiner Rückmeldung vom iPhone):** „Tour ansehen“ stand allein links und wirkte zufällig. Jetzt volle Breite wie Hauptaktionen und Sammel-Knöpfe (E-04, E-08): links bündig mit dem Text, rechts bis zum Innenrand des Hinweises (`width: calc(100% + var(--icbtn-md))`, die Spalte des ✕ ist genau `--icbtn-md` breit). Kein Überlauf bei 360 und 390 px, E-34-Prüfung 56/56 OK.
+
 **Prüfkriterien:** Etikett und Knopf in hell und dunkel gut lesbar (`--on-accent` auf `--accent-fill`, wie bei allen primary-Knöpfen); bei 360 px kein Überlauf; Knopf 40 px, ✕ 40 px; kein weiterer primary auf der Startseite.
