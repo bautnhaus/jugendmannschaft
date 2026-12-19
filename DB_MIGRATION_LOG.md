@@ -2348,6 +2348,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-19-06 – DEV: E21 L1 Praxistest (19.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die vorgelegte lesende Abfrage in DEV ausgeführt werden darf.
+- **Vorher in der DEV-App (Product Owner):** Testspieler „Ben“: Notiz geändert, deaktiviert, wieder aktiviert.
+- **Abfrage:** `players` (nur `active`) mit `e21_private.player_retention` für Vorname „Ben“; ausgegeben nur Status und Zeitstempel.
+- **Befund:** 1 Spieler; aktiv; „inaktiv seit“ leer (nach Reaktivierung entfernt); „Notiz geändert“ 19.12.2026 21:45:54 UTC, 1 Minute alt. **Praxistest L1 bestanden.**
+- **Grenze:** Das Zwischendatum beim Deaktivieren ist nach der Reaktivierung nicht mehr sichtbar; dieser Fall ist in den isolierten Tests geprüft.
+
 ### DB-READ-2026-12-19-05 – PROD: E21 Löschfristen, Paket L0 Zählung (19.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
