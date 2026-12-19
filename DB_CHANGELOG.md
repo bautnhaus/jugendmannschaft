@@ -1259,3 +1259,10 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - In Supabase PROD über die Migrationsfunktion angelegt: E22 P1, P2, P3, P4, P4b, P5 und Paket 8 (`admin_create_club` ohne Pflicht-Vereinsadmin); Nachweis DB-MIG-2026-E22-R3-PROD in `DB_MIGRATION_LOG.md`.
 - Neu in PROD: Tabelle `user_notifications` (RLS), Schema `e22_private`, 3 RPCs für die App, 13 Trigger, Löschfunktion und Protokoll. Nächtlicher Löschlauf (P5b) danach am selben Tag eingeschaltet: Supabase-Erweiterung `pg_cron` in PROD an, Zeitplan `e22-purge-notifications` täglich 02:17 UTC (DB-MIG-2026-E22-P5B-PROD).
 - Keine bestehenden Daten geändert. Rollback-Quellen: `supabase/rollback/20261218200[0-7]00_*_prod_rollback.sql` (nicht ausgeführt).
+
+## 19.12.2026 – E06 Teambildung: Einteilungsart je Training/Spieltag (DEV)
+
+- Migration `e06_team_formation_modes_dev` (Datei `20261219120000_e06_team_formation_modes_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E06-TF1 in `DB_MIGRATION_LOG.md`.
+- Neu: Tabelle `public.team_formation_modes` mit RLS (8 Policies wie bei den Teamzuordnungen). Eine Zeile je Training oder Spieltag, `mode` = `balanced` (Gleich stark) oder `by_strength` (Nach Stärke); fehlt die Zeile, gilt Gleich stark.
+- Bewusst nicht im Backup und nicht in der Wiederherstellung (T-10, bekannte Lücke für AP-BR02).
+- Keine bestehenden Daten geändert. Rollback-Quelle: `supabase/rollback/20261219120000_e06_team_formation_modes_dev_rollback.sql` (nicht ausgeführt).

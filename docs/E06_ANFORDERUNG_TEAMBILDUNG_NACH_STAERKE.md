@@ -1,7 +1,7 @@
 # E06 – Anforderung: Teambildung „Gleich stark“ oder „Nach Stärke“
 
 - **Epic:** E06 Mannschaftsbildung und Spielformen (Anforderung innerhalb von E06, keine eigene Epic-ID)
-- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI zur Freigabe vorgelegt (§7). Datenbankänderung, Umsetzung und Tests stehen aus.
+- **Status:** fachlich geklärt (19.12.2026). Wireframe freigegeben (19.12.2026). High-Fidelity-UI freigegeben (19.12.2026). Datenbankänderung in DEV ausgeführt (19.12.2026, DB-MIG-2026-E06-TF1). Frontend-Umsetzung und Tests stehen aus.
 - **Grenzen:** nur Fachspezifikation. Kein Code, keine Datenbankänderung ohne gesonderte Freigabe.
 
 ## 1. Ziel
@@ -53,11 +53,11 @@ Beim Bilden der Teams kann der Trainer wählen, ob die Teams **gleich stark** ei
 
 ## 6. Nächste Schritte
 1. ~~Userflow/Wireframe des erweiterten Dialogs und des Hinweises~~ – freigegeben 19.12.2026.
-2. High-Fidelity-UI (§7), Freigabe.
-3. Datenbankänderung für T-08 vorlegen (vollständiges SQL, Zweck, Zielumgebung DEV) und nach Freigabe ausführen.
+2. ~~High-Fidelity-UI (§7)~~ – freigegeben 19.12.2026.
+3. ~~Datenbankänderung für T-08~~ – in DEV ausgeführt 19.12.2026: Tabelle `team_formation_modes`, DB-MIG-2026-E06-TF1, Ledger `20261219124200`.
 4. Umsetzung in DEV, DEV-Praxistest auf dem iPhone, danach PROD-Release-Plan.
 
-## 7. UI-Festlegung (High-Fidelity, Entwurf 19.12.2026)
+## 7. UI-Festlegung (High-Fidelity, freigegeben 19.12.2026)
 
 Bilder (390px und 360px, hell und dunkel, echte App mit eingesetztem Vorschlag):
 - Wireframe (freigegeben): `docs/design-system/bilder/E06_Teambildung_1_dialog_*.png`, `…_2_teams_*.png`

@@ -2573,3 +2573,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Begleitend gelesen (read-only, freigegeben):** Fremdschlüssel von `public.matchday_players`: `matchday_id → matchdays` und `player_id → players`, beide `on delete cascade`. Folge: Das Frontend löscht beim Spieltag-Löschen den Kader nicht mehr selbst (vorher entstand dadurch die Meldung „alle Spieler aus dem Kader entfernt“).
 - **Rollback:** `supabase/rollback/20261216180000_e22_p4b_role_notifications_per_change_dev_rollback.sql` (md5 `f4d053bb4a92d9a90e1a49313d5a000b`), nicht ausgeführt; stellt beide Funktionen auf den Stand von P4 zurück. Rückbau-Reihenfolge: P5b → P5 → P4b → P4 → P3 → P2 → P1.
 - **Wirkung für Nutzer:** Jede Rollenänderung erscheint als eigene Meldung („… hat dir die Rolle … gegeben/entzogen“).
+
+### DB-MIG-2026-E06-TF1 – E06 Teambildung: Einteilungsart je Training/Spieltag (DEV, 19.12.2026)
+
+- **Status: In DEV ausgeführt am 19.12.2026** (Europe/Berlin). Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** „Ja“ auf die Vorlage mit vollständigem SQL, Zweck, Zielumgebung DEV, Rückweg und lesender Nachkontrolle. Vorher lesende Schema-Abfrage (RLS, Hilfsfunktionen, Trigger, Rechte, Name frei) nach Freigabe „Ja“ ausgeführt.
+- **Anlass:** E06 Anforderung „Gleich stark / Nach Stärke“ (`docs/E06_ANFORDERUNG_TEAMBILDUNG_NACH_STAERKE.md`, T-08, T-10).
+- **Quelle:** `supabase/migrations/20261219120000_e06_team_formation_modes_dev.sql` (md5 `ef2211538d09b8fe7db6ecde92e342ad`, 6441 Byte, vor der Ausführung gepusht mit Commit `fe0fdb3`); unverändert übergeben. Vorher lokal getestet (PostgreSQL 16, `tools/e06-local-sql/`, 12/12 OK, Rückweg geprüft).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e06_team_formation_modes_dev`, Ergebnis `success`. **Ledger-Version `20261219124200`** (weicht vom Dateinamen ab).
+- **Betroffene Objekte (alle neu):** Tabelle `public.team_formation_modes` (`training_id` → `trainings` bzw. `matchday_id` → `matchdays`, jeweils `on delete cascade`, genau eines gesetzt, je eindeutig; `mode` ∈ `balanced`/`by_strength`; `updated_at`), RLS an, 8 Policies nach dem Muster von `training_players`/`matchday_players` (Teammitglied lesen/schreiben, Kontext-Admin lesen, Superadmin im Kontext schreiben). Rechte: `authenticated` SELECT/INSERT/UPDATE/DELETE, `anon` keine. Keine Trigger. Bestehende Tabellen, Daten, Funktionen, Trigger, Backup und Wiederherstellung unverändert.
+- **Nachkontrolle (read-only):** Tabelle vorhanden, RLS an, 8 Policies, 0 Zeilen, `anon` ohne Rechte; Ledger-Eintrag vorhanden. Alle Werte wie erwartet.
+- **Rollback:** `supabase/rollback/20261219120000_e06_team_formation_modes_dev_rollback.sql` (md5 `937cf4a9aa12252342da5f7ccf850fdb`), nicht ausgeführt; entfernt nur die neue Tabelle. Vorher Frontend auf den Stand ohne E06-Teambildung zurücksetzen.
+- **Wirkung für Nutzer:** zunächst keine; sichtbar erst mit der Frontend-Umsetzung in DEV.
