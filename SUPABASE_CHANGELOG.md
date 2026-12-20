@@ -535,6 +535,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-027 – E21 L3: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 25)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 20.12.2026.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderung: DB-MIG-2026-E21-L3 (vorher ausgeführt, Ledger `20261220122447`).
+- **Anlass/Zweck:** E21 L3 (Entscheidung T05, „Überspringen“). Die Vorschau fragt vor der Planung über `public.e21_restore_deleted_ids` ab, welche Kennungen aus dem Backup nach Ablauf der Löschfrist gelöscht wurden, und entfernt diese Einträge samt allem, was an ihnen hängt. Neues Feld `retention_excluded` (nur Anzahl je Tabelle, nicht Teil der Fingerabdrücke). Schlägt die Abfrage fehl, ist die Vorschau gesperrt (`RETENTION_LOOKUP_FAILED`). Beschreibung: `docs/e21-loeschfristen/l3/README.md`.
+- **Betroffene Funktion:** ap-br02-restore-preview (ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`).
+- **Vorheriger Zustand:** Version 24, ACTIVE, `verify_jwt=true`, ezbr_sha256 `6cdf3b78394f3d77efddcf202949c28f8e50c7efe4dbea430ef37672fc114765`. Vor dem Deploy zurückgelesen: alle 9 Dateien byte-gleich mit Commit `86482bd`.
+- **Neuer Zustand:** Version 25, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `d4500df3579dd263c73b1fd9b147be004363e98b12a988992c9da5a0e69e377e`.
+- **Freigabe:** Nutzer am 20.12.2026: „Ja“ zu „Darf ich die Vorschau-Funktion in DEV lesen, die neue Fassung einspielen und danach zurücklesen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 10 Dateien. Geändert ist `index.ts` (md5 `ccd7fa5f91eae0e27232d513609956ec`), neu ist `restore-retention-filter.js` (md5 `085dd59eda291b3c6c469c66e7e94c3d`); die übrigen 8 Dateien sind unverändert. Test- und Spiegeldateien (`*_test.ts`, `restore-apply-contract.ts`) werden nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `444c4ba` (Funktionsdateien seit `d32a5f4` unverändert; CI: Deno Lauf 50624276912 success).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 25, ACTIVE, `verify_jwt=true`, **alle 10 Dateien maschinell byte-gleich** mit Commit `444c4ba`.
+- **Rechte:** unverändert. Die neue Datenbankabfrage ist nur für `service_role` freigegeben.
+- **Rollback/Wiederherstellung:** Version 24 aus Commit `86482bd` erneut deployen; separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E21-L3) zwingend nötig, weil Version 25 `e21_restore_deleted_ids` aufruft.
+
 ### SUPA-2026-005 – Nachtrag: frühere AP-BR02-Deployments (Verweis, keine Rekonstruktion)
 
 - **Anlass:** Zwischen 29.11. und 06.12.2026 wurden in DEV mehrere AP-BR02-Edge-Function-Deployments ausgeführt, die bisher nur im Handoff `docs/AP_BR02_RESTORE_STATUS_HANDOFF_2026-11-28.md` und nicht in diesem Protokoll erfasst sind. Gemäß Abschnitt 4 werden sie hier nicht rückwirkend als Einzeleinträge rekonstruiert, sondern mit ihrer Belegstelle referenziert.
