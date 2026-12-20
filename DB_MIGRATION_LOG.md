@@ -2355,7 +2355,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **a) Vorher:** Konten 20, Profile 20, Vereinszuordnungen 16, Mannschaftszuordnungen 16, Spieler 53, Trainings 39, Spieltage 27, Anwesenheiten 209, Rollenprotokoll 65.
 - **b) Echter Lauf:** `select e21_private.retention_run_l4(true, '{"einladung_90t_loeschbar": 1, "einladung_unklar": 0, "protokoll_12m_wiederherstellung_versuche": 0, "protokoll_12m_wiederherstellung_belege": 0, "protokoll_12m_rollenaenderungen": 0, "protokoll_12m_e22_laeufe": 0, "protokoll_12m_e21_laeufe": 0}'::jsonb);` → Ergebnis wie erwartet (`einladung_90t_loeschbar` 1, Rest 0); eine Protokollzeile `live` in `e21_private.retention_runs`.
 - **c) Nachher:** Konten 19, Profile 19, Vereinszuordnungen 15, Mannschaftszuordnungen 15, Spieler 53, Trainings 39, Spieltage 27, Anwesenheiten 209, Rollenprotokoll 66 (+1: Eintrag „Rolle entfernt“ durch `log_team_role_change`, läuft nach 12 Monaten ab). Test-Konto: Konto 0, Profil 0, Zuordnungen und Rollen 0.
-- **Bewertung:** Bestanden auf Datenbankebene, genau wie erwartet. Offen: Sichtprüfung in der DEV-App durch den Product Owner.
+- **Bewertung:** Bestanden auf Datenbankebene, genau wie erwartet. Sichtprüfung in der DEV-App durch den Product Owner: „Test-Person ist weg“. **Praxistest bestanden.**
 
 ### DB-MIG-2026-E21-L4a – E21 Löschfristen Paket L4a: Schreibschutz dreier Protokolle je Zeile (DEV, 20.12.2026)
 
