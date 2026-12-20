@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L4: Erste echte Löschung (Konzept)
 
 - **Stand:** 20.12.2026
-- **Status:** Konzept, nicht freigegeben. Noch kein SQL, kein Datenbankzugriff.
+- **Status:** Konzept **freigegeben am 20.12.2026** („Ich folge deiner Empfehlung“): L4-F1 bis L4-F4 wie vorgeschlagen entschieden. Noch kein SQL, kein Datenbankzugriff.
 - **Grundlage:** D07 Zeilen „Einladungen“ (90 Tage) und „Sicherheits- und Zugriffsprotokolle“ (12 Monate), D07 §4, Zusatzregel 5 (Sperren). Bausteine aus L2: `retention_runs`, `legal_holds`, `retention_dry_run()`.
 - **Wichtig:** L4 ist das erste Paket, das **wirklich löscht**. Löschen ist nicht umkehrbar.
 
