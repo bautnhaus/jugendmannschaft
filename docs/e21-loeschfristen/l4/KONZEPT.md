@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L4: Erste echte Löschung (Konzept)
 
 - **Stand:** 20.12.2026
-- **Status:** Konzept **freigegeben am 20.12.2026** („Ich folge deiner Empfehlung“): L4-F1 bis L4-F4 wie vorgeschlagen entschieden. Noch kein SQL, kein Datenbankzugriff.
+- **Status:** Entwurf liegt vor (`README.md`). Konzept **freigegeben am 20.12.2026** („Ich folge deiner Empfehlung“): L4-F1 bis L4-F4 wie vorgeschlagen entschieden. Nicht in DEV, nicht in PROD.
 - **Grundlage:** D07 Zeilen „Einladungen“ (90 Tage) und „Sicherheits- und Zugriffsprotokolle“ (12 Monate), D07 §4, Zusatzregel 5 (Sperren). Bausteine aus L2: `retention_runs`, `legal_holds`, `retention_dry_run()`.
 - **Wichtig:** L4 ist das erste Paket, das **wirklich löscht**. Löschen ist nicht umkehrbar.
 
@@ -84,9 +84,9 @@ Was beim Löschen eines Kontos passiert (DEV):
 
 **Aufbau `team_role_change_log` (DB-READ-2026-12-20-05):** Datum `changed_at`, keine Trigger, beim Löschen einer Mannschaft wird mitgelöscht. L4 löscht Einträge mit `changed_at` älter als 12 Monate (neue Kategorie `protokoll_12m_rollenaenderungen`).
 
-## 8. Noch technisch zu klären
+## 8. Technisch geklärt / noch zu lesen
 
-
-
-- Ob Supabase `invited_at` bei einer erneuten Einladung neu setzt. Sonst würde eine frisch wiederholte Einladung zu früh gelöscht.
-- Wie lange der Einladungslink in Supabase gültig ist. Das prüfst Du in den Supabase-Einstellungen, oder ich lese es nach Freigabe aus.
+- **Erneute Einladung:** Supabase setzt `invited_at` bei jeder Einladung neu (Quellcode `supabase/auth`, `internal/api/mail.go`, Funktion `sendInvite`: `u.InvitedAt = &now`). Eine wiederholte Einladung beginnt die 90 Tage also neu. **Geklärt.**
+- **Umsetzung:** Entwurf mit Tests in `README.md`. Zusätzlich gelten Sperren auch für Protokolle (Mannschaft bzw. Konto), und der echte Lauf braucht die Zahlen aus dem freigegebenen Trockenlauf (sonst Abbruch).
+- **Vor DEV noch zu lesen:** Darf `postgres` in Supabase Konten in `auth.users` löschen? Gibt es Konto-Verweise im Schema `storage`?
+- **Gültigkeit des Einladungslinks** in Supabase: offen (Einstellungen oder Lesen nach Freigabe).
