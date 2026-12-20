@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-06 – DEV: E21 L4 Zählung `team_role_change_log` (20.12.2026)
+
+- **Status:** nur gelesen (nur Anzahlen), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Zählung in DEV ausgeführt werden darf.
+- **Abfrage:** `count(*)`, Anzahl mit `changed_at` älter als 12 Monate, ältestes Datum; wörtlich im Chat vorgelegt.
+- **Befund:** 64 Einträge, davon 0 älter als 12 Monate, ältester Eintrag 25.10.2026.
+- **Bewertung:** In DEV ist nichts fällig. Ein Test des echten Löschens braucht künstlich gealterte Testeinträge (isoliert in der lokalen/CI-Prüfung; in DEV nur nach eigener Freigabe).
+
 ### DB-READ-2026-12-20-05 – DEV: E21 L4 Aufbau `team_role_change_log` (20.12.2026)
 
 - **Status:** nur gelesen (nur Datenbankaufbau), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
