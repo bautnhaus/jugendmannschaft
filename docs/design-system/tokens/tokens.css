@@ -169,7 +169,7 @@
   --toast-bg:    var(--header-bg);  /* Toast (E-24)                                         */
   --toast-fg:    var(--header-fg);
   --toast-border: transparent;
-  --notice-r:    var(--radius-control); --notice-pad: var(--space-4) var(--space-5); /* Hinweis (E-12) */
+  --notice-r:    var(--radius-control); --notice-pad: var(--space-5); /* Hinweis (E-12), ringsum 12 wie Karten (E-36) */
   --stat-fs:     var(--fs-display);     /* Kennzahl-Kachel (E-13)                             */
   --list-row-min: var(--size-lg);       /* Zeile in Listengruppe (E-15), Padding --space-5   */
   --star:        #d97706;     /* Sterne der Leistungsstufe (B1), 3,2:1 auf Weiß             */

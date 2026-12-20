@@ -183,7 +183,7 @@
   --toast-bg:    var(--header-bg);  /* Toast (E-24)                                         */
   --toast-fg:    var(--header-fg);
   --toast-border: transparent;
-  --notice-r:    var(--radius-control); --notice-pad: var(--space-4) var(--space-5); /* Hinweis (E-12) */
+  --notice-r:    var(--radius-control); --notice-pad: var(--space-5); /* Hinweis (E-12), ringsum 12 wie Karten (E-36) */
   --stat-fs:     var(--fs-display);     /* Kennzahl-Kachel (E-13)                             */
   --list-row-min: var(--size-lg);       /* Zeile in Listengruppe (E-15), Padding --space-5   */
   --star:        #d97706;     /* Sterne der Leistungsstufe (B1), 3,2:1 auf Weiß             */
@@ -2036,7 +2036,7 @@ html[data-theme] .trainingOverviewSection > h3{margin:0 0 var(--space-3)}
 html[data-theme] .trainingOverviewSection .trainingCompactCard{margin:0 0 var(--space-3)}
 
 /* Component: Hinweis (E-12). Eine Komponente für .notice, .rrBox und .backupVerifyStatus; Töne über Klassen. Nur Tokens. */
-html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus){--nt-bg:var(--tone-info-bg);--nt-border:var(--tone-info-border);--nt-fg:var(--tone-info-fg);display:block;padding:var(--space-4) var(--space-5);border:1px solid var(--nt-border);border-radius:var(--radius-control);background:var(--nt-bg);color:var(--text);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:none}
+html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus){--nt-bg:var(--tone-info-bg);--nt-border:var(--tone-info-border);--nt-fg:var(--tone-info-fg);display:block;padding:var(--notice-pad);border:1px solid var(--nt-border);border-radius:var(--radius-control);background:var(--nt-bg);color:var(--text);font-size:var(--fs-body-s);line-height:var(--lh-body);box-shadow:none}
 html[data-theme] .rrBox{display:flex;gap:var(--space-3);align-items:flex-start}
 html[data-theme] :is(.notice,.rrBox,.backupVerifyStatus) > .material-symbols-outlined{color:var(--nt-fg);font-size:20px;flex:0 0 auto}
 html[data-theme] :is(.notice,.rrBox) > div > b:first-child,html[data-theme] .notice > strong:first-child{display:block;margin:0 0 2px;font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:var(--lh-title);color:var(--text)}

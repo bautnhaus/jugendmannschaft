@@ -143,7 +143,7 @@ Eingabefelder nie unter 16px (iOS-Zoom, E-10).
 | `--check-size` | 22px | Checkbox (E-18) |
 | `--progress-h` | 4px | Fortschrittsbalken (E-24) |
 | `--toast-bg` / `--toast-fg` / `--toast-border` | hell `--header-bg` / `--header-fg` / transparent; dunkel `--surface-3` / `--header-fg` / `--line-strong` | Toast (E-24) |
-| `--notice-r` / `--notice-pad` | 10px / 10px 12px | Hinweis (E-12) |
+| `--notice-r` / `--notice-pad` | 10px / 12px ringsum | Hinweis (E-12, Innenabstand E-36) |
 | `--stat-fs` | `--fs-display` (24) | Kennzahl-Kachel (E-13) |
 | `--list-row-min` | 44px | Zeile in Listengruppe (E-15) |
 

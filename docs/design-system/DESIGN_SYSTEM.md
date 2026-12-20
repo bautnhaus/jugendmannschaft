@@ -56,7 +56,7 @@ Zahlenfarben für Zusagen und Absagen: `--yes` / `--no` (E-09).
 | **Karte** (Ebene 1) | r14, Padding 12, Rand `--line`, kein Schatten. Hervorgehoben: Ton `info` | E-09 |
 | Spieler-Kachel: Randstärke | **Spielerliste (informativ): Rand 1px** im Ton – Kaderempfehlung `--accent-fill`, Sperre `danger`, Verwarnung `warning`. **Spieltags-Kader (wirkt auf den Kader): Rand 2px** – nominiert, gesperrt, Empfehlung, Ausnahme | E-29 |
 | **Box** (Ebene 2) | r10, Padding 10, Fläche `--surface-2`, kein Rand. Keine Karte in einer Karte gleicher Ebene | E-09 |
-| **Hinweis** `.notice` | r10, Padding 10/12, Ton-Fläche und -Rand. Optional Icon 20, Titel 16/600, Liste | E-09, E-12 |
+| **Hinweis** `.notice` | r10, Padding **12 ringsum** (`--notice-pad`, wie Karten), Ton-Fläche und -Rand. Optional Icon 20, Titel 16/600, Liste | E-09, E-12, E-36 |
 | **Kennzahl-Kachel** | Box mit Ton, Zahl 24/700, Beschriftung 13 | E-13 |
 | **Ergebnis-Ansicht** | Karte zentriert, Icon-Kreis 56 im Ton, Titel 22/700, Text 16, Sicherheitsaussage fett | E-14 |
 | **Kartenliste** | eine Karte je fachlichem Objekt (Spieler, Training, Spieltag), Pfeil `arrow_forward_ios` in `--chev` | E-09, E-27 |
