@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-20-03 – DEV: E21 L4 erster Trockenlauf (20.12.2026)
+
+- **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` = `L4`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Trockenlauf von L4 in DEV ausgeführt werden darf.
+- **Aufruf:** `select e21_private.retention_run_l4();`
+- **Ergebnis:** alle Kategorien 0 (`einladung_90t_loeschbar` 0, `einladung_unklar` 0, `protokoll_12m_wiederherstellung_versuche` 0, `protokoll_12m_wiederherstellung_belege` 0, `protokoll_12m_rollenaenderungen` 0, `protokoll_12m_e22_laeufe` 0, `protokoll_12m_e21_laeufe` 0).
+- **Bewertung:** In DEV ist nach L4 nichts fällig. Ein Praxistest des echten Löschens braucht eine gezielte Test-Einladung (eigene Freigabe).
+
 ### DB-MIG-2026-E21-L4 – E21 Löschfristen Paket L4: erste echte Löschung, Funktionen (DEV, 20.12.2026)
 
 - **Status:** In DEV eingespielt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** PROD nicht ausgeführt.
