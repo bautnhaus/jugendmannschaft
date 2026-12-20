@@ -1,0 +1,142 @@
+# E04 – Technikkonzept Paket 2: Termine nach Datum einer Saison zuordnen
+
+- **Epic:** E04 – Saisonverwaltung und Saisonübergänge
+- **Fachliche Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-02, E-03, E-05, E-07, E-16, E-17, E-18, R-03 bis R-05, R-08, R-20; AK-03 bis AK-05, AK-16, AK-17)
+- **Baut auf:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Paket 1 in DEV und PROD seit 20.12.2026)
+- **Stand:** 20.12.2026
+- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Kein SQL, keine App-Änderung, keine Datenbankabfrage. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Zielumgebung später:** zuerst ausschließlich Supabase DEV; PROD nur nach gesonderter Freigabe.
+
+## 1. Ziel und Abgrenzung
+
+**Ziel:** In einem **überführten** Verein gehört jedes Training und jeder Spieltag zu genau der Saison, in deren Zeitraum sein Datum liegt. Die Datenbank bestimmt die Saison selbst und lehnt ab, was nicht passt: Termin ohne Saison, Termin in einer abgeschlossenen Saison, Verschieben über die Saisongrenze (R-03 bis R-05). Serien legen nur Termine in offenen Saisons an und melden den Rest (R-05). Das Feld „Saison“ in den Mannschaftsformularen zeigt die laufende Vereinssaison nur an (R-08).
+
+**Nicht Teil von Paket 2:**
+- Saisons anlegen und ändern, Hinweise, Überführung des Altbestands (Paket 3). Paket 2 legt nur das Kennzeichen „überführt“ an; gesetzt wird es erst in Paket 3.
+- Laufende Saison nach Datum in den E05-Funktionen, Abschluss (Paket 4).
+- Saisonplanung (Paket 5), Statistik (Paket 6), Wiederherstellung (Paket 7).
+
+**Wirkung für Nutzer:** keine, solange kein Verein überführt ist (T-06). In PROD ist das bis Paket 3 der Fall.
+
+## 2. Technische Ausgangslage (Repo `develop`, Code gelesen 20.12.2026)
+
+- **Anlegen:** Die App schreibt Trainings (`saveTraining`), Serien (`saveTraining` mit Serie, `saveTrainingSeriesRange`) und Spieltage (`saveMatchday`) direkt in die Tabellen. Sie gibt `season_id: season?.id||null` mit, also die beim Laden gefundene aktive Saison (`is_active`) oder nichts. Das Datum spielt keine Rolle.
+- **Serien:** Jeder Termin wird einzeln angelegt (Schleife). Bricht ein Termin ab, bleiben die vorherigen bestehen.
+- **Verschieben:** `saveTrainingEdit` und `saveMatchdayEdit` ändern nur das Datum, die Saison bleibt.
+- **Mannschaftsformulare:** Feld „Aktive Saison (optional)“ beim Anlegen (`newTeamSeason` → `admin_create_team`) und Bearbeiten (`editTeamSeason` → `admin_update_team_details`). Bearbeiten benennt die aktive Saison um; ein leeres Feld setzt sie auf inaktiv (DB-READ-2026-12-20-E04-01).
+- **Weitere Schreibwege:** Die Wiederherstellung (`ap_br02_private.apply_restore_preview_receipt_v1`) schreibt Trainings und Spieltage mit der Saison aus der Sicherung. Mannschaftsadmins dürfen `seasons` direkt schreiben, Mannschaftsmitglieder Trainings und Spieltage (V1).
+- **Vorhandene Trigger:** auf `trainings` und `matchdays` unter anderem E22-Benachrichtigungen (`e22_trainings_notify`, `e22_matchdays_notify`), E05-Ausgleich (`matchdays_reconcile_early_resets`) und E21 L3 (`e21_guard_not_deleted`). Vollständige Liste: Vorabprüfung V7.
+
+## 3. Kennzeichen „Verein überführt“ (T-06)
+
+**Neue Tabelle**, Arbeitsname `club_season_migration`, eine Zeile je überführtem Verein:
+
+| Feld | Bedeutung |
+|---|---|
+| `club_id` | Verein (Primärschlüssel) |
+| `migrated_at`, `migrated_by` | wann und von wem überführt |
+
+- Leer nach Paket 2. Eine Zeile entsteht nur über den Überführungsweg in Paket 3 (Systemweg wie in Paket 1). Kein Nutzer darf sie direkt schreiben.
+- Eine eigene Tabelle statt einer Spalte an `clubs`, damit das Kennzeichen nicht über bestehende Schreibrechte am Verein geändert werden kann.
+- Lesefunktion `e04_club_is_migrated(club_id)` für Regeln und App. Lesen dürfen alle, die die Vereinssaisons lesen dürfen.
+
+## 4. Feste Regel auf Trainings und Spieltagen (T-07, T-08)
+
+Je ein Trigger auf `trainings` und `matchdays`, vor dem Schreiben (`BEFORE INSERT OR UPDATE OF` Datum und Saison):
+
+1. **Verein nicht überführt** oder Mannschaft ohne Verein: nichts tun, heutiges Verhalten.
+2. **Anlegen:** Die Regel sucht die Vereinssaison zum Datum.
+   - Keine Saison: Ablehnung mit „Für dieses Datum gibt es keine Saison. Bitte wende dich an deinen Vereinsadmin.“
+   - Saison abgeschlossen: Ablehnung mit „Diese Saison ist abgeschlossen. Hier können keine Termine mehr angelegt werden.“
+   - Sonst: Die Regel setzt `season_id` auf die Mannschaftssaison dieser Vereinssaison. Was die App mitschickt, zählt nicht.
+3. **Fehlt die Mannschaftssaison** (neue Mannschaft, neue Saison): Die Regel legt sie über den Systemweg an, mit Name, Start und Ende der Vereinssaison (T-08). Aktiv wird sie nur, wenn sie heute läuft und die Mannschaft keine andere aktive Saison hat; die Pflege von „aktiv“ nach Datum folgt in Paket 4.
+4. **Verschieben:** Das neue Datum muss in derselben Saison liegen, sonst Ablehnung mit „Ein Termin kann nur innerhalb seiner Saison verschoben werden. Sage ihn ab und lege ihn in der neuen Saison neu an.“ (R-05, AK-05).
+5. **Saison direkt ändern** (`season_id` ohne Datumsänderung): nur über den Systemweg.
+
+Die Ablehnungen haben eigene Fehlercodes, damit die App sie erkennt und den Text verständlich zeigt.
+
+**Schutz der Mannschaftssaisons in überführten Vereinen:** Direktes Anlegen, Umbenennen und Löschen von Mannschaftssaisons ist nur über den Systemweg möglich. Sonst könnte eine Löschung die Saison vorhandener Termine leeren (`on delete set null`) oder eine Saison ohne Vereinssaison entstehen. „Aktiv“ bleibt änderbar, weil der heutige E05-Abschluss es nutzt.
+
+## 5. Lesefunktion für die App
+
+`e04_team_season_calendar(team_id)`, nur lesend, mit derselben Rechteprüfung wie in Paket 1. Sie liefert:
+- ob der Verein überführt ist,
+- alle Vereinssaisons des Vereins mit Name, Start, Ende und „abgeschlossen“,
+- die laufende Vereinssaison.
+
+Die App lädt das einmal mit der Mannschaft und prüft damit **vorher**, ohne einzelne Abfragen je Datum.
+
+## 6. App (Paket 2b)
+
+Nur für überführte Vereine; sonst bleibt alles wie heute.
+
+| Stelle | Änderung |
+|---|---|
+| Training anlegen, Spieltag anlegen | Vorabprüfung des Datums; bei Ablehnung der Hinweis aus Abschnitt 4, Formular bleibt offen. `season_id` wird nicht mehr mitgeschickt. |
+| Serie anlegen, Serienzeitraum ändern (T-09) | Die App legt nur Tage in offenen Saisons an und meldet danach z. B. „12 Termine angelegt. 4 Termine nicht angelegt, weil für diese Tage keine Saison angelegt ist.“ Liegt kein Tag in einer Saison, wird die Serie nicht angelegt. |
+| Training und Spieltag bearbeiten | Vorabprüfung „gleiche Saison“; Hinweis aus Abschnitt 4. |
+| Mannschaft anlegen und bearbeiten (T-10) | Feld „Saison“ zeigt die laufende Vereinssaison oder „Keine laufende Saison“, nur zur Ansicht. Beim Speichern wird keine Saison mitgeschickt. |
+| Fehlertexte | Die Fehlercodes aus Abschnitt 4 werden in verständliche Hinweise übersetzt (Design-System §9, Du-Form). |
+
+Darstellung nach `docs/design-system/DESIGN_SYSTEM.md`: vorhandene Hinweis- und Formularkomponenten, für das Ansichtsfeld eine vorhandene Darstellung für nicht änderbare Werte. Fehlt eine, folgt erst ein Vorschlag mit Vorher/Nachher-Bildern.
+
+**Serverfunktionen der Mannschaftsformulare:** `admin_create_team` und `admin_update_team_details` lassen in überführten Vereinen den Saisonteil aus. Sie legen dort keine Saison an, benennen keine um und setzen keine auf inaktiv, auch bei direktem Aufruf (R-08). In anderen Vereinen bleibt ihr Verhalten unverändert.
+
+## 7. Was unverändert bleibt
+
+- Alle Vereine ohne Überführung, also bis Paket 3 alle: keine Änderung.
+- E05-Funktionen, Karten, Sperren und Abschluss arbeiten weiter mit `is_active` (Paket 4).
+- Statistik, Kaderempfehlung, Benachrichtigungen (E22), Wechsel (E24).
+- Sicherung und Wiederherstellung (Paket 7; Abhängigkeit siehe Abschnitt 11).
+
+## 8. Nötige lesende Vorabprüfungen in DEV
+
+Mit vollständigem SQL und eigener Freigabe vor dem SQL-Entwurf:
+
+| ID | Frage |
+|---|---|
+| V7 | Welche Trigger gibt es auf `trainings`, `matchdays` und `seasons`, mit welchem Zeitpunkt und welcher Reihenfolge? |
+| V8 | Welche Schreib- und Löschregeln (Policies, Tabellenrechte) gelten heute auf `seasons`, `trainings` und `matchdays`? |
+| V9 | Welche Serverfunktionen schreiben `training_date`, `match_date` oder `season_id`, und welche gehören dem Wiederherstellungsweg? |
+| V10 | Gibt es Termine mit `season_id` einer anderen Mannschaft (Datenfehler, die der Trigger nicht kennt)? Nur Anzahl. |
+
+## 9. Tests
+
+- Isolierte Tests wie in Paket 1 (lokal und CI auf PostgreSQL 17.6), mit der Fixture aus Paket 1 plus der PROD-Fassung von `is_team_member(uuid)` als zweitem Lauf.
+- Fälle: nicht überführter Verein unverändert; Anlegen in laufender, kommender, abgeschlossener Saison und in einer Lücke; automatische Mannschaftssaison; Verschieben innerhalb und über die Grenze; direkter Saisonwechsel abgelehnt; Löschen und Umbenennen von Mannschaftssaisons im überführten Verein abgelehnt, „aktiv“ erlaubt; Mannschaftsformular-Funktionen im überführten und nicht überführten Verein; Rechte je Rolle; gleichzeitiges Anlegen zweier Termine, wenn die Mannschaftssaison noch fehlt.
+- DEV-Praxistest mit einem Testverein, der nur in DEV per Systemweg als überführt markiert wird (eigene Freigabe, mit Rückweg).
+
+## 10. Rückweg
+
+- 2a: Trigger, Funktionen und Tabelle entfernen, solange kein Verein überführt ist; danach verweigert der Rückweg.
+- 2b: App über „Rollback PROD“ auf den vorherigen Stand.
+
+## 11. Risiken und Abhängigkeiten
+
+| Risiko | Umgang |
+|---|---|
+| **Wiederherstellung in überführten Vereinen:** Sie schreibt Termine mit der Saison aus der Sicherung. Die neue Regel würde Termine ohne passende Saison ablehnen und damit die ganze Wiederherstellung (alles oder nichts) scheitern lassen. | Paket 7 (R-22: solche Termine überspringen und melden) muss **vor der ersten Überführung in PROD** umgesetzt sein, oder beide gehen gemeinsam in PROD. Wird im Paketschnitt für Paket 3 festgehalten. |
+| Serien mit vielen Terminen: viele einzelne Schreibvorgänge | unverändert wie heute; die Vorabprüfung verhindert halb angelegte Serien. |
+| Zwei Termine gleichzeitig, Mannschaftssaison fehlt | Sperre je Mannschaft beim automatischen Anlegen; Test. |
+| E05 nutzt bis Paket 4 weiter `is_active` | Paket 3 setzt bei der Überführung „aktiv“ passend zur laufenden Saison; Paket 4 stellt um. |
+
+## 12. Paketschnitt und Freigaben
+
+| Schritt | Inhalt | Freigabe |
+|---|---|---|
+| 0 | Vorabprüfung V7–V10 in DEV (nur lesen) | eigene |
+| 2a | SQL: Kennzeichen-Tabelle, Trigger, Schutz der Mannschaftssaisons, Lesefunktion, Anpassung der Mannschaftsformular-Funktionen; Rückweg; isolierte Tests | eigene (Entwurf), eigene (DEV), eigene (PROD) |
+| 2b | App: Vorabprüfungen, Serienmeldung, Ansichtsfeld, Fehlertexte | eigene (Entwurf mit Vorschau), eigene (DEV), eigene (PROD) |
+| DEV-Praxistest | Testverein in DEV als überführt markieren und alle Wege durchspielen | eigene |
+
+Reihenfolge in PROD: erst 2a, dann 2b. Beides ohne Wirkung, bis Paket 3 den ersten Verein überführt.
+
+## 13. Entscheidungen
+
+| ID | Frage | Entscheidung (20.12.2026) |
+|---|---|---|
+| T-06 | Ab wann gelten die neuen Regeln für einen Verein? | **Ab der Überführung** (Paket 3), über ein Kennzeichen je Verein; bis dahin wie heute. |
+| T-07 | Wo wird „Termin nur in einer Saison“ geprüft? | **Feste Regel in der Datenbank** (bestimmt die Saison selbst, lehnt ab), die App prüft zusätzlich vorher. |
+| T-08 | Mannschaftssaison fehlt für eine Vereinssaison | **Die Datenbank legt sie beim ersten Termin automatisch an** (Name und Daten der Vereinssaison). |
+| T-09 | Serien über Saisongrenze oder Lücke | **Nur Termine in offenen Saisons anlegen, Rest mit Anzahl melden**; die Datenbank-Regel ist Sicherheitsnetz. |
+| T-10 | Saisonfeld nur zur Ansicht (R-08) für wen? | **Nur in überführten Vereinen**, auch serverseitig; andere Vereine wie heute. |
