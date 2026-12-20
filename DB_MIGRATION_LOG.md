@@ -2348,6 +2348,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-MIG-2026-E21-L4a – E21 Löschfristen Paket L4a: Schreibschutz dreier Protokolle je Zeile (DEV, 20.12.2026)
+
+- **Status:** In DEV eingespielt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Ändert keine Daten**, nur drei Trigger. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L4a in DEV eingespielt und direkt danach mit der vorgelegten Abfrage kontrolliert werden darf.
+- **Quelle:** `supabase/migrations/20261220210000_e21_l4a_audit_row_triggers_dev.sql` (md5 `63a53478670925d4eb8bd709979ecfbd`, = `docs/e21-loeschfristen/l4a/migration_draft.sql`), vor der Ausführung gepusht (Commit `0e1cace`, CI grün Lauf 50676217060), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l4a_audit_row_triggers_dev`, Ergebnis `success`. **Ledger-Version `20261220203204`**.
+- **Kontrolle (lesend, freigegeben):** je Tabelle (`team_season_closure_audit`, `matchday_early_suspension_reset_audit`, `matchday_nomination_reminder_audit`) genau `…_no_update_delete` (je Zeile, delete/update) und `…_no_truncate` (je Anweisung, truncate); kein `…_no_mutation` mehr. Ledger nach `20261220201538`: nur `20261220203204` = `e21_l4a_audit_row_triggers_dev`.
+- **Rückweg:** `supabase/rollback/20261220210000_e21_l4a_audit_row_triggers_dev_rollback.sql` (stellt die Trigger je Anweisung wieder her), nicht ausgeführt.
+
 ### DB-READ-2026-12-20-09 – DEV: E21 L4 Trigger auf Tabellen mit Konto-Verweis (20.12.2026)
 
 - **Status:** nur gelesen (nur Datenbankaufbau), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
