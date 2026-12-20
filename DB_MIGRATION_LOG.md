@@ -2348,6 +2348,18 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-04 – DEV: E21 L4 Verweise auf Benutzerkonten (20.12.2026)
+
+- **Status:** nur gelesen (nur Datenbankaufbau, keine Inhalte), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** Fremdschlüssel auf `auth.users` mit Löschverhalten (`pg_constraint`) und uuid-Spalten mit Kontonamen-Muster ohne Fremdschlüssel (`information_schema.columns`); wörtlich im Chat vorgelegt.
+- **Befund (36 Zeilen):**
+  - *mitlöschen (11):* `profiles.id`, `club_members`, `team_members`, `team_member_roles`, `global_user_roles`, `user_club_context`, `user_team_context`, `training_trainers`, `matchday_trainers`, `user_notifications.recipient_id`, `e21_private.account_access_end`.
+  - *leeren (21):* Urheber-/Änderungsspalten (`created_by`, `closed_by`, `updated_by`, `awarded_by`, `voided_by`, `granted_by`, `revoked_by`, `cancelled_by`, `changed_by`, `transferred_by`, `actor_id`) in Saison-, Disziplin-, Wechsel-, Empfehlungs- und Benachrichtigungstabellen.
+  - *verweigern (2):* `ap_br02_private.restore_attempts.actor_user_id`, `restore_receipts.actor_user_id`.
+  - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
+- **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
+
 ### DB-READ-2026-12-20-E04-03 – DEV: E04 Paket 1a Prüfung vor Ausführung W1–W3 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

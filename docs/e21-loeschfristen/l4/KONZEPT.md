@@ -65,8 +65,25 @@ Ein Konto wird nur gelöscht, wenn **alles** zutrifft:
 - Ob „90 Tage ab Einladung“ für nie angenommene Einladungen der Regel „90 Tage ab Ablauf oder Abschluss der Einladung“ entspricht. Der Einladungslink selbst läuft in Supabase früher ab, also beginnt die Frist eher etwas zu spät als zu früh.
 - Ob das Löschen der Wiederherstellungs-Protokolle nach 12 Monaten der Nachweispflicht des Vereins genügt.
 
-## 7. Noch technisch zu klären (im ersten DEV-Lesen)
+## 7. Ergebnis DEV-Lesen 20.12.2026 (DB-READ-2026-12-20-04)
 
-- Welche Tabellen auf `auth.users` verweisen, und mit welchem Verhalten beim Löschen: mitlöschen, leeren oder verweigern.
+Was beim Löschen eines Kontos passiert (DEV):
+
+| Verhalten | Tabellen | Folge für L4 |
+|---|---|---|
+| wird mitgelöscht | Profil, Vereins- und Mannschaftszuordnung, Rollen, Kontext, Trainer an Termin, eigene Benachrichtigungen, `account_access_end` | gewollt (Profil und Zuordnung gehören zur Einladung) |
+| Verweis wird geleert | 21 Spalten „angelegt/geändert von“ in Saison-, Disziplin-, Wechsel- und Empfehlungsdaten | gilt als **Spur**: Konto wird nicht gelöscht, nur als `einladung_unklar` gezählt |
+| Löschen wird verweigert | Wiederherstellungs-Belege und -Versuche | gilt als Spur. Für L7 wichtig: Zuerst müssen diese Protokolle nach 12 Monaten weg sein. |
+| ohne feste Verknüpfung | `club_member_roles.user_id`, `team_role_change_log` (zwei Spalten), `ap02_release_private.superadmin_membership_backup.user_id` | `club_member_roles` muss L4 **selbst** mitlöschen, sonst bleiben Reste. Ein Eintrag in `team_role_change_log` oder in der Superadmin-Sicherung gilt als Spur. |
+
+**Zwei Neuigkeiten:**
+
+- **`team_role_change_log`:** Es gibt doch ein Protokoll für Rollenänderungen. Die Bestandsaufnahme D07 sagt „kein Protokoll vorhanden“. Für dieses Protokoll gilt laut D07 eine Frist von 12 Monaten. Ob L4 es mit aufräumt, entscheidest Du (siehe Frage L4-F5).
+- **`ap02_release_private.superadmin_membership_backup`:** Das ist eine alte Sicherungstabelle aus einem früheren Release. Sie wird gesondert geklärt, nicht in L4.
+
+## 8. Noch technisch zu klären
+
+
+
 - Ob Supabase `invited_at` bei einer erneuten Einladung neu setzt. Sonst würde eine frisch wiederholte Einladung zu früh gelöscht.
 - Wie lange der Einladungslink in Supabase gültig ist. Das prüfst Du in den Supabase-Einstellungen, oder ich lese es nach Freigabe aus.
