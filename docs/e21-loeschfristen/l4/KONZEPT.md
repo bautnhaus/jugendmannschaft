@@ -58,6 +58,7 @@ Ein Konto wird nur gelöscht, wenn **alles** zutrifft:
 | L4-F1 | Wird bei einer nie angenommenen Einladung das **ganze Konto** gelöscht (mit Profil und Zuordnung)? | Ja, mit der strengeren Regel aus §2 |
 | L4-F2 | Läuft L4 zunächst nur **auf Freigabe** (kein Zeitplan)? | Ja; Zeitplan später gesondert |
 | L4-F3 | Sollen Konten mit Spuren in Vereinsdaten nur **gezählt** (`einladung_unklar`) statt gelöscht werden? | Ja; Klärung bei L7 |
+| L4-F5 (neu, 20.12.2026) | Räumt L4 auch das Protokoll der Rollenänderungen (`team_role_change_log`) nach 12 Monaten auf? | Ja – **entschieden 20.12.2026 („Ja“)**; Aufbau der Tabelle vorher in DEV lesen |
 | L4-F4 | Wie gehen wir mit dem **PROD-Testverein** um, falls dort alte, nie angenommene Einladungen liegen? | Im PROD-Trockenlauf sichtbar machen. Wenn nötig, vorher eine Sperre setzen. Du entscheidest anhand der Zahl. |
 
 ## 6. Juristisch zu prüfen
@@ -78,7 +79,7 @@ Was beim Löschen eines Kontos passiert (DEV):
 
 **Zwei Neuigkeiten:**
 
-- **`team_role_change_log`:** Es gibt doch ein Protokoll für Rollenänderungen. Die Bestandsaufnahme D07 sagt „kein Protokoll vorhanden“. Für dieses Protokoll gilt laut D07 eine Frist von 12 Monaten. Ob L4 es mit aufräumt, entscheidest Du (siehe Frage L4-F5).
+- **`team_role_change_log`:** Es gibt doch ein Protokoll für Rollenänderungen. Die Bestandsaufnahme D07 sagt „kein Protokoll vorhanden“. Für dieses Protokoll gilt laut D07 eine Frist von 12 Monaten. L4 räumt es nach 12 Monaten mit auf (L4-F5, entschieden 20.12.2026).
 - **`ap02_release_private.superadmin_membership_backup`:** Das ist eine alte Sicherungstabelle aus einem früheren Release. Sie wird gesondert geklärt, nicht in L4.
 
 ## 8. Noch technisch zu klären
