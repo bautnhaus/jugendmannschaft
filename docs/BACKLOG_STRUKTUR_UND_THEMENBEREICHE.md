@@ -76,7 +76,7 @@ PROD (`main`) entspricht DEV (`develop`); `develop` enthält nur zusätzliche Do
 | E24 Mannschaftswechsel | in PROD (16.12.2026) | ersten echten Wechsel beobachten |
 | E22 Benachrichtigungen v1 | in PROD (18./19.12.2026) | AK-10, AK-16 (Jan./März 2027), Ereignisse 11/13 (D07-Ergänzung erledigt 19.12.2026) |
 | AP-BR02 Backup/Wiederherstellung | in PROD (10.12.2026) | Wappen-Prüfung mit zweitem Verein, große Backups |
-| E21 Datenschutz | D07 fachlich freigegeben; T01 in PROD (Abgleich 19.12.2026) | juristische Prüfung; Löschfristen: L0 und L1 (Zeitstempel) in PROD 19.12.2026, L2 (Trockenlauf, Protokoll, Sperren) in PROD 20.12.2026, L3–L7 offen; offene Punkte: `docs/legal/OFFENE_PUNKTE_RECHT.md` |
+| E21 Datenschutz | D07 fachlich freigegeben; T01 in PROD (Abgleich 19.12.2026) | juristische Prüfung; Löschfristen: L0 und L1 (Zeitstempel) in PROD 19.12.2026, L2 (Trockenlauf, Protokoll, Sperren) und L3 (Wiederherstellung überspringt Gelöschtes) in PROD 20.12.2026, L4–L7 offen; offene Punkte: `docs/legal/OFFENE_PUNKTE_RECHT.md` |
 | E04 Saisonverwaltung | nächster Schwerpunkt (beschlossen 20.12.2026); fachlich spezifiziert (20.12.2026), nicht umgesetzt | Freigabe Paket 1; Voraussetzung für E21 L5 |
 
 **Nächste Schwerpunkte (beschlossen 20.12.2026):** 1. E21 technische Umsetzung der Löschfristen (läuft). 2. **E04 Saisonverwaltung und Saisonübergänge** als nächster Schwerpunkt; fachliche Vorbereitung parallel zu E21. Weitere Kandidaten (nicht beschlossen): E02/E16 Randfälle und serverseitige Negativtests, E11 Verfügbarkeit am Spieltag, E15 FAQ, E14 Navigation, E19 Spieltagsabschluss. In Arbeit außerhalb dieser Reihenfolge: E06-Anforderung Teambildung nach Stärke.
