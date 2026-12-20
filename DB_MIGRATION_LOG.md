@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-20-04 – DEV: E21 L4 Praxistest, Einladungsdatum des Test-Kontos zurückgestellt (20.12.2026)
+
+- **Status:** In DEV ausgeführt, 1 Zeile geändert. Projekt `pzazqvvoruqnqhcorbwx`. Nichts gelöscht.
+- **Freigabe des Nutzers:** „Ja, DEV Mannschaft ist nicht G-Junioren“ auf die Frage, ob „DEV Mannschaft“ eine andere Mannschaft als die G-Junioren ist und ob das Einladungsdatum des Test-Kontos um 100 Tage zurückgestellt werden darf.
+- **SQL:** `update auth.users set invited_at = invited_at - interval '100 days' where id = '040273f2-2de0-410d-bb80-2d68631bddc8' and invited_at = '2026-12-20 20:22:19.803327+00' and email_confirmed_at is null and last_sign_in_at is null returning id, invited_at;`
+- **Ergebnis:** 1 Zeile; `invited_at` jetzt `2026-09-11 20:22:19.803327+00`.
+- **Zweck:** Nachstellen einer seit über 90 Tagen unbeantworteten Einladung für den L4-Praxistest.
+
 ### DB-READ-2026-12-20-08 – DEV: E21 L4 Praxistest, Test-Einladung gefunden (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. E-Mail-Adresse nicht gelesen.
