@@ -1,6 +1,6 @@
 # E04 Paket 1a – SQL-Entwurf Vereinssaison
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 20.12.2026: alle Ablaufschritte und 69 Einzelprüfungen. CI (PostgreSQL 17.6) offen. **Nicht in DEV, nicht in PROD ausgeführt.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 20.12.2026: alle Ablaufschritte und 69 Einzelprüfungen. CI (PostgreSQL 17.6) grün am 20.12.2026 (Lauf 50661023726). **Nicht in DEV, nicht in PROD ausgeführt.**
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Abschnitte 4–8, 11.1, 12–13; Entscheidungen T-01 bis T-05)
 - **Löscht nichts, verändert keine bestehende Zeile, legt keine Vereinssaison an (T-02).** Für Nutzer ändert sich nichts.
 
@@ -43,7 +43,7 @@ Zustand nach Migration (nichts verändert); Regeln (Start nach Ende, leerer Name
 
 ## Nächste Schritte (je eigene Freigabe)
 
-1. CI-Lauf auf PostgreSQL 17.6.
+1. ~~CI-Lauf auf PostgreSQL 17.6~~ – erledigt (50661023726).
 2. Lesende Prüfung der Annahmen in DEV.
 3. Ausführung in DEV mit lesender Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md`.
 4. PROD mit eigenem Release-Plan.

@@ -250,7 +250,7 @@ Vereinssaisons enthalten keine Personendaten (Name, Zeitraum, Verein; `created_b
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
 | 0 | lesende Vorabprüfung V1–V6 in DEV | erledigt 20.12.2026 (Abschnitt 11.1) |
-| 1a | SQL-Entwurf: Tabelle, Regeln, Feld, Mitführung, Lesefunktion, Rechte; Rollback; isolierte CI-Tests | Entwurf 20.12.2026 (`docs/e04-paket-1a/`), lokal grün (PostgreSQL 16, 69 Prüfungen); CI offen |
+| 1a | SQL-Entwurf: Tabelle, Regeln, Feld, Mitführung, Lesefunktion, Rechte; Rollback; isolierte CI-Tests | Entwurf 20.12.2026 (`docs/e04-paket-1a/`), lokal grün (PostgreSQL 16, 69 Prüfungen); CI grün (PostgreSQL 17.6, Lauf 50661023726) |
 | 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | offen |
 | PROD | Ausführung in PROD mit eigenem Release-Plan (Vorprüfung, Sicherung, Ausführung, Nachkontrolle) | offen |
 
