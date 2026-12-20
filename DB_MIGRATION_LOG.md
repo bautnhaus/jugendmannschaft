@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-E04-01 – DEV: E04 Abgleich Saisons (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. (Kennung mit Zusatz „E04“, weil parallel im E21-Chat fortlaufend nummeriert wird.)
+- **Freigabe des Nutzers:** „Ja darfst du“ auf die vorgelegten drei lesenden Abfragen.
+- **Abfrage:** Funktionstexte von `admin_update_team_details`, `admin_create_team`, `remove_team` (`pg_get_functiondef`); Indizes und Trigger von `seasons`, `trainings`, `matchdays` (`pg_indexes`, `pg_trigger`). Keine Personendaten.
+- **Befund:** „Mannschaft bearbeiten“ benennt bei vorhandener aktiver Saison nur deren Namen um; ein leeres Saisonfeld setzt die Saison auf inaktiv, ohne Saisonabschluss und ohne Protokoll. Beim Anlegen der Mannschaft entsteht die Saison ohne Start-/Enddatum. Mehrere aktive Saisons je Mannschaft sind nicht ausgeschlossen (eindeutig nur `(team_id, name)`). Kein Trigger zur Saisonzuordnung (vorhanden nur E22-Benachrichtigung, E05-Sperrausgleich, `updated_at`).
+- **Verwendung:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md`, Abschnitt 1.
+
 ### DB-READ-2026-12-20-01 – PROD: E21 L2 Vorprüfung R1 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
