@@ -4,7 +4,7 @@
 - **Fachliche Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-02, E-03, E-05, E-07, E-16, E-17, E-18, R-03 bis R-05, R-08, R-20; AK-03 bis AK-05, AK-16, AK-17)
 - **Baut auf:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Paket 1 in DEV und PROD seit 20.12.2026)
 - **Stand:** 20.12.2026
-- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Kein SQL, keine App-Änderung, keine Datenbankabfrage. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). Kein SQL, keine App-Änderung. Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Zielumgebung später:** zuerst ausschließlich Supabase DEV; PROD nur nach gesonderter Freigabe.
 
 ## 1. Ziel und Abgrenzung
@@ -100,6 +100,15 @@ Mit vollständigem SQL und eigener Freigabe vor dem SQL-Entwurf:
 | V9 | Welche Serverfunktionen schreiben `training_date`, `match_date` oder `season_id`, und welche gehören dem Wiederherstellungsweg? |
 | V10 | Gibt es Termine mit `season_id` einer anderen Mannschaft (Datenfehler, die der Trigger nicht kennt)? Nur Anzahl. |
 
+### 8.1 Ergebnisse der Vorabprüfung (20.12.2026, Supabase DEV `pzazqvvoruqnqhcorbwx`, nur lesend, DB-READ-2026-12-20-E04-06)
+
+| ID | Ergebnis | Folge für Paket 2 |
+|---|---|---|
+| V7 | `trainings`: `e21_guard_not_deleted` (BEFORE INSERT), `e22_trainings_notify` (AFTER UPDATE von Status, Datum, Beginn), `trainings_updated_at` (BEFORE UPDATE). `matchdays`: `e21_guard_not_deleted` (BEFORE INSERT), `e22_matchdays_notify` (AFTER INSERT/UPDATE von Status, Datum, Anstoß), `matchdays_reconcile_early_resets` (AFTER UPDATE von Status), `matchdays_updated_at` (BEFORE UPDATE). `seasons`: `e04_seasons_guard`, `e21_guard_not_deleted`, `seasons_updated_at`. Alle aktiv. | Die neuen Trigger laufen vor dem Schreiben; bei Ablehnung entsteht keine E22-Meldung. Namen mit `e04_` laufen vor `e21_`. |
+| V8 | `trainings`/`matchdays`: Anlegen, Ändern, Löschen für Mannschaftsmitglieder (`is_team_member`) und Superadmin mit ausgewählter Mannschaft; Vereinsadmins lesen Trainings nur. `seasons`: Anlegen, Ändern, Löschen für Mannschaftsadmins (`is_team_admin`) und Superadmin mit ausgewählter Mannschaft. `authenticated` hat auf allen drei Tabellen Schreibrechte, `anon` keine. | Schutz der Mannschaftssaisons in überführten Vereinen (Abschnitt 4) ist nötig; die Regel muss unabhängig von der Rolle greifen. |
+| V9 | Keine Serverfunktion schreibt `trainings` oder `matchdays` mit festem SQL. Termine schreiben nur die App (direkt) und die Wiederherstellung (`ap_br02_private.apply_restore_preview_receipt_v1`, `apply_restore_discipline_rows_v1`, dynamisches SQL). `seasons` schreiben `admin_create_team`, `admin_update_team_details`, `close_team_season` (aktiv/inaktiv) und `e04_club_seasons_propagate_dates` (Paket 1). Erster Lauf mit falschem Wortgrenzen-Zeichen (`\b` statt `\y`), daher wiederholt. | Abschnitt 6 deckt alle App-Wege ab; Anpassung der beiden Mannschaftsformular-Funktionen bestätigt; `close_team_season` darf „aktiv“ weiter ändern; Abhängigkeit Wiederherstellung (Abschnitt 11) bestätigt. |
+| V10 | `trainings`: 39, alle mit Saison, keine mit Saison einer anderen Mannschaft. `matchdays`: 27, davon 4 ohne Saison, keiner mit Saison einer anderen Mannschaft. | Keine Datenfehler; Termine ohne Saison betreffen die Überführung (Paket 3). |
+
 ## 9. Tests
 
 - Isolierte Tests wie in Paket 1 (lokal und CI auf PostgreSQL 17.6), mit der Fixture aus Paket 1 plus der PROD-Fassung von `is_team_member(uuid)` als zweitem Lauf.
@@ -124,7 +133,7 @@ Mit vollständigem SQL und eigener Freigabe vor dem SQL-Entwurf:
 
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
-| 0 | Vorabprüfung V7–V10 in DEV (nur lesen) | eigene |
+| 0 | Vorabprüfung V7–V10 in DEV (nur lesen) | erledigt 20.12.2026 (Abschnitt 8.1) |
 | 2a | SQL: Kennzeichen-Tabelle, Trigger, Schutz der Mannschaftssaisons, Lesefunktion, Anpassung der Mannschaftsformular-Funktionen; Rückweg; isolierte Tests | eigene (Entwurf), eigene (DEV), eigene (PROD) |
 | 2b | App: Vorabprüfungen, Serienmeldung, Ansichtsfeld, Fehlertexte | eigene (Entwurf mit Vorschau), eigene (DEV), eigene (PROD) |
 | DEV-Praxistest | Testverein in DEV als überführt markieren und alle Wege durchspielen | eigene |

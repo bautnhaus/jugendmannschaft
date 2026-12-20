@@ -2456,6 +2456,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-20-E04-06 – DEV: E04 Paket 2 Vorabprüfung V7–V10 (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die vier vorgelegten Abfragen V7–V10; „Ja“ auf die Wiederholung von V9 mit korrigiertem Muster.
+- **Abfrage:** wie `docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md` Abschnitt 8: Trigger auf `trainings`/`matchdays`/`seasons` (`pg_trigger`), Policies und Tabellenrechte (`pg_policies`, `information_schema.role_table_grants`), Funktionen mit Bezug zu diesen Tabellen (`pg_proc.prosrc`, Mustersuche), Anzahl Termine mit fremder oder fehlender Saison. Keine Personendaten. V9 zuerst mit `\b` (in PostgreSQL keine Wortgrenze), dann mit `\y` wiederholt.
+- **Befund:** siehe Technikkonzept Abschnitt 8.1. Kurz: keine Serverfunktion schreibt Termine mit festem SQL (nur App und Wiederherstellung); Saisons schreiben `admin_create_team`, `admin_update_team_details`, `close_team_season`, `e04_club_seasons_propagate_dates`; 39 Trainings alle mit Saison, 27 Spieltage davon 4 ohne Saison, keine fremden Saisons.
+- **Verwendung:** `docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md`, Abschnitt 8.1.
+
 ### DB-READ-2026-12-20-E04-05 – PROD und DEV: E04 Paket 1a, Texte der Rechte-Helfer (R1, 20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekte PROD `qdugtpzgefpswnnqbusd` und DEV `pzazqvvoruqnqhcorbwx`.
