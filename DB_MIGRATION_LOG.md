@@ -2348,6 +2348,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-MIG-2026-E21-L4 – E21 Löschfristen Paket L4: erste echte Löschung, Funktionen (DEV, 20.12.2026)
+
+- **Status:** In DEV eingespielt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L4 in DEV eingespielt und direkt danach mit der vorgelegten Abfrage kontrolliert werden darf.
+- **Quelle:** `supabase/migrations/20261220200000_e21_l4_retention_run_dev.sql` (md5 `f22a7090a98abaa05461e6476e436843`, = `docs/e21-loeschfristen/l4/migration_draft.sql`), vor der Ausführung gepusht (Commit `d38c146`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l4_retention_run_dev`. Das Werkzeug meldete nach 230 s eine Zeitüberschreitung (Ergebnis unbekannt); die anschließende Kontrolle zeigt, dass die Migration angekommen ist.
+- **Kontrolle (lesend, freigegeben):** L4-Funktionen 2; Nutzer dürfen aufrufen `false`; `service_role` darf aufrufen `false`; Löschliste 0; neueste Ledger-Version `20261220201538` (Zuordnung zum Namen `e21_l4_retention_run_dev` noch lesend zu bestätigen, da parallel E04-Arbeiten in DEV laufen).
+- **Wirkung:** `e21_private.l4_account_has_traces(uuid)`, `e21_private.retention_run_l4(boolean, jsonb)`; nur für das System aufrufbar.
+- **Rückweg:** `supabase/rollback/20261220200000_e21_l4_retention_run_dev_rollback.sql` (entfernt nur die beiden Funktionen).
+
 ### DB-READ-2026-12-20-07 – DEV: E21 L4 Recht zum Löschen von Konten, Verweise im Dateispeicher (20.12.2026)
 
 - **Status:** nur gelesen (Rechte und Datenbankaufbau), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
