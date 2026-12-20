@@ -1,7 +1,7 @@
 # E21 Löschfristen Pakete L4a + L4 – PROD-Release-Plan
 
 - **Stand:** 20.12.2026
-- **Status:** Entwurf. Noch kein Schritt ausgeführt. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** R1 bestanden. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l4/KONZEPT.md` (L4-F1 bis L4-F5), `docs/e21-loeschfristen/l4/README.md`, `docs/e21-loeschfristen/l4a/README.md`. Voraussetzung: L1 und L2 in PROD (L3 ist für L4 nicht nötig, aber vorhanden).
 - **Wichtig:** L4 ist das erste Paket, das **wirklich löscht**. Das Einspielen selbst löscht nichts. Gelöscht wird nur bei einem echten Lauf, und der braucht vorher Trockenlauf, Deine Freigabe der Zahlen und eine eigene Freigabe.
@@ -128,7 +128,7 @@ union all select 'Ledger', name, version, null from supabase_migrations.schema_m
 
 | Schritt | Ergebnis |
 |---|---|
-| R1 | offen |
+| R1 | **bestanden 20.12.2026** (DB-READ-2026-12-20-10): alles wie erwartet; Konto-Verweise 11/23/2/0 – zwei Spalten mehr als im DEV-Lesen vom Vormittag, nämlich `club_seasons.created_by`/`closed_by` aus E04 Paket 1a (zählen in L4 automatisch als Spur); letzte Ledger-Version `20261220195300` = E04 Paket 1a PROD |
 | R2 | offen |
 | R3 | offen |
 | R4 | offen |

@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-10 – PROD: E21 L4/L4a Vorprüfung R1 (20.12.2026)
+
+- **Status:** nur gelesen (nur Datenbankaufbau, keine Inhalte), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Vorprüfung R1 in PROD mit der vorgelegten Abfrage ausgeführt werden darf.
+- **Abfrage:** wörtlich in `docs/prod-release/E21_L4_PROD_RELEASE_PLAN_2026-12-20.md` §5.
+- **Befund:** L1/L2 4 ✅; L4 0 ✅; alte Schutzform 3 ✅; Schutzfunktionen md5 `5686a956…`, `475a72df…`, `377dafdb…` = DEV ✅; weitere Tabellen mit Schutz je Anweisung 0 ✅; Konto-Verweise mitlöschen/leeren/verweigern/sonst **11/23/2/0**; Dateispeicher 0 ✅; `postgres` darf Konten löschen `true` ✅; Superadmin-Sicherungstabelle vorhanden; letzte Ledger-Version `20261220195300`.
+- **Bewertung der zwei Abweichungen vom Plan:** (1) „leeren“ 23 statt 21: Die zwei zusätzlichen Spalten sind `club_seasons.created_by` und `closed_by` aus E04 Paket 1a (in DEV seit `20261220184306`, also nach DB-READ-2026-12-20-04, und schon vor dem DEV-Praxistest von L4 vorhanden). L4 prüft Spuren allgemein über alle Fremdschlüssel, die beiden Spalten zählen automatisch als Spur. Kein Handlungsbedarf. (2) Ledger `20261220195300` = `e04_paket_1a_club_seasons_prod` (DB-MIG-2026-E04-1A-PROD), bekannt. **R1 bestanden.**
+
 ### DB-DEV-2026-12-20-07 – DEV: E21 L4 Praxistest, echter Lauf – Test-Einladung gelöscht (20.12.2026)
 
 - **Status:** In DEV ausgeführt. **1 Konto endgültig gelöscht** (Test-Einladung `040273f2-2de0-410d-bb80-2d68631bddc8`, Mannschaft „DEV Mannschaft“, Verein „TuS Hoberge“; nicht G-Junioren). Projekt `pzazqvvoruqnqhcorbwx`. Wiederholung von DB-DEV-2026-12-20-06 nach L4a (DB-MIG-2026-E21-L4a).
