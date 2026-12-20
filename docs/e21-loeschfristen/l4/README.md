@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L4: Erste echte Löschung (Einladungen, eigene Protokolle)
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün, 31 Prüfschritte. CI (PostgreSQL 17.6) grün (Lauf 50673319433). **Funktionen in DEV seit 20.12.2026 (DB-MIG-2026-E21-L4), noch kein Lauf; nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün, 31 Prüfschritte. CI (PostgreSQL 17.6) grün (Lauf 50673319433). **Funktionen in DEV seit 20.12.2026 (DB-MIG-2026-E21-L4), Praxistest in DEV: Test-Einladung gelöscht (DB-DEV-2026-12-20-07); nicht in PROD.**
 - **Löscht wirklich** – aber nur bei einem Aufruf mit `true` und den Zahlen aus dem freigegebenen Trockenlauf.
 - **Grundlage:** `KONZEPT.md` (Entscheidungen L4-F1 bis L4-F5), D07 Zeilen „Einladungen“, „Rollen- und Berechtigungsänderungen“, „Sicherheits- und Zugriffsprotokolle“, Zusatzregel 5. Voraussetzung: L1 und L2.
 

@@ -97,6 +97,6 @@ Der erste echte Lauf in DEV brach ab, **ohne etwas zu löschen** (DB-DEV-2026-12
 
 **Vorschlag L4a:** Den Schutz dieser drei Tabellen so umbauen wie bei den anderen Protokollen: **je Zeile** für Ändern/Löschen, je Anweisung nur noch für „alles leeren“ (TRUNCATE). Die Schutzfunktionen bleiben unverändert. Jede echte Änderung an einem Protokolleintrag bleibt verboten. Ein Konto, das in diesen Protokollen vorkommt, bleibt damit weiter unlöschbar. Für L4 ist das gewollt, weil es eine Spur ist. Für L7 muss es später entschieden werden.
 
-**Stand:** L4a am 20.12.2026 in DEV eingespielt (DB-MIG-2026-E21-L4a), Kontrolle bestanden. Der Praxistest mit dem Test-Konto wird wiederholt.
+**Stand:** L4a am 20.12.2026 in DEV eingespielt (DB-MIG-2026-E21-L4a), Kontrolle bestanden. Praxistest wiederholt: Test-Einladung gelöscht, Zahlen wie erwartet (DB-DEV-2026-12-20-07).
 
 **Nebenbefund:** Wird bei der Löschung die Mannschaftsrolle entfernt, schreibt `log_team_role_change` einen Eintrag „Rolle entfernt“ ins Rollenprotokoll. Er enthält die Kennung des gelöschten Kontos und läuft mit 12 Monaten ab. E22 löscht seine Lauf-Protokolle bereits selbst nach 365 Tagen; L4 räumt sie zusätzlich ab, das ist unschädlich.

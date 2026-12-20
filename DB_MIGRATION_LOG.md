@@ -2348,6 +2348,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-20-07 – DEV: E21 L4 Praxistest, echter Lauf – Test-Einladung gelöscht (20.12.2026)
+
+- **Status:** In DEV ausgeführt. **1 Konto endgültig gelöscht** (Test-Einladung `040273f2-2de0-410d-bb80-2d68631bddc8`, Mannschaft „DEV Mannschaft“, Verein „TuS Hoberge“; nicht G-Junioren). Projekt `pzazqvvoruqnqhcorbwx`. Wiederholung von DB-DEV-2026-12-20-06 nach L4a (DB-MIG-2026-E21-L4a).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob das Test-Konto in DEV mit dem echten Löschlauf (a vorher zählen, b echter Lauf, c nachher kontrollieren) endgültig gelöscht werden darf.
+- **a) Vorher:** Konten 20, Profile 20, Vereinszuordnungen 16, Mannschaftszuordnungen 16, Spieler 53, Trainings 39, Spieltage 27, Anwesenheiten 209, Rollenprotokoll 65.
+- **b) Echter Lauf:** `select e21_private.retention_run_l4(true, '{"einladung_90t_loeschbar": 1, "einladung_unklar": 0, "protokoll_12m_wiederherstellung_versuche": 0, "protokoll_12m_wiederherstellung_belege": 0, "protokoll_12m_rollenaenderungen": 0, "protokoll_12m_e22_laeufe": 0, "protokoll_12m_e21_laeufe": 0}'::jsonb);` → Ergebnis wie erwartet (`einladung_90t_loeschbar` 1, Rest 0); eine Protokollzeile `live` in `e21_private.retention_runs`.
+- **c) Nachher:** Konten 19, Profile 19, Vereinszuordnungen 15, Mannschaftszuordnungen 15, Spieler 53, Trainings 39, Spieltage 27, Anwesenheiten 209, Rollenprotokoll 66 (+1: Eintrag „Rolle entfernt“ durch `log_team_role_change`, läuft nach 12 Monaten ab). Test-Konto: Konto 0, Profil 0, Zuordnungen und Rollen 0.
+- **Bewertung:** Bestanden auf Datenbankebene, genau wie erwartet. Offen: Sichtprüfung in der DEV-App durch den Product Owner.
+
 ### DB-MIG-2026-E21-L4a – E21 Löschfristen Paket L4a: Schreibschutz dreier Protokolle je Zeile (DEV, 20.12.2026)
 
 - **Status:** In DEV eingespielt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Ändert keine Daten**, nur drei Trigger. PROD nicht ausgeführt.
