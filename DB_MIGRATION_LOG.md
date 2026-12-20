@@ -2356,6 +2356,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** „Mannschaft bearbeiten“ benennt bei vorhandener aktiver Saison nur deren Namen um; ein leeres Saisonfeld setzt die Saison auf inaktiv, ohne Saisonabschluss und ohne Protokoll. Beim Anlegen der Mannschaft entsteht die Saison ohne Start-/Enddatum. Mehrere aktive Saisons je Mannschaft sind nicht ausgeschlossen (eindeutig nur `(team_id, name)`). Kein Trigger zur Saisonzuordnung (vorhanden nur E22-Benachrichtigung, E05-Sperrausgleich, `updated_at`).
 - **Verwendung:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md`, Abschnitt 1.
 
+### DB-DEV-2026-12-20-02 – DEV: E21 L3 Praxistest, Test-Eintrag in der Löschliste (20.12.2026)
+
+- **Status:** In DEV ausgeführt, 1 Zeile eingefügt. Projekt DEV `pzazqvvoruqnqhcorbwx`. Wird nach dem Praxistest wieder entfernt (separate Freigabe).
+- **Vorher in der DEV-App (Product Owner):** Test-Training „Löschfrist-Test“ angelegt, Sicherung erstellt, Training in der App gelöscht.
+- **Schritt 1 – Zugriffsprotokoll gelesen:** Freigabe „Ja“ auf die Frage, ob das Zugriffsprotokoll von DEV gelesen werden darf. Supabase-MCP `query_logs`, Quelle `edge_logs`, Lösch-Anfragen auf `/rest/v1/trainings`. Befund: 1 Treffer, 20.12.2026 17:36:36 UTC, Status 204, Kennung `4b6a3085-4943-4441-921a-170c92d246c5`.
+- **Schritt 2 – Eintrag:** Freigabe „Ja“ auf die Frage, ob das gelöschte Training als Test-Eintrag in die Löschliste eingetragen werden darf. `insert into e21_private.deleted_records (table_name, record_id, category)` mit `trainings`, obiger Kennung, Kategorie `praxistest`, nur wenn das Training nicht mehr existiert und noch nicht gelistet ist. Ergebnis: `training_noch_da` 0, `schon_in_liste` 0, `neu_eingetragen` 1.
+- **Rückbau:** `delete from e21_private.deleted_records where category = 'praxistest' and record_id = '4b6a3085-4943-4441-921a-170c92d246c5';` – noch nicht ausgeführt.
+
 ### DB-READ-2026-12-20-01 – PROD: E21 L2 Vorprüfung R1 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
@@ -2769,7 +2777,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 
 ### DB-MIG-2026-E21-L3 – E21 Löschfristen Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück (DEV, 20.12.2026)
 
-- **Status:** Datenbankteil in DEV ausgeführt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. Edge Function `ap-br02-restore-preview` noch nicht deployt. PROD nicht ausgeführt.
+- **Status:** Datenbankteil in DEV ausgeführt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. Edge Function `ap-br02-restore-preview` in DEV Version 25 (SUPA-2026-027). PROD nicht ausgeführt.
 - **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L3 in Supabase DEV eingespielt (Schritt 1) und direkt danach lesend nachkontrolliert werden darf.
 - **Quelle:** `supabase/migrations/20261220013000_e21_l3_restore_skip_deleted_dev.sql` (md5 `f5985656cee1a73bed367e26ef50ea4c`, = `docs/e21-loeschfristen/l3/migration_draft.sql`), vor der Ausführung gepusht (Commit `157d7f8`), unverändert übergeben.
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l3_restore_skip_deleted_dev`, Ergebnis `success`. **Ledger-Version `20261220122447`**.
