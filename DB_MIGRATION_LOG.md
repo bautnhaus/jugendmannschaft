@@ -2348,6 +2348,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-MIG-2026-E21-L4-L4a-PROD – E21 Löschfristen L4a + L4 in PROD (20.12.2026)
+
+- **Status:** In PROD eingespielt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3, R4 und R5 aus `docs/prod-release/E21_L4_PROD_RELEASE_PLAN_2026-12-20.md`; vorher R1 (DB-READ-2026-12-20-10) bestanden und R2 (Sicherung durch den Product Owner) erledigt. **Nichts gelöscht, kein Lauf aufgerufen.**
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in PROD erst L4a und dann L4 eingespielt und direkt danach mit der vorgelegten Abfrage kontrolliert werden darf.
+- **Quellen:** `supabase/migrations/20261220210500_e21_l4a_audit_row_triggers_prod.sql` (md5 `3c1b9a1ac79e06def0d0a51d8293b456`, Rumpf = DEV `63a53478…`) und `supabase/migrations/20261220211000_e21_l4_retention_run_prod.sql` (md5 `639db2acf8df7b8edf092ce2f54f54a6`, Rumpf = DEV `f22a7090…`), vor der Ausführung gepusht (Commit `f3b8a2a`), unverändert übergeben.
+- **Ausführung:** `apply_migration` `e21_l4a_audit_row_triggers_prod` → `success`, **Ledger `20261220210806`**; danach `apply_migration` `e21_l4_retention_run_prod` → `success`, **Ledger `20261220210846`**.
+- **Nachkontrolle R5 (lesend):** je Tabelle (`team_season_closure_audit`, `matchday_early_suspension_reset_audit`, `matchday_nomination_reminder_audit`) genau `…_no_update_delete` (je Zeile, delete/update) und `…_no_truncate` (je Anweisung, truncate), kein `…_no_mutation`; L4-Funktionen 2; `authenticated`/`service_role` dürfen aufrufen `false`/`false`; Löschliste 0; Ledger nach `20261220195300` genau die zwei neuen Einträge. ✅
+- **Rollback:** `supabase/rollback/20261220211000_e21_l4_retention_run_prod_rollback.sql` (md5 `03f4d8c4…`) und `supabase/rollback/20261220210500_e21_l4a_audit_row_triggers_prod_rollback.sql` (md5 `d2f36f83…`), nicht ausgeführt.
+
 ### DB-READ-2026-12-20-10 – PROD: E21 L4/L4a Vorprüfung R1 (20.12.2026)
 
 - **Status:** nur gelesen (nur Datenbankaufbau, keine Inhalte), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.

@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L4a: Schreibschutz dreier Protokolle je Zeile statt je Anweisung
 
-- **Status:** Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50676217060). **In DEV seit 20.12.2026** (DB-MIG-2026-E21-L4a, Ledger `20261220203204`, Kontrolle bestanden). **Nicht in PROD.**
+- **Status:** Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50676217060). **In DEV seit 20.12.2026** (DB-MIG-2026-E21-L4a, Ledger `20261220203204`, Kontrolle bestanden). **In PROD seit 20.12.2026** (DB-MIG-2026-E21-L4-L4a-PROD, Ledger `20261220210806`).
 - **Anlass:** Der erste echte L4-Lauf in DEV brach ab, ohne etwas zu löschen (DB-DEV-2026-12-20-06). Drei Protokolle haben einen Schreibschutz **je Anweisung**. Beim Löschen eines Kontos leert die Datenbank Verweise wie „abgeschlossen von“ mit einem UPDATE, auch wenn keine Zeile betroffen ist. Der Schutz bricht dann ab. Folge: **Es lässt sich derzeit kein Konto löschen.** (DB-READ-2026-12-20-09)
 - **Ändert keine Daten.** Ändert nur drei Trigger; die Schutzfunktionen bleiben unverändert.
 
