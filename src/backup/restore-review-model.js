@@ -580,6 +580,8 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
       ...(Array.isArray(plan.notices) ? plan.notices : []).filter(code => Object.hasOwn(TRANSFER_NOTICE_LABELS, code)).map(code => ({ text: TRANSFER_NOTICE_LABELS[code], title: "", subtitle: "" })),
       ...areaList.flatMap(a => a.inserts.flatMap(e => (e.transferNotices || []).map(text => ({ text, title: e.title, subtitle: e.subtitle })))),
     ],
+    // E21 L3: Anzahl der Einträge, die nach Ablauf der Löschfrist gelöscht wurden und nicht zurückkommen.
+    retentionExcluded: Math.max(0, Math.trunc(Number(preview?.retention_excluded?.total) || 0)),
     excludedLabels: [...excludedLabels, ...ALWAYS_EXCLUDED_LABELS],
     confirmedRowKeys: keys,
     receipt,

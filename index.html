@@ -4777,6 +4777,7 @@ async function openRestoreReview(initialPreview,manifest){
   // Restore V2 Schritt 5: ergänzte Sperren/Aufhebungen kommen unverändert zurück – Hinweis vorab.
   const noticesBox=()=>model.notices&&model.notices.length?'<div class="rrBox rrNeutral">'+ic('flag')+'<div><b>Bitte beachten</b><div>Diese Einträge kommen unverändert aus dem Backup zurück. Es wird nichts neu berechnet.</div>'+model.notices.map(e=>'<div class="rrLi">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+': '+e.text)+'</div>').join('')+'</div></div>':'';
   // E24 Paket 4b-2: Hinweise zu Mannschaftswechseln (altes Backup ohne Wechsel, inaktiv ergänzte Spieler).
+  const retentionBox=()=>model.retentionExcluded>0?'<div class="rrBox rrNeutral">'+ic('delete')+'<div><b>'+plural(model.retentionExcluded,'Eintrag wird','Einträge werden')+' nicht ergänzt</b><div>'+(model.retentionExcluded===1?'Er wurde':'Sie wurden')+' nach Ablauf der Löschfrist gelöscht und '+(model.retentionExcluded===1?'kommt':'kommen')+' auch mit einer Wiederherstellung nicht zurück. Alles andere wird trotzdem wiederhergestellt.</div></div></div>':'';
   const transferBox=()=>model.transferNotices&&model.transferNotices.length?'<div class="rrBox rrNeutral">'+ic('sync_alt')+'<div><b>Mannschaftswechsel</b>'+model.transferNotices.map(e=>'<div class="rrLi">• '+esc((e.title?e.title+': ':'')+e.text)+'</div>').join('')+'</div></div>':'';
   // Abweichende heutige Einträge bleiben (aktueller Stand gewinnt) – sichtbar machen.
   const keptText=e=>e.title+(e.subtitle?' ('+e.subtitle+')':'')+(e.changes&&e.changes.length?': '+e.changes.map(c=>c.label+' heute '+c.current+', im Backup '+c.backup).join(', '):'');
@@ -4827,6 +4828,7 @@ async function openRestoreReview(initialPreview,manifest){
       effectsBox()+
       noticesBox()+
       skippedBox()+
+      retentionBox()+
       squadBox()+
       excludedBox()+
       (model.canApply?timerHtml():'')+

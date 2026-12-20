@@ -5,6 +5,7 @@ import { evaluateSeasonRestore } from "./restore-season-guard.js";
 import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./restore-planner.js";
 import { buildRestoreRowPlan, LINK_EXTRA_TARGET_TABLES } from "./restore-row-plan.js";
 import { canIssuePreviewReceipt, collectRestoreV1ActorIds, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
+import { collectRetentionCandidateIds, filterRetentionDeleted, RETENTION_LOOKUP_BATCH } from "./restore-retention-filter.js";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de", "https://kadassist.de"]);
@@ -234,20 +235,43 @@ Deno.serve(async (req: Request) => {
       return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors: [{ code: backupScope.code }] }), 200);
     }
 
+    // E21 L3 (Entscheidung T05): Nach Ablauf der Löschfrist gelöschte Einträge und alles, was an
+    // ihnen hängt, werden vor der Planung aus dem Backup entfernt. Die Kennungen kennt nur die
+    // Datenbank (e21_private.deleted_records); die Abfrage liefert nur Treffer aus diesem Backup.
+    stage = "retention_filter";
+    let restoreData: Record<string, any> = snapshotData;
+    let retentionExcluded: { total: number; tables: Record<string, number> } = { total: 0, tables: {} };
+    const retentionCandidates = collectRetentionCandidateIds(snapshotData, REFS);
+    const deletedRows: any[] = [];
+    for (let start = 0; start < retentionCandidates.length; start += RETENTION_LOOKUP_BATCH) {
+      const { data, error } = await admin.rpc("e21_restore_deleted_ids", {
+        p_ids: retentionCandidates.slice(start, start + RETENTION_LOOKUP_BATCH),
+      });
+      if (error || !Array.isArray(data)) {
+        return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors: [{ code: "RETENTION_LOOKUP_FAILED" }] }), 200);
+      }
+      deletedRows.push(...data);
+    }
+    if (deletedRows.length) {
+      const filtered = filterRetentionDeleted(snapshotData, deletedRows, REFS);
+      restoreData = filtered.data;
+      retentionExcluded = filtered.excluded;
+    }
+
     // Avoid querying profiles for arbitrary IDs supplied by the untrusted backup:
     // this could expose a profile-existence oracle. Actor FK resolution is a
     // separate validation gate; the preview never silently remaps actors.
-    const actorIds = collectRestoreV1ActorIds(snapshotData, selectedTables, RESTORE_V1_WRITE_TABLES);
+    const actorIds = collectRestoreV1ActorIds(restoreData, selectedTables, RESTORE_V1_WRITE_TABLES);
     const actorGate = actorIds.size ? "manual_review_required_no_user_lookup" : "not_applicable";
 
     stage = "plan_build";
-    const backup = snapshotData;
+    const backup = restoreData;
     const plan = buildMergePreview(backup, current, selectedTables);
     const seasonHistorySelected = (body.manifest.categories as string[]).includes("season_history");
     const seasonGuard: any = (evaluateSeasonRestore as any)({
-      backupSeasons: seasonHistorySelected ? (snapshotData.seasons || []) : [],
+      backupSeasons: seasonHistorySelected ? (restoreData.seasons || []) : [],
       targetSeasons: seasonHistorySelected ? (current.seasons || []) : [],
-      backupClosureAudit: seasonHistorySelected ? (snapshotData.team_season_closure_audit || []) : [],
+      backupClosureAudit: seasonHistorySelected ? (restoreData.team_season_closure_audit || []) : [],
       targetClosureAudit: seasonHistorySelected ? (current.team_season_closure_audit || []) : [],
       seasonHistorySelected,
       targetTeamId: scope.scope_id,
@@ -261,7 +285,7 @@ Deno.serve(async (req: Request) => {
       seasonTable.conflict = 0;
       seasonTable.newerBackup = 0;
       seasonTable.conflictDetails = [];
-      for (const season of snapshotData.seasons || []) {
+      for (const season of restoreData.seasons || []) {
         const decision: any = decisions.get(season.id);
         if (!decision) continue;
         if (decision.operation === "insert") seasonTable.add++;
@@ -280,7 +304,7 @@ Deno.serve(async (req: Request) => {
       }
     }
     const rowPlan = buildRestoreRowPlan({
-      backupData: snapshotData,
+      backupData: restoreData,
       targetData: current,
       tableNames: selectedTables,
       targetTeamId: scope.scope_id,
@@ -308,6 +332,8 @@ Deno.serve(async (req: Request) => {
       summary: { ...tableTotals, deletes: 0 },
       tables: plan.tables,
       restore_plan: rowPlan,
+      // E21 L3: nur zur Anzeige („Nach Ablauf der Löschfrist gelöscht“), Anzahl je Tabelle.
+      retention_excluded: retentionExcluded,
       season_guard: seasonGuard,
       actor_gate: actorGate,
       assets_gate: (body.manifest.categories as string[]).includes("files_images") || body.manifest.completeness?.files_images_included

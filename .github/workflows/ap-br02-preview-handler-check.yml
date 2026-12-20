@@ -95,3 +95,5 @@ jobs:
         run: deno test supabase/functions/ap-br02-restore-preview/restore-e24-backup-format2_test.ts
       - name: Test E24 4b-2 (Wechselprotokoll und Zeiträume werden übernommen, kein Rückweg in die alte Mannschaft)
         run: deno test supabase/functions/ap-br02-restore-preview/restore-e24-transfer-history_test.ts
+      - name: Test E21 L3 (nach Ablauf der Löschfrist gelöschte Einträge kommen nicht zurück)
+        run: deno test supabase/functions/ap-br02-restore-preview/restore-e21-retention-filter_test.ts

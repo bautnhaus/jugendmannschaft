@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück (Konzept)
 
 - **Stand:** 20.12.2026
-- **Status:** Konzept zur Entscheidung. Noch kein Code, nichts in DEV oder PROD.
+- **Status:** Weg „Überspringen“ freigegeben am 20.12.2026 („Ja“). Umgesetzt als Entwurf, einfacher als hier beschrieben: Filter in der Vorschau + Sicherheitsnetz in der Datenbank, die Ausführungsfunktion bleibt unverändert. Siehe `README.md`.
 - **Grundlage:** Entscheidung T05 (`docs/legal/KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md`), L2 (`e21_private.deleted_records`), Muster E24 Paket 4b-1 (`docs/e24-paket-4b1/README.md`).
 
 ## 1. Problem
