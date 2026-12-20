@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L2 – PROD-Release-Plan
 
 - **Stand:** 20.12.2026
-- **Status:** R1 bestanden. Noch nichts in PROD geändert. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** R1–R4 erledigt; R5 (erster Trockenlauf) offen. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l2/README.md`, D07 (Zusatzregel 5), Entscheidungen T03–T05 (`docs/legal/KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md`). Voraussetzung: L1 in PROD (DB-MIG-2026-E21-L1-PROD).
 
@@ -86,6 +86,6 @@ union all select 'letzte Ledger-Version', coalesce(max(version), '-') from supab
 |---|---|
 | R1 | **bestanden 20.12.2026** (DB-READ-2026-12-20-01): L1 da, L2 fehlt, 16/16 Tabellen; erwartet im Trockenlauf 5 Trainings und 1 Spieltag ohne Saison, sonst 0; letzte Ledger-Version `20261219215932` |
 | R2 | **erledigt 20.12.2026**: Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“) |
-| R3 | offen |
-| R4 | offen |
+| R3 | **ausgeführt 20.12.2026** (DB-MIG-2026-E21-L2-PROD), Ledger `20261220053918` |
+| R4 | **bestanden 20.12.2026**: 3 Tabellen, 5 Funktionen, kein App-Zugriff |
 | R5 | offen |

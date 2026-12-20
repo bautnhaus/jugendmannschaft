@@ -2748,3 +2748,12 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Trockenlauf** (`select e21_private.retention_dry_run();`, schreibt nur eine Protokollzeile): alle fälligen Anzahlen 0; `unklar_spieltage_ohne_saison` 4 (= L0); Sperren 0; gelöschte Kennungen 0. ✅
 - **Tests vorab:** isoliert lokal PostgreSQL 16 und CI PostgreSQL 17.6 (Lauf 50546163992) grün.
 - **Rollback:** `supabase/rollback/20261220001000_e21_l2_dry_run_dev_rollback.sql` (md5 `158a131ae9f676fe71ba94d1090240ab`), nicht ausgeführt; entfernt nur L2 und verweigert sich, wenn `deleted_records` nicht leer ist.
+
+### DB-MIG-2026-E21-L2-PROD – E21 Löschfristen Paket L2: Trockenlauf, Protokoll, Sperren, gelöschte Kennungen (PROD, 20.12.2026)
+
+- **Status:** In PROD ausgeführt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E21_L2_PROD_RELEASE_PLAN_2026-12-20.md`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L2 in Supabase PROD eingespielt (R3) und direkt danach lesend nachkontrolliert (R4) werden darf. Vorher R1 bestanden (DB-READ-2026-12-20-01) und Sicherung durch den Product Owner erstellt (R2).
+- **Quelle:** `supabase/migrations/20261220001500_e21_l2_dry_run_prod.sql` (md5 `ee4890c865bf2dd510231fbce9a0683d`; Rumpf ab Zeile 3 = DEV-Datei `e247f09eea95f86137ed7874027f22ee`), vor der Ausführung gepusht (Commit `682a481`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l2_dry_run_prod`, Ergebnis `success`. **Ledger-Version `20261220053918`**.
+- **Nachkontrolle R4 (nur lesend):** Tabellen 3, Funktionen 5, `authenticated` darf `retention_dry_run()` nicht ausführen (`false`); Ledger-Eintrag vorhanden. **R4 bestanden.**
+- **Rollback:** `supabase/rollback/20261220001500_e21_l2_dry_run_prod_rollback.sql` (md5 `9d3cb8297b32e458db4ac19f7c39d50f`), nicht ausgeführt.

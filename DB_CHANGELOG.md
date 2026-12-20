@@ -1292,3 +1292,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Neu in `e21_private`: Protokoll der Löschläufe (nur Anzahlen), Sperren/Ausnahmen (D07 Zusatzregel 5), Liste gelöschter Kennungen (T05, leer) und die Funktion `retention_dry_run()`, die je D07-Kategorie zählt, was fällig wäre.
 - Nichts gelöscht, keine App-Daten geändert, kein Zeitplan. Erster Trockenlauf: nichts fällig, 4 Spieltage ohne Saison.
 - Rollback-Quelle: `supabase/rollback/20261220001000_e21_l2_dry_run_dev_rollback.sql` (nicht ausgeführt).
+
+## 20.12.2026 – E21 Löschfristen Paket L2: Trockenlauf und Protokoll (PROD)
+
+- Migration `e21_l2_dry_run_prod` (Datei `20261220001500_e21_l2_dry_run_prod.sql`) in Supabase PROD über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E21-L2-PROD in `DB_MIGRATION_LOG.md`, Ledger `20261220053918`.
+- Neu in PROD: Protokoll der Löschläufe, Sperren/Ausnahmen, Liste gelöschter Kennungen (leer) und `retention_dry_run()`, gleich wie DEV. Nichts gelöscht, keine App-Daten geändert, kein Zeitplan.
+- Rollback-Quelle: `supabase/rollback/20261220001500_e21_l2_dry_run_prod_rollback.sql` (nicht ausgeführt).
