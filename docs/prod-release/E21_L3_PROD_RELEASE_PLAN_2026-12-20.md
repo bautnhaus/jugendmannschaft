@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L3 – PROD-Release-Plan
 
 - **Stand:** 20.12.2026
-- **Status:** **R1–R4 erledigt (Datenbankteil in PROD); R5–R7 offen.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **R1–R5 erledigt (Datenbankteil und Vorschau-Funktion in PROD); R6–R7 offen.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l3/README.md` und `KONZEPT.md`, Entscheidung T05 („Überspringen“). Voraussetzung: L2 in PROD (DB-MIG-2026-E21-L2-PROD, Ledger `20261220053918`).
 
@@ -116,6 +116,6 @@ select (select count(*) from pg_trigger where tgname = 'e21_guard_not_deleted' a
 | R2 | **erledigt 20.12.2026**: Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“) |
 | R3 | **ausgeführt 20.12.2026** (DB-MIG-2026-E21-L3-PROD), Ledger `20261220175144` |
 | R4 | **bestanden 20.12.2026**: 18 Trigger aktiv, nur `service_role` darf abfragen, Löschliste 0, Ausführungsfunktion `2fe31766…` unverändert |
-| R5 | offen |
+| R5 | **erledigt 20.12.2026** (SUPA-2026-028): vorher Version 3, 9 Dateien gleich `86482bd`; jetzt Version 4, alle 10 Dateien byte-gleich |
 | R6 | offen |
 | R7 | offen |

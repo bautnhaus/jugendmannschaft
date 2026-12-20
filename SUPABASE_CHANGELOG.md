@@ -535,6 +535,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-028 – E21 L3: Edge Function `ap-br02-restore-preview` in PROD aktualisiert (Version 4)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 20.12.2026.
+- **Umgebung:** **PROD**.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Function (Aktualisierung). Zugehörige SQL-Änderung: DB-MIG-2026-E21-L3-PROD (vorher ausgeführt, Ledger `20261220175144`). Release-Schritt R5 aus `docs/prod-release/E21_L3_PROD_RELEASE_PLAN_2026-12-20.md`.
+- **Anlass/Zweck:** wie SUPA-2026-027 (DEV): Nach Ablauf der Löschfrist gelöschte Einträge kommen mit einer Wiederherstellung nicht zurück; neues Anzeigefeld `retention_excluded`. Beschreibung: `docs/e21-loeschfristen/l3/README.md`.
+- **Betroffene Funktion:** ap-br02-restore-preview (ID `4514374d-a95a-4f01-a955-038088c463d6`).
+- **Vorheriger Zustand:** Version 3, ACTIVE, `verify_jwt=true`, ezbr_sha256 `3b8c9dd33fcb1d12f0d2a24b40612420ece981dd698884e9c8c20f483a6195f3`. Vor dem Deploy zurückgelesen: alle 9 Dateien byte-gleich mit Commit `86482bd`.
+- **Neuer Zustand:** Version 4, ACTIVE, `verify_jwt=true` (unverändert), ezbr_sha256 `d4500df3579dd263c73b1fd9b147be004363e98b12a988992c9da5a0e69e377e` (gleich DEV Version 25).
+- **Freigabe:** Nutzer am 20.12.2026: „Ja“ zu „Darf ich die Vorschau-Funktion in PROD lesen, die neue Fassung einspielen und danach zurücklesen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit denselben 10 Dateien wie in DEV (SUPA-2026-027). Test- und Spiegeldateien werden nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `f269a65` (Funktionsdateien seit `d32a5f4` unverändert).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 4, ACTIVE, `verify_jwt=true`, **alle 10 Dateien maschinell byte-gleich** mit Commit `f269a65`.
+- **Rechte:** unverändert.
+- **Rollback/Wiederherstellung:** die 9 Dateien aus Commit `86482bd` erneut deployen (Stand Version 3); separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E21-L3-PROD) zwingend nötig.
+
 ### SUPA-2026-027 – E21 L3: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 25)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 20.12.2026.

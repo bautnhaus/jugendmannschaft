@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück
 
-**Status:** Entwurf. Lokal getestet (PostgreSQL 16, Deno); CI grün: PostgreSQL 17.6 Lauf 50624277009, Deno Lauf 50624276912. Die Anzeige ist auf dev.kadassist.de aktiv. **Datenbankteil in DEV seit 20.12.2026 (Ledger `20261220122447`), Vorschau-Funktion in DEV seit 20.12.2026 (Version 25, SUPA-2026-027), DEV-Praxistest am 20.12.2026 bestanden (Vorschau zeigte „1 Eintrag wird nicht ergänzt“, Trainings ohne „neu“; Test-Eintrag danach entfernt, Löschliste leer), nicht in PROD.**
+**Status:** Entwurf. Lokal getestet (PostgreSQL 16, Deno); CI grün: PostgreSQL 17.6 Lauf 50624277009, Deno Lauf 50624276912. Die Anzeige ist auf dev.kadassist.de aktiv. **Datenbankteil in DEV seit 20.12.2026 (Ledger `20261220122447`), Vorschau-Funktion in DEV seit 20.12.2026 (Version 25, SUPA-2026-027), DEV-Praxistest am 20.12.2026 bestanden (Vorschau zeigte „1 Eintrag wird nicht ergänzt“, Trainings ohne „neu“; Test-Eintrag danach entfernt, Löschliste leer). PROD: Datenbankteil seit 20.12.2026 (Ledger `20261220175144`), Vorschau-Funktion seit 20.12.2026 (Version 4, SUPA-2026-028); App-Anzeige in PROD noch offen (R6).**
 **Grundlage:** Entscheidung T05, Konzept `KONZEPT.md` (Weg „Überspringen“, freigegeben 20.12.2026), L2 (`e21_private.deleted_records`).
 
 ## Problem

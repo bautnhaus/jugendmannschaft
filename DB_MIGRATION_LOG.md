@@ -2366,7 +2366,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 
 ### DB-MIG-2026-E21-L3-PROD – E21 Löschfristen Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück (PROD, 20.12.2026)
 
-- **Status:** In PROD ausgeführt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E21_L3_PROD_RELEASE_PLAN_2026-12-20.md`. Vorschau-Funktion PROD noch nicht aktualisiert (R5 offen).
+- **Status:** In PROD ausgeführt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E21_L3_PROD_RELEASE_PLAN_2026-12-20.md`. Vorschau-Funktion PROD am 20.12.2026 aktualisiert (R5, Version 4, SUPA-2026-028).
 - **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L3 in Supabase PROD eingespielt (R3) und direkt danach lesend nachkontrolliert (R4) werden darf. Vorher R1 bestanden (DB-READ-2026-12-20-03) und Sicherung durch den Product Owner erstellt (R2).
 - **Quelle:** `supabase/migrations/20261220013500_e21_l3_restore_skip_deleted_prod.sql` (md5 `32f01d9a963aea1b2d6f625aa8974972`; Rumpf ab Zeile 3 = DEV-Datei `f5985656cee1a73bed367e26ef50ea4c`), vor der Ausführung gepusht (Commit `0bafe86`), unverändert übergeben.
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l3_restore_skip_deleted_prod`, Ergebnis `success`. **Ledger-Version `20261220175144`**.
