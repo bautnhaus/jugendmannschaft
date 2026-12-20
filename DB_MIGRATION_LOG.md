@@ -2348,6 +2348,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-20-06 – DEV: E21 L4 Praxistest, echter Lauf abgebrochen – nichts gelöscht (20.12.2026)
+
+- **Status:** In DEV aufgerufen, **abgebrochen, nichts gelöscht, nichts geändert** (ganze Transaktion zurückgerollt, auch keine Protokollzeile). Projekt `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob das Test-Konto mit dem echten Löschlauf (a vorher zählen, b echter Lauf, c nachher kontrollieren) endgültig gelöscht werden darf.
+- **a) Vorher:** Konten 20, Profile 20, Vereinszuordnungen 16, Mannschaftszuordnungen 16, Spieler 53, Trainings 39, Spieltage 27, Anwesenheiten 209, Rollenprotokoll 65.
+- **b) Echter Lauf** (`retention_run_l4(true, <Zahlen aus DB-DEV-2026-12-20-05>)`): Fehler `P0001: Season closure audit is append-only` aus `public.e05_reject_season_closure_audit_mutation()`. Ursache: Beim Löschen eines Kontos setzt die Datenbank `team_season_closure_audit.closed_by` über den Fremdschlüssel (ON DELETE SET NULL) auf leer. Dafür führt sie ein UPDATE aus – auch wenn keine Zeile betroffen ist. Der Schreibschutz-Trigger `team_season_closure_audit_no_mutation` ist **je Anweisung** (`for each statement`) definiert und bricht deshalb immer ab.
+- **c) Nachher:** alle Zahlen wie vorher; Test-Konto vorhanden (Konto 1, Profil 1, Zuordnungen und Rollen 3).
+- **Bewertung:** Die Sicherung von L4 hat gegriffen (Abbruch ohne Teilergebnis). **Befund mit Tragweite:** Solange diese Schreibschutz-Trigger je Anweisung bestehen, lässt sich **gar kein Konto** löschen (auch nicht über das Supabase-Dashboard). Gleiche Bauart auch bei weiteren Protokolltabellen aus E05/Epic 23 (Repo: Sperr-, Rücksetzungs- und Vormerkungsprotokolle). Betrifft L4 und L7. Die isolierte L4-Testumgebung hatte diese Trigger nicht. Weiteres Vorgehen: Trigger in DEV lesen (eigene Freigabe), Korrektur als eigenes Paket vorschlagen.
+
 ### DB-DEV-2026-12-20-05 – DEV: E21 L4 Praxistest, Trockenlauf mit Test-Einladung (20.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**; eine Protokollzeile (`dry_run`, `paket` L4). Projekt `pzazqvvoruqnqhcorbwx`.
