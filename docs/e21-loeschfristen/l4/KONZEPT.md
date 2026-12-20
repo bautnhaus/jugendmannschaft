@@ -1,0 +1,72 @@
+# E21 / D07 – Paket L4: Erste echte Löschung (Konzept)
+
+- **Stand:** 20.12.2026
+- **Status:** Konzept, nicht freigegeben. Noch kein SQL, kein Datenbankzugriff.
+- **Grundlage:** D07 Zeilen „Einladungen“ (90 Tage) und „Sicherheits- und Zugriffsprotokolle“ (12 Monate), D07 §4, Zusatzregel 5 (Sperren). Bausteine aus L2: `retention_runs`, `legal_holds`, `retention_dry_run()`.
+- **Wichtig:** L4 ist das erste Paket, das **wirklich löscht**. Löschen ist nicht umkehrbar.
+
+## 1. Was L4 löschen soll
+
+| Kategorie (Schlüssel aus L2) | Was | Fällig, wenn |
+|---|---|---|
+| `einladung_90t_nicht_angenommen` | Konten, die nur durch eine Einladung entstanden sind und nie angenommen wurden, samt Profil und Vereins-/Mannschaftszuordnung | eingeladen vor mehr als 90 Tagen, E-Mail nie bestätigt, nie angemeldet, keine Sperre |
+| `protokoll_12m_wiederherstellung_versuche` | ausgeführte Wiederherstellungen (`ap_br02_private.restore_attempts`) | älter als 12 Monate |
+| `protokoll_12m_wiederherstellung_belege` | Vorschau-Belege (`ap_br02_private.restore_receipts`) | älter als 12 Monate **und** kein jüngerer Versuch verweist darauf |
+| `protokoll_12m_e22_laeufe` | Protokoll der Benachrichtigungs-Löschläufe (`e22_private.purge_runs`) | älter als 12 Monate |
+| `protokoll_12m_e21_laeufe` | Protokoll der Löschläufe selbst (`e21_private.retention_runs`) | älter als 12 Monate |
+
+Alles andere (Trainings, Spieler, Fotos, Notizen, Konten nach Rollenende) bleibt unberührt und folgt in L5–L7.
+
+## 2. Vorschlag
+
+1. **Eine neue Funktion `e21_private.retention_run_l4(p_live boolean)`.** Nur für das System aufrufbar, nicht für Nutzer.
+   - Mit `false` zählt sie nur. Das ist der Trockenlauf.
+   - Mit `true` löscht sie und schreibt einen Protokolleintrag mit `mode = 'live'`. Der Eintrag enthält nur Anzahlen je Kategorie, keine Namen und keine E-Mail-Adressen.
+2. **Dieselben Regeln wie im Trockenlauf aus L2.** Der L4-Lauf zählt vorher und löscht dann genau diese Menge in einem Schritt. Weicht die Zahl ab, bricht er ab und löscht nichts.
+3. **Sperren gelten.** Ein Konto mit aktiver Sperre (`legal_holds`, Art `user`) wird nie gelöscht.
+4. **Kein Zeitplan.** Der Lauf wird zunächst nur auf Deine ausdrückliche Freigabe aufgerufen, jedes Mal einzeln. Ein automatischer täglicher Lauf kommt später mit eigener Freigabe.
+5. **Die Löschliste `deleted_records` bleibt leer.** Konten und Protokolle stellt die Wiederherstellung ohnehin nicht wieder her. Dadurch bleibt auch der Rückweg von L2 möglich.
+
+### Strengere Regel für Einladungen (Schutz vor Fehlgriffen)
+
+Ein Konto wird nur gelöscht, wenn **alles** zutrifft:
+
+- eingeladen vor mehr als 90 Tagen;
+- E-Mail nie bestätigt und **nie angemeldet**;
+- keine Superadmin-Rolle;
+- keine Sperre;
+- **keine Spuren in Vereinsdaten**: Das Konto hat nichts angelegt, ist kein Trainer an einem Termin und steht in keinem Protokoll. Gibt es doch Spuren, wird es nicht gelöscht, sondern als `einladung_unklar` nur gezählt.
+
+## 3. Ablauf (je Umgebung, jeder Schritt mit eigener Freigabe)
+
+1. **Lesen in DEV:** Welche Tabellen verweisen auf ein Konto, und was passiert dort beim Löschen? Daraus ergibt sich die genaue Reihenfolge beim Löschen.
+2. **Entwurf** mit Rückweg und isolierten Tests (lokal und CI). Getestet werden jeweils die Fälle „fällig“, „noch nicht fällig“, „gesperrt“, „angenommen“, „hat Spuren“, „Beleg mit jüngerem Versuch“ und „zweiter Lauf löscht nichts mehr“.
+3. **DEV:** Funktion einspielen, dann **Trockenlauf**. Du siehst die Zahlen und gibst frei.
+4. **DEV-Praxistest:** Zeitpunkte lassen sich nicht vordatieren. Deshalb legen wir in DEV gezielt eine Test-Einladung an, und ich setze nach Freigabe nur bei diesem einen Test-Konto das Einladungsdatum zurück. Dann folgen der echte Lauf, die Kontrolle und der Nachweis, dass die G-Junioren-Testdaten unverändert sind.
+5. **PROD:** eigener Release-Plan wie bei L2/L3: Vorprüfung, Sicherung, Einspielen, Trockenlauf, Deine Freigabe der Zahlen, echter Lauf, Kontrolle.
+
+## 4. Rückweg
+
+- **Die Funktion selbst** lässt sich mit dem Rückweg-Skript wieder entfernen.
+- **Gelöschte Konten und Protokolle kommen nicht zurück.** Das ist gewollt, darum gehen vorher Trockenlauf und Deine Freigabe der Zahlen.
+- Eine Supabase-Datenbanksicherung (bis 35 Tage) wäre der Notweg. Sie würde aber die ganze Datenbank zurücksetzen.
+
+## 5. Fragen an Dich (Entscheidung nötig)
+
+| Nr. | Frage | Mein Vorschlag |
+|---|---|---|
+| L4-F1 | Wird bei einer nie angenommenen Einladung das **ganze Konto** gelöscht (mit Profil und Zuordnung)? | Ja, mit der strengeren Regel aus §2 |
+| L4-F2 | Läuft L4 zunächst nur **auf Freigabe** (kein Zeitplan)? | Ja; Zeitplan später gesondert |
+| L4-F3 | Sollen Konten mit Spuren in Vereinsdaten nur **gezählt** (`einladung_unklar`) statt gelöscht werden? | Ja; Klärung bei L7 |
+| L4-F4 | Wie gehen wir mit dem **PROD-Testverein** um, falls dort alte, nie angenommene Einladungen liegen? | Im PROD-Trockenlauf sichtbar machen. Wenn nötig, vorher eine Sperre setzen. Du entscheidest anhand der Zahl. |
+
+## 6. Juristisch zu prüfen
+
+- Ob „90 Tage ab Einladung“ für nie angenommene Einladungen der Regel „90 Tage ab Ablauf oder Abschluss der Einladung“ entspricht. Der Einladungslink selbst läuft in Supabase früher ab, also beginnt die Frist eher etwas zu spät als zu früh.
+- Ob das Löschen der Wiederherstellungs-Protokolle nach 12 Monaten der Nachweispflicht des Vereins genügt.
+
+## 7. Noch technisch zu klären (im ersten DEV-Lesen)
+
+- Welche Tabellen auf `auth.users` verweisen, und mit welchem Verhalten beim Löschen: mitlöschen, leeren oder verweigern.
+- Ob Supabase `invited_at` bei einer erneuten Einladung neu setzt. Sonst würde eine frisch wiederholte Einladung zu früh gelöscht.
+- Wie lange der Einladungslink in Supabase gültig ist. Das prüfst Du in den Supabase-Einstellungen, oder ich lese es nach Freigabe aus.
