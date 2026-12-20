@@ -64,7 +64,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-33 | Benachrichtigungen (E22): Glocke mit Zähler, Benachrichtigungsliste, Symbole | Komponenten + Icons | ✅ Umgesetzt (16.12.2026, E22 P6: Glocke und Liste, auf dem iPhone in DEV geprüft laut Deiner Rückmeldung „Passt“). Entschieden 16.12.2026. Symbol-Umstellung Sperrausgleich ✅ auf DEV geprüft. **In PROD seit 18.12.2026** (Deploy R5, Stand `b01b40e`), Sichtprüfung R6 in PROD bestanden am 19.12.2026 | `../e22/E22_hifi_v1_{light,dark}.png`, `../e22/E22_hifi_v1.css`, `../E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` §8–9 |
 | E-34 | Hinweis „Neu in KADAssist“ auf der Startseite (einmalig, mit Tour) | Komponenten-Nutzung + Icon | ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #36, `e49eb97`) | `bilder/E34_Neuigkeit_vorher_nachher_{hell,dunkel}.png`, `mockup/E34_neuigkeit_mockup.cjs`, `tools/e34-check/check.cjs` |
 | E-35 | Hinweis „Neu in KADAssist“ stärker hervorheben (Etikett „Neu“, Haupt-Knopf) | Komponenten-Nutzung | ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #37, `7ec4eea`), Sichtprüfung in PROD bestanden. Davor in DEV geprüft laut Deiner Rückmeldung. Entschieden 19.12.2026 (Variante „1+2“) | `bilder/E35_Neuigkeit_hervorheben_{hell,dunkel}.png`, `mockup/E35_neuigkeit_hervorheben_{mockup.cjs,compose.py}`, `tools/e34-check/check.cjs` |
-| E-36 | Hinweise ringsum 12 px Innenabstand (wie Karten) | Tokens + Komponente | 🚀 In PROD seit 20.12.2026 (Deploy #38, `d18ac28`), Sichtprüfung in PROD offen. Auf DEV geprüft laut Deiner Rückmeldung „Passt“, entschieden 20.12.2026 | `bilder/E36_Hinweis_Innenabstand{,_Ausschnitt}_{hell,dunkel}.png`, `mockup/E36_hinweis_innenabstand_{mockup.cjs,compose.py}` |
+| E-36 | Hinweise ringsum 12 px Innenabstand (wie Karten) | Tokens + Komponente | ✅ Umgesetzt, in PROD seit 20.12.2026 (Deploy #38, `d18ac28`), Sichtprüfung in PROD bestanden. Auf DEV geprüft laut Deiner Rückmeldung „Passt“, entschieden 20.12.2026 | `bilder/E36_Hinweis_Innenabstand{,_Ausschnitt}_{hell,dunkel}.png`, `mockup/E36_hinweis_innenabstand_{mockup.cjs,compose.py}` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -1108,7 +1108,7 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 
 ## E-36 · Hinweise ringsum 12 px Innenabstand
 
-**Status:** 🚀 In PROD seit 20.12.2026 (Deploy PROD #38, `main` = `d18ac28`, nur Oberfläche, keine Datenbank; Freigabe „Ja“), Sichtprüfung in PROD offen. Davor 🟣 In DEV (20.12.2026), auf DEV geprüft laut Deiner Rückmeldung „Passt“. 🟢 Entschieden am 20.12.2026 laut Deiner Rückmeldung „E-36 freigegeben, in DEV umsetzen“.
+**Status:** ✅ Umgesetzt, in PROD seit 20.12.2026 (Deploy PROD #38, `main` = `d18ac28`, nur Oberfläche, keine Datenbank; Freigabe „Ja“). Sichtprüfung in PROD bestanden laut Deiner Rückmeldung (20.12.2026). Davor 🟣 In DEV (20.12.2026), auf DEV geprüft laut Deiner Rückmeldung „Passt“. 🟢 Entschieden am 20.12.2026 laut Deiner Rückmeldung „E-36 freigegeben, in DEV umsetzen“.
 
 **Problem:** Hinweise (E-12) hatten oben/unten 10 px und links/rechts 12 px Innenabstand, Karten (E-09) ringsum 12 px. Beim Hinweis „Neu in KADAssist“ (E-35) mit breitem Knopf unten war der Abstand unter dem Knopf sichtbar kleiner als rechts daneben, anders als bei „Trainings öffnen“ in der Karte darunter (Rückmeldung vom iPhone, PROD). Eine Ausnahme nur für diesen Hinweis hast Du abgelehnt: „Entweder wird es zur Regel oder wir lassen es so“.
 
