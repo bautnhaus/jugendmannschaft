@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L3 – PROD-Release-Plan
 
 - **Stand:** 20.12.2026
-- **Status:** **R1–R5 erledigt (Datenbankteil und Vorschau-Funktion in PROD); R6–R7 offen.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **R1–R6 erledigt (Datenbankteil, Vorschau-Funktion und App in PROD); R7 offen.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l3/README.md` und `KONZEPT.md`, Entscheidung T05 („Überspringen“). Voraussetzung: L2 in PROD (DB-MIG-2026-E21-L2-PROD, Ledger `20261220053918`).
 
@@ -117,5 +117,5 @@ select (select count(*) from pg_trigger where tgname = 'e21_guard_not_deleted' a
 | R3 | **ausgeführt 20.12.2026** (DB-MIG-2026-E21-L3-PROD), Ledger `20261220175144` |
 | R4 | **bestanden 20.12.2026**: 18 Trigger aktiv, nur `service_role` darf abfragen, Löschliste 0, Ausführungsfunktion `2fe31766…` unverändert |
 | R5 | **erledigt 20.12.2026** (SUPA-2026-028): vorher Version 3, 9 Dateien gleich `86482bd`; jetzt Version 4, alle 10 Dateien byte-gleich |
-| R6 | offen |
+| R6 | **erledigt 20.12.2026**: „Deploy PROD“ Lauf 50661099052 erfolgreich, `main` = `507b592` (Rückweg: „Rollback PROD“ auf `d18ac28`). Hinweis: Zwischen Prüfung und Start kam auf `develop` der Commit `507b592` (E04 Paket 1a, aus einer anderen Sitzung) dazu. Er enthält nur Dokumentation, einen SQL-Entwurf (nicht ausgeführt) und einen Prüfablauf, **keine App-Änderung**; wie alle Dokumente liegt er damit auch auf der PROD-Seite. Freigabe Product Owner: „Ja“ |
 | R7 | offen |
