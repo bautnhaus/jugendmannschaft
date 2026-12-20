@@ -88,5 +88,5 @@ Was beim Löschen eines Kontos passiert (DEV):
 
 - **Erneute Einladung:** Supabase setzt `invited_at` bei jeder Einladung neu (Quellcode `supabase/auth`, `internal/api/mail.go`, Funktion `sendInvite`: `u.InvitedAt = &now`). Eine wiederholte Einladung beginnt die 90 Tage also neu. **Geklärt.**
 - **Umsetzung:** Entwurf mit Tests in `README.md`. Zusätzlich gelten Sperren auch für Protokolle (Mannschaft bzw. Konto), und der echte Lauf braucht die Zahlen aus dem freigegebenen Trockenlauf (sonst Abbruch).
-- **Vor DEV noch zu lesen:** Darf `postgres` in Supabase Konten in `auth.users` löschen? Gibt es Konto-Verweise im Schema `storage`?
+- **Recht zum Löschen und Dateispeicher (DB-READ-2026-12-20-07):** `postgres` darf in DEV Konten löschen; keine Konto-Verweise aus `storage`. **Geklärt für DEV.**
 - **Gültigkeit des Einladungslinks** in Supabase: offen (Einstellungen oder Lesen nach Freigabe).

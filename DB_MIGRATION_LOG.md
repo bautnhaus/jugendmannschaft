@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-07 – DEV: E21 L4 Recht zum Löschen von Konten, Verweise im Dateispeicher (20.12.2026)
+
+- **Status:** nur gelesen (Rechte und Datenbankaufbau), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** `has_table_privilege('postgres','auth.users','DELETE')`, Eigentümer von `auth.users`, Fremdschlüssel aus Schema `storage` auf `auth.users`; wörtlich im Chat vorgelegt.
+- **Befund:** `postgres` darf in `auth.users` löschen (`true`); Eigentümer `supabase_auth_admin`; keine Verweise aus `storage`.
+- **Bewertung:** Der L4-Weg (Löschen per Datenbankfunktion) ist in DEV möglich. Vor PROD dieselbe Prüfung in der PROD-Vorprüfung.
+
 ### DB-READ-2026-12-20-06 – DEV: E21 L4 Zählung `team_role_change_log` (20.12.2026)
 
 - **Status:** nur gelesen (nur Anzahlen), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

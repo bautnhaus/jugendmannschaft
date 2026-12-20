@@ -49,7 +49,6 @@ Rechte; Trockenlauf zählt jede Kategorie und ändert nichts; Protokoll nur mit 
 
 `rollback_draft.sql` entfernt nur die beiden L4-Funktionen. **Bereits Gelöschtes kommt nicht zurück.**
 
-## Vor DEV noch zu lesen (eigene Freigabe)
+## Vorab in DEV gelesen
 
-- Darf der Datenbank-Eigentümer (`postgres`) in Supabase Zeilen in `auth.users` löschen?
-- Gibt es Verweise auf Konten im Schema `storage` (vom ersten Lesen ausgenommen)?
+DB-READ-2026-12-20-07: `postgres` darf in `auth.users` löschen; keine Konto-Verweise aus `storage`. In PROD Teil der Vorprüfung.
