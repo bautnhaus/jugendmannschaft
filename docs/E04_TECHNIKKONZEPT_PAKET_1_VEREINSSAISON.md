@@ -4,7 +4,7 @@
 - **Fachliche Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (insbesondere E-01, E-03, E-07, E-09, E-16, E-18, R-01, R-02, R-24; Abschnitt 6 „Risikoarmer erster Schritt“)
 - **Vorbild:** `docs/E24_TECHNIKKONZEPT_ZUGEHOERIGKEITSZEITRAEUME.md`
 - **Stand:** 20.12.2026
-- **Status:** Konzept abgestimmt (Entscheidungen T-01 bis T-05 am 20.12.2026); lesende Vorabprüfung V1–V6 in DEV erledigt (Abschnitt 11.1). Kein SQL-Entwurf, keine Migration, keine Änderung an `index.html`. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Konzept abgestimmt (Entscheidungen T-01 bis T-05 am 20.12.2026); lesende Vorabprüfung V1–V6 in DEV erledigt (Abschnitt 11.1). Paket 1a in DEV ausgeführt am 20.12.2026 (Ledger `20261220184306`, DB-MIG-2026-E04-1A), lesend nachkontrolliert; PROD nicht ausgeführt. Keine Änderung an `index.html`. Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Zielumgebung später:** zuerst ausschließlich Supabase DEV; PROD nur nach gesonderter Freigabe.
 
 ## 1. Ziel und Abgrenzung
@@ -250,8 +250,8 @@ Vereinssaisons enthalten keine Personendaten (Name, Zeitraum, Verein; `created_b
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
 | 0 | lesende Vorabprüfung V1–V6 in DEV | erledigt 20.12.2026 (Abschnitt 11.1) |
-| 1a | SQL-Entwurf: Tabelle, Regeln, Feld, Mitführung, Lesefunktion, Rechte; Rollback; isolierte CI-Tests | Entwurf 20.12.2026 (`docs/e04-paket-1a/`), lokal grün (PostgreSQL 16, 69 Prüfungen); CI grün (PostgreSQL 17.6, Lauf 50661023726) |
-| 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | offen |
+| 1a | SQL-Entwurf: Tabelle, Regeln, Feld, Mitführung, Lesefunktion, Rechte; Rollback; isolierte CI-Tests | Entwurf 20.12.2026 (`docs/e04-paket-1a/`), lokal grün (PostgreSQL 16, 69 Prüfungen); CI grün (PostgreSQL 17.6, Läufe 50661023726 und 50661542083) |
+| 1a-DEV | Ausführung in DEV, lesende Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md` | erledigt 20.12.2026 (Ledger `20261220184306`, DB-MIG-2026-E04-1A) |
 | PROD | Ausführung in PROD mit eigenem Release-Plan (Vorprüfung, Sicherung, Ausführung, Nachkontrolle) | offen |
 
 Ein Teil 1b (App) entfällt: Paket 1 ändert die App nicht (→ T-05). **Aufwand grob:** klein bis mittel.

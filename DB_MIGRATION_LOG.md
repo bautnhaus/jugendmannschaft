@@ -2819,3 +2819,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend):** 18 aktive Trigger; `service_role` darf die Abfrage ausführen (`true`), `authenticated` nicht (`false`); gelöschte Kennungen 0. ✅
 - **Tests vorab:** lokal PostgreSQL 16 und Deno; CI PostgreSQL 17.6 (Lauf 50624277009) und Deno (Lauf 50624276912) grün.
 - **Rollback:** `supabase/rollback/20261220013000_e21_l3_restore_skip_deleted_dev_rollback.sql` (md5 `fa3e62e4bfdeb12c63ae237ae84c7663`), nicht ausgeführt. Vorher Edge Function zurücksetzen.
+
+### DB-MIG-2026-E04-1A – E04 Paket 1a: Vereinssaison als Grundlage (DEV, 20.12.2026)
+
+- **Status:** In DEV ausgeführt am 20.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 1a in Supabase DEV ausgeführt und danach lesend nachkontrolliert werden darf.
+- **Quelle:** `docs/e04-paket-1a/migration_draft.sql` (md5 `f5872494535abe00b491241e79b444f8`), unverändert übergeben. Erst nach der Ausführung als `supabase/migrations/20261220184306_e04_paket_1a_club_seasons_dev.sql` abgelegt (identisch, gleiche md5).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_1a_club_seasons_dev`, Ergebnis `success`. **Ledger-Version `20261220184306`**.
+- **Wirkung:** neu `public.club_seasons` (RLS; nur Lesen für `authenticated`, alles für `service_role`), `public.e04_season_tx`, Spalte `seasons.club_season_id`, Trigger `e04_club_seasons_guard`, `e04_seasons_guard`, `e04_club_seasons_propagate_dates`, Funktionen `e04_internal_in_progress`, `e04_can_read_club_seasons`, `e04_season_for_date`, `e04_current_season`. Pre- und Postflight bestanden. Keine Vereinssaison angelegt, keine bestehende Zeile verändert.
+- **Nachkontrolle (nur lesend):** Vereinssaisons 0; verknüpfte Saisons 0; Saisons gesamt 5 (unverändert); E04-Trigger 3; E04-Funktionen 7; RLS aktiv `true`; `authenticated` lesen `true`, anlegen `false`; `anon` lesen `false`; `anon` darf `e04_season_for_date` nicht ausführen (`false`). ✅
+- **Tests vorab:** lokal PostgreSQL 16 (69 Einzelprüfungen); CI PostgreSQL 17.6 grün (Lauf 50661023726; nach Angleichung der Fixture an DEV Lauf 50661542083).
+- **Rollback:** `supabase/rollback/20261220184306_e04_paket_1a_club_seasons_dev_rollback.sql` (md5 `8bed6b0dc1f33b0447e6ae9f544623de`, = `docs/e04-paket-1a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald Vereinssaisons oder Verknüpfungen existieren.

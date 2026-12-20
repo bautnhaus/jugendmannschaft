@@ -1,6 +1,6 @@
 # E04 Paket 1a – SQL-Entwurf Vereinssaison
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 20.12.2026: alle Ablaufschritte und 69 Einzelprüfungen; nach Angleichung der Fixture an DEV (W1–W2) erneut grün. CI (PostgreSQL 17.6) grün am 20.12.2026 (Lauf 50661023726). **Nicht in DEV, nicht in PROD ausgeführt.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 20.12.2026: alle Ablaufschritte und 69 Einzelprüfungen; nach Angleichung der Fixture an DEV (W1–W2) erneut grün. CI (PostgreSQL 17.6) grün am 20.12.2026 (Läufe 50661023726 und 50661542083). **In DEV ausgeführt am 20.12.2026 (Ledger `20261220184306`, DB-MIG-2026-E04-1A), lesend nachkontrolliert. PROD nicht ausgeführt.** Abgelegt als `supabase/migrations/20261220184306_e04_paket_1a_club_seasons_dev.sql` und `supabase/rollback/20261220184306_e04_paket_1a_club_seasons_dev_rollback.sql`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Abschnitte 4–8, 11.1, 12–13; Entscheidungen T-01 bis T-05)
 - **Löscht nichts, verändert keine bestehende Zeile, legt keine Vereinssaison an (T-02).** Für Nutzer ändert sich nichts.
 
@@ -47,7 +47,7 @@ Zustand nach Migration (nichts verändert); Regeln (Start nach Ende, leerer Name
 
 ## Nächste Schritte (je eigene Freigabe)
 
-1. ~~CI-Lauf auf PostgreSQL 17.6~~ – erledigt (50661023726).
+1. ~~CI-Lauf auf PostgreSQL 17.6~~ – erledigt (50661023726, 50661542083).
 2. ~~Lesende Prüfung der Annahmen in DEV~~ – erledigt (W1–W3).
-3. Ausführung in DEV mit lesender Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md`.
+3. ~~Ausführung in DEV mit lesender Nachkontrolle, Dokumentation~~ – erledigt 20.12.2026 (DB-MIG-2026-E04-1A).
 4. PROD mit eigenem Release-Plan.
