@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-05 – DEV: E21 L4 Aufbau `team_role_change_log` (20.12.2026)
+
+- **Status:** nur gelesen (nur Datenbankaufbau), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** Spalten (`information_schema.columns`), Trigger (`pg_trigger`) und Fremdschlüssel (`pg_constraint`) der Tabelle; wörtlich im Chat vorgelegt.
+- **Befund:** Spalten `id` bigint, `team_id` uuid, `affected_user_id` uuid (Pflicht), `actor_user_id` uuid (optional), `role` text, `action` text, `changed_at` timestamptz (Pflicht). Keine Trigger. Ein Fremdschlüssel: `team_id` → `teams(id)` ON DELETE CASCADE. Kein Fremdschlüssel auf Konten.
+- **Bewertung:** Fristbeginn `changed_at`; Löschen nicht durch Trigger gesperrt. Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
+
 ### DB-READ-2026-12-20-04 – DEV: E21 L4 Verweise auf Benutzerkonten (20.12.2026)
 
 - **Status:** nur gelesen (nur Datenbankaufbau, keine Inhalte), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

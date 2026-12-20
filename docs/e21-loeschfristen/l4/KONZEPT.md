@@ -75,12 +75,14 @@ Was beim Löschen eines Kontos passiert (DEV):
 | wird mitgelöscht | Profil, Vereins- und Mannschaftszuordnung, Rollen, Kontext, Trainer an Termin, eigene Benachrichtigungen, `account_access_end` | gewollt (Profil und Zuordnung gehören zur Einladung) |
 | Verweis wird geleert | 21 Spalten „angelegt/geändert von“ in Saison-, Disziplin-, Wechsel- und Empfehlungsdaten | gilt als **Spur**: Konto wird nicht gelöscht, nur als `einladung_unklar` gezählt |
 | Löschen wird verweigert | Wiederherstellungs-Belege und -Versuche | gilt als Spur. Für L7 wichtig: Zuerst müssen diese Protokolle nach 12 Monaten weg sein. |
-| ohne feste Verknüpfung | `club_member_roles.user_id`, `team_role_change_log` (zwei Spalten), `ap02_release_private.superadmin_membership_backup.user_id` | `club_member_roles` muss L4 **selbst** mitlöschen, sonst bleiben Reste. Ein Eintrag in `team_role_change_log` oder in der Superadmin-Sicherung gilt als Spur. |
+| ohne feste Verknüpfung | `club_member_roles.user_id`, `team_role_change_log` (zwei Spalten), `ap02_release_private.superadmin_membership_backup.user_id` | `club_member_roles` muss L4 **selbst** mitlöschen, sonst bleiben Reste. Ein Eintrag in der Superadmin-Sicherung gilt als Spur. In `team_role_change_log` gilt nur ein Eintrag als **Handelnder** (`actor_user_id`) als Spur; ein Eintrag als **Betroffener** (`affected_user_id`, entsteht schon durch die Rollenzuordnung bei der Einladung) bleibt stehen und läuft mit seinen 12 Monaten ab. |
 
 **Zwei Neuigkeiten:**
 
 - **`team_role_change_log`:** Es gibt doch ein Protokoll für Rollenänderungen. Die Bestandsaufnahme D07 sagt „kein Protokoll vorhanden“. Für dieses Protokoll gilt laut D07 eine Frist von 12 Monaten. L4 räumt es nach 12 Monaten mit auf (L4-F5, entschieden 20.12.2026).
 - **`ap02_release_private.superadmin_membership_backup`:** Das ist eine alte Sicherungstabelle aus einem früheren Release. Sie wird gesondert geklärt, nicht in L4.
+
+**Aufbau `team_role_change_log` (DB-READ-2026-12-20-05):** Datum `changed_at`, keine Trigger, beim Löschen einer Mannschaft wird mitgelöscht. L4 löscht Einträge mit `changed_at` älter als 12 Monate (neue Kategorie `protokoll_12m_rollenaenderungen`).
 
 ## 8. Noch technisch zu klären
 
