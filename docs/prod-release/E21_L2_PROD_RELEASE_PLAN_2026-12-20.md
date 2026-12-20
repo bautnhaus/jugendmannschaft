@@ -85,7 +85,7 @@ union all select 'letzte Ledger-Version', coalesce(max(version), '-') from supab
 | Schritt | Ergebnis |
 |---|---|
 | R1 | **bestanden 20.12.2026** (DB-READ-2026-12-20-01): L1 da, L2 fehlt, 16/16 Tabellen; erwartet im Trockenlauf 5 Trainings und 1 Spieltag ohne Saison, sonst 0; letzte Ledger-Version `20261219215932` |
-| R2 | offen |
+| R2 | **erledigt 20.12.2026**: Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“) |
 | R3 | offen |
 | R4 | offen |
 | R5 | offen |
