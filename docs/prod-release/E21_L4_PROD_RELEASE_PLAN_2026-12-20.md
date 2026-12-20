@@ -1,7 +1,7 @@
 # E21 Löschfristen Pakete L4a + L4 – PROD-Release-Plan
 
 - **Stand:** 20.12.2026
-- **Status:** R1–R5 erledigt: L4a und L4 in PROD eingespielt, noch kein Lauf. Offen: R6 (Trockenlauf), R7, R8. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **Abgeschlossen 20.12.2026.** L4a und L4 in PROD; Trockenlauf R6 zeigt 0 fällige Einträge, kein echter Lauf nötig. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l4/KONZEPT.md` (L4-F1 bis L4-F5), `docs/e21-loeschfristen/l4/README.md`, `docs/e21-loeschfristen/l4a/README.md`. Voraussetzung: L1 und L2 in PROD (L3 ist für L4 nicht nötig, aber vorhanden).
 - **Wichtig:** L4 ist das erste Paket, das **wirklich löscht**. Das Einspielen selbst löscht nichts. Gelöscht wird nur bei einem echten Lauf, und der braucht vorher Trockenlauf, Deine Freigabe der Zahlen und eine eigene Freigabe.
@@ -133,6 +133,6 @@ union all select 'Ledger', name, version, null from supabase_migrations.schema_m
 | R3 | **ausgeführt 20.12.2026** (DB-MIG-2026-E21-L4-L4a-PROD), Ledger `20261220210806` |
 | R4 | **ausgeführt 20.12.2026** (DB-MIG-2026-E21-L4-L4a-PROD), Ledger `20261220210846` |
 | R5 | **bestanden 20.12.2026**: 6 Schutzregeln wie DEV, kein `…_no_mutation`; 2 L4-Funktionen; Nutzer/`service_role` dürfen nicht aufrufen; Löschliste 0; zwei neue Ledger-Einträge |
-| R6 | offen |
-| R7 | offen |
-| R8 | offen |
+| R6 | **ausgeführt 20.12.2026** (DB-PROD-2026-12-20-01): alle Kategorien 0, nichts fällig |
+| R7 | **entfällt**: keine fälligen Einladungen, also auch keine des Testvereins |
+| R8 | **nicht nötig**: nichts zu löschen. Spätere Läufe nur einzeln auf Freigabe (L4-F2) |

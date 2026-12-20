@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-PROD-2026-12-20-01 – PROD: E21 L4 erster Trockenlauf (R6) (20.12.2026)
+
+- **Status:** In PROD ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `qdugtpzgefpswnnqbusd`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` = `L4`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Trockenlauf R6 in PROD ausgeführt werden darf.
+- **Aufruf:** `select e21_private.retention_run_l4();`
+- **Ergebnis:** alle Kategorien **0** (`einladung_90t_loeschbar` 0, `einladung_unklar` 0, alle Protokoll-Kategorien 0).
+- **Bewertung:** In PROD ist derzeit nichts fällig. R7 (Entscheidung zu Testverein-Einladungen) entfällt, R8 (echter Lauf) nicht nötig. Weitere Läufe nur auf Freigabe (L4-F2, kein Zeitplan).
+
 ### DB-MIG-2026-E21-L4-L4a-PROD – E21 Löschfristen L4a + L4 in PROD (20.12.2026)
 
 - **Status:** In PROD eingespielt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3, R4 und R5 aus `docs/prod-release/E21_L4_PROD_RELEASE_PLAN_2026-12-20.md`; vorher R1 (DB-READ-2026-12-20-10) bestanden und R2 (Sicherung durch den Product Owner) erledigt. **Nichts gelöscht, kein Lauf aufgerufen.**

@@ -42,7 +42,7 @@ Jedes Paket braucht vor der Ausführung eine eigene Freigabe. Bis einschließlic
 | L1 ✅ in PROD 19.12.2026 | Zeitstempel: Deaktivierungsdatum (T03), Änderungsdatum Spielernotiz, Ende der letzten Berechtigung; bestehende Inaktive erhalten das Einführungsdatum |
 | L2 | Trockenlauf-Zählfunktion, datensparsames Protokoll, Sperr-/Ausnahmeliste, Liste gelöschter Kennungen (T05) – ✅ in PROD 20.12.2026 |
 | L3 | Wiederherstellung überspringt nach Frist gelöschte Einträge (T05) – ✅ in PROD 20.12.2026 |
-| L4 | Erste echte Löschung: nie angenommene Einladungen (90 Tage), eigene Protokolle (12 Monate) |
+| L4 | Erste echte Löschung: nie angenommene Einladungen (90 Tage), eigene Protokolle (12 Monate), inkl. L4a (Schreibschutz dreier Protokolle je Zeile, damit Konten löschbar sind) – ✅ in PROD 20.12.2026; erster PROD-Trockenlauf: nichts fällig; Läufe nur auf Freigabe, noch kein Zeitplan |
 | L5 | Saisonbezogene Daten inkl. Namenskopien und Protokollen (T04) |
 | L6a / L6b | Fotos und Notizen / Spieler-Stammdaten |
 | L7 | Konten |
