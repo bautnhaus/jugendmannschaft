@@ -113,7 +113,7 @@ select (select count(*) from pg_trigger where tgname = 'e21_guard_not_deleted' a
 | Schritt | Ergebnis |
 |---|---|
 | R1 | **bestanden 20.12.2026** (DB-READ-2026-12-20-03): L2 da (3), L3 fehlt (0), 18/18 Tabellen, Löschliste 0, Ausführungsfunktion `2fe31766…`, letzte Ledger-Version `20261220053918` |
-| R2 | offen |
+| R2 | **erledigt 20.12.2026**: Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“) |
 | R3 | offen |
 | R4 | offen |
 | R5 | offen |
