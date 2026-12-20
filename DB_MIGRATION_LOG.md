@@ -2364,6 +2364,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** „Mannschaft bearbeiten“ benennt bei vorhandener aktiver Saison nur deren Namen um; ein leeres Saisonfeld setzt die Saison auf inaktiv, ohne Saisonabschluss und ohne Protokoll. Beim Anlegen der Mannschaft entsteht die Saison ohne Start-/Enddatum. Mehrere aktive Saisons je Mannschaft sind nicht ausgeschlossen (eindeutig nur `(team_id, name)`). Kein Trigger zur Saisonzuordnung (vorhanden nur E22-Benachrichtigung, E05-Sperrausgleich, `updated_at`).
 - **Verwendung:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md`, Abschnitt 1.
 
+### DB-MIG-2026-E21-L3-PROD – E21 Löschfristen Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück (PROD, 20.12.2026)
+
+- **Status:** In PROD ausgeführt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E21_L3_PROD_RELEASE_PLAN_2026-12-20.md`. Vorschau-Funktion PROD noch nicht aktualisiert (R5 offen).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L3 in Supabase PROD eingespielt (R3) und direkt danach lesend nachkontrolliert (R4) werden darf. Vorher R1 bestanden (DB-READ-2026-12-20-03) und Sicherung durch den Product Owner erstellt (R2).
+- **Quelle:** `supabase/migrations/20261220013500_e21_l3_restore_skip_deleted_prod.sql` (md5 `32f01d9a963aea1b2d6f625aa8974972`; Rumpf ab Zeile 3 = DEV-Datei `f5985656cee1a73bed367e26ef50ea4c`), vor der Ausführung gepusht (Commit `0bafe86`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l3_restore_skip_deleted_prod`, Ergebnis `success`. **Ledger-Version `20261220175144`**.
+- **Nachkontrolle R4 (nur lesend):** 18 aktive Trigger; `service_role` darf die Abfrage ausführen (`true`), `authenticated` nicht (`false`); gelöschte Kennungen 0; Ausführungsfunktion md5 `2fe31766b7fc8e3e3a047485f06d2a9e` (unverändert); Ledger-Eintrag vorhanden. **R4 bestanden.**
+- **Rollback:** `supabase/rollback/20261220013500_e21_l3_restore_skip_deleted_prod_rollback.sql` (md5 `b9c878b1bb8d85a08598368161cdbca3`), nicht ausgeführt. Nach R5 vorher die Vorschau-Funktion PROD auf Version 3 zurücksetzen.
+
 ### DB-READ-2026-12-20-03 – PROD: E21 L3 Vorprüfung R1 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
