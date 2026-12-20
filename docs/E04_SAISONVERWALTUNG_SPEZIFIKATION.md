@@ -167,7 +167,7 @@ Einschätzung aus Dokumenten und Code, keine technische Lösung. Aufwand: klein 
 
 **Gesamteindruck:** groß, vergleichbar mit E24 oder größer, weil Datenmodell, abgeschlossene E05-Funktionen und mehrere Schreibwege betroffen sind. Umsetzung in mehreren einzeln freizugebenden Paketen.
 
-**Risikoarmer erster Schritt (Vorschlag):** *Vereinssaison als Grundlage, ohne sichtbare Änderung.* Saisons des Vereins mit Pflicht-Start/-Ende und Überschneidungsverbot einführen; jede bestehende Mannschaftssaison wird einer Vereinssaison zugeordnet; eine nur lesende Serverfunktion „Saison zu Datum“ entsteht. Die App liest und schreibt weiter wie heute; E05-Funktionen bleiben unverändert. Wie E24 Paket 1 schafft der Schritt die Grundlage, ohne Verhalten zu ändern, und lässt sich ohne Datenverlust zurücknehmen.
+**Risikoarmer erster Schritt (Vorschlag):** *Vereinssaison als Grundlage, ohne sichtbare Änderung.* Saisons des Vereins mit Pflicht-Start/-Ende und Überschneidungsverbot einführen; bestehende Mannschaftssaisons können ihnen zugeordnet werden (die Zuordnung selbst erfolgt mit der Überführung in Paket 3, Technikkonzept T-02); eine nur lesende Serverfunktion „Saison zu Datum“ entsteht. Technikkonzept: `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md`. Die App liest und schreibt weiter wie heute; E05-Funktionen bleiben unverändert. Wie E24 Paket 1 schafft der Schritt die Grundlage, ohne Verhalten zu ändern, und lässt sich ohne Datenverlust zurücknehmen.
 
 **Unabhängig vorziehbar (klein):** R-18 „Stilllegen nur ohne aktive Spieler“ (hilft auch E21).
 

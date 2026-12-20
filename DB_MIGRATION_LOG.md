@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-E04-02 – DEV: E04 Paket 1 Vorabprüfung V1–V6 (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Vorabprüfung darfst du ausführen“.
+- **Abfrage:** wörtlich wie `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` Abschnitt 11 (V1–V6): RLS und Tabellenrechte `seasons`/`trainings`/`matchdays`, Fremdschlüssel um `seasons`, Helfer- und Leseregeln Verein/Mannschaft, `btree_gist`, Anzahlen, Funktionsnamen mit Bezug zu `seasons`/`is_active`. Keine Personendaten.
+- **Befund:** Mannschaftsadmins dürfen `seasons` direkt schreiben; Mannschaftsmitglieder Trainings/Spieltage samt `season_id`. `trainings`/`matchdays` → `seasons` mit `on delete set null`, Abschlussprotokoll mit `on delete restrict`. `btree_gist` nicht installiert. 5 Saisons (je 2 ohne Start/Ende), 0 Mannschaften mit mehreren aktiven Saisons, 3 Mannschaften ohne Verein, 1 Verein mit unterschiedlichen Saisonnamen. 7 Funktionen mit Bezug zu `seasons`/`is_active` (Liste im Technikkonzept, Abschnitt 11.1).
+- **Verwendung:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md`, Abschnitt 11.1.
+
 ### DB-READ-2026-12-20-E04-01 – DEV: E04 Abgleich Saisons (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. (Kennung mit Zusatz „E04“, weil parallel im E21-Chat fortlaufend nummeriert wird.)
