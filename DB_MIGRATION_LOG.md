@@ -2364,6 +2364,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Befund:** „Mannschaft bearbeiten“ benennt bei vorhandener aktiver Saison nur deren Namen um; ein leeres Saisonfeld setzt die Saison auf inaktiv, ohne Saisonabschluss und ohne Protokoll. Beim Anlegen der Mannschaft entsteht die Saison ohne Start-/Enddatum. Mehrere aktive Saisons je Mannschaft sind nicht ausgeschlossen (eindeutig nur `(team_id, name)`). Kein Trigger zur Saisonzuordnung (vorhanden nur E22-Benachrichtigung, E05-Sperrausgleich, `updated_at`).
 - **Verwendung:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md`, Abschnitt 1.
 
+### DB-READ-2026-12-20-03 – PROD: E21 L3 Vorprüfung R1 (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Vorprüfung R1 in Supabase PROD ausgeführt werden darf.
+- **Abfrage:** wörtlich wie `docs/prod-release/E21_L3_PROD_RELEASE_PLAN_2026-12-20.md` Abschnitt 5.
+- **Befund:** L2 vorhanden 3; L3 vorhanden 0; Tabellen mit uuid-Kennung 18 von 18; Löschliste 0; Ausführungsfunktion md5 `2fe31766b7fc8e3e3a047485f06d2a9e` (unverändert, Stand 4b-2); letzte Ledger-Version `20261220053918` (= L2 PROD).
+- **Bewertung:** R1 bestanden; die Vorprüfung der Migration wird nicht abbrechen.
+
 ### DB-DEV-2026-12-20-02 – DEV: E21 L3 Praxistest, Test-Eintrag in der Löschliste (20.12.2026)
 
 - **Status:** In DEV ausgeführt, 1 Zeile eingefügt. Projekt DEV `pzazqvvoruqnqhcorbwx`. Wird nach dem Praxistest wieder entfernt (separate Freigabe).

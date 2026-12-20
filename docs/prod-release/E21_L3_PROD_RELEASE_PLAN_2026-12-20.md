@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L3 – PROD-Release-Plan
 
 - **Stand:** 20.12.2026
-- **Status:** **Plan, nichts in PROD ausgeführt.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **R1 bestanden; noch nichts in PROD geändert.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l3/README.md` und `KONZEPT.md`, Entscheidung T05 („Überspringen“). Voraussetzung: L2 in PROD (DB-MIG-2026-E21-L2-PROD, Ledger `20261220053918`).
 
@@ -112,7 +112,7 @@ select (select count(*) from pg_trigger where tgname = 'e21_guard_not_deleted' a
 
 | Schritt | Ergebnis |
 |---|---|
-| R1 | offen |
+| R1 | **bestanden 20.12.2026** (DB-READ-2026-12-20-03): L2 da (3), L3 fehlt (0), 18/18 Tabellen, Löschliste 0, Ausführungsfunktion `2fe31766…`, letzte Ledger-Version `20261220053918` |
 | R2 | offen |
 | R3 | offen |
 | R4 | offen |
