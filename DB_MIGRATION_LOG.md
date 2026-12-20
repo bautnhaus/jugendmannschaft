@@ -2368,6 +2368,24 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-20-E04-05 – PROD und DEV: E04 Paket 1a, Texte der Rechte-Helfer (R1, 20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekte PROD `qdugtpzgefpswnnqbusd` und DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Texte der vier Rechte-Helfer in PROD und DEV gelesen werden dürfen.
+- **Abfrage:** `pg_get_functiondef` von `is_club_admin`, `is_club_member`, `is_team_member` (beide Fassungen), `has_selected_team_context` im Schema `public`. Keine Personendaten.
+- **Befund:** Inhaltlich gleich bis auf `is_team_member(uuid)`; die übrigen Unterschiede sind nur Formatierung (PROD mit CRLF-Zeilenenden, Großschreibung). `is_team_member(uuid)` in PROD: Superadmin nur mit ausgewählter Mannschaft (`CASE WHEN is_super_admin() THEN has_selected_team_context(...) ELSE Mitgliedschaft`); DEV: Mitgliedschaft **oder** (Superadmin und ausgewählte Mannschaft). PROD ist damit für Superadmins strenger, für alle anderen gleich.
+- **Bewertung:** Paket 1a ruft den Helfer nur auf und erbt in PROD die strengere Regel; die PROD-Datei bleibt unverändert. Isolierte Tests lokal (PostgreSQL 16) mit der PROD-Fassung von `is_team_member(uuid)` in der Fixture: alle Ablaufschritte und 69 Einzelprüfungen bestanden. Die Abweichung DEV/PROD selbst bleibt bestehen (nicht Teil von E04).
+- **Verwendung:** `docs/prod-release/E04_PAKET_1A_PROD_RELEASE_PLAN_2026-12-20.md`, R1.
+
+### DB-READ-2026-12-20-E04-04 – PROD und DEV: E04 Paket 1a Vorprüfung R1 (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekte PROD `qdugtpzgefpswnnqbusd` (Vorprüfung) sowie PROD und DEV (Prüfsummen der Rechte-Helfer).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Vorprüfung nur in PROD und der Vergleich der Rechte-Helfer in PROD und DEV ausgeführt werden dürfen.
+- **Abfrage:** wörtlich wie Release-Plan Abschnitt 6. Keine Personendaten.
+- **Befund PROD:** PostgreSQL 17.11; Basistabellen 4; Rechte-Helfer 4; 1a-Objekte 0; Saisons 1; Trigger auf `seasons`: `e21_guard_not_deleted`, `seasons_updated_at`; letzte Ledger-Version `20261220175144`. ✅
+- **Befund Vergleich:** alle fünf md5 (vier Helfer, `is_team_member` in zwei Fassungen) weichen zwischen PROD und DEV ab → Texte gelesen (DB-READ-2026-12-20-E04-05).
+- **Verwendung:** `docs/prod-release/E04_PAKET_1A_PROD_RELEASE_PLAN_2026-12-20.md`, R1.
+
 ### DB-READ-2026-12-20-E04-03 – DEV: E04 Paket 1a Prüfung vor Ausführung W1–W3 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
