@@ -2354,7 +2354,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L4 in DEV eingespielt und direkt danach mit der vorgelegten Abfrage kontrolliert werden darf.
 - **Quelle:** `supabase/migrations/20261220200000_e21_l4_retention_run_dev.sql` (md5 `f22a7090a98abaa05461e6476e436843`, = `docs/e21-loeschfristen/l4/migration_draft.sql`), vor der Ausführung gepusht (Commit `d38c146`), unverändert übergeben.
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l4_retention_run_dev`. Das Werkzeug meldete nach 230 s eine Zeitüberschreitung (Ergebnis unbekannt); die anschließende Kontrolle zeigt, dass die Migration angekommen ist.
-- **Kontrolle (lesend, freigegeben):** L4-Funktionen 2; Nutzer dürfen aufrufen `false`; `service_role` darf aufrufen `false`; Löschliste 0; neueste Ledger-Version `20261220201538` (Zuordnung zum Namen `e21_l4_retention_run_dev` noch lesend zu bestätigen, da parallel E04-Arbeiten in DEV laufen).
+- **Kontrolle (lesend, freigegeben):** L4-Funktionen 2; Nutzer dürfen aufrufen `false`; `service_role` darf aufrufen `false`; Löschliste 0; neueste Ledger-Version **`20261220201538`**. Zuordnung lesend bestätigt (Freigabe „Ja“, Abfrage auf `supabase_migrations.schema_migrations` ab `20261220184306`): `20261220184306` = `e04_paket_1a_club_seasons_dev`, `20261220201538` = `e21_l4_retention_run_dev`; L4 genau einmal eingetragen.
 - **Wirkung:** `e21_private.l4_account_has_traces(uuid)`, `e21_private.retention_run_l4(boolean, jsonb)`; nur für das System aufrufbar.
 - **Rückweg:** `supabase/rollback/20261220200000_e21_l4_retention_run_dev_rollback.sql` (entfernt nur die beiden Funktionen).
 
