@@ -2728,3 +2728,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l1_retention_timestamps_prod`, Ergebnis `success`. **Ledger-Version `20261219215932`**.
 - **Nachkontrolle R4 (nur lesend):** Schema 1, Tabellen 2, Trigger 6 (alle aktiv); „inaktiv seit“ 11 (= R1, = alle 11 inaktiven Spieler); „Notiz geändert“ 1 (= R1); Konten ohne Berechtigung 1 (= R1); kein Schemazugriff für `authenticated`/`anon`. **R4 bestanden.**
 - **Rollback:** `supabase/rollback/20261219235500_e21_l1_retention_timestamps_prod_rollback.sql` (md5 `b64e28478bea02977ed9eba80ee5831a`), nicht ausgeführt.
+
+### DB-MIG-2026-E21-L2 – E21 Löschfristen Paket L2: Trockenlauf, Protokoll, Sperren, gelöschte Kennungen (DEV, 20.12.2026)
+
+- **Status:** In DEV ausgeführt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L2 in Supabase DEV eingespielt, danach lesend nachkontrolliert und ein erster Trockenlauf in DEV ausgeführt werden darf.
+- **Quelle:** `supabase/migrations/20261220001000_e21_l2_dry_run_dev.sql` (md5 `e247f09eea95f86137ed7874027f22ee`, = `docs/e21-loeschfristen/l2/migration_draft.sql`), vor der Ausführung gepusht (Commit `662f59a`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l2_dry_run_dev`, Ergebnis `success`. **Ledger-Version `20261220042137`**.
+- **Wirkung:** In `e21_private` neu: `retention_runs` (Protokoll, nur Anzahlen), `legal_holds` (Sperren für Spieler, Konto oder Mannschaft), `deleted_records` (gelöschte Kennungen, T05; leer); Funktionen `is_held`, `is_deleted`, `player_held`, `full_years_due`, `retention_dry_run`. Kein Ausführungsrecht für `anon`/`authenticated`. Keine App-Tabelle geändert, nichts gelöscht, kein Zeitplan.
+- **Nachkontrolle (nur lesend):** Tabellen 3, Funktionen 5, `authenticated` darf `retention_dry_run()` nicht ausführen (`false`). ✅
+- **Erster Trockenlauf** (`select e21_private.retention_dry_run();`, schreibt nur eine Protokollzeile): alle fälligen Anzahlen 0; `unklar_spieltage_ohne_saison` 4 (= L0); Sperren 0; gelöschte Kennungen 0. ✅
+- **Tests vorab:** isoliert lokal PostgreSQL 16 und CI PostgreSQL 17.6 (Lauf 50546163992) grün.
+- **Rollback:** `supabase/rollback/20261220001000_e21_l2_dry_run_dev_rollback.sql` (md5 `158a131ae9f676fe71ba94d1090240ab`), nicht ausgeführt; entfernt nur L2 und verweigert sich, wenn `deleted_records` nicht leer ist.

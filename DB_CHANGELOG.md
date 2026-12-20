@@ -1285,3 +1285,10 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `e21_l1_retention_timestamps_prod` (Datei `20261219235500_e21_l1_retention_timestamps_prod.sql`) in Supabase PROD über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E21-L1-PROD in `DB_MIGRATION_LOG.md`.
 - Neu in PROD: Schema `e21_private` mit `player_retention` und `account_access_end`, gleich wie DEV. Startwerte 11 / 1 / 1. Keine App-Daten geändert, nichts gelöscht.
 - Rollback-Quelle: `supabase/rollback/20261219235500_e21_l1_retention_timestamps_prod_rollback.sql` (nicht ausgeführt).
+
+## 20.12.2026 – E21 Löschfristen Paket L2: Trockenlauf und Protokoll (DEV)
+
+- Migration `e21_l2_dry_run_dev` (Datei `20261220001000_e21_l2_dry_run_dev.sql`) in Supabase DEV über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E21-L2 in `DB_MIGRATION_LOG.md`, Ledger `20261220042137`.
+- Neu in `e21_private`: Protokoll der Löschläufe (nur Anzahlen), Sperren/Ausnahmen (D07 Zusatzregel 5), Liste gelöschter Kennungen (T05, leer) und die Funktion `retention_dry_run()`, die je D07-Kategorie zählt, was fällig wäre.
+- Nichts gelöscht, keine App-Daten geändert, kein Zeitplan. Erster Trockenlauf: nichts fällig, 4 Spieltage ohne Saison.
+- Rollback-Quelle: `supabase/rollback/20261220001000_e21_l2_dry_run_dev_rollback.sql` (nicht ausgeführt).

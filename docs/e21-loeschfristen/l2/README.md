@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L2: Trockenlauf, Protokoll, Sperren, Liste gelöschter Kennungen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50546163992). **Nicht in DEV, nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün; CI (PostgreSQL 17.6) grün (Lauf 50546163992). **In DEV seit 20.12.2026 (Ledger `20261220042137`), nicht in PROD.**
 - **Löscht nichts, ändert keine App-Tabelle.** Voraussetzung: L1.
 - **Grundlage:** D07 §4 (zentraler Löschprozess, datensparsames Protokoll, Ausnahmen/Sperren), Zusatzregel 5, Entscheidungen T03–T05.
 
