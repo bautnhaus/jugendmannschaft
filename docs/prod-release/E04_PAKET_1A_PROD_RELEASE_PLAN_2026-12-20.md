@@ -1,7 +1,7 @@
 # E04 Paket 1a – PROD-Release-Plan (Vereinssaison als Grundlage)
 
 - **Stand:** 20.12.2026
-- **Status:** R0 und R1 bestanden (20.12.2026). Nächster Schritt R2 (Sicherung). In PROD noch nichts geändert. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **Abgeschlossen 20.12.2026: R0–R5 erledigt, Paket 1a vollständig in PROD.** Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (T-01 bis T-05), `docs/e04-paket-1a/README.md`. DEV-Nachweis: DB-MIG-2026-E04-1A, Ledger `20261220184306`.
 
@@ -121,7 +121,7 @@ Die Rollback-Datei aus Abschnitt 3 ausführen. Sie entfernt nur die Objekte aus 
 |---|---|
 | R0 | **bestanden 20.12.2026**: Product Owner hat in der DEV-App das Saisonfeld geändert und zurückgeändert, ein Training und einen Spieltag angelegt und gelöscht und die Vorschau einer Wiederherstellung geöffnet (Mannschaft G-Junioren, Backup 18:35 Uhr, nicht ausgeführt); alles ohne Fehlermeldung. Das in der Vorschau ergänzte Training „Löschfrist test“ stammt nicht aus 1a |
 | R1 | **bestanden mit bewerteter Abweichung 20.12.2026** (DB-READ-2026-12-20-E04-04 und -05): PostgreSQL 17.11, Basistabellen 4, Rechte-Helfer 4, 1a-Objekte 0, Saisons 1, Trigger auf `seasons` `e21_guard_not_deleted`, `seasons_updated_at`, letzte Ledger-Version `20261220175144`. Rechte-Helfer: Prüfsummen abweichend; inhaltlich gleich bis auf `is_team_member(uuid)` (PROD für Superadmins strenger: nur mit ausgewählter Mannschaft). 1a erbt die PROD-Regel, PROD-Datei unverändert; Tests mit der PROD-Fassung lokal bestanden (69 Prüfungen) |
-| R2 | offen |
-| R3 | offen |
-| R4 | offen |
-| R5 | offen |
+| R2 | **erledigt 20.12.2026**: Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“) |
+| R3 | **ausgeführt 20.12.2026** (DB-MIG-2026-E04-1A-PROD): Datei-md5 `e4d10a0183c420404b0f699bc76bf34c` vorab bestätigt, `apply_migration` `success`, Ledger `20261220195300`. Freigabe Product Owner: „Ja“ |
+| R4 | **bestanden 20.12.2026**: Vereinssaisons 0, Verknüpfungen 0, Saisons 1 (wie R1), Trigger 3, Funktionen 7, RLS `true`, `authenticated` lesen `true` / anlegen `false`, `anon` lesen `false`, `anon` Funktion `false`; Ledger `20261220195300 e04_paket_1a_club_seasons_prod` nach `20261220175144` |
+| R5 | **bestanden 20.12.2026**: Product Owner hat in der PROD-App eine Mannschaft bearbeitet und gespeichert und die Vorschau einer Wiederherstellung geöffnet (nicht ausgeführt); beides ohne Fehler |

@@ -2868,3 +2868,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend):** Vereinssaisons 0; verknüpfte Saisons 0; Saisons gesamt 5 (unverändert); E04-Trigger 3; E04-Funktionen 7; RLS aktiv `true`; `authenticated` lesen `true`, anlegen `false`; `anon` lesen `false`; `anon` darf `e04_season_for_date` nicht ausführen (`false`). ✅
 - **Tests vorab:** lokal PostgreSQL 16 (69 Einzelprüfungen); CI PostgreSQL 17.6 grün (Lauf 50661023726; nach Angleichung der Fixture an DEV Lauf 50661542083).
 - **Rollback:** `supabase/rollback/20261220184306_e04_paket_1a_club_seasons_dev_rollback.sql` (md5 `8bed6b0dc1f33b0447e6ae9f544623de`, = `docs/e04-paket-1a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald Vereinssaisons oder Verknüpfungen existieren.
+
+### DB-MIG-2026-E04-1A-PROD – E04 Paket 1a: Vereinssaison als Grundlage (PROD, 20.12.2026)
+
+- **Status:** In PROD ausgeführt am 20.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E04_PAKET_1A_PROD_RELEASE_PLAN_2026-12-20.md`; vorher R0 (DEV-Praxistest), R1 (DB-READ-2026-12-20-E04-04/-05) und R2 (Sicherung durch den Product Owner), danach R5 (Sichtprüfung) bestanden.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 1a in Supabase PROD eingespielt (R3) und direkt danach lesend nachkontrolliert (R4) werden darf.
+- **Quelle:** `supabase/migrations/20261220190000_e04_paket_1a_club_seasons_prod.sql` (md5 `e4d10a0183c420404b0f699bc76bf34c`; Rumpf ab Zeile 3 `f5872494535abe00b491241e79b444f8` = DEV-Datei), vor der Ausführung gepusht (Commit `4dda101`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_1a_club_seasons_prod`, Ergebnis `success`. **Ledger-Version `20261220195300`**.
+- **Wirkung:** wie DEV (DB-MIG-2026-E04-1A): `public.club_seasons` (leer, RLS), `public.e04_season_tx`, Spalte `seasons.club_season_id` (leer), drei Trigger, vier Funktionen. Pre- und Postflight bestanden. Keine Vereinssaison angelegt, keine bestehende Zeile verändert. Die Lesefunktionen nutzen in PROD die dort strengere Fassung von `is_team_member(uuid)` (DB-READ-2026-12-20-E04-05).
+- **Nachkontrolle (nur lesend):** Vereinssaisons 0; verknüpfte Saisons 0; Saisons gesamt 1 (wie R1); E04-Trigger 3; E04-Funktionen 7; RLS aktiv `true`; `authenticated` lesen `true`, anlegen `false`; `anon` lesen `false`; `anon` darf `e04_season_for_date` nicht ausführen (`false`). ✅
+- **Rollback:** `supabase/rollback/20261220190000_e04_paket_1a_club_seasons_prod_rollback.sql` (md5 `4bdbeccb4514046631a44d274d00aec8`), nicht ausgeführt. Bricht ab, sobald Vereinssaisons oder Verknüpfungen existieren.
