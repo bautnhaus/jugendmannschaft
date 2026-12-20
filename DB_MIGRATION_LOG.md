@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-01 – PROD: E21 L2 Vorprüfung R1 (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Vorprüfung R1 in Supabase PROD ausgeführt werden darf.
+- **Abfrage:** wörtlich wie `docs/prod-release/E21_L2_PROD_RELEASE_PLAN_2026-12-20.md` Abschnitt 5.
+- **Befund:** L1 vorhanden 2; L2 vorhanden 0; Tabellen 16 von 16. Erwartet im Trockenlauf: Saisons mit Ende vor mehr als 2 Jahren 0, Trainings ohne Saison 5, Spieltage ohne Saison 1 (beide = L0), Ereignisse ohne Saison 0, Fristdaten älter als 30 Tage 0, Konten ohne Berechtigung > 30 Tage 0, Einladungen > 90 Tage 0, Protokolle > 12 Monate 0. Letzte Ledger-Version `20261219215932` (= L1 PROD).
+- **Bewertung:** R1 bestanden; Vorprüfung der Migration wird nicht abbrechen.
+
 ### DB-READ-2026-12-19-08 – PROD: E21 L1 Sichtprüfung R5 (19.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
