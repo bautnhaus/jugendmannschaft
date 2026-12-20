@@ -6,6 +6,7 @@ on:
     branches: [develop]
     paths:
       - 'docs/e21-loeschfristen/l4/**'
+      - 'docs/e21-loeschfristen/l4a/**'
       - 'docs/e21-loeschfristen/l2/migration_draft.sql'
       - 'docs/e21-loeschfristen/l2/test/bootstrap.sql'
       - 'docs/e21-loeschfristen/l1/**'
