@@ -1,6 +1,6 @@
 # E04 Paket 1a – SQL-Entwurf Vereinssaison
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 20.12.2026: alle Ablaufschritte und 69 Einzelprüfungen. CI (PostgreSQL 17.6) grün am 20.12.2026 (Lauf 50661023726). **Nicht in DEV, nicht in PROD ausgeführt.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 20.12.2026: alle Ablaufschritte und 69 Einzelprüfungen; nach Angleichung der Fixture an DEV (W1–W2) erneut grün. CI (PostgreSQL 17.6) grün am 20.12.2026 (Lauf 50661023726). **Nicht in DEV, nicht in PROD ausgeführt.**
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Abschnitte 4–8, 11.1, 12–13; Entscheidungen T-01 bis T-05)
 - **Löscht nichts, verändert keine bestehende Zeile, legt keine Vereinssaison an (T-02).** Für Nutzer ändert sich nichts.
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | `migration_draft.sql` | `f5872494535abe00b491241e79b444f8` | Tabellen, Regeln, Feld, Mitführung, Lesefunktionen, Rechte, Pre-/Postflight |
 | `rollback_draft.sql` | `8bed6b0dc1f33b0447e6ae9f544623de` | geschützter Rückweg |
-| `test/bootstrap.sql` | `912fdc3718ac7c761c93326593971f69` | isolierte Fixture nach den lesend bestätigten DEV-Strukturen (V1–V3) |
+| `test/bootstrap.sql` | `d94490f782d8d7540971430ac455e486` | isolierte Fixture nach den lesend bestätigten DEV-Strukturen (V1–V3, W1–W2) |
 | `test/assertions.sql` | `4f100b8e71c44c64fe7e00ed30bb41df` | Prüfungen nach der Migration |
 | `test/rollback_assertions.sql` | `f8c526f9005d9a07e363bfc90058d969` | Prüfungen nach dem Rückweg |
 | `test/run.sh` | `0bc1a33ef3e5308c6b280f0c5f687327` | Ablauf lokal und in der CI (inkl. Test gleichzeitiger Änderungen) |
@@ -33,9 +33,13 @@ Zustand nach Migration (nichts verändert); Regeln (Start nach Ende, leerer Name
 
 **Fehlerprüfungen prüfen Fehlercode und Fehlertext**, damit eine Ablehnung aus einem anderen Grund (z. B. fehlendes Leserecht) nicht als Erfolg zählt. Das hat in der ersten lokalen Ausführung eine Lücke der Fixture aufgedeckt (Leserecht auf `global_user_roles`), die behoben ist.
 
-## Annahmen der Fixture (vor DEV-Ausführung lesend bestätigen)
+## Lesende Prüfung vor der DEV-Ausführung (W1–W3, 20.12.2026, DB-READ-2026-12-20-E04-03)
 
-`is_super_admin`, `is_team_admin`, `is_club_member` wurden in DEV nicht gelesen. Die Fixture bildet sie plausibel nach; die Migration nutzt `is_club_member` nur in der Leseregel. Vor der DEV-Ausführung wird ihr Text lesend geprüft (eigene Freigabe), ebenso die Leserechte auf die Rollen- und Kontexttabellen.
+| ID | Ergebnis | Folge |
+|---|---|---|
+| W1 | `is_super_admin`, `is_team_admin(uuid)`, `is_club_member` gelesen; `is_club_member` = Mitglied in `club_members` (wie angenommen). | Fixture jetzt wortgleich DEV. |
+| W2 | RLS auf allen sechs Rollen-/Kontexttabellen. `authenticated` darf `global_user_roles`, `team_member_roles`, `club_members`, `club_member_roles` lesen (eigene Zeilen bzw. als Admin), **`user_club_context` und `user_team_context` gar nicht**. | Fixture war großzügiger als DEV; angeglichen (Rechte und Leseregeln wörtlich). Die Migration liest diese Tabellen nur über `SECURITY DEFINER`-Helfer und ist nicht betroffen. Erneuter Lauf: alle 69 Prüfungen grün. |
+| W3 | Keine Objekte aus 1a vorhanden; PostgreSQL 17.6; letzte Migration `20261220122447 e21_l3_restore_skip_deleted_dev`. **Neu seit E21 L3 (DEV):** Trigger `e21_guard_not_deleted` (vor dem Einfügen) auf `seasons`, `trainings`, `matchdays`. | Kein Konflikt: Er verhindert nur das erneute Einfügen gelöschter Kennungen und berührt keine Regel aus 1a. Hinweis für später: Nimmt E21 `club_seasons` in seine Listen auf, ist das ein E21-Schritt (Paket 7 / L-Pakete). |
 
 ## Rückweg
 
@@ -44,6 +48,6 @@ Zustand nach Migration (nichts verändert); Regeln (Start nach Ende, leerer Name
 ## Nächste Schritte (je eigene Freigabe)
 
 1. ~~CI-Lauf auf PostgreSQL 17.6~~ – erledigt (50661023726).
-2. Lesende Prüfung der Annahmen in DEV.
+2. ~~Lesende Prüfung der Annahmen in DEV~~ – erledigt (W1–W3).
 3. Ausführung in DEV mit lesender Nachkontrolle, Dokumentation in `DB_MIGRATION_LOG.md` / `DB_CHANGELOG.md`.
 4. PROD mit eigenem Release-Plan.

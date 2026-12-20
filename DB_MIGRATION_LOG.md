@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-E04-03 – DEV: E04 Paket 1a Prüfung vor Ausführung W1–W3 (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die vorgelegten lesenden Abfragen W1–W3.
+- **Abfrage:** Text von `is_super_admin`, `is_team_admin`, `is_club_member`; Tabellenrechte, RLS-Status und Leseregeln von `global_user_roles`, `team_member_roles`, `club_members`, `club_member_roles`, `user_club_context`, `user_team_context`; Vorhandensein der 1a-Objekte, Trigger auf `seasons`/`trainings`/`matchdays`, Serverversion, letzte 5 Einträge `supabase_migrations.schema_migrations`. Keine Personendaten.
+- **Befund:** Funktionen wie angenommen. RLS auf allen sechs Tabellen; `authenticated` ohne Tabellenrecht auf `user_club_context`/`user_team_context`. Keine 1a-Objekte; PostgreSQL 17.6; letzte Migration `20261220122447 e21_l3_restore_skip_deleted_dev`; neuer Trigger `e21_guard_not_deleted` auf den drei Tabellen (E21 L3).
+- **Verwendung:** Fixture `docs/e04-paket-1a/test/bootstrap.sql` an DEV angeglichen, Tests erneut grün; `docs/e04-paket-1a/README.md`.
+
 ### DB-READ-2026-12-20-E04-02 – DEV: E04 Paket 1 Vorabprüfung V1–V6 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

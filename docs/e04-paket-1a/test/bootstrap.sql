@@ -3,8 +3,8 @@
 -- (DB-READ-2026-12-20-E04-01 und -02) bestätigten Strukturen nach. Keine echten Daten.
 -- Wortgleich DEV (V3): is_club_admin, can_manage_club_context, is_team_member(uuid),
 -- has_selected_team_context. Policies auf seasons/trainings/matchdays wie DEV (V1).
--- Annahmen (in DEV nicht gelesen, vor DEV-Ausführung lesend bestätigen):
--- is_super_admin, is_team_admin (wie E24-Fixture), is_club_member (Mitglied in club_members).
+-- Wortgleich DEV (W1, DB-READ-2026-12-20-E04-03): is_super_admin, is_team_admin(uuid), is_club_member.
+-- Rechte und Leseregeln der Rollen-/Kontexttabellen wie DEV (W2).
 do $$ begin
   if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
@@ -33,12 +33,26 @@ create table public.club_member_roles(user_id uuid, role text);
 create table public.user_club_context(user_id uuid, club_id uuid);
 create table public.user_team_context(user_id uuid, team_id uuid);
 
--- Annahme
-create function public.is_super_admin() returns boolean language sql stable security definer set search_path to 'pg_catalog','public' as $$
-  select exists(select 1 from public.global_user_roles where user_id=auth.uid() and role='super_admin') $$;
--- Annahme
-create function public.is_club_member(p_club_id uuid) returns boolean language sql stable security definer set search_path to 'pg_catalog','public' as $$
-  select auth.uid() is not null and exists(select 1 from public.club_members where user_id=auth.uid() and club_id=p_club_id) $$;
+-- wie DEV (W1)
+CREATE OR REPLACE FUNCTION public.is_super_admin()
+ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  select auth.uid() is not null
+     and exists (
+       select 1 from public.global_user_roles r
+       where r.user_id = auth.uid() and r.role = 'super_admin'
+     );
+$function$;
+-- wie DEV (W1)
+CREATE OR REPLACE FUNCTION public.is_club_member(p_club_id uuid)
+ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  select auth.uid() is not null
+     and exists (
+       select 1 from public.club_members m
+       where m.user_id = auth.uid() and m.club_id = p_club_id
+     );
+$function$;
 -- wie DEV (V3)
 CREATE OR REPLACE FUNCTION public.has_selected_team_context(p_team_id uuid)
  RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'pg_catalog', 'public'
@@ -104,14 +118,47 @@ AS $function$
          WHERE cm.user_id = auth.uid() AND cm.club_id = p_club_id AND cmr.role = 'club_admin')
      END;
 $function$;
--- Annahme (wie E24-Fixture, dort „wie DEV (V12)“)
-create function public.is_team_admin(p_team_id uuid) returns boolean language sql stable security definer set search_path to 'pg_catalog','public' as $$
-  SELECT auth.uid() IS NOT NULL AND CASE WHEN public.is_super_admin() THEN public.has_selected_team_context(p_team_id)
-    ELSE EXISTS (SELECT 1 FROM public.team_member_roles r WHERE r.team_id = p_team_id AND r.user_id = auth.uid() AND r.role = 'admin') END; $$;
+-- wie DEV (W1)
+CREATE OR REPLACE FUNCTION public.is_team_admin(p_team_id uuid)
+ RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'pg_catalog', 'public'
+AS $function$
+  SELECT auth.uid() IS NOT NULL
+     AND CASE
+       WHEN public.is_super_admin()
+         THEN public.has_selected_team_context(p_team_id)
+       ELSE EXISTS (
+         SELECT 1
+         FROM public.team_member_roles r
+         WHERE r.team_id = p_team_id
+           AND r.user_id = auth.uid()
+           AND r.role = 'admin'
+       )
+     END;
+$function$;
 
 grant select on public.clubs, public.teams to authenticated;
--- Rollen-/Kontexttabellen lesbar wie in DEV (die bestehenden Superadmin-Policies lesen global_user_roles direkt)
-grant select on public.global_user_roles, public.team_member_roles, public.club_members, public.club_member_roles, public.user_club_context, public.user_team_context to authenticated;
+-- Rollen-/Kontexttabellen wie DEV (W2): RLS auf allen sechs; Leserecht nur auf vier,
+-- user_club_context und user_team_context ohne Tabellenrecht für authenticated.
+-- (Die bestehenden Superadmin-Policies auf seasons lesen global_user_roles direkt.)
+grant select, references, trigger on public.global_user_roles, public.team_member_roles, public.club_members, public.club_member_roles to authenticated;
+alter table public.global_user_roles enable row level security;
+alter table public.team_member_roles enable row level security;
+alter table public.club_members enable row level security;
+alter table public.club_member_roles enable row level security;
+alter table public.user_club_context enable row level security;
+alter table public.user_team_context enable row level security;
+create policy club_member_roles_select_member_or_admin on public.club_member_roles for select to authenticated
+  using ((user_id = (SELECT auth.uid() AS uid)) OR (EXISTS (SELECT 1 FROM club_members m WHERE ((m.user_id = club_member_roles.user_id) AND is_club_admin(m.club_id)))));
+create policy club_members_select_member_or_admin on public.club_members for select to authenticated
+  using ((user_id = (SELECT auth.uid() AS uid)) OR (SELECT is_club_admin(club_members.club_id) AS is_club_admin));
+create policy global_user_roles_select_self_or_superadmin on public.global_user_roles for select to authenticated
+  using ((user_id = auth.uid()) OR is_super_admin());
+create policy team_member_roles_read_self_or_team_admin on public.team_member_roles for select to authenticated
+  using ((user_id = auth.uid()) OR is_team_admin(team_id));
+create policy user_club_context_select_self on public.user_club_context for select to authenticated
+  using (user_id = (SELECT auth.uid() AS uid));
+create policy user_team_context_select_self on public.user_team_context for select to authenticated
+  using (user_id = (SELECT auth.uid() AS uid));
 alter table public.teams enable row level security;
 create policy teams_select on public.teams for select to authenticated using (public.is_team_member(id));
 create policy teams_select_context_admin on public.teams for select to authenticated using ((select public.can_manage_club_context(teams.club_id)));
