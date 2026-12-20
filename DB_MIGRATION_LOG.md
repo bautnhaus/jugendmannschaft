@@ -2348,6 +2348,19 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-09 – DEV: E21 L4 Trigger auf Tabellen mit Konto-Verweis (20.12.2026)
+
+- **Status:** nur gelesen (nur Datenbankaufbau), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** alle nicht-internen Trigger auf Tabellen mit Fremdschlüssel auf `auth.users`, mit Ebene, Ereignissen und md5 der Funktion; wörtlich im Chat vorgelegt.
+- **Befund (41 Trigger):** Schreibschutz **je Anweisung für UPDATE/DELETE** (bricht jede Kontolöschung ab) bei genau drei Tabellen:
+  - `team_season_closure_audit` – `team_season_closure_audit_no_mutation` → `e05_reject_season_closure_audit_mutation` (md5 `5686a9568b2cf4d9bc7250ebb3d830fa`), delete/update/truncate;
+  - `matchday_early_suspension_reset_audit` – `matchday_early_suspension_reset_audit_no_mutation` → `e05_reject_early_reset_audit_mutation` (md5 `475a72df9d0030b3e489f8e6a4ab4cf2`), delete/update/truncate;
+  - `matchday_nomination_reminder_audit` – `matchday_nomination_reminder_audit_no_mutation` → `epic23_reject_nomination_reminder_audit_mutation` (md5 `377dafdbed78bae7bdbc3980134ef871`), delete/update/truncate.
+  - Bereits richtig gebaut (je Zeile für UPDATE/DELETE, je Anweisung nur TRUNCATE): `training_behavior_event_audit`, `training_suspension_audit`, `player_team_transfers`.
+  - Weitere relevante Trigger je Zeile beim Mitlöschen: `team_member_roles` → `log_team_role_change` (schreibt einen Eintrag ins Rollenprotokoll), `prevent_last_team_admin_removal`, E22-Meldungen (prüfen, ob das Konto noch existiert).
+- **Bewertung:** Korrektur als Paket L4a: die drei Trigger auf „je Zeile“ (UPDATE/DELETE) plus „je Anweisung“ (nur TRUNCATE) umbauen, Funktionen unverändert. Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §9.
+
 ### DB-DEV-2026-12-20-06 – DEV: E21 L4 Praxistest, echter Lauf abgebrochen – nichts gelöscht (20.12.2026)
 
 - **Status:** In DEV aufgerufen, **abgebrochen, nichts gelöscht, nichts geändert** (ganze Transaktion zurückgerollt, auch keine Protokollzeile). Projekt `pzazqvvoruqnqhcorbwx`.

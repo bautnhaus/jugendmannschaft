@@ -90,3 +90,11 @@ Was beim Löschen eines Kontos passiert (DEV):
 - **Umsetzung:** Entwurf mit Tests in `README.md`. Zusätzlich gelten Sperren auch für Protokolle (Mannschaft bzw. Konto), und der echte Lauf braucht die Zahlen aus dem freigegebenen Trockenlauf (sonst Abbruch).
 - **Recht zum Löschen und Dateispeicher (DB-READ-2026-12-20-07):** `postgres` darf in DEV Konten löschen; keine Konto-Verweise aus `storage`. **Geklärt für DEV.**
 - **Gültigkeit des Einladungslinks** in Supabase: offen (Einstellungen oder Lesen nach Freigabe).
+
+## 9. DEV-Praxistest: Abbruch und Paket L4a (20.12.2026)
+
+Der erste echte Lauf in DEV brach ab, **ohne etwas zu löschen** (DB-DEV-2026-12-20-06). Ursache: Drei Protokolltabellen haben einen Schreibschutz, der **je Anweisung** greift. Beim Löschen eines Kontos leert die Datenbank Verweise wie „abgeschlossen von“. Dafür führt sie eine Änderung aus, auch wenn keine Zeile betroffen ist, und der Schutz bricht dann ab. Folge: **Derzeit lässt sich kein Konto löschen.** Betroffen sind die Tabellen `team_season_closure_audit`, `matchday_early_suspension_reset_audit` und `matchday_nomination_reminder_audit` (DB-READ-2026-12-20-09).
+
+**Vorschlag L4a:** Den Schutz dieser drei Tabellen so umbauen wie bei den anderen Protokollen: **je Zeile** für Ändern/Löschen, je Anweisung nur noch für „alles leeren“ (TRUNCATE). Die Schutzfunktionen bleiben unverändert. Jede echte Änderung an einem Protokolleintrag bleibt verboten. Ein Konto, das in diesen Protokollen vorkommt, bleibt damit weiter unlöschbar. Für L4 ist das gewollt, weil es eine Spur ist. Für L7 muss es später entschieden werden.
+
+**Nebenbefund:** Wird bei der Löschung die Mannschaftsrolle entfernt, schreibt `log_team_role_change` einen Eintrag „Rolle entfernt“ ins Rollenprotokoll. Er enthält die Kennung des gelöschten Kontos und läuft mit 12 Monaten ab. E22 löscht seine Lauf-Protokolle bereits selbst nach 365 Tagen; L4 räumt sie zusätzlich ab, das ist unschädlich.
