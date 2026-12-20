@@ -2758,3 +2758,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle R4 (nur lesend):** Tabellen 3, Funktionen 5, `authenticated` darf `retention_dry_run()` nicht ausführen (`false`); Ledger-Eintrag vorhanden. **R4 bestanden.**
 - **R5 – erster Trockenlauf (20.12.2026):** Freigabe „Ja“ auf die Frage, ob der erste Trockenlauf in Supabase PROD ausgeführt werden darf. `select e21_private.retention_dry_run();` – schreibt nur eine Protokollzeile. Ergebnis: `unklar_trainings_ohne_saison` 5, `unklar_spieltage_ohne_saison` 1 (beide = R1), alle fälligen Anzahlen 0, Sperren 0, gelöschte Kennungen 0. **R5 bestanden.**
 - **Rollback:** `supabase/rollback/20261220001500_e21_l2_dry_run_prod_rollback.sql` (md5 `9d3cb8297b32e458db4ac19f7c39d50f`), nicht ausgeführt.
+
+### DB-MIG-2026-E21-L3 – E21 Löschfristen Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück (DEV, 20.12.2026)
+
+- **Status:** Datenbankteil in DEV ausgeführt am 20.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. Edge Function `ap-br02-restore-preview` noch nicht deployt. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob L3 in Supabase DEV eingespielt (Schritt 1) und direkt danach lesend nachkontrolliert werden darf.
+- **Quelle:** `supabase/migrations/20261220013000_e21_l3_restore_skip_deleted_dev.sql` (md5 `f5985656cee1a73bed367e26ef50ea4c`, = `docs/e21-loeschfristen/l3/migration_draft.sql`), vor der Ausführung gepusht (Commit `157d7f8`), unverändert übergeben.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e21_l3_restore_skip_deleted_dev`, Ergebnis `success`. **Ledger-Version `20261220122447`**.
+- **Wirkung:** `public.e21_restore_deleted_ids(uuid[])` (nur `service_role`), `e21_private.guard_not_deleted()` mit Trigger `e21_guard_not_deleted` (BEFORE INSERT) auf 18 Tabellen, Index `e21_private.deleted_records_record_id`. Vorprüfung (18 Tabellen mit uuid-Kennung) bestanden. Ausführungsfunktion der Wiederherstellung unverändert. Nichts gelöscht, keine App-Daten geändert.
+- **Nachkontrolle (nur lesend):** 18 aktive Trigger; `service_role` darf die Abfrage ausführen (`true`), `authenticated` nicht (`false`); gelöschte Kennungen 0. ✅
+- **Tests vorab:** lokal PostgreSQL 16 und Deno; CI PostgreSQL 17.6 (Lauf 50624277009) und Deno (Lauf 50624276912) grün.
+- **Rollback:** `supabase/rollback/20261220013000_e21_l3_restore_skip_deleted_dev_rollback.sql` (md5 `fa3e62e4bfdeb12c63ae237ae84c7663`), nicht ausgeführt. Vorher Edge Function zurücksetzen.

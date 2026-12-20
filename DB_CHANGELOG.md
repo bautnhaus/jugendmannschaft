@@ -1298,3 +1298,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `e21_l2_dry_run_prod` (Datei `20261220001500_e21_l2_dry_run_prod.sql`) in Supabase PROD über die Migrationsfunktion angelegt; Nachweis DB-MIG-2026-E21-L2-PROD in `DB_MIGRATION_LOG.md`, Ledger `20261220053918`.
 - Neu in PROD: Protokoll der Löschläufe, Sperren/Ausnahmen, Liste gelöschter Kennungen (leer) und `retention_dry_run()`, gleich wie DEV. Nichts gelöscht, keine App-Daten geändert, kein Zeitplan.
 - Rollback-Quelle: `supabase/rollback/20261220001500_e21_l2_dry_run_prod_rollback.sql` (nicht ausgeführt).
+
+## 20.12.2026 – E21 Löschfristen Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück (DEV, Datenbankteil)
+
+- Migration `e21_l3_restore_skip_deleted_dev` (Datei `20261220013000_e21_l3_restore_skip_deleted_dev.sql`) in Supabase DEV angelegt; Nachweis DB-MIG-2026-E21-L3 in `DB_MIGRATION_LOG.md`, Ledger `20261220122447`.
+- Neu: Abfrage `public.e21_restore_deleted_ids` für die Vorschau (nur Server), Sicherheitsnetz-Trigger auf 18 Tabellen gegen das Wiedereinfügen nach Frist gelöschter Kennungen, Index. Die Ausführungsfunktion der Wiederherstellung bleibt unverändert.
+- Nichts gelöscht, keine App-Daten geändert. Rollback-Quelle: `supabase/rollback/20261220013000_e21_l3_restore_skip_deleted_dev_rollback.sql` (nicht ausgeführt).

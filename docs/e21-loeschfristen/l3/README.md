@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L3: Wiederherstellung bringt Gelöschtes nicht zurück
 
-**Status:** Entwurf. Lokal getestet (PostgreSQL 16, Deno); CI grün: PostgreSQL 17.6 Lauf 50624277009, Deno Lauf 50624276912. Die Anzeige ist mit dem DEV-Deploy auf dev.kadassist.de, aber ohne Edge Function wirkungslos. **Nicht in DEV, nicht in PROD.** Die Edge Function ist nicht deployt.
+**Status:** Entwurf. Lokal getestet (PostgreSQL 16, Deno); CI grün: PostgreSQL 17.6 Lauf 50624277009, Deno Lauf 50624276912. Die Anzeige ist mit dem DEV-Deploy auf dev.kadassist.de, aber ohne Edge Function wirkungslos. **Datenbankteil in DEV seit 20.12.2026 (Ledger `20261220122447`), Edge Function noch nicht deployt, nicht in PROD.**
 **Grundlage:** Entscheidung T05, Konzept `KONZEPT.md` (Weg „Überspringen“, freigegeben 20.12.2026), L2 (`e21_private.deleted_records`).
 
 ## Problem
