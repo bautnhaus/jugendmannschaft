@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-20-08 – DEV: E21 L4 Praxistest, Test-Einladung gefunden (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. E-Mail-Adresse nicht gelesen.
+- **Vorher in der DEV-App (Product Owner):** Test-Person eingeladen, Link in der Einladungs-Mail nicht angeklickt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** Konten mit `invited_at` in der letzten Stunde und nie bestätigt; Kennung, Einladungszeitpunkt, bestätigt/angemeldet, Mannschafts- und Vereinsnamen; wörtlich im Chat vorgelegt.
+- **Befund:** genau 1 Konto, `040273f2-2de0-410d-bb80-2d68631bddc8`, eingeladen 20.12.2026 20:22:19 UTC, nie bestätigt, nie angemeldet, Mannschaft „DEV Mannschaft“, Verein „TuS Hoberge“.
+
 ### DB-DEV-2026-12-20-03 – DEV: E21 L4 erster Trockenlauf (20.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` = `L4`).
