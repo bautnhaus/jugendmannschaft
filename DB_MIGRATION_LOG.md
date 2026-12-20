@@ -2362,6 +2362,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Vorher in der DEV-App (Product Owner):** Test-Training „Löschfrist-Test“ angelegt, Sicherung erstellt, Training in der App gelöscht.
 - **Schritt 1 – Zugriffsprotokoll gelesen:** Freigabe „Ja“ auf die Frage, ob das Zugriffsprotokoll von DEV gelesen werden darf. Supabase-MCP `query_logs`, Quelle `edge_logs`, Lösch-Anfragen auf `/rest/v1/trainings`. Befund: 1 Treffer, 20.12.2026 17:36:36 UTC, Status 204, Kennung `4b6a3085-4943-4441-921a-170c92d246c5`.
 - **Schritt 2 – Eintrag:** Freigabe „Ja“ auf die Frage, ob das gelöschte Training als Test-Eintrag in die Löschliste eingetragen werden darf. `insert into e21_private.deleted_records (table_name, record_id, category)` mit `trainings`, obiger Kennung, Kategorie `praxistest`, nur wenn das Training nicht mehr existiert und noch nicht gelistet ist. Ergebnis: `training_noch_da` 0, `schon_in_liste` 0, `neu_eingetragen` 1.
+- **Praxistest-Ergebnis (Product Owner, iPhone, 18:40 Uhr):** Vorschau der Sicherung zeigt den Kasten „1 Eintrag wird nicht ergänzt – Er wurde nach Ablauf der Löschfrist gelöscht …“; Bereich Trainings „3 aktuell“, kein „neu“. **Bestanden.**
 - **Rückbau:** `delete from e21_private.deleted_records where category = 'praxistest' and record_id = '4b6a3085-4943-4441-921a-170c92d246c5';` – noch nicht ausgeführt.
 
 ### DB-READ-2026-12-20-01 – PROD: E21 L2 Vorprüfung R1 (20.12.2026)
