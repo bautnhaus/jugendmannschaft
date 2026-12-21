@@ -2380,6 +2380,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-DEV-2026-12-21-07 – DEV: E21 L7 Praxistest, Trockenlauf über „E21 Kontolauf“ (21.12.2026)
+
+- **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, `paket` `L7`).
+- **Vorher:** Der Ablauf „E21 Kontolauf“ ist mit dem E04-Release auf `main` (main `3d0d27c`, Datei bytegleich mit `develop`, md5 `a4caf5d3…`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob auf GitHub der Ablauf „E21 Kontolauf“ für DEV als Trockenlauf gestartet werden darf.
+- **Ausführung:** `gh workflow run e21-retention-accounts.yml --ref develop -f umgebung=dev -f modus=dry_run`, GitHub-Lauf 50900371762.
+- **Ergebnis:** HTTP 200, `{"konto_faellig": 1, "konto_unklar": 0, "profilbild_konto": 1, "profilbild_verwaist": 2}` – gleich wie DB-DEV-2026-12-21-06. ✅ Schlüssel an beiden Stellen richtig.
+
 ### DB-DEV-2026-12-21-06 – DEV: E21 L7 Praxistest, Trockenlauf per SQL mit Test-Konto (21.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, `paket` `L7`).
