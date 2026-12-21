@@ -535,6 +535,22 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-030 – E21 L6a: Edge Function `e21-retention-photos` in PROD neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
+- **Umgebung:** **PROD**.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Function (Neuanlage). Zugehörige SQL-Änderung: DB-MIG-2026-E21-L6a-PROD (vorher ausgeführt, Ledger `20261221175223`). Release-Schritt R5 aus `docs/prod-release/E21_L6A_PROD_RELEASE_PLAN_2026-12-21.md`.
+- **Anlass/Zweck:** wie SUPA-2026-029 (DEV), jetzt für PROD.
+- **Betroffene Funktion:** e21-retention-photos (PROD-ID `697c2037-505a-4b84-9378-d8b657a41e0b`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, **`verify_jwt=false`**, ezbr_sha256 `66887e2157c37d8c7b5c9f4c155d52c5ba730bb726501463f3214e011b4dd712`. **Schlüssel `E21_RETENTION_SECRET` in PROD noch nicht hinterlegt; bis dahin lehnt die Funktion jeden Aufruf ab (401).**
+- **Freigabe:** Nutzer am 21.12.2026: „Ja“ zu „Darf ich die Edge Function „e21-retention-photos“ in PROD bereitstellen und danach die bereitgestellte Fassung zurücklesen und vergleichen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 2 Dateien (`index.ts`, `retention-photos-logic.ts`); die Testdatei wird nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/e21-retention-photos/` auf `develop` (unverändert seit Commit `0511726`; Stand beim Deploy `16e0836`).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`, **beide Dateien maschinell byte-gleich** mit `develop` (md5 `314e634e…` bzw. `4dbdc0ab…`) und damit gleich DEV.
+- **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen (dann 401); separat freizugeben.
+
 ### SUPA-2026-029 – E21 L6a: Edge Function `e21-retention-photos` in DEV neu angelegt (Version 1)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
