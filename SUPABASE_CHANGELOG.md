@@ -535,6 +535,22 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-031 – E21 L7: Edge Function `e21-retention-accounts` in DEV neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Neuanlage). Zugehörige SQL-Änderung: DB-MIG-2026-E21-L7 (vorher ausgeführt, Ledger `20261221201312`).
+- **Anlass/Zweck:** Fristgerechtes Löschen von Benutzerkonten samt Profilbildern (`profile-avatars`) nach D07; Start nur von außen über den GitHub-Ablauf „E21 Kontolauf“ (L7-F7). Beschreibung: `docs/e21-loeschfristen/l7/README.md`.
+- **Betroffene Funktion:** e21-retention-accounts (DEV-ID `47029a35-a00e-4dcd-a52f-bf39674aca62`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, **`verify_jwt=false`** (Schutz allein über den eigenen Schlüssel `E21_RETENTION_ACCOUNTS_SECRET` im Kopf `x-e21-retention-secret`, mindestens 32 Zeichen), ezbr_sha256 `d929448401c8179fd7e63fb5be27761e57987aa3cde2db78cddaf6312bc8e18d`. **Schlüssel noch nicht hinterlegt; bis dahin lehnt die Funktion jeden Aufruf ab (401).**
+- **Freigabe:** Nutzer am 21.12.2026: „Ja“ zu „Darf ich die Edge Function „e21-retention-accounts“ in DEV bereitstellen und danach die bereitgestellte Fassung zurücklesen und vergleichen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 2 Dateien (`index.ts`, `retention-accounts-logic.ts`); die Testdatei wird nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/e21-retention-accounts/` auf `develop`, Commit `3153bf4` (CI grün, Lauf 50887684335).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`, **beide Dateien maschinell byte-gleich** mit `develop` (md5 `175c9c66…` bzw. `5330cc65…`).
+- **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen (dann 401); separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E21-L7) zwingend.
+
 ### SUPA-2026-030 – E21 L6a: Edge Function `e21-retention-photos` in PROD neu angelegt (Version 1)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
