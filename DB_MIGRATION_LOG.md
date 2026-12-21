@@ -2348,6 +2348,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-21-03 – DEV: E21 L6a Praxistest, echte Läufe – Notiz und Foto des Test-Spielers gelöscht (21.12.2026)
+
+- **Status:** In DEV ausgeführt. **Notiz und Foto (Datei und Verweis) des Test-Spielers `e9cbc53d-5687-4181-9dc5-f86405668d58` („Testspieler Foto“, „DEV Mannschaft“, nicht G-Junioren) endgültig gelöscht.** Projekt `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Notiz und Foto des Test-Spielers mit den echten Läufen (a vorher zählen, b Notizen, c Fotos, d nachher kontrollieren) endgültig gelöscht werden dürfen.
+- **a) Vorher:** Spieler 54, mit Notiz 9, mit Foto 3, Dateien in `player-photos` 3.
+- **b) Echter Lauf Notizen:** `select e21_private.retention_run_l6a(true, '{"notiz_faellig": 1, "foto_altspalte_faellig": 0}'::jsonb);` → wie erwartet.
+- **c) Echter Lauf Fotos:** „E21 Fotolauf“ DEV `live`, erwartet `{"foto_datei_faellig":1,"foto_verwaist":0}` (GitHub-Lauf 50838963448) → HTTP 200; Dateien gelöscht 1, Verweise geleert 1, verwaiste 0, Fehler 0.
+- **d) Nachher:** Spieler 54, mit Notiz 8, mit Foto 2, Dateien 2; Test-Spieler: Notiz und Foto leer, Änderungsdatum neu (`true`), keine Datei mehr (0). Protokoll: zwei `live`-Zeilen (`L6a`, `L6a-Fotos`) nur mit Anzahlen, ohne Fehler.
+- **Bewertung:** Bestanden auf Datenbank- und Speicherebene, genau wie erwartet. Offen: Sichtprüfung in der DEV-App und Vorschau der vorher erstellten Sicherung durch den Product Owner.
+
 ### DB-DEV-2026-12-21-02 – DEV: E21 L6a Praxistest, „inaktiv seit“ zurückgestellt und Trockenläufe (21.12.2026)
 
 - **Status:** In DEV ausgeführt. 1 Zeile in `e21_private.player_retention` geändert; zwei Protokollzeilen (`dry_run`, `L6a` und `L6a-Fotos`). **Nichts gelöscht.** Projekt `pzazqvvoruqnqhcorbwx`.
