@@ -2348,6 +2348,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-21-02 – DEV: E21 L6a Praxistest, Test-Spieler gefunden (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. Notiztext nicht gelesen.
+- **Vorher in der DEV-App (Product Owner):** Spieler „Testspieler Foto“ in „DEV Mannschaft“ mit Foto und Notiz angelegt, deaktiviert, danach Sicherung der Mannschaft erstellt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Befund:** genau 1 Spieler `e9cbc53d-5687-4181-9dc5-f86405668d58`, „DEV Mannschaft“ (Verein „TuS Hoberge“), inaktiv, Foto ja, Notiz ja, Datei vorhanden, nicht gesperrt; inaktiv seit `2026-12-21 12:59:56.353246+00`, Notiz geändert `2026-12-21 12:59:36.521332+00`.
+
 ### DB-DEV-2026-12-21-01 – DEV: E21 L6a erster Foto-Trockenlauf über „E21 Fotolauf“ (21.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (`dry_run`, `paket` = `L6a-Fotos`).
