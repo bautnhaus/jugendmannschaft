@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L7: Konten löschen (Konzept)
 
 - **Stand:** 21.12.2026
-- **Status:** Entwurf zur Entscheidung. Nichts umgesetzt, keine Datenbankabfrage.
+- **Status:** Konzept **entschieden am 21.12.2026** („Ich folge deiner Empfehlung“): L7-F1 bis L7-F10 wie vorgeschlagen. Nichts umgesetzt; nächster Schritt: Lesen in DEV (§5 Nr. 1).
 - **Grundlage:**
   - D07 Zeile „Trainer- und Mitgliederkonten“: 30 Tage nach Ende der letzten Berechtigung.
   - D07 Zeile „Spielerfotos und Profilbilder“: 30 Tage.
