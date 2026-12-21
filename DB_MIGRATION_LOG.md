@@ -2380,6 +2380,18 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-READ-2026-12-21-04 – DEV: E21 L7 Konten, Verweise, Profilbilder (21.12.2026)
+
+- **Status:** nur gelesen (Aufbau und Anzahlen, keine Namen, E-Mail-Adressen oder Bilder), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** wörtlich im Chat vorgelegt; Kopie `docs/e21-loeschfristen/l7/DEV_LESEN_2026-12-21.sql` (md5 `bceb3a86…`).
+- **Befund:**
+  - Konto-Verweise: mitlöschen 11 (wie L4); **leeren 24** (L4-Stand 21 + `club_seasons.created_by`/`closed_by` aus E04 1a + `club_season_migration.migrated_by`); verweigern 2 (`restore_attempts`, `restore_receipts`).
+  - Trigger je Zeile bei Ändern auf Tabellen mit Verweis „leeren“: Schreibschutz bei **6 Tabellen** (`team_season_closure_audit`, `matchday_early_suspension_reset_audit`, `matchday_nomination_reminder_audit`, `training_behavior_event_audit`, `training_suspension_audit`, `player_team_transfers`); außerdem `club_seasons` (`e04_club_seasons_guard`, `e04_club_seasons_propagate_dates`), `matchday_nomination_reminders` (`e22_reminders_notify`), `training_suspensions` (`e22_suspensions_notify`).
+  - Konten 19; mit Fristdatum 0; fällig 0; ohne Fristdatum/ohne Berechtigung/keine offene Einladung 0; Superadmins 1; Zeilen in Superadmin-Sicherung 1; aktive Konto-Sperren 0.
+  - Profilbilder: 4 Dateien in 2 Ordnern, kein Ordner ohne Konto; **2 Dateien ohne Verweis, beide älter als 30 Tage** (ersetzte Bilder); 2 Profile mit Bild, keines ohne Datei; Speicher-Schutz `protect_objects_delete` vorhanden.
+- **Bewertung (Quellen im Repository gelesen):** `e22_reminders_notify` und `e22_suspensions_notify` greifen nur bei Änderung von `status`, `e04_club_seasons_propagate_dates` nur bei `start_date`/`end_date` → beim Leeren eines Konto-Verweises ohne Wirkung. `e04_club_seasons_guard` setzt `updated_at` und prüft Überschneidungen → unschädlich. **Den Ausnahmeweg (L7-F4) brauchen genau die 6 Tabellen mit Schreibschutz.** L7-F6 bestätigt: ersetzte Profilbilder bleiben heute liegen.
+
 ### DB-PROD-2026-12-21-01 – PROD: E21 L6a erste Trockenläufe (R7) (21.12.2026)
 
 - **Status:** In PROD ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `qdugtpzgefpswnnqbusd`. Einzige Änderung: zwei Protokollzeilen in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` `L6a` bzw. `L6a-Fotos`).

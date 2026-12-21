@@ -95,3 +95,14 @@ Nicht Teil von L7:
 - **Trainer-Angaben:** Darf die Angabe „Trainer an Training/Spieltag“ früher verschwinden als die übrigen Saisondaten (L7-F3)?
 - **Hinweis vor dem Löschen:** Muss die Person vorher informiert werden (L7-F10)?
 - **Sicherungsdateien auf Geräten:** Sie können Namen ehemaliger Trainer enthalten. Sie sind von KadAssist nicht steuerbar (Zusatzregel 7, bereits offen). Konten werden aus einer Sicherung nie wiederhergestellt.
+
+## 7. Ergebnis DEV-Lesen 21.12.2026 (DB-READ-2026-12-21-04)
+
+| Frage | Befund DEV | Folge |
+|---|---|---|
+| Verweise „leeren“ | 24 Spalten (neu seit L4: drei aus E04) | L7-F2; die Liste wird im Entwurf geprüft, nicht fest eingetragen |
+| Schreibschutz | 6 Tabellen: `team_season_closure_audit`, `matchday_early_suspension_reset_audit`, `matchday_nomination_reminder_audit`, `training_behavior_event_audit`, `training_suspension_audit`, `player_team_transfers` | Umfang des Ausnahmewegs (L7-F4) |
+| Weitere Trigger | E22-Meldungen nur bei Statuswechsel; E04-Saison-Trigger unschädlich | keine Meldung beim Leeren |
+| Konten | 19, davon keines fällig oder ohne Datum; 1 Superadmin; 1 Zeile in der Superadmin-Sicherung | Praxistest braucht ein Test-Konto (§5 Nr. 4); L7-F8 bleibt offen zur Klärung |
+| Profilbilder | 4 Dateien, 2 ersetzte (älter als 30 Tage, ohne Verweis) | L7-F6 bestätigt; im ersten echten DEV-Lauf würden diese 2 gelöscht |
+
