@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L5: Saisonbezogene Daten löschen (Konzept)
 
 - **Stand:** 21.12.2026
-- **Status:** Entwurf zur Entscheidung. Nichts umgesetzt, keine Datenbankabfrage. Grundlage nur Repository `develop`.
+- **Status:** Konzept **entschieden am 21.12.2026** („Ich folge deiner Empfehlung“): L5-F0 bis L5-F6 wie vorgeschlagen. **L5 wird zurückgestellt**, zuerst L6a und L7 (L5-F0). Nichts umgesetzt, keine Datenbankabfrage.
 - **Grundlage:** D07 Zeilen „Trainingsanwesenheit und Rückmeldungen“ (2 Jahre nach Saisonende), „Spieltage, Verfügbarkeit und Nominierungen“ und „Tatsächliche Einsätze und sportliche Historie“ (je 3 Jahre nach Saisonende), Zusatzregeln 1, 5, 8 und 9; Entscheidung **T04** (löschen statt anonymisieren, einschließlich Namenskopien und Protokolle); **T05** (keine Rückkehr durch Wiederherstellung, L3). Bausteine aus L2/L4: Trockenlauf, `legal_holds`, `deleted_records`, echter Lauf nur mit den freigegebenen Zahlen.
 - **Wichtig:** L5 löscht Vereinsdaten aus dem Sportbetrieb. Löschen ist nicht umkehrbar.
 
