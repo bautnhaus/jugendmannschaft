@@ -2386,7 +2386,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Kontrollabfrage in DEV lesend ausgeführt werden darf.
 - **Abfrage:** wörtlich im Chat vorgelegt; Kopie `docs/e21-loeschfristen/l7/DEV_KONTROLLE_2026-12-21.sql`.
 - **Befund:** Konto 0, Profil 0, Fristdatum 0, Verweise in Wiederherstellungs-Protokollen 0, Löschliste `l7_deleting` 0, Dateien im Ordner des Kontos 0; Profilbild-Dateien gesamt 2, davon ohne Eintrag 0; Profile mit Bild-Eintrag ohne Datei 0; letzte L7-Protokollzeile `live`, Zahlen wie im Lauf, kein Fehler. ✅
-- **Auffällig:** Konten gesamt **18**. Erwartet waren 19 (19 laut DB-READ-2026-12-21-04, +1 Test-Konto, −1 durch den Lauf). Der Lauf hat nachweislich genau 1 Konto gelöscht (Zeilenzahl in `e21_l7_finish` geprüft, `konto_geloescht` 1). Ursache der Differenz offen, mit dem Product Owner zu klären.
+- **Auffällig:** Konten gesamt **18**. Erwartet waren 19 (19 laut DB-READ-2026-12-21-04, +1 Test-Konto, −1 durch den Lauf). Der Lauf hat nachweislich genau 1 Konto gelöscht (Zeilenzahl in `e21_l7_finish` geprüft, `konto_geloescht` 1). **Geklärt:** Laut Product Owner existierte das Konto für „Bauhuistest“ heute Mittag schon (es war bei den 19 dabei): 19 − 1 = 18. ✅ Kein anderes Konto betroffen.
 
 ### DB-DEV-2026-12-21-08 – DEV: E21 L7 Praxistest, echter Kontolauf (21.12.2026)
 
