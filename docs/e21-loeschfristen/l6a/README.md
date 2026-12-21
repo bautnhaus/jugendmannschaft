@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L6a: Spielerfotos und Notizen löschen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 50747995405). **Datenbankteil in DEV seit 21.12.2026** (DB-MIG-2026-E21-L6a, Ledger `20261221113229`); Edge Function noch nicht bereitgestellt; kein Lauf. **Nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 50747995405). **Datenbankteil in DEV seit 21.12.2026** (DB-MIG-2026-E21-L6a, Ledger `20261221113229`); Edge Function in DEV seit 21.12.2026 (SUPA-2026-029, Version 1, Schlüssel noch nicht hinterlegt); kein Lauf. **Nicht in PROD.**
 - **Konzept und Entscheidungen:** `KONZEPT.md` (L6a-F1 bis L6a-F7, DEV-Lesen DB-READ-2026-12-21-01).
 - **Löscht erst bei einem echten Lauf**, der nur mit den freigegebenen Zahlen aus dem Trockenlauf arbeitet.
 

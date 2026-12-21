@@ -535,6 +535,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-029 – E21 L6a: Edge Function `e21-retention-photos` in DEV neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Neuanlage). Zugehörige SQL-Änderung: DB-MIG-2026-E21-L6a (vorher ausgeführt, Ledger `20261221113229`).
+- **Anlass/Zweck:** Fristgerechtes Löschen von Spielerfotos (Dateien in `player-photos`) nach D07; Start nur von außen über den GitHub-Ablauf „E21 Fotolauf“ (L6a-F7). Beschreibung: `docs/e21-loeschfristen/l6a/README.md`.
+- **Betroffene Funktion:** e21-retention-photos (DEV-ID `ce2031df-f88e-41aa-8dc7-aec66dfb7382`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, **`verify_jwt=false`** (Schutz allein über den Schlüssel `E21_RETENTION_SECRET` im Kopf `x-e21-retention-secret`, mindestens 32 Zeichen, Vergleich in konstanter Zeit), ezbr_sha256 `664cd84ce0069d95660241bb643323ae239abb8e4e9802fbb4bebe6f573ef93f`. **Der Schlüssel ist noch nicht hinterlegt; bis dahin lehnt die Funktion jeden Aufruf ab (401).**
+- **Freigabe:** Nutzer am 21.12.2026: „Ja“ zu „Darf ich die Server-Funktion `e21-retention-photos` in DEV bereitstellen und danach zurücklesen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 2 Dateien (`index.ts`, `retention-photos-logic.ts`); die Testdatei wird nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/e21-retention-photos/` auf `develop`, Commit `0511726` (CI grün, Lauf 50747995405).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`, **beide Dateien maschinell byte-gleich** mit `develop` (md5 `314e634e…` bzw. `4dbdc0ab…`).
+- **Rechte:** Die Funktion nutzt `service_role` nur für `public.e21_l6a_photo_plan`/`_finish` und das Löschen in `player-photos`.
+- **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen (dann 401); separat freizugeben. Vor einem Rückbau der Datenbank (DB-MIG-2026-E21-L6a) zwingend.
+
 ### SUPA-2026-028 – E21 L3: Edge Function `ap-br02-restore-preview` in PROD aktualisiert (Version 4)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 20.12.2026.
