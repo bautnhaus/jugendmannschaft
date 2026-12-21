@@ -2348,6 +2348,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-21-01 – DEV: E21 L6a erster Foto-Trockenlauf über „E21 Fotolauf“ (21.12.2026)
+
+- **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (`dry_run`, `paket` = `L6a-Fotos`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob „E21 Fotolauf“ für DEV als Trockenlauf gestartet werden darf; nach dem ersten Fehlversuch „Mein Fehler. Versuche es nochmal“.
+- **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
+- **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
+
 ### DB-MIG-2026-E21-L6a – E21 Löschfristen Paket L6a: Fotos und Notizen, Funktionen (DEV, 21.12.2026)
 
 - **Status:** In DEV eingespielt am 21.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt. PROD nicht ausgeführt.
