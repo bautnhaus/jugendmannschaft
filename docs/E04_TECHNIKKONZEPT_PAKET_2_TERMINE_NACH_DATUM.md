@@ -4,7 +4,7 @@
 - **Fachliche Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-02, E-03, E-05, E-07, E-16, E-17, E-18, R-03 bis R-05, R-08, R-20; AK-03 bis AK-05, AK-16, AK-17)
 - **Baut auf:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Paket 1 in DEV und PROD seit 20.12.2026)
 - **Stand:** 20.12.2026
-- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). SQL-Entwurf 2a in `docs/e04-paket-2a/` (21.12.2026), lokal und in der CI grün, in DEV ausgeführt am 21.12.2026 (Ledger `20261221045658`, DB-MIG-2026-E04-2A); PROD offen. Entwurf 2b mit Vorschau am 21.12.2026 freigegeben (T-11, T-12, Abschnitt 6.1) und in `index.html` umgesetzt (DEV, ohne Wirkung bis zur Überführung). DEV-Praxistest mit Testverein IR bestanden am 21.12.2026 (DB-DATA-2026-E04-2B-DEV). Nächster Schritt: PROD-Release-Plan für 2a und 2b. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). SQL-Entwurf 2a in `docs/e04-paket-2a/` (21.12.2026), lokal und in der CI grün, in DEV ausgeführt am 21.12.2026 (Ledger `20261221045658`, DB-MIG-2026-E04-2A); PROD offen. Entwurf 2b mit Vorschau am 21.12.2026 freigegeben (T-11, T-12, Abschnitt 6.1) und in `index.html` umgesetzt (DEV, ohne Wirkung bis zur Überführung). DEV-Praxistest mit Testverein IR bestanden am 21.12.2026 (DB-DATA-2026-E04-2B-DEV). PROD-Release-Plan: `docs/prod-release/E04_PAKET_2_PROD_RELEASE_PLAN_2026-12-21.md` (R0 erledigt). Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Zielumgebung später:** zuerst ausschließlich Supabase DEV; PROD nur nach gesonderter Freigabe.
 
 ## 1. Ziel und Abgrenzung
