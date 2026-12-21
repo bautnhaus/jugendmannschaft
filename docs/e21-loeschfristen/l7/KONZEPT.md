@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L7: Konten löschen (Konzept)
 
 - **Stand:** 21.12.2026
-- **Status:** Konzept **entschieden am 21.12.2026** („Ich folge deiner Empfehlung“): L7-F1 bis L7-F10 wie vorgeschlagen. Nichts umgesetzt; nächster Schritt: Lesen in DEV (§5 Nr. 1).
+- **Status:** Konzept **entschieden am 21.12.2026** („Ich folge deiner Empfehlung“): L7-F1 bis L7-F10 wie vorgeschlagen. DEV-Lesen erledigt (§7). **Entwurf liegt vor** (`README.md`), nicht in DEV, nicht in PROD.
 - **Grundlage:**
   - D07 Zeile „Trainer- und Mitgliederkonten“: 30 Tage nach Ende der letzten Berechtigung.
   - D07 Zeile „Spielerfotos und Profilbilder“: 30 Tage.
@@ -105,4 +105,10 @@ Nicht Teil von L7:
 | Weitere Trigger | E22-Meldungen nur bei Statuswechsel; E04-Saison-Trigger unschädlich | keine Meldung beim Leeren |
 | Konten | 19, davon keines fällig oder ohne Datum; 1 Superadmin; 1 Zeile in der Superadmin-Sicherung | Praxistest braucht ein Test-Konto (§5 Nr. 4); L7-F8 bleibt offen zur Klärung |
 | Profilbilder | 4 Dateien, 2 ersetzte (älter als 30 Tage, ohne Verweis) | L7-F6 bestätigt; im ersten echten DEV-Lauf würden diese 2 gelöscht |
+
+## 8. Umsetzung im Entwurf (Abweichungen und Präzisierungen)
+
+- **L7-F4:** Der Ausnahmeweg gilt für **5** Tabellen. `player_team_transfers` erlaubt das Leeren eines Verweises schon selbst (E24) und bleibt unverändert. Erlaubt ist nur, was die Löschfunktion **in derselben Transaktion** für genau dieses Konto vormerkt. Die Schutzfunktionen und ihre Fehlermeldungen bleiben unverändert.
+- **L7-F5:** Umgesetzt als „Verweis vor dem Löschen leeren“: `actor_user_id` darf leer sein, die Löschfunktion leert ihn. Die Verknüpfung selbst bleibt auf „verweigern“ (`RESTRICT`). Jeder andere Löschweg, zum Beispiel im Supabase-Dashboard, bleibt damit weiter gesperrt. Das ist strenger als eine geänderte Verknüpfung, das Ergebnis für L7 ist dasselbe.
+- **Erneute Prüfung beim Abschluss:** Wird ein Konto zwischen Plan und Abschluss wieder Mitglied, bleibt es stehen. Ein Verweis auf ein inzwischen gelöschtes Bild wird geleert.
 

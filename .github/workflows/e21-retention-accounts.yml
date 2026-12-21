@@ -1,0 +1,58 @@
+name: E21 Kontolauf
+# E21 Paket L7 (L7-F7): startet die Edge Function e21-retention-accounts in DEV oder PROD.
+# Nur von Hand und nur nach ausdrücklicher Freigabe des Product Owners starten.
+#   dry_run: zählt fällige Konten und Profilbilder, löscht nichts.
+#   live   : löscht genau die freigegebenen Zahlen
+#            (z. B. {"konto_faellig":1,"konto_unklar":0,"profilbild_konto":1,"profilbild_verwaist":2});
+#            weicht eine Zahl ab, bricht die Datenbank ab und es wird nichts gelöscht.
+# Schlüssel: GitHub-Secrets E21_RETENTION_ACCOUNTS_SECRET_DEV / _PROD (gleicher Wert wie das Supabase-Secret
+# E21_RETENTION_ACCOUNTS_SECRET des jeweiligen Projekts; eigener Schlüssel, nicht der des Fotolaufs). Die Ausgabe enthält nur Anzahlen.
+on:
+  workflow_dispatch:
+    inputs:
+      umgebung:
+        description: 'Umgebung'
+        type: choice
+        options: [dev, prod]
+        default: dev
+      modus:
+        description: 'dry_run = nur zählen, live = löschen'
+        type: choice
+        options: [dry_run, live]
+        default: dry_run
+      erwartet:
+        description: 'Nur bei live: freigegebene Zahlen aus dem Trockenlauf (JSON)'
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  kontolauf:
+    runs-on: ubuntu-latest
+    env:
+      UMGEBUNG: ${{ inputs.umgebung }}
+      MODUS: ${{ inputs.modus }}
+      ERWARTET: ${{ inputs.erwartet }}
+      SECRET_DEV: ${{ secrets.E21_RETENTION_ACCOUNTS_SECRET_DEV }}
+      SECRET_PROD: ${{ secrets.E21_RETENTION_ACCOUNTS_SECRET_PROD }}
+    steps:
+      - name: Kontolauf aufrufen
+        run: |
+          set -euo pipefail
+          case "$UMGEBUNG" in
+            dev)  REF=pzazqvvoruqnqhcorbwx; KEY="$SECRET_DEV" ;;
+            prod) REF=qdugtpzgefpswnnqbusd; KEY="$SECRET_PROD" ;;
+            *) echo "Unbekannte Umgebung"; exit 1 ;;
+          esac
+          [ -n "$KEY" ] || { echo "Schlüssel für $UMGEBUNG fehlt (GitHub-Secret)"; exit 1; }
+          case "$MODUS" in
+            dry_run) BODY='{"mode":"dry_run"}' ;;
+            live)    BODY="$(jq -cen --argjson e "$ERWARTET" '{mode:"live",expected:$e}')" || { echo "erwartet ist kein gültiges JSON"; exit 1; } ;;
+            *) echo "Unbekannter Modus"; exit 1 ;;
+          esac
+          OUT="$(mktemp)"
+          CODE="$(curl -sS -o "$OUT" -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/e21-retention-accounts" \
+            -H "Content-Type: application/json" -H "x-e21-retention-secret: $KEY" --data "$BODY")"
+          echo "Umgebung: $UMGEBUNG, Modus: $MODUS, HTTP $CODE"
+          jq . "$OUT" || cat "$OUT"
+          [ "$CODE" = "200" ] || exit 1
