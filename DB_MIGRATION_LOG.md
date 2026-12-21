@@ -2380,6 +2380,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-READ-2026-12-21-06 – DEV: E21 L7 Praxistest, Kontrolle nach dem echten Lauf (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Kontrollabfrage in DEV lesend ausgeführt werden darf.
+- **Abfrage:** wörtlich im Chat vorgelegt; Kopie `docs/e21-loeschfristen/l7/DEV_KONTROLLE_2026-12-21.sql`.
+- **Befund:** Konto 0, Profil 0, Fristdatum 0, Verweise in Wiederherstellungs-Protokollen 0, Löschliste `l7_deleting` 0, Dateien im Ordner des Kontos 0; Profilbild-Dateien gesamt 2, davon ohne Eintrag 0; Profile mit Bild-Eintrag ohne Datei 0; letzte L7-Protokollzeile `live`, Zahlen wie im Lauf, kein Fehler. ✅
+- **Auffällig:** Konten gesamt **18**. Erwartet waren 19 (19 laut DB-READ-2026-12-21-04, +1 Test-Konto, −1 durch den Lauf). Der Lauf hat nachweislich genau 1 Konto gelöscht (Zeilenzahl in `e21_l7_finish` geprüft, `konto_geloescht` 1). Ursache der Differenz offen, mit dem Product Owner zu klären.
+
 ### DB-DEV-2026-12-21-08 – DEV: E21 L7 Praxistest, echter Kontolauf (21.12.2026)
 
 - **Status:** In DEV ausgeführt. **Endgültig gelöscht.** Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
