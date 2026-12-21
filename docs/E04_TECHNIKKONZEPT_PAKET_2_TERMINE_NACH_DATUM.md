@@ -4,7 +4,7 @@
 - **Fachliche Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-02, E-03, E-05, E-07, E-16, E-17, E-18, R-03 bis R-05, R-08, R-20; AK-03 bis AK-05, AK-16, AK-17)
 - **Baut auf:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Paket 1 in DEV und PROD seit 20.12.2026)
 - **Stand:** 20.12.2026
-- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). Kein SQL, keine App-Änderung. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). SQL-Entwurf 2a in `docs/e04-paket-2a/` (21.12.2026), lokal grün, nicht ausgeführt. Keine App-Änderung. Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Zielumgebung später:** zuerst ausschließlich Supabase DEV; PROD nur nach gesonderter Freigabe.
 
 ## 1. Ziel und Abgrenzung
@@ -134,7 +134,7 @@ Mit vollständigem SQL und eigener Freigabe vor dem SQL-Entwurf:
 | Schritt | Inhalt | Freigabe |
 |---|---|---|
 | 0 | Vorabprüfung V7–V10 in DEV (nur lesen) | erledigt 20.12.2026 (Abschnitt 8.1) |
-| 2a | SQL: Kennzeichen-Tabelle, Trigger, Schutz der Mannschaftssaisons, Lesefunktion, Anpassung der Mannschaftsformular-Funktionen; Rückweg; isolierte Tests | eigene (Entwurf), eigene (DEV), eigene (PROD) |
+| 2a | SQL: Kennzeichen-Tabelle, Trigger, Schutz der Mannschaftssaisons, Lesefunktion, Anpassung der Mannschaftsformular-Funktionen; Rückweg; isolierte Tests | Entwurf 21.12.2026 (`docs/e04-paket-2a/`), lokal grün in beiden Varianten (60 Prüfungen); CI, DEV und PROD je eigene Freigabe |
 | 2b | App: Vorabprüfungen, Serienmeldung, Ansichtsfeld, Fehlertexte | eigene (Entwurf mit Vorschau), eigene (DEV), eigene (PROD) |
 | DEV-Praxistest | Testverein in DEV als überführt markieren und alle Wege durchspielen | eigene |
 

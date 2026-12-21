@@ -2490,6 +2490,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-20-E04-07 – DEV und PROD: E04 Paket 2a, Texte der Mannschaftsformular-Funktionen (20.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekte DEV `pzazqvvoruqnqhcorbwx` und PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob für den SQL-Entwurf 2a die Texte von `admin_create_team`, `admin_update_team_details` und `close_team_season` in DEV und PROD gelesen werden dürfen.
+- **Abfrage:** `pg_get_functiondef` und md5 der drei Funktionen im Schema `public`. Keine Personendaten.
+- **Befund:** md5 DEV / PROD: `admin_create_team` `2b9f9319…` / `b213fdd0…`, `admin_update_team_details` `614a0afc…` / `925cd80c…`, `close_team_season` `b4cdb610…` / `ff489015…`. Inhaltlich gleich, nur Formatierung (PROD teils CRLF, Großschreibung, Zeilenumbrüche).
+- **Verwendung:** `docs/e04-paket-2a/` (Text DEV als Grundlage, Preflight prüft beide Prüfsummen; Fixture wörtlich DEV).
+
 ### DB-READ-2026-12-20-E04-06 – DEV: E04 Paket 2 Vorabprüfung V7–V10 (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
