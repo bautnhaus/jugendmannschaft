@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-READ-2026-12-21-01 – DEV: E21 L6a Fotos, Notizen, Dateispeicher (21.12.2026)
+
+- **Status:** nur gelesen (Anzahlen und Datenbankaufbau, keine Namen, Notiztexte oder Bilder), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Abfrage in DEV ausgeführt werden darf.
+- **Abfrage:** wörtlich im Chat vorgelegt; Kopie in `docs/e21-loeschfristen/l6a/KONZEPT.md` §7 beschrieben.
+- **Befund:** Spieler mit Foto 2 (Altspalte 0); fällig: Fotos 0, Notizen 0; durch Wechsel inaktiv 2, davon mit Foto 0; geteilte Foto-Verweise 0; Dateien in `player-photos` 2, ohne Verweis 0; Verweise ohne Datei 0; `postgres` hat DELETE-Recht auf `storage.objects`, **aber Trigger `protect_objects_delete` → `protect_delete`** (Supabase-Schutz gegen direktes Löschen per SQL); Trigger auf `players` 10, darunter `players_updated_at` → `set_updated_at` und `e22_players_notify` (nur bei Änderung von `active`); `pg_net` nicht installiert, `pg_cron` 1.6.4.
+- **Bewertung:** Fotos müssen über die Speicher-Schnittstelle gelöscht werden (L6a-F3 bestätigt). Ohne `pg_net` kann die Datenbank die Edge Function nicht selbst aufrufen; der Aufruf muss von außen kommen (Entscheidung offen). Beim Mannschaftswechsel behält der alte Eintrag kein Foto. Das Leeren einer Notiz löst keine E22-Meldung aus.
+
 ### DB-PROD-2026-12-20-01 – PROD: E21 L4 erster Trockenlauf (R6) (20.12.2026)
 
 - **Status:** In PROD ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `qdugtpzgefpswnnqbusd`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` = `L4`).

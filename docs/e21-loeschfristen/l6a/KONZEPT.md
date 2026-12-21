@@ -54,3 +54,14 @@
 
 1. **DEV lesen (eigene Freigabe):** Anzahl fälliger und verwaister Fotos, ob `storage.objects` per SQL gelöscht werden darf, was beim Mannschaftswechsel mit dem Foto passiert, Trigger auf `players` (z. B. `updated_at`), Rechte der vorhandenen Edge Functions auf den Bucket.
 2. Entwurf mit Rückweg und isolierten Tests (Datenbank lokal/CI, Edge Function mit Deno), dann DEV, Praxistest, PROD-Release.
+
+## 7. Ergebnis DEV-Lesen 21.12.2026 (DB-READ-2026-12-21-01)
+
+| Frage | Befund DEV | Folge |
+|---|---|---|
+| Fotos / fällig | 2 Spieler mit Foto (Altspalte 0); fällige Fotos 0, fällige Notizen 0 | Praxistest braucht einen Test-Spieler (§3 Nr. 6) |
+| Mannschaftswechsel | 2 durch Wechsel inaktive Einträge, keiner mit Foto; kein Foto von zwei Spielern geteilt | Das Foto wandert mit (E24); §2 Nr. 3 erledigt |
+| Verwaiste Dateien | 2 Dateien, alle mit Verweis; keine Verweise ohne Datei | `foto_verwaist` derzeit 0 (die 2 aus L0 sind inzwischen zugeordnet oder entfernt) |
+| Direkt per SQL löschen? | Recht vorhanden, aber Supabase-Schutz `protect_objects_delete` | **Edge Function nötig** (L6a-F3 bestätigt) |
+| Automatik auf `players` | `players_updated_at` setzt das Änderungsdatum; E22 meldet nur Änderungen von „aktiv“ | L6a-F5 wird durch die vorhandene Automatik erfüllt (im Test bestätigen); keine Meldung beim Leeren |
+| Selbst aufrufen? | `pg_net` fehlt, `pg_cron` vorhanden | Die Edge Function muss von außen gestartet werden (offene Frage L6a-F7) |
