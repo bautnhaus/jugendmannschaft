@@ -2380,6 +2380,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-MIG-2026-E21-L7 – E21 Löschfristen Paket L7: Konten löschen, Datenbankteil (DEV, 21.12.2026)
+
+- **Status:** In DEV eingespielt am 21.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Datenbankteil von L7 in DEV mit genau dieser Datei eingespielt und direkt danach mit der Kontrollabfrage geprüft werden darf.
+- **Quelle:** `supabase/migrations/20261221200000_e21_l7_accounts_dev.sql` (md5 `f9e2296aa8f6d72c6b2a0809bc2bbfaa`, = `docs/e21-loeschfristen/l7/migration_draft.sql`), vor der Ausführung gepusht (Commit `05e22fb`, CI grün Lauf 50887684335); übergebener Text bytegleich (md5 geprüft).
+- **Ausführung:** `apply_migration`, Name `e21_l7_accounts_dev`, Ergebnis `success`. **Ledger-Version `20261221201312`**.
+- **Inhalt:** Ausnahmeweg für 5 schreibgeschützte Protokolle (je Tabelle `…_no_delete` und `…_no_update` mit Bedingung `e21_private.l7_null_allowed`, Schutzfunktionen unverändert); `actor_user_id` der Wiederherstellungs-Protokolle darf leer sein (Verknüpfung bleibt `RESTRICT`); `e21_private.l7_deleting`, `e21_private.l7_account_due`, `public.e21_l7_plan`, `public.e21_l7_finish`.
+- **Kontrolle (lesend, freigegeben):** Bausteine 5; neue Schutzregeln 10, alte Form 0; `actor_user_id` leer erlaubt `YES/YES`; `authenticated`/`anon` Plan, `authenticated` Abschluss `false/false/false`; `service_role` Plan/Abschluss/Löschliste schreiben `true/true/false`; `authenticated` Schema `e21_private` `false`; Ledger `20261221201312 e21_l7_accounts_dev`. ✅
+- **Rückweg:** `supabase/rollback/20261221200000_e21_l7_accounts_dev_rollback.sql`, nicht ausgeführt.
+
 ### DB-READ-2026-12-21-04 – DEV: E21 L7 Konten, Verweise, Profilbilder (21.12.2026)
 
 - **Status:** nur gelesen (Aufbau und Anzahlen, keine Namen, E-Mail-Adressen oder Bilder), nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
