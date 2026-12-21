@@ -1,7 +1,7 @@
 # E04 Paket 2 – PROD-Release-Plan (Termine nach Datum)
 
 - **Stand:** 21.12.2026
-- **Status:** In Arbeit. R0 bis R4 erledigt: **Paket 2a in PROD** (Ledger `20261221210045`, DB-MIG-2026-E04-2A-PROD). Offen: R5 (App), R6. Jeder weitere Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **Abgeschlossen 21.12.2026: R0–R6 erledigt, Paket 2 vollständig in PROD** (2a Ledger `20261221210045`, DB-MIG-2026-E04-2A-PROD; 2b Deploy PROD Lauf 50898656463, `main` = `3d0d27c`). Ohne Wirkung für Nutzer bis zur ersten Überführung (Paket 3).
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md` (T-06 bis T-12), `docs/e04-paket-2a/README.md`, `docs/e04-paket-2b/README.md`.
 
@@ -32,8 +32,8 @@
 | R2 | Sicherung von PROD | Product Owner | **erledigt 21.12.2026** |
 | R3 | 2a in PROD einspielen (`apply_migration`, Name `e04_paket_2a_events_by_date_prod`) | Claude | **erledigt 21.12.2026**: `success`, Ledger `20261221210045` |
 | R4 | Lesende Nachkontrolle: 0 überführte Vereine, 3 neue Trigger, 14 E04-Funktionen, Zählstände wie R1, Kalender für `authenticated` ja / `anon` nein, interne Funktion und Kennzeichen setzen für `authenticated` nein | Claude | **erledigt 21.12.2026**: alles wie erwartet (DB-MIG-2026-E04-2A-PROD) |
-| R5 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` wird per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf den dann aktuellen `main` festhalten | Claude | offen |
-| R6 | Sichtprüfung in PROD: Training und Spieltag anlegen und bearbeiten sowie Mannschaftsformular sehen aus **wie bisher** (keine Saisonzeile, kein gesperrter Knopf) | Product Owner | offen |
+| R5 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` wird per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf den dann aktuellen `main` festhalten | Claude | **erledigt 21.12.2026**: Deploy PROD Lauf 50898656463 erfolgreich, `main` = `3d0d27c`. Rückweg: „Rollback PROD“ auf `ada86e3`. Direkt vorher geprüft: einziger App-Commit `63651cc`. Mit dem `develop`-Stand kamen auch Dateien aus E21 L6a (in PROD abgeschlossen) und E21 L7 (erst in DEV: Doku, Quellcode der Edge Function `e21-retention-accounts`, Abläufe „E21 L7 CI“ und „E21 Kontolauf“) auf `main`; keine App-Änderung, die Edge Function ist nicht in PROD bereitgestellt, der Kontolauf ist nur von Hand startbar. Freigabe Product Owner: „Gemäß deiner Empfehlung, Deploy PROD jetzt starten“ |
+| R6 | Sichtprüfung in PROD: Training und Spieltag anlegen und bearbeiten sowie Mannschaftsformular sehen aus **wie bisher** (keine Saisonzeile, kein gesperrter Knopf) | Product Owner | **bestanden 21.12.2026**: Training, Serie, Bearbeiten, Spieltag und Mannschaftsformular sehen in PROD aus wie bisher |
 
 Stand 21.12.2026 vor R1: `main` = `ada86e3`; `main..develop` enthält genau einen App-Commit (`63651cc`, E04 2b), alle übrigen betreffen Dokumentation, Tests oder Supabase-Dateien.
 

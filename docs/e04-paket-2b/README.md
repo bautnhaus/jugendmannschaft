@@ -1,6 +1,6 @@
 # E04 Paket 2b – App: Termine nach Datum (Entwurf)
 
-- **Status:** Entwurf mit Vorschau am 21.12.2026 freigegeben (Entscheidungen T-11, T-12; Technikkonzept Paket 2, Abschnitt 6.1). **In `index.html` umgesetzt am 21.12.2026 (`develop` = DEV).** Ohne Wirkung, solange kein Verein überführt ist. **DEV-Praxistest bestanden am 21.12.2026** (Testverein IR, DB-DATA-2026-E04-2B-DEV). PROD eigene Freigabe.
+- **Status:** Entwurf mit Vorschau am 21.12.2026 freigegeben (Entscheidungen T-11, T-12; Technikkonzept Paket 2, Abschnitt 6.1). **In `index.html` umgesetzt am 21.12.2026 (`develop` = DEV).** Ohne Wirkung, solange kein Verein überführt ist. **DEV-Praxistest bestanden am 21.12.2026** (Testverein IR, DB-DATA-2026-E04-2B-DEV). **In PROD seit 21.12.2026** (Deploy PROD Lauf 50898656463, `main` = `3d0d27c`), ohne Wirkung bis zur ersten Überführung (Paket 3).
 - **Wirkung:** nur in Vereinen, die als überführt markiert sind (Paket 2a, `club_season_migration`). Alle anderen Vereine bleiben wie heute.
 
 ## Inhalt
