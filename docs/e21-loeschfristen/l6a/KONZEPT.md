@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L6a: Spielerfotos und Notizen löschen (Konzept)
 
 - **Stand:** 21.12.2026
-- **Status:** Entwurf zur Entscheidung. Nichts umgesetzt, keine Datenbankabfrage. Grundlage nur Repository `develop`.
+- **Status:** Konzept **entschieden am 21.12.2026** („Ja“): L6a-F1 bis L6a-F6 wie vorgeschlagen. Nichts umgesetzt. Nächster Schritt: DEV lesen (§6).
 - **Grundlage:** D07 Zeilen „Spielerfotos und Profilbilder“ (30 Tage nach Ausscheiden) und „Spieler- und Trainer-Notizen“ (12 Monate nach letzter relevanter Aktualisierung, spätestens 30 Tage nach Ausscheiden); T01 (private Bildspeicherung), T03 (Deaktivieren = Ausscheiden), T05 (keine Rückkehr durch Wiederherstellung); Zusatzregel 9 (Mannschaftswechsel ist kein Ausscheiden). Fristdaten aus L1: `e21_private.player_retention.deactivated_at` und `notes_updated_at`. Bausteine aus L2/L4: Trockenlauf (`foto_30t_nach_ausscheiden`, `notiz_faellig`), Sperren, echter Lauf nur mit freigegebenen Zahlen.
 - **Reihenfolge:** vor L5 (Entscheidung L5-F0, 21.12.2026).
 
