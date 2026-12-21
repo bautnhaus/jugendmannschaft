@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L7: Konten löschen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 50887684335). DEV-Datei `supabase/migrations/20261221200000_e21_l7_accounts_dev.sql` (= `migration_draft.sql`), Rückweg `supabase/rollback/20261221200000_e21_l7_accounts_dev_rollback.sql`. **Datenbankteil in DEV seit 21.12.2026** (DB-MIG-2026-E21-L7, Ledger `20261221201312`); Edge Function in DEV seit 21.12.2026 (SUPA-2026-031, Version 1, Schlüssel noch nicht hinterlegt); kein Lauf. **Nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 50887684335). DEV-Datei `supabase/migrations/20261221200000_e21_l7_accounts_dev.sql` (= `migration_draft.sql`), Rückweg `supabase/rollback/20261221200000_e21_l7_accounts_dev_rollback.sql`. **Datenbankteil in DEV seit 21.12.2026** (DB-MIG-2026-E21-L7, Ledger `20261221201312`); Edge Function in DEV seit 21.12.2026 (SUPA-2026-031, Version 1, Schlüssel in DEV hinterlegt); kein Lauf. **GitHub-Ablauf „E21 Kontolauf“ noch nicht auf `main`:** Entscheidung des Product Owners 21.12.2026 – er kommt mit dem nächsten regulären PROD-Release von E04 (auf `develop` liegt die noch nicht freigegebene App-Änderung E04 Paket 2b); bis dahin nur SQL-Trockenlauf und Vorbereitung des Praxistests. **Nicht in PROD.**
 - **Konzept und Entscheidungen:** `KONZEPT.md` (L7-F1 bis L7-F10, DEV-Lesen DB-READ-2026-12-21-04).
 - **Löscht erst bei einem echten Lauf**, der nur mit den freigegebenen Zahlen aus dem Trockenlauf arbeitet.
 
