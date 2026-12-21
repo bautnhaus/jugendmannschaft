@@ -2380,6 +2380,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-DEV-2026-12-21-08 – DEV: E21 L7 Praxistest, echter Kontolauf (21.12.2026)
+
+- **Status:** In DEV ausgeführt. **Endgültig gelöscht.** Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht berührt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob auf GitHub der Ablauf „E21 Kontolauf“ für DEV als echter Lauf gestartet werden darf, der das Konto „Bauhuistest“, sein Profilbild und die 2 alten, ersetzten Profilbilder endgültig löscht.
+- **Ausführung:** `gh workflow run e21-retention-accounts.yml --ref develop -f umgebung=dev -f modus=live -f erwartet='{"konto_faellig":1,"konto_unklar":0,"profilbild_konto":1,"profilbild_verwaist":2}'`, GitHub-Lauf 50900630837.
+- **Ergebnis:** HTTP 200, `{"konto_geloescht": 1, "konto_uebersprungen": 0, "profilbild_konto_geloescht": 1, "profilbild_verwaist_geloescht": 2, "fehler": 0}`. ✅
+- **Gelöscht:** Konto `16178868-d9f3-4e6f-8327-754e46744e48` (Test-Konto „Bauhuistest“ des Product Owners) mit seinem Profilbild; 2 ersetzte Profilbilder älter als 30 Tage.
+- **Offen:** Kontrolle in der Datenbank (lesend, mit Freigabe) und in der App.
+
 ### DB-DEV-2026-12-21-07 – DEV: E21 L7 Praxistest, Trockenlauf über „E21 Kontolauf“ (21.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, `paket` `L7`).
