@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L6a – PROD-Release-Plan
 
 - **Stand:** 21.12.2026
-- **Status:** Entwurf, noch kein Schritt ausgeführt. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** R1 bestanden 21.12.2026 (DB-READ-2026-12-21-03; derzeit nichts fällig). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l6a/KONZEPT.md` (L6a-F1 bis L6a-F7), `docs/e21-loeschfristen/l6a/README.md`. Voraussetzung: L1 und L2 in PROD (vorhanden).
 - **Wichtig:** Das Einspielen löscht nichts. Gelöscht wird nur bei einem echten Lauf, und der braucht vorher Trockenlauf, Deine Freigabe der Zahlen und eine eigene Freigabe.

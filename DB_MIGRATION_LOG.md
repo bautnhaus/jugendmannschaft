@@ -2380,6 +2380,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-READ-2026-12-21-03 – PROD: E21 L6a Vorprüfung R1 (21.12.2026)
+
+- **Status:** nur gelesen (Aufbau und Anzahlen, keine Namen, Notiztexte oder Bilder), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Vorprüfung R1 für L6a in PROD mit der vorgelegten Abfrage ausgeführt werden darf.
+- **Abfrage:** wörtlich in `docs/prod-release/E21_L6A_PROD_RELEASE_PLAN_2026-12-21.md` §5 (unverändert übergeben, md5 des Abfragetexts `b0b124e7…`).
+- **Befund:** L1/L2 4 ✅; L6a 0 ✅; Spalten `players` 6 ✅, `storage.objects` 3 ✅; Trigger `players_updated_at` 1 ✅, `protect_objects_delete` 1 ✅; Spieler 45, mit Notiz 2, mit Foto-Datei 0, Foto Altspalte 0; Dateien in `player-photos` 0; fällig: Notiz 0, Foto-Datei 0, Foto Altspalte 0; Dateien ohne Verweis 0; aktive Sperren 0; letzte Ledger-Versionen `20261220210846` (L4 PROD), `20261220210806` (L4a PROD), `20261220195300` (E04 1a PROD).
+- **Bewertung:** **R1 bestanden.** In PROD wäre derzeit nichts fällig.
+
 ### DB-MIG-2026-E21-L6a – E21 Löschfristen Paket L6a: Fotos und Notizen, Funktionen (DEV, 21.12.2026)
 
 - **Status:** In DEV eingespielt am 21.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt. PROD nicht ausgeführt.
