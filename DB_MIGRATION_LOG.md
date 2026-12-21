@@ -2380,6 +2380,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-DEV-2026-12-21-04 – DEV: E21 L7 erster Trockenlauf per SQL (21.12.2026)
+
+- **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: eine Protokollzeile in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` = `L7`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Trockenlauf von L7 in DEV mit `select public.e21_l7_plan();` ausgeführt werden darf.
+- **Ergebnis:** `{"konto_faellig": 0, "konto_unklar": 0, "profilbild_konto": 0, "profilbild_verwaist": 2}` – wie nach DB-READ-2026-12-21-04 erwartet (die 2 ersetzten Profilbilder).
+- **Hinweis:** Der GitHub-Ablauf „E21 Kontolauf“ ist noch nicht auf `main` (Entscheidung: kommt mit dem nächsten E04-PROD-Release). Der echte Lauf und der Praxistest folgen danach.
+
 ### DB-MIG-2026-E21-L7 – E21 Löschfristen Paket L7: Konten löschen, Datenbankteil (DEV, 21.12.2026)
 
 - **Status:** In DEV eingespielt am 21.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt. PROD nicht ausgeführt.
