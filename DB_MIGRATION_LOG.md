@@ -2380,6 +2380,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-DEV-2026-12-21-05 – DEV: E21 L7 Praxistest, Fristdatum Test-Konto zurückgesetzt (21.12.2026)
+
+- **Status:** In DEV ausgeführt. Projekt `pzazqvvoruqnqhcorbwx`. Eine Zeile geändert, **nichts gelöscht**.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in DEV das Fristdatum des Test-Kontos „Bauhuistest“ auf „vor 31 Tagen“ zurückgesetzt werden darf.
+- **SQL:** `update e21_private.account_access_end set access_ended_at = now() - interval '31 days' where user_id = '16178868-d9f3-4e6f-8327-754e46744e48' returning user_id, access_ended_at;`
+- **Ergebnis:** 1 Zeile, `access_ended_at` = `2026-11-20 20:52:46 UTC`. ✅ Das Konto ist damit für den Kontolauf fällig.
+- **Nächster Schritt:** Trockenlauf mit dem Ablauf „E21 Kontolauf“, sobald er mit dem E04-Release auf `main` ist; erwartet `konto_faellig` 1, `profilbild_konto` 1, `profilbild_verwaist` 2.
+
 ### DB-READ-2026-12-21-05 – DEV: E21 L7 Praxistest, Test-Konto prüfen (21.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
