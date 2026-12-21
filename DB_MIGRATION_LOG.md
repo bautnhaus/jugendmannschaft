@@ -2641,6 +2641,19 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-21-E04-12 – DEV: E04 Paket 3, Vorabprüfung V11–V14 (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage V11–V14 in DEV ausgeführt werden darf.
+- **Abfrage:** je Verein (und „ohne Verein“): Kennzeichen überführt; Anzahl Mannschaften, Saisons, Saisons ohne Start/Ende, in E05 abgeschlossen, aktiv, zugeordnet; Saisonnamen; Trainings, Spieltage, Termine ohne Saison, Termine außerhalb ihrer Saison, frühester/spätester Termin; Karten, Sperren, Früh-Abbauten, Karten an Terminen ohne Saison oder außerhalb. Wörtlich im Chat vorgelegt. Keine Personendaten.
+- **Befund:**
+  - IR (`48ae58e8…`, überführt): 1 Mannschaft, 1 Saison „2026/2027“ (aktiv, zugeordnet), 18 Trainings, 1 Spieltag, 0 ohne/außerhalb, keine E05-Daten.
+  - `7f0e09be…`: 3 Mannschaften, 3 Saisons (2 ohne Start/Ende, 3 aktiv, 0 abgeschlossen), Namen „2026/2027“ und „TEST-Saison Kaderlogik 2026“, 37 Trainings, 21 Spieltage (10.09.2026–09.01.2027), 0 ohne/außerhalb; Karten 80, Sperren 11, Früh-Abbauten 10, davon an unsicheren Terminen 0.
+  - `a9b20000…`: 2 Mannschaften, 2 Saisons „AP-BR02 Test 2026/27“ (aktiv), 2 Trainings, 2 Spieltage, 0 ohne/außerhalb; Karten 2, Sperren 2, Früh-Abbauten 2, an unsicheren Terminen 0.
+  - ohne Verein: 3 Mannschaften, 0 Saisons, 4 Spieltage ohne Saison (bekannt aus V10, von der Überführung nicht betroffen).
+- **Bewertung:** Keine Blockade für die Überführung in DEV (T-14, Konzept 3.4). Unterschiedliche Saisonnamen im selben Zeitraum führen zu einer Umbenennung bei der Zuordnung; die Vorschau zeigt sie an (Konzept 3.3, 8.1).
+- **Verwendung:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md`, Abschnitt 8.1.
+
 ### DB-READ-2026-12-21-E04-11 – PROD: E04 Paket 2, R1 Vorprüfung (21.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`. Schritt R1 aus `docs/prod-release/E04_PAKET_2_PROD_RELEASE_PLAN_2026-12-21.md`.

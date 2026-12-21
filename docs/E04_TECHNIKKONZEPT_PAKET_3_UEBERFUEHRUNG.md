@@ -1,6 +1,6 @@
 # E04 Technikkonzept Paket 3: Saisonverwaltung im Verein und Überführung des Altbestands
 
-- **Status:** Technikkonzept mit Entscheidungen T-13 bis T-17 (21.12.2026). Nächster Schritt: lesende Vorabprüfung V11–V14, danach SQL-Entwurf 7a/3a. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Technikkonzept mit Entscheidungen T-13 bis T-17 (21.12.2026). Vorabprüfung V11–V14 in DEV erledigt (Abschnitt 8.1). Nächster Schritt: Umsetzung 7a (Wiederherstellung) in DEV. Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Spezifikation:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-05, E-07, E-16, E-18, E-20, E-21; R-01, R-02, R-06, R-07, R-20, R-21, R-22; AK-16, AK-18)
 - **Vorgänger:** Paket 1 (`docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md`), Paket 2 (`docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md`), beide in DEV und PROD.
 
@@ -104,6 +104,7 @@ Sportartneutral, ohne festen Saisonbeginn:
 - Gruppiert nach Saisonname der Mannschaften (z. B. alle „2025/2026“).
 - Start = frühester Start, Ende = spätestes Ende dieser Mannschaftssaisons; fehlt ein Datum, frühester bzw. spätester Termin.
 - Termine ohne Saison werden der vorgeschlagenen Saison zugeordnet, in deren Zeitraum sie fallen; sonst erscheinen sie als „ohne passende Saison“.
+- Wird eine Mannschaftssaison einer Vereinssaison mit anderem Namen zugeordnet, übernimmt sie deren Namen (T-17). Die Vorschau zeigt jede solche Umbenennung an. E05-Protokolle behalten den alten Namen (`season_name_snapshot`).
 - Überschneiden sich Vorschläge, zeigt die App das an; der Vereinsadmin passt die Daten an. Die App empfiehlt, der Vereinsadmin entscheidet und legt die Saisons selbst an (E-18).
 
 ### 3.4 Schutz der E05-Daten
@@ -184,6 +185,24 @@ In DEV und später PROD, nur Anzahlen:
 - V14: Spannweite der Termindaten je Verein und Saisonname (für den Vorschlag).
 
 Die SQL-Texte zeige ich Dir vorher vollständig.
+
+### 8.1 Ergebnis DEV (21.12.2026, DB-READ-2026-12-21-E04-12)
+
+| Verein | überführt | Mannschaften | Saisons | Saisonnamen | Termine | ohne Saison / außerhalb | Karten / Sperren / Früh-Abbauten |
+|---|---|---|---|---|---|---|---|
+| IR (Testverein) | ja | 1 | 1 | 2026/2027 | 18 Trainings, 1 Spieltag | 0 / 0 | 0 / 0 / 0 |
+| `7f0e09be…` | nein | 3 | 3, davon 2 ohne Start/Ende | „2026/2027“, „TEST-Saison Kaderlogik 2026“ | 37 Trainings, 21 Spieltage (10.09.2026–09.01.2027) | 0 / 0 | 80 / 11 / 10 |
+| `a9b20000…` | nein | 2 | 2 | „AP-BR02 Test 2026/27“ | 2 Trainings, 2 Spieltage | 0 / 0 | 2 / 2 / 2 |
+| ohne Verein | – | 3 | 0 | – | 4 Spieltage | 4 / 0 | 0 |
+
+Keine Saison in E05 abgeschlossen; je Mannschaft genau eine aktive Saison; keine Karte an einem Termin ohne Saison oder außerhalb seiner Saison.
+
+Folgerungen:
+1. In DEV blockiert nichts die Überführung (T-14, Abschnitt 3.4).
+2. Unterschiedliche Saisonnamen im selben Zeitraum (`7f0e09be…`) führen bei der Zuordnung zu einer Umbenennung der Mannschaftssaison; die Vorschau zeigt sie an (Abschnitt 3.3).
+3. Die 4 Spieltage ohne Saison gehören zu Mannschaften ohne Verein und sind nicht betroffen.
+
+Die gleiche Prüfung in PROD erfolgt kurz vor Schritt 3c, damit die Zahlen aktuell sind.
 
 ## 9. Abhängigkeiten
 
