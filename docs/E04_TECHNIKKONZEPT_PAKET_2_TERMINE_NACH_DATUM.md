@@ -4,7 +4,7 @@
 - **Fachliche Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-02, E-03, E-05, E-07, E-16, E-17, E-18, R-03 bis R-05, R-08, R-20; AK-03 bis AK-05, AK-16, AK-17)
 - **Baut auf:** `docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md` (Paket 1 in DEV und PROD seit 20.12.2026)
 - **Stand:** 20.12.2026
-- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). SQL-Entwurf 2a in `docs/e04-paket-2a/` (21.12.2026), lokal und in der CI grün, in DEV ausgeführt am 21.12.2026 (Ledger `20261221045658`, DB-MIG-2026-E04-2A); PROD offen. Keine App-Änderung. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Entwurf. Entscheidungen T-06 bis T-10 am 20.12.2026 getroffen. Lesende Vorabprüfung V7–V10 in DEV erledigt (Abschnitt 8.1). SQL-Entwurf 2a in `docs/e04-paket-2a/` (21.12.2026), lokal und in der CI grün, in DEV ausgeführt am 21.12.2026 (Ledger `20261221045658`, DB-MIG-2026-E04-2A); PROD offen. Entwurf 2b mit Vorschau am 21.12.2026 freigegeben (T-11, T-12, Abschnitt 6.1). Keine App-Änderung. Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Zielumgebung später:** zuerst ausschließlich Supabase DEV; PROD nur nach gesonderter Freigabe.
 
 ## 1. Ziel und Abgrenzung
@@ -80,6 +80,23 @@ Nur für überführte Vereine; sonst bleibt alles wie heute.
 
 Darstellung nach `docs/design-system/DESIGN_SYSTEM.md`: vorhandene Hinweis- und Formularkomponenten, für das Ansichtsfeld eine vorhandene Darstellung für nicht änderbare Werte. Fehlt eine, folgt erst ein Vorschlag mit Vorher/Nachher-Bildern.
 
+### 6.1 Freigegebener Entwurf (21.12.2026)
+
+Vorschau: `docs/e04-paket-2b/` (Vorher/Nachher bei 390px, Hell und Dunkel). Nur vorhandene Bausteine: Hinweis `warning` (E-12), Schlüssel/Wert (E-22), Hilfetext unter gesperrtem Knopf (E-23). Keine neue Farbe, kein neues Symbol, keine neue Entscheidung `E-xx`; ergänzt wird nur ein Abstand mit vorhandenen Tokens.
+
+| Fall | Titel | Text | Unter dem Knopf |
+|---|---|---|---|
+| Keine Saison | Keine Saison für dieses Datum | Für dieses Datum gibt es noch keine Saison. Wende Dich an Deinen Vereinsadmin. | Wähle ein Datum, das in einer Saison liegt. |
+| Saison abgeschlossen | Saison abgeschlossen | Diese Saison ist abgeschlossen. Hier kannst Du keine Termine mehr anlegen. | Wähle ein Datum in einer offenen Saison. |
+| Verschieben in andere Saison | Anderes Datum, andere Saison | Ein Termin kann nur innerhalb seiner Saison verschoben werden. Sage ihn ab und lege ihn in der neuen Saison neu an. | Wähle ein Datum zwischen [Start] und [Ende]. |
+| Serie teilweise außerhalb | [n] Tage werden nicht angelegt | Ab [Datum] gibt es noch keine Saison. Diese Tage kannst Du später ergänzen, wenn Dein Vereinsadmin die Saison angelegt hat. | (Knopf bleibt aktiv) |
+| Serie ganz außerhalb | wie „Keine Saison“ | | gesperrt |
+| Mannschaftsformular | Saison · [Name] bzw. „Keine laufende Saison“ | Die Saison ergibt sich aus der Vereinssaison. | |
+
+**Technik:** Die App liest beim Öffnen der Mannschaft einmal `e04_team_season_calendar`, in den Vereinsformularen `e04_club_season_calendar`. Nicht überführt: alles wie heute. EA401–EA406 werden in diese Texte übersetzt; unbekannte Fehler wie heute.
+
+**DEV-Praxistest:** mit einem **neuen** Testverein. Ein bestehender Verein mit Terminen aus der Zeit vor der Überführung würde beim Verschieben fälschlich abgelehnt (EA403), weil seine Mannschaftssaisons erst in Paket 3 mit Vereinssaisons verknüpft werden.
+
 **Serverfunktionen der Mannschaftsformulare:** `admin_create_team` und `admin_update_team_details` lassen in überführten Vereinen den Saisonteil aus. Sie legen dort keine Saison an, benennen keine um und setzen keine auf inaktiv, auch bei direktem Aufruf (R-08). In anderen Vereinen bleibt ihr Verhalten unverändert.
 
 ## 7. Was unverändert bleibt
@@ -135,7 +152,7 @@ Mit vollständigem SQL und eigener Freigabe vor dem SQL-Entwurf:
 |---|---|---|
 | 0 | Vorabprüfung V7–V10 in DEV (nur lesen) | erledigt 20.12.2026 (Abschnitt 8.1) |
 | 2a | SQL: Kennzeichen-Tabelle, Trigger, Schutz der Mannschaftssaisons, Lesefunktion, Anpassung der Mannschaftsformular-Funktionen; Rückweg; isolierte Tests | Entwurf 21.12.2026 (`docs/e04-paket-2a/`), lokal grün in beiden Varianten (60 Prüfungen); CI grün (PostgreSQL 17.6, beide Varianten, Lauf 50727256686); DEV ausgeführt 21.12.2026 (Ledger `20261221045658`); PROD eigene Freigabe |
-| 2b | App: Vorabprüfungen, Serienmeldung, Ansichtsfeld, Fehlertexte | eigene (Entwurf mit Vorschau), eigene (DEV), eigene (PROD) |
+| 2b | App: Vorabprüfungen, Serienmeldung, Ansichtsfeld, Fehlertexte | Entwurf mit Vorschau freigegeben 21.12.2026 (`docs/e04-paket-2b/`); DEV und PROD je eigene Freigabe |
 | DEV-Praxistest | Testverein in DEV als überführt markieren und alle Wege durchspielen | eigene |
 
 Reihenfolge in PROD: erst 2a, dann 2b. Beides ohne Wirkung, bis Paket 3 den ersten Verein überführt.
@@ -149,3 +166,5 @@ Reihenfolge in PROD: erst 2a, dann 2b. Beides ohne Wirkung, bis Paket 3 den erst
 | T-08 | Mannschaftssaison fehlt für eine Vereinssaison | **Die Datenbank legt sie beim ersten Termin automatisch an** (Name und Daten der Vereinssaison). |
 | T-09 | Serien über Saisongrenze oder Lücke | **Nur Termine in offenen Saisons anlegen, Rest mit Anzahl melden**; die Datenbank-Regel ist Sicherheitsnetz. |
 | T-10 | Saisonfeld nur zur Ansicht (R-08) für wen? | **Nur in überführten Vereinen**, auch serverseitig; andere Vereine wie heute. |
+| T-11 | Datum ohne passende Saison (anlegen oder verschieben) | **Hinweis sofort unter dem Datum, Speichern-Knopf gesperrt mit Grund darunter**, bis das Datum passt. Die Datenbank-Regel bleibt Sicherheitsnetz; ihre Meldung zeigt die App mit demselben Text. (21.12.2026) |
+| T-12 | Wann wird die Saison unter dem Datum angezeigt? | **Immer** (nur in überführten Vereinen), als Schlüssel/Wert „Saison · 2026/2027“. (21.12.2026) |
