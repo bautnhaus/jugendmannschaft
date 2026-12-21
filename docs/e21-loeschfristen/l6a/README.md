@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L6a: Spielerfotos und Notizen löschen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün. **Nicht in DEV, nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 50747995405). **Nicht in DEV, nicht in PROD.**
 - **Konzept und Entscheidungen:** `KONZEPT.md` (L6a-F1 bis L6a-F7, DEV-Lesen DB-READ-2026-12-21-01).
 - **Löscht erst bei einem echten Lauf**, der nur mit den freigegebenen Zahlen aus dem Trockenlauf arbeitet.
 
