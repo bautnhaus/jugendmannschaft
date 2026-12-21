@@ -1322,3 +1322,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `e04_paket_1a_club_seasons_prod` (Datei `20261220190000_e04_paket_1a_club_seasons_prod.sql`) in Supabase PROD angelegt; Nachweis DB-MIG-2026-E04-1A-PROD in `DB_MIGRATION_LOG.md`, Ledger `20261220195300`.
 - Neu in PROD, gleich wie DEV: Tabelle für Vereinssaisons (noch leer), Verweis der Mannschaftssaison darauf, Schutz gegen Überschneidungen, Funktion „Saison zu Datum“. In der App noch nicht sichtbar.
 - Nichts gelöscht, keine App-Daten geändert. Rollback-Quelle: `supabase/rollback/20261220190000_e04_paket_1a_club_seasons_prod_rollback.sql` (nicht ausgeführt).
+
+## 21.12.2026 – E04 Paket 2a: Termine nach Datum (DEV)
+
+- Migration `e04_paket_2a_events_by_date_dev` (Datei `20261221045658_e04_paket_2a_events_by_date_dev.sql`) in Supabase DEV angelegt; Nachweis DB-MIG-2026-E04-2A in `DB_MIGRATION_LOG.md`, Ledger `20261221045658`.
+- Neu: Regel „Training und Spieltag gehören zur Saison ihres Datums“, Schutz der Mannschaftssaisons, Kalender-Lesefunktionen. Greift nur in Vereinen, die als überführt markiert sind; derzeit keiner. In der App noch nicht sichtbar.
+- Nichts gelöscht, keine App-Daten geändert. Rollback-Quelle: `supabase/rollback/20261221045658_e04_paket_2a_events_by_date_dev_rollback.sql` (nicht ausgeführt).
