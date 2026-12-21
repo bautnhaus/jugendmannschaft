@@ -2348,6 +2348,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (read-only):** `pg_cron` 1.6.4 eingeschaltet; einziger Zeitplan `e22-purge-notifications` | `17 2 * * *` | `select e22_private.purge_notifications()` | aktiv. Erster Lauf erwartet am 19.12.2026 02:17 UTC (Prüfung lesend, mit Freigabe).
 - **Rollback:** `supabase/rollback/20261218200600_e22_p5b_notifications_purge_schedule_prod_rollback.sql`, nicht ausgeführt.
 
+### DB-DEV-2026-12-21-02 – DEV: E21 L6a Praxistest, „inaktiv seit“ zurückgestellt und Trockenläufe (21.12.2026)
+
+- **Status:** In DEV ausgeführt. 1 Zeile in `e21_private.player_retention` geändert; zwei Protokollzeilen (`dry_run`, `L6a` und `L6a-Fotos`). **Nichts gelöscht.** Projekt `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob das „inaktiv seit“ des Test-Spielers um 31 Tage zurückgestellt und danach beide Trockenläufe ausgeführt werden dürfen.
+- **a)** `update e21_private.player_retention set deactivated_at = deactivated_at - interval '31 days' where player_id = 'e9cbc53d-5687-4181-9dc5-f86405668d58' and deactivated_at = '2026-12-21 12:59:56.353246+00' returning ...` → 1 Zeile, jetzt `2026-11-20 12:59:56.353246+00`.
+- **b)** `select e21_private.retention_run_l6a();` → `{"notiz_faellig": 1, "foto_altspalte_faellig": 0}` ✅
+- **c)** „E21 Fotolauf“ DEV `dry_run` (GitHub-Lauf 50838267045) → HTTP 200, `{"foto_datei_faellig": 1, "foto_verwaist": 0}` ✅
+
 ### DB-READ-2026-12-21-02 – DEV: E21 L6a Praxistest, Test-Spieler gefunden (21.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. Notiztext nicht gelesen.
