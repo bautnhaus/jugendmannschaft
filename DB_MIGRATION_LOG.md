@@ -2380,6 +2380,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-MIG-2026-E21-L6a-PROD – E21 Löschfristen L6a (Datenbankteil) in PROD (21.12.2026)
+
+- **Status:** In PROD eingespielt am 21.12.2026. Projekt `qdugtpzgefpswnnqbusd`. Release-Schritte R3 und R4 aus `docs/prod-release/E21_L6A_PROD_RELEASE_PLAN_2026-12-21.md`; vorher R1 (DB-READ-2026-12-21-03) bestanden und R2 (Sicherung durch den Product Owner in der PROD-App: „Sicherung erstellt“) erledigt. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function in PROD noch nicht bereitgestellt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in PROD der Datenbankteil von L6a mit genau dieser Datei eingespielt und direkt danach mit der Kontrollabfrage geprüft werden darf.
+- **Quelle:** `supabase/migrations/20261221110000_e21_l6a_photos_notes_prod.sql` (md5 `575f2170fb8d46b125349837f7c78461`, Rumpf ab Zeile 3 = DEV `e1f048f1…`), vor der Ausführung gepusht (Commit `500cd33`); übergebener Text bytegleich mit der Datei (md5 geprüft).
+- **Ausführung:** `apply_migration`, Name `e21_l6a_photos_notes_prod`, Ergebnis `success`. **Ledger-Version `20261221175223`**.
+- **Nachkontrolle R4 (lesend):** L6a-Funktionen 3; `authenticated` `false/false/false`; `service_role` Notiz-Lauf/Plan/Abschluss `false/true/true`; `anon` Plan `false`; neueste Ledger-Version `20261221175223 e21_l6a_photos_notes_prod`. ✅
+- **Rückweg:** `supabase/rollback/20261221110000_e21_l6a_photos_notes_prod_rollback.sql` (md5 `f52f12d2…`), nicht ausgeführt.
+
 ### DB-READ-2026-12-21-03 – PROD: E21 L6a Vorprüfung R1 (21.12.2026)
 
 - **Status:** nur gelesen (Aufbau und Anzahlen, keine Namen, Notiztexte oder Bilder), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
