@@ -1333,3 +1333,9 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 
 - Testverein „Internaçionale Rheine“ (IR) in DEV: zwei Vereinssaisons („2025/2026“ abgeschlossen, „2026/2027“ offen) und als überführt markiert; Nachweis DB-DATA-2026-E04-2B-DEV in `DB_MIGRATION_LOG.md`.
 - Nur DEV, nur dieser Verein. Praxistest der neuen Terminregeln bestanden. Rückweg: Markierung löschen (nicht ausgeführt).
+
+## 21.12.2026 – E04 Paket 2a: Termine nach Datum (PROD)
+
+- Migration `e04_paket_2a_events_by_date_prod` (Datei `20261221150000_e04_paket_2a_events_by_date_prod.sql`) in Supabase PROD angelegt; Nachweis DB-MIG-2026-E04-2A-PROD in `DB_MIGRATION_LOG.md`, Ledger `20261221210045`.
+- Neu in PROD, gleich wie DEV: Regel „Termin gehört zur Saison seines Datums“, Schutz der Mannschaftssaisons, Kalender-Lesefunktionen. Greift nur in überführten Vereinen; derzeit keiner. Keine Wirkung für Nutzer.
+- Nichts gelöscht, keine App-Daten geändert. Rollback-Quelle: `supabase/rollback/20261221150000_e04_paket_2a_events_by_date_prod_rollback.sql` (nicht ausgeführt).

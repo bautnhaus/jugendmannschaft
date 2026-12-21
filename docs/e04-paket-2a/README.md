@@ -1,6 +1,6 @@
 # E04 Paket 2a – SQL-Entwurf „Termine nach Datum einer Saison zuordnen“
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 21.12.2026 in beiden Varianten (`is_team_member` wie DEV und wie PROD): alle Ablaufschritte und 60 Einzelprüfungen. CI (PostgreSQL 17.6) grün am 21.12.2026 in beiden Varianten (Lauf 50727256686). **In DEV ausgeführt am 21.12.2026 (Ledger `20261221045658`, DB-MIG-2026-E04-2A). PROD offen.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 21.12.2026 in beiden Varianten (`is_team_member` wie DEV und wie PROD): alle Ablaufschritte und 60 Einzelprüfungen. CI (PostgreSQL 17.6) grün am 21.12.2026 in beiden Varianten (Lauf 50727256686). **In DEV ausgeführt am 21.12.2026 (Ledger `20261221045658`, DB-MIG-2026-E04-2A). In PROD ausgeführt am 21.12.2026 (Ledger `20261221210045`, DB-MIG-2026-E04-2A-PROD).**
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md` (Abschnitte 3–6, 8.1; Entscheidungen T-06 bis T-10). Setzt Paket 1a voraus.
 - **Wirkt nur in überführten Vereinen.** Nach der Migration ist kein Verein überführt (das geschieht erst in Paket 3): Für Nutzer ändert sich nichts. Verändert keine bestehende Zeile.
 
@@ -35,4 +35,4 @@
 1. ~~CI-Lauf auf PostgreSQL 17.6 (beide Varianten)~~ – erledigt (50727256686).
 2. ~~Ausführung in DEV mit lesender Nachkontrolle; Dokumentation~~ – erledigt (Ledger `20261221045658`).
 3. App-Teil 2b (Entwurf mit Vorschau), danach DEV-Praxistest mit einem Testverein, der nur in DEV als überführt markiert wird.
-4. PROD mit eigenem Release-Plan (2a vor 2b).
+4. ~~PROD mit eigenem Release-Plan~~ – 2a in PROD 21.12.2026 (`docs/prod-release/E04_PAKET_2_PROD_RELEASE_PLAN_2026-12-21.md`).
