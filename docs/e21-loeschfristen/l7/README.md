@@ -1,6 +1,6 @@
 # E21 / D07 – Paket L7: Konten löschen
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI siehe unten. **Nicht in DEV, nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 50887684335). DEV-Datei `supabase/migrations/20261221200000_e21_l7_accounts_dev.sql` (= `migration_draft.sql`), Rückweg `supabase/rollback/20261221200000_e21_l7_accounts_dev_rollback.sql`. **Nicht in DEV, nicht in PROD.**
 - **Konzept und Entscheidungen:** `KONZEPT.md` (L7-F1 bis L7-F10, DEV-Lesen DB-READ-2026-12-21-04).
 - **Löscht erst bei einem echten Lauf**, der nur mit den freigegebenen Zahlen aus dem Trockenlauf arbeitet.
 
