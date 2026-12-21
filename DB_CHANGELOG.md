@@ -1328,3 +1328,8 @@ Die letzte noch erforderliche DB-Ergänzung für den Superadmin-Start ist vorber
 - Migration `e04_paket_2a_events_by_date_dev` (Datei `20261221045658_e04_paket_2a_events_by_date_dev.sql`) in Supabase DEV angelegt; Nachweis DB-MIG-2026-E04-2A in `DB_MIGRATION_LOG.md`, Ledger `20261221045658`.
 - Neu: Regel „Training und Spieltag gehören zur Saison ihres Datums“, Schutz der Mannschaftssaisons, Kalender-Lesefunktionen. Greift nur in Vereinen, die als überführt markiert sind; derzeit keiner. In der App noch nicht sichtbar.
 - Nichts gelöscht, keine App-Daten geändert. Rollback-Quelle: `supabase/rollback/20261221045658_e04_paket_2a_events_by_date_dev_rollback.sql` (nicht ausgeführt).
+
+## 21.12.2026 – E04 Paket 2b: DEV-Testdaten (Testverein IR)
+
+- Testverein „Internaçionale Rheine“ (IR) in DEV: zwei Vereinssaisons („2025/2026“ abgeschlossen, „2026/2027“ offen) und als überführt markiert; Nachweis DB-DATA-2026-E04-2B-DEV in `DB_MIGRATION_LOG.md`.
+- Nur DEV, nur dieser Verein. Praxistest der neuen Terminregeln bestanden. Rückweg: Markierung löschen (nicht ausgeführt).

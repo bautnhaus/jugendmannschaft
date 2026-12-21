@@ -1,6 +1,6 @@
 # E04 Paket 2b – App: Termine nach Datum (Entwurf)
 
-- **Status:** Entwurf mit Vorschau am 21.12.2026 freigegeben (Entscheidungen T-11, T-12; Technikkonzept Paket 2, Abschnitt 6.1). **In `index.html` umgesetzt am 21.12.2026 (`develop` = DEV).** Ohne Wirkung, solange kein Verein überführt ist. DEV-Praxistest und PROD je eigene Freigabe.
+- **Status:** Entwurf mit Vorschau am 21.12.2026 freigegeben (Entscheidungen T-11, T-12; Technikkonzept Paket 2, Abschnitt 6.1). **In `index.html` umgesetzt am 21.12.2026 (`develop` = DEV).** Ohne Wirkung, solange kein Verein überführt ist. **DEV-Praxistest bestanden am 21.12.2026** (Testverein IR, DB-DATA-2026-E04-2B-DEV). PROD eigene Freigabe.
 - **Wirkung:** nur in Vereinen, die als überführt markiert sind (Paket 2a, `club_season_migration`). Alle anderen Vereine bleiben wie heute.
 
 ## Inhalt
@@ -37,5 +37,5 @@ Echte `index.html` mit Stub statt Supabase, Vorschlag per Einblendung; 390px und
 ## Nächste Schritte (je eigene Freigabe)
 
 1. ~~Umsetzung in `index.html` (DEV, `develop`)~~ – erledigt 21.12.2026.
-2. DEV-Praxistest mit einem **neuen** Testverein, der nur in DEV als überführt markiert wird.
-3. PROD mit eigenem Release-Plan (2a vor 2b).
+2. ~~DEV-Praxistest mit einem neuen Testverein~~ – bestanden 21.12.2026 (IR).
+3. PROD mit eigenem Release-Plan (2a vor 2b). Wirkt in PROD erst, wenn Paket 3 den ersten Verein überführt.

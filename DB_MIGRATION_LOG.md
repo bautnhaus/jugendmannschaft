@@ -2565,6 +2565,26 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-21-E04-10 – DEV: E04 2b Praxistest, Zuordnung der Testtermine (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Zuordnung der Testtermine von IR lesend geprüft werden darf.
+- **Abfrage:** Mannschaftssaisons von IR mit Vereinssaison; Trainings und Spieltage mit Anzahl, Zeitraum, „ohne Saison“ und „falsche Saison“ (Datum außerhalb der Vereinssaison der zugeordneten Mannschaftssaison); Anzahl überführter Vereine.
+- **Befund:** eine Mannschaftssaison „2026/2027“ (aktiv, verknüpft mit Vereinssaison 2026/2027, automatisch beim ersten Termin angelegt); Trainings 18 (21.12.2026–29.06.2027), ohne Saison 0, falsche Saison 0; Spieltage 1, ohne Saison 0, falsche Saison 0; überführte Vereine 1. ✅
+
+### DB-READ-2026-12-21-E04-09 – DEV: E04 2b Praxistest, Nachkontrolle Testverein IR (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. Teil der Freigabe von DB-DATA-2026-E04-2B-DEV („danach lesend nachkontrollieren“).
+- **Abfrage:** Vereinssaisons von IR, überführte Vereine gesamt, `e04_club_calendar_data` für IR (intern; `e04_team_season_calendar` liefert ohne angemeldeten Nutzer bewusst nichts), Mannschaftssaisons von IR.
+- **Befund:** Vereinssaisons 2 („2025/2026“ abgeschlossen, „2026/2027“ offen); überführte Vereine 1; Kalender `migrated = true`, laufende Saison 2026/2027; Mannschaftssaisons 0. ✅
+
+### DB-READ-2026-12-21-E04-08 – DEV: E04 2b Praxistest, Bestand Testverein IR (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Bestand des neuen Testvereins „IR“ lesend abgefragt werden darf.
+- **Abfrage:** Verein mit Kurzname `IR`; Anzahl Vereinssaisons, Markierung „überführt“, Mannschaften mit Saisons, Anzahl Trainings und Spieltage.
+- **Befund:** ein Verein (`48ae58e8-699f-4e2f-bf45-70dda23cbf95`, angelegt 18.12.2026), eine Mannschaft, keine Saisons, keine Trainings, keine Spieltage, keine Vereinssaisons, nicht überführt. Ausgangslage sauber.
+
 ### DB-READ-2026-12-20-E04-07 – DEV und PROD: E04 Paket 2a, Texte der Mannschaftsformular-Funktionen (20.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekte DEV `pzazqvvoruqnqhcorbwx` und PROD `qdugtpzgefpswnnqbusd`.
@@ -3102,3 +3122,33 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend):** überführte Vereine 0; neue Trigger 3; E04-Funktionen 14; Saisons 5, Trainings 39, Spieltage 27 (unverändert); Kalender für `authenticated` ausführbar `true`, für `anon` `false`; interne Funktion für `authenticated` `false`; Kennzeichen setzen für `authenticated` `false`. ✅
 - **Tests vorab:** lokal PostgreSQL 16 in beiden Varianten von `is_team_member` (60 Einzelprüfungen); CI PostgreSQL 17.6 grün (Lauf 50727256686).
 - **Rollback:** `supabase/rollback/20261221045658_e04_paket_2a_events_by_date_dev_rollback.sql` (md5 `41255b5a4fb6a64c178ae2c20b834fb9`, = `docs/e04-paket-2a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald ein Verein überführt ist; stellt die beiden Mannschaftsformular-Funktionen wörtlich im DEV-Text wieder her.
+
+### DB-DATA-2026-E04-2B-DEV – E04 Paket 2b: DEV-Praxistest mit Testverein IR (21.12.2026)
+
+- **Status:** In DEV ausgeführt am 21.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen. Keine Schemaänderung, kein Ledger-Eintrag (Datenänderung über `execute_sql`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob das SQL (Vereinssaisons für IR, IR als überführt markieren) in DEV ausgeführt und danach lesend nachkontrolliert werden darf.
+- **SQL:**
+  ```sql
+  begin;
+  do $$
+  declare v_club uuid := '48ae58e8-699f-4e2f-bf45-70dda23cbf95';
+  begin
+    if not exists (select 1 from public.clubs where id = v_club and short_name = 'IR') then
+      raise exception 'Testverein IR nicht gefunden';
+    end if;
+    if exists (select 1 from public.club_seasons where club_id = v_club)
+       or exists (select 1 from public.club_season_migration where club_id = v_club)
+       or exists (select 1 from public.seasons s join public.teams t on t.id = s.team_id where t.club_id = v_club) then
+      raise exception 'Ausgangslage hat sich geändert, Abbruch';
+    end if;
+    insert into public.club_seasons (club_id, name, start_date, end_date, closed_at)
+    values (v_club, '2025/2026', '2025-07-01', '2026-06-30', now()),
+           (v_club, '2026/2027', '2026-07-01', '2027-06-30', null);
+    insert into public.club_season_migration (club_id) values (v_club);
+  end $$;
+  commit;
+  ```
+- **Wirkung:** Testverein „Internaçionale Rheine“ (IR) hat zwei Vereinssaisons und ist als überführt markiert (einziger überführter Verein in DEV). Andere Vereine unverändert. Ausgangslage vorher: DB-READ-2026-12-21-E04-08.
+- **Nachkontrolle (nur lesend):** DB-READ-2026-12-21-E04-09 ✅
+- **Praxistest in der DEV-App (Product Owner, 21.12.2026):** Checkliste vollständig „wie beschrieben“: Saison unter dem Datum; keine Saison bzw. abgeschlossene Saison sperrt mit Hinweis; Serie 04.05.–27.07.2027 legt 17 Termine an, 8 nicht; Verschieben in andere Saison gesperrt; Spieltag gleich; Mannschaftsformular zeigt die Saison nur an; anderer Verein unverändert. Zuordnung in der Datenbank: DB-READ-2026-12-21-E04-10 ✅
+- **Rückweg:** `delete from public.club_season_migration where club_id = '48ae58e8-699f-4e2f-bf45-70dda23cbf95';` (nicht ausgeführt). Danach verhält sich IR wie heute; Vereinssaisons, Mannschaftssaison und Testtermine bleiben als DEV-Testdaten. Solange IR markiert ist, verweigert der Rückweg von Paket 2a (DB-MIG-2026-E04-2A) die Ausführung.
