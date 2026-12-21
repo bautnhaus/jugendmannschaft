@@ -1,7 +1,7 @@
 # E04 Paket 2 – PROD-Release-Plan (Termine nach Datum)
 
 - **Stand:** 21.12.2026
-- **Status:** Entwurf. R0 erledigt. Jeder weitere Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** In Arbeit. R0 und R1 erledigt, R1b Dateien gepusht (CI läuft). Jeder weitere Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md` (T-06 bis T-12), `docs/e04-paket-2a/README.md`, `docs/e04-paket-2b/README.md`.
 
@@ -27,8 +27,8 @@
 | Schritt | Inhalt | Wer | Stand |
 |---|---|---|---|
 | R0 | DEV fertig: alle Nachweise aus Abschnitt 2 | – | **erledigt 21.12.2026** |
-| R1 | Lesend in PROD: 1a vorhanden, 2a nicht vorhanden; Prüfsummen `admin_create_team` = `b213fdd024fbc93cf7f238a6e0559c23`, `admin_update_team_details` = `925cd80c52416d5600d8c68cfb28994c`; deren Texte lesen; Zählstände Saisons, Trainings, Spieltage; letzter Ledger-Eintrag | Claude | offen |
-| R1b | PROD-Dateien anlegen und pushen: `supabase/migrations/20261221150000_e04_paket_2a_events_by_date_prod.sql` (Rumpf = DEV-Datei; der Preflight kennt die PROD-Prüfsummen bereits) und PROD-Rückweg mit den in R1 gelesenen PROD-Texten (Postflight prüft die PROD-Prüfsummen) | Claude | offen |
+| R1 | Lesend in PROD: 1a vorhanden, 2a nicht vorhanden; Prüfsummen `admin_create_team` = `b213fdd024fbc93cf7f238a6e0559c23`, `admin_update_team_details` = `925cd80c52416d5600d8c68cfb28994c`; deren Texte lesen; Zählstände Saisons, Trainings, Spieltage; letzter Ledger-Eintrag | Claude | **erledigt 21.12.2026** (DB-READ-2026-12-21-E04-11): alles wie erwartet; Saisons 1, Trainings 29, Spieltage 8, Vereinssaisons 0; letzter Ledger `20261221175223` |
+| R1b | PROD-Dateien anlegen und pushen: `supabase/migrations/20261221150000_e04_paket_2a_events_by_date_prod.sql` (Rumpf = DEV-Datei; der Preflight kennt die PROD-Prüfsummen bereits) und PROD-Rückweg mit den in R1 gelesenen PROD-Texten (Postflight prüft die PROD-Prüfsummen) | Claude | **Dateien angelegt 21.12.2026**: Migration md5 `e9dd0551ac6178f8e9a4953dad78bad0` (Rumpf ab Zeile 3 = `7ede44cce8c0855f1a60abcc9a587fb4`), Rückweg md5 `a83cdf2e34d1a638d98fbf68dc802dd7`; Prüfung `docs/e04-paket-2a/test/run_prod_files.sh` lokal grün (PostgreSQL 16, 60 Prüfungen plus Ablauf), CI-Variante „prodfiles“ |
 | R2 | Sicherung von PROD | Product Owner | offen |
 | R3 | 2a in PROD einspielen (`apply_migration`, Name `e04_paket_2a_events_by_date_prod`) | Claude | offen |
 | R4 | Lesende Nachkontrolle: 0 überführte Vereine, 3 neue Trigger, 14 E04-Funktionen, Zählstände wie R1, Kalender für `authenticated` ja / `anon` nein, interne Funktion und Kennzeichen setzen für `authenticated` nein | Claude | offen |

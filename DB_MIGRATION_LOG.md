@@ -2594,6 +2594,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-21-E04-11 – PROD: E04 Paket 2, R1 Vorprüfung (21.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`. Schritt R1 aus `docs/prod-release/E04_PAKET_2_PROD_RELEASE_PLAN_2026-12-21.md`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Prüfung R1 in Supabase PROD ausgeführt werden darf.
+- **Abfrage:** Paket 1a vorhanden (`club_seasons`, `seasons.club_season_id`); Paket 2a nicht vorhanden (Kennzeichen-Tabelle, 3 Trigger, `e04_team_season_calendar`); md5 und Text (`pg_get_functiondef`) von `admin_create_team` und `admin_update_team_details`; Anzahl Saisons, Trainings, Spieltage, Vereinssaisons; letzter Ledger-Eintrag. Keine Personendaten.
+- **Befund:** 1a vorhanden `true`; 2a fehlt `true`; md5 `b213fdd024fbc93cf7f238a6e0559c23` / `925cd80c52416d5600d8c68cfb28994c` (= DB-READ-2026-12-20-E04-07); Saisons 1, Trainings 29, Spieltage 8, Vereinssaisons 0; letzter Ledger `20261221175223 e21_l6a_photos_notes_prod`. ✅ `admin_update_team_details` hat in PROD CR-LF-Zeilenenden im Rumpf.
+- **Verwendung:** PROD-Rückweg `supabase/rollback/20261221150000_e04_paket_2a_events_by_date_prod_rollback.sql` (Texte wörtlich, per `execute` mit E-String, Prüfsummen lokal bestätigt); Zählstände als Vergleich für R4.
+
 ### DB-READ-2026-12-21-E04-10 – DEV: E04 2b Praxistest, Zuordnung der Testtermine (21.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

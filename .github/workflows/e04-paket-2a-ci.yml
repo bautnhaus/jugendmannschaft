@@ -7,6 +7,8 @@ on:
     paths:
       - 'docs/e04-paket-1a/**'
       - 'docs/e04-paket-2a/**'
+      - 'supabase/migrations/20261221150000_e04_paket_2a_events_by_date_prod.sql'
+      - 'supabase/rollback/20261221150000_e04_paket_2a_events_by_date_prod_rollback.sql'
       - '.github/workflows/e04-paket-2a-ci.yml'
   workflow_dispatch:
 jobs:
@@ -14,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        variant: [dev, prod]
+        variant: [dev, prod, prodfiles]
     services:
       postgres:
         image: postgres:17.6
@@ -44,4 +46,5 @@ jobs:
       - name: Run isolated E04 Paket 2a checks (${{ matrix.variant }})
         env:
           E04_VARIANT: ${{ matrix.variant }}
-        run: bash docs/e04-paket-2a/test/run.sh
+        run: |
+          if [ "$E04_VARIANT" = "prodfiles" ]; then bash docs/e04-paket-2a/test/run_prod_files.sh; else bash docs/e04-paket-2a/test/run.sh; fi
