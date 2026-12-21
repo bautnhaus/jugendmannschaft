@@ -1,6 +1,6 @@
 # E04 Paket 2b – App: Termine nach Datum (Entwurf)
 
-- **Status:** Entwurf mit Vorschau am 21.12.2026 freigegeben (Entscheidungen T-11, T-12; Technikkonzept Paket 2, Abschnitt 6.1). **Nicht umgesetzt**, `index.html` unverändert. Umsetzung in DEV und PROD je eigene Freigabe.
+- **Status:** Entwurf mit Vorschau am 21.12.2026 freigegeben (Entscheidungen T-11, T-12; Technikkonzept Paket 2, Abschnitt 6.1). **In `index.html` umgesetzt am 21.12.2026 (`develop` = DEV).** Ohne Wirkung, solange kein Verein überführt ist. DEV-Praxistest und PROD je eigene Freigabe.
 - **Wirkung:** nur in Vereinen, die als überführt markiert sind (Paket 2a, `club_season_migration`). Alle anderen Vereine bleiben wie heute.
 
 ## Inhalt
@@ -26,8 +26,16 @@ Echte `index.html` mit Stub statt Supabase, Vorschlag per Einblendung; 390px und
 | `E04_2b_3_Training_bearbeiten_{hell,dunkel}.png` | heute · andere Saison |
 | `E04_2b_4_Mannschaft_anlegen_{hell,dunkel}.png` | heute · laufende Saison · keine laufende Saison |
 
+## Umsetzung (21.12.2026)
+
+- `index.html`: Helfer `e04*` (Kalender über `e04_team_season_calendar` beim Laden der Mannschaft, `e04_club_season_calendar` in den Mannschaftsformularen; fehlt die Funktion, z. B. in PROD vor 2a, gilt „nicht überführt“). Angepasst: Training anlegen (einzeln und Serie, Vorschau), Serienzeitraum ändern, Training bearbeiten, Spieltag anlegen und bearbeiten, Mannschaft anlegen und bearbeiten, Fehlermeldungen EA401–EA406. In überführten Vereinen wird `season_id` nicht mehr mitgeschickt (die Datenbank setzt sie).
+- Prüfung `test/app.cjs` mit echter `index.html` und Stub: 19 Prüfungen bestanden, 360/390px, Hell und Dunkel, kein Überlauf, keine neuen Skriptfehler. Bilder: `umsetzung/`.
+- Zusatztexte gegenüber dem Entwurf: Serienlücken mitten im Zeitraum („Für diese Tage gibt es noch keine Saison. Du kannst sie später ergänzen, wenn Dein Vereinsadmin die Saison angelegt hat.“ bzw. „Für diese Tage gibt es keine offene Saison.“); Meldung nach dem Speichern einer Serie („17 Trainingstermine erstellt. 8 Termine nicht angelegt, weil es für diese Tage keine offene Saison gibt.“); Datenbank-Meldungen in Du-Form.
+- Bekannt und nicht Teil von 2b: Im Formular „Training anlegen“ rufen die Serien-Datumsfelder per `oninput` die nicht globale Funktion `refreshSeriesPreview` auf (Skriptfehler im Hintergrund, schon vorher vorhanden; die Vorschau aktualisiert sich über die gebundenen Listener trotzdem).
+- Prüfliste Design System §10: nur Tokens, vorhandene Bausteine (E-12, E-22, E-23), Hell/Dunkel und 360px geprüft, Texte nach §9.
+
 ## Nächste Schritte (je eigene Freigabe)
 
-1. Umsetzung in `index.html` (DEV, `develop`), Prüfliste Design System §10.
+1. ~~Umsetzung in `index.html` (DEV, `develop`)~~ – erledigt 21.12.2026.
 2. DEV-Praxistest mit einem **neuen** Testverein, der nur in DEV als überführt markiert wird.
 3. PROD mit eigenem Release-Plan (2a vor 2b).
