@@ -1,7 +1,7 @@
 # E21 / D07 – Paket L6a: Spielerfotos und Notizen löschen (Konzept)
 
 - **Stand:** 21.12.2026
-- **Status:** Konzept **entschieden am 21.12.2026** („Ja“): L6a-F1 bis L6a-F6 wie vorgeschlagen. Nichts umgesetzt. Nächster Schritt: DEV lesen (§6).
+- **Status:** Konzept **entschieden am 21.12.2026** („Ja“): L6a-F1 bis L6a-F6 wie vorgeschlagen; **L6a-F7 (Start des Fotolaufs) = A, GitHub-Ablauf** („Ich folge deiner Empfehlung“). Entwurf mit Tests: `README.md`.
 - **Grundlage:** D07 Zeilen „Spielerfotos und Profilbilder“ (30 Tage nach Ausscheiden) und „Spieler- und Trainer-Notizen“ (12 Monate nach letzter relevanter Aktualisierung, spätestens 30 Tage nach Ausscheiden); T01 (private Bildspeicherung), T03 (Deaktivieren = Ausscheiden), T05 (keine Rückkehr durch Wiederherstellung); Zusatzregel 9 (Mannschaftswechsel ist kein Ausscheiden). Fristdaten aus L1: `e21_private.player_retention.deactivated_at` und `notes_updated_at`. Bausteine aus L2/L4: Trockenlauf (`foto_30t_nach_ausscheiden`, `notiz_faellig`), Sperren, echter Lauf nur mit freigegebenen Zahlen.
 - **Reihenfolge:** vor L5 (Entscheidung L5-F0, 21.12.2026).
 
@@ -20,7 +20,7 @@
 
 ## 2. Was die Umsetzung schwierig macht
 
-1. **Dateien löschen.** Ein Foto besteht aus Datei und Verweis. Supabase erlaubt das Löschen von Dateien nur über die Speicher-Schnittstelle, nicht zuverlässig per SQL (in DEV zu prüfen). Dafür braucht L6a wahrscheinlich eine kleine **Edge Function**, die nur das System aufrufen kann: Datei löschen, danach Verweis leeren. Reihenfolge so, dass im Fehlerfall höchstens eine verwaiste Datei bleibt (die räumt `foto_verwaist` später auf), nie ein Verweis ohne Datei.
+1. **Dateien löschen.** Ein Foto besteht aus Datei und Verweis. Supabase erlaubt das Löschen von Dateien nur über die Speicher-Schnittstelle, nicht zuverlässig per SQL (in DEV zu prüfen). Dafür braucht L6a wahrscheinlich eine kleine **Edge Function**, die nur das System aufrufen kann: Datei löschen, danach Verweis leeren. Reihenfolge nach L6a-F3: erst die Datei, dann der Verweis. **Korrektur 21.12.2026:** Die frühere Formulierung („nie ein Verweis ohne Datei“) passte nicht zu L6a-F3. Richtig ist: Schlägt das Löschen einer Datei fehl, bleibt der Verweis stehen und der Spieler bleibt fällig. Schlägt erst das Leeren der Verweise fehl, bleibt kurz ein Verweis ohne Datei; der nächste Lauf erfasst den Spieler erneut und leert ihn.
 2. **Wiederherstellung (T05).** Die Wiederherstellung schlägt eine Änderung nur vor, wenn die Zeile in der Sicherung **nachweislich neuer** ist (`updated_at`, Regel „neuer gewinnt“). Deshalb muss beim Leeren einer Notiz auch `players.updated_at` auf „jetzt“ gesetzt werden. Dann ist die Sicherung immer älter und bringt die Notiz nicht zurück. Fotos stehen nicht in der Liste der wiederherstellbaren Felder (laut `src/backup/*`); das ist in DEV zu bestätigen.
 3. **Mannschaftswechsel.** Der durch Wechsel inaktive alte Eintrag hat absichtlich kein „inaktiv seit“ (L1, Zusatzregel 9). Ob sein Foto beim Wechsel verschoben wird (`e24-move-player-photo`) oder als Kopie bleibt, ist in DEV zu lesen. Bleibt eine Kopie, braucht sie eine Regel.
 4. **Reaktivierung.** Wird ein Spieler innerhalb von 30 Tagen wieder aktiv, entfällt die Frist (L1 entfernt das Datum). Nach dem Löschen ist das Foto aber endgültig weg. Das ist gewollt und muss in der App nicht angezeigt werden.
@@ -65,3 +65,5 @@
 | Direkt per SQL löschen? | Recht vorhanden, aber Supabase-Schutz `protect_objects_delete` | **Edge Function nötig** (L6a-F3 bestätigt) |
 | Automatik auf `players` | `players_updated_at` setzt das Änderungsdatum; E22 meldet nur Änderungen von „aktiv“ | L6a-F5 wird durch die vorhandene Automatik erfüllt (im Test bestätigen); keine Meldung beim Leeren |
 | Selbst aufrufen? | `pg_net` fehlt, `pg_cron` vorhanden | Die Edge Function muss von außen gestartet werden (offene Frage L6a-F7) |
+
+**L6a-F7 – Wer startet den Fotolauf? Entschieden 21.12.2026: A, GitHub-Ablauf** „E21 Fotolauf“ (`.github/workflows/e21-retention-photos.yml`), nur von Hand nach Freigabe; geheimer Schlüssel als GitHub-Secret und Supabase-Secret, nie im Chat. Verworfen: B (`pg_net` einschalten), C (Knopf in der App).
