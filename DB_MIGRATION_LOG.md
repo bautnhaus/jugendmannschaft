@@ -2356,7 +2356,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **b) Echter Lauf Notizen:** `select e21_private.retention_run_l6a(true, '{"notiz_faellig": 1, "foto_altspalte_faellig": 0}'::jsonb);` → wie erwartet.
 - **c) Echter Lauf Fotos:** „E21 Fotolauf“ DEV `live`, erwartet `{"foto_datei_faellig":1,"foto_verwaist":0}` (GitHub-Lauf 50838963448) → HTTP 200; Dateien gelöscht 1, Verweise geleert 1, verwaiste 0, Fehler 0.
 - **d) Nachher:** Spieler 54, mit Notiz 8, mit Foto 2, Dateien 2; Test-Spieler: Notiz und Foto leer, Änderungsdatum neu (`true`), keine Datei mehr (0). Protokoll: zwei `live`-Zeilen (`L6a`, `L6a-Fotos`) nur mit Anzahlen, ohne Fehler.
-- **Bewertung:** Bestanden auf Datenbank- und Speicherebene, genau wie erwartet. Offen: Sichtprüfung in der DEV-App und Vorschau der vorher erstellten Sicherung durch den Product Owner.
+- **Bewertung:** Bestanden auf Datenbank- und Speicherebene, genau wie erwartet. Sichtprüfung in der DEV-App durch den Product Owner: „Test gemacht, Foto und Notiz sind weg“ ✅. Offen: Vorschau der vorher erstellten Sicherung.
 
 ### DB-DEV-2026-12-21-02 – DEV: E21 L6a Praxistest, „inaktiv seit“ zurückgestellt und Trockenläufe (21.12.2026)
 
