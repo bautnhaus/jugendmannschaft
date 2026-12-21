@@ -44,7 +44,7 @@ Jedes Paket braucht vor der Ausführung eine eigene Freigabe. Bis einschließlic
 | L3 | Wiederherstellung überspringt nach Frist gelöschte Einträge (T05) – ✅ in PROD 20.12.2026 |
 | L4 | Erste echte Löschung: nie angenommene Einladungen (90 Tage), eigene Protokolle (12 Monate), inkl. L4a (Schreibschutz dreier Protokolle je Zeile, damit Konten löschbar sind) – ✅ in PROD 20.12.2026; erster PROD-Trockenlauf: nichts fällig; Läufe nur auf Freigabe, noch kein Zeitplan |
 | L5 | Saisonbezogene Daten inkl. Namenskopien und Protokollen (T04) – Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l5/KONZEPT.md`); zurückgestellt hinter L6a und L7, weil in PROD frühestens 2029 fällig |
-| L6a / L6b | Fotos und Notizen / Spieler-Stammdaten – L6a-Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l6a/KONZEPT.md`) |
+| L6a / L6b | Fotos und Notizen / Spieler-Stammdaten – L6a-Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l6a/KONZEPT.md`); L6a in DEV, Praxistest bestanden 21.12.2026; PROD-Plan `docs/prod-release/E21_L6A_PROD_RELEASE_PLAN_2026-12-21.md` |
 | L7 | Konten |
 | PROD | je Paket eigener Release-Plan (Vorprüfung, Sicherung, Einzelschritte, Nachkontrolle) |
 
