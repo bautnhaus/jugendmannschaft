@@ -42,3 +42,7 @@ Den Schlüssel nie in den Chat, in Git oder in Protokolle schreiben.
 ## Rückweg
 
 `rollback_draft.sql` entfernt nur die drei Funktionen (vorher Edge Function entfernen oder ihren Schlüssel löschen). Geleerte Notizen und gelöschte Fotos kommen nicht zurück.
+
+## Bereitstellung des GitHub-Ablaufs
+
+GitHub startet Abläufe von Hand nur, wenn sie auf dem Hauptzweig liegen. Deshalb am 21.12.2026 nach Freigabe („Ja“) „Deploy PROD“ gestartet (Lauf 50794279830, erfolgreich): `main` von `507b592` auf `ada86e3`. Zwischen beiden Ständen nur Dokumentation, Supabase-Dateien und GitHub-Abläufe, **keine App-Änderung** (unmittelbar vor dem Start geprüft). Seitdem ist „E21 Fotolauf“ in GitHub aktiv. Rückweg: „Rollback PROD“ auf `507b592`.
