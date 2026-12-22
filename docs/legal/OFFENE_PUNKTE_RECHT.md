@@ -67,6 +67,7 @@ Diese Angaben dürfen nicht erfunden werden:
 - Supabase: DPA, Unterauftragsverarbeiter und internationale Verarbeitung.
 - **Ergänzung 19.12.2026:** Einbindung von Google Fonts und jsDelivr in `index.html` (Befund T02 des Prüfberichts vom 17.11.2026; Stand 19.12.2026 weiterhin eingebunden) – lokal ausliefern oder Übermittlung rechtlich bewerten.
 - **Ergänzung 19.12.2026:** Wiederherstellung aus Sicherungsdateien (AP-BR02): Die Wiederherstellung ergänzt Daten aus einer Datei auf dem Gerät des Nutzers. Eine ältere Datei könnte Daten zurückbringen, die nach D07 bereits gelöscht wurden. D07 Zusatzregel 8 verlangt einen Abgleich. Die technische Lösung gehört zur Umsetzung von D07; die Einordnung heruntergeladener Sicherungsdateien (D07 Zusatzregel 7 oder Zeile „Datenbank-Backups“) ist mit zu prüfen.
+- **Ergänzung 22.12.2026:** Superadmin-Sicherungstabelle `ap02_release_private.superadmin_membership_backup` (AP02, PROD seit 20.11.2026): eine Kopie der früheren Vereins- und Mannschaftsrollen des Superadmins, nur als technischer Rückweg für AP02, ohne festes Löschdatum. Entscheidung des Product Owners (L7-F8): bleibt vorerst. Juristisch zu prüfen: ob die Aufbewahrung ohne festes Ende zulässig ist oder eine Frist gesetzt werden muss.
 
 ## 6. Überholte Befunde des technischen Prüfberichts vom 17.11.2026
 
