@@ -2380,6 +2380,23 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-MIG-2026-E21-L7-PROD – E21 Löschfristen L7 (Datenbankteil) in PROD (22.12.2026)
+
+- **Status:** In PROD eingespielt am 22.12.2026. Projekt `qdugtpzgefpswnnqbusd`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt.
+- **Vorher:** R1 bestanden (DB-READ-2026-12-22-02). R2: Der Product Owner hat in der PROD-App eine Sicherung erstellt („Erstellt“).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in PROD der Datenbankteil von L7 mit genau dieser Datei eingespielt und direkt danach die Kontrollabfrage lesend ausgeführt werden darf.
+- **Quelle:** `supabase/migrations/20261222100000_e21_l7_accounts_prod.sql` (md5 `2d4208d363f7ea5a983e3cd268cd6613`; Rumpf ab Zeile 3 = DEV-Datei `f9e2296a…`). Der übergebene Text ist bytegleich mit der Datei (md5 geprüft).
+- **Ausführung:** `apply_migration`, Name `e21_l7_accounts_prod`, Ergebnis `success`. **Ledger-Version `20261222205322`**.
+- **Kontrolle R4 (lesend, freigegeben, `docs/e21-loeschfristen/l7/PROD_R4_NACHKONTROLLE.sql`):** alles wie erwartet. ✅
+  - Bausteine 5
+  - neue Schutzregeln 10, alte Form 0
+  - `actor_user_id` darf leer sein: `YES/YES`
+  - `authenticated`/`anon` Plan, `authenticated` Abschluss: `false/false/false`
+  - `service_role` Plan/Abschluss/Löschliste schreiben: `true/true/false`
+  - `authenticated` Schema `e21_private`: `false`
+  - Ledger `20261222205322 e21_l7_accounts_prod`
+- **Rückweg:** `supabase/rollback/20261222100000_e21_l7_accounts_prod_rollback.sql`, nicht ausgeführt.
+
 ### DB-READ-2026-12-22-02 – PROD: E21 L7 R1 Vorprüfung (22.12.2026)
 
 - **Status:** nur gelesen (Aufbau und Anzahlen, keine Namen, E-Mail-Adressen oder Bilder), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
