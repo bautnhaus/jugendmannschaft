@@ -2395,7 +2395,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Ausführung:** `gh workflow run e21-retention-accounts.yml --ref develop -f umgebung=dev -f modus=live -f erwartet='{"konto_faellig":1,"konto_unklar":0,"profilbild_konto":1,"profilbild_verwaist":2}'`, GitHub-Lauf 50900630837.
 - **Ergebnis:** HTTP 200, `{"konto_geloescht": 1, "konto_uebersprungen": 0, "profilbild_konto_geloescht": 1, "profilbild_verwaist_geloescht": 2, "fehler": 0}`. ✅
 - **Gelöscht:** Konto `16178868-d9f3-4e6f-8327-754e46744e48` (Test-Konto „Bauhuistest“ des Product Owners) mit seinem Profilbild; 2 ersetzte Profilbilder älter als 30 Tage.
-- **Offen:** Kontrolle in der Datenbank (lesend, mit Freigabe) und in der App.
+- **Kontrolle:** Datenbank siehe DB-READ-2026-12-21-06 ✅. App (Product Owner, 22.12.2026): „Anmeldung klappt nicht, Profilbild ist da“ ✅. **DEV-Praxistest L7 bestanden.**
 
 ### DB-DEV-2026-12-21-07 – DEV: E21 L7 Praxistest, Trockenlauf über „E21 Kontolauf“ (21.12.2026)
 
