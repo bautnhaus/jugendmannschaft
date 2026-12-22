@@ -2380,6 +2380,25 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-READ-2026-12-22-02 – PROD: E21 L7 R1 Vorprüfung (22.12.2026)
+
+- **Status:** nur gelesen (Aufbau und Anzahlen, keine Namen, E-Mail-Adressen oder Bilder), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Vorprüfung R1 in PROD lesend ausgeführt werden darf.
+- **Abfrage:** wörtlich im Chat vorgelegt; Datei `docs/e21-loeschfristen/l7/PROD_R1_VORPRUEFUNG.sql` (md5 `efdcce69…`, ausgeführt ab Zeile 2 ohne Kopfkommentar).
+- **Befund A (Ausgangszustand):** A1 4, A2 0, A3 4/2/3, A4 true, A5 5, A6 5, A7 2. ✅ Alles wie erwartet.
+- **Befund B (Verweise und Trigger):**
+  - B1 mitlöschen 11, leeren 24, verweigern 2. Das ist dieselbe Liste wie in DEV (DB-READ-2026-12-21-04). ✅
+  - B2: dieselben 6 Tabellen mit Schreibschutz und dieselben als unschädlich bewerteten Trigger wie in DEV. ✅
+  - B3: Trigger beim Löschen gibt es auf `club_members`, `global_user_roles`, `team_members` (je L1 `e21_…_track_access`) und `team_member_roles`. Auf `team_member_roles` sind das `audit_team_role_delete`, `e21_team_member_roles_track_access`, `e22_team_roles_notify`, `e22_team_roles_purge` und `prevent_last_team_admin_removal`.
+- **Bewertung B3:** Unschädlich für L7. Ein fälliges Konto hat nach `e21_private.has_any_access` keine Zeile in `club_members`, `team_members`, `team_member_roles` und `global_user_roles`. Beim Löschen des Kontos wird in diesen Tabellen also nichts mitgelöscht, und die Trigger laufen nicht an.
+- **Befund C (Konten):**
+  - Konten 9, mit Fristdatum 1.
+  - Fällig 0; davon in Superadmin-Sicherung 0, mit Wiederherstellungs-Protokoll 0.
+  - Unklar ohne Fristdatum 0; Superadmins 1; aktive Sperren 0/0/0.
+- **Befund D (Profilbilder):** 1 Datei in 1 Ordner, 0 ohne Verweis, 0 Profile ohne Datei, Speicher-Schutz 1.
+- **Befund E (Ledger):** Neueste Version `20261221210045 e04_paket_2a_events_by_date_prod`, wie erwartet.
+- **Ergebnis:** R1 bestanden. In PROD wäre heute nichts fällig.
+
 ### DB-READ-2026-12-22-01 – PROD: E21 L7-F8 Superadmin-Sicherungstabelle (22.12.2026)
 
 - **Status:** nur gelesen (nur Anzahlen und Anlagedatum, keine Namen oder IDs), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.

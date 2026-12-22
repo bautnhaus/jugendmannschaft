@@ -1,7 +1,7 @@
 # E21 Löschfristen Paket L7 – PROD-Release-Plan
 
 - **Stand:** 22.12.2026
-- **Status:** Entwurf, noch kein Schritt in PROD ausgeführt. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** R1 bestanden 22.12.2026 (DB-READ-2026-12-22-02; in PROD heute nichts fällig). Nächster Schritt R2 (Sicherung). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l7/KONZEPT.md` (L7-F1 bis L7-F10, L7-F8 geklärt 22.12.2026: Superadmin-Sicherung bleibt vorerst), `docs/e21-loeschfristen/l7/README.md`. Voraussetzung: L1, L2 und L4a in PROD (vorhanden).
 - **Wichtig:** Das Einspielen löscht nichts. Gelöscht wird nur bei einem echten Lauf. Dafür braucht es vorher einen Trockenlauf, Deine Freigabe der Zahlen und eine eigene Freigabe für den Lauf.
