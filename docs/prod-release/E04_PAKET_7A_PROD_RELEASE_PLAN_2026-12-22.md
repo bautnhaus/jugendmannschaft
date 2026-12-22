@@ -1,7 +1,7 @@
 # E04 Paket 7a – PROD-Release-Plan (Wiederherstellung in überführten Vereinen)
 
 - **Stand:** 22.12.2026
-- **Status:** P0–P2 erledigt (Edge Function in PROD Version 6, SUPA-2026-033). Offen: P3 (App), P4 (Sichtprüfung). Jeder Schritt braucht eine eigene Freigabe.
+- **Status:** **Abgeschlossen 22.12.2026: P0–P4 erledigt, Paket 7a vollständig in PROD** (Edge Function Version 6, SUPA-2026-033; App über Deploy PROD Lauf 51166052621, `main` = `d284709`). Ohne Wirkung für Nutzer bis zur ersten Überführung.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitt 2, T-13), `docs/e04-paket-7a/README.md`.
 - **Warum jetzt:** T-13 – 7a muss in PROD sein, bevor dort der erste Verein überführt wird (Paket 3).
@@ -37,8 +37,8 @@ Reihenfolge unkritisch: Die alte App ignoriert das neue Feld, die neue App zeigt
 | P0 | DEV fertig: alle Nachweise aus Abschnitt 2 | – | **erledigt 22.12.2026** |
 | P1 | Lesend: PROD-Edge-Function zurücklesen (Abschnitt 3) | Claude | **erledigt 22.12.2026** |
 | P2 | Edge Function in PROD einspielen (`deploy_edge_function`, 11 Dateien aus `4099a60`, `verify_jwt=true`), zurücklesen und byte-genau vergleichen; Eintrag SUPA-2026-033 | Claude | **erledigt 22.12.2026**: direkt vorher unverändert (Version 5 = `444c4ba`); danach Version 6, ACTIVE, `verify_jwt=true`, alle 11 Dateien byte-gleich mit `4099a60` (SUPA-2026-033) |
-| P3 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf `3d0d27c` festhalten | Claude | offen |
-| P4 | Sichtprüfung in PROD: Wiederherstellungs-Vorschau einer Mannschaft öffnen (nicht ausführen); sie sieht aus **wie bisher** (keine neuen Hinweise) | Product Owner | offen |
+| P3 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`) auf dem geprüften `develop`-Stand; `main` per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf `3d0d27c` festhalten | Claude | **erledigt 22.12.2026**: direkt vorher geprüft, einziger App-Commit `4099a60`; mit dem `develop`-Stand kamen auch Dokumente aus E21 L7 sowie deren PROD-Migrationsdatei und Rückweg (`20261222100000_e21_l7_accounts_prod*.sql`) auf `main` – nur abgelegt, nicht ausgeführt. Lauf 51166052621 erfolgreich, `main` = `d284709`. Rückweg: „Rollback PROD“ auf `3d0d27c`. Freigabe Product Owner: „Ja“ |
+| P4 | Sichtprüfung in PROD: Wiederherstellungs-Vorschau einer Mannschaft öffnen (nicht ausführen); sie sieht aus **wie bisher** (keine neuen Hinweise) | Product Owner | **bestanden 22.12.2026**: Wiederherstellungs-Vorschau in PROD sieht aus wie bisher (keine neuen Hinweise) |
 
 Keine PROD-Sicherung nötig: keine Datenänderung, kein SQL. Die Sicherung vor der ersten Überführung (T-15) bleibt davon unberührt.
 
