@@ -2380,6 +2380,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-READ-2026-12-22-01 – PROD: E21 L7-F8 Superadmin-Sicherungstabelle (22.12.2026)
+
+- **Status:** nur gelesen (nur Anzahlen und Anlagedatum, keine Namen oder IDs), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Leseabfrage in PROD ausgeführt werden darf, um die Superadmin-Sicherungstabelle zu prüfen.
+- **Abfrage:** wörtlich im Chat vorgelegt; Kopie `docs/e21-loeschfristen/l7/PROD_LESEN_SUPERADMIN_SICHERUNG_2026-12-22.sql`.
+- **Befund:** `ap02_release_private.superadmin_membership_backup` hat 1 Zeile, angelegt 20.11.2026 22:16 UTC (AP02 PROD); Konto vorhanden 1; noch Superadmin 1; wieder Vereinsmitglied 0; Fristdatum 0.
+- **Bewertung:** Die Zeile gehört zum aktiven Superadmin; AP02 ist nicht zurückgedreht. Für L7 ohne Wirkung, solange das Konto Superadmin ist (nie fällig). Entscheidung zu L7-F8 beim Product Owner.
+
 ### DB-READ-2026-12-21-06 – DEV: E21 L7 Praxistest, Kontrolle nach dem echten Lauf (21.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
