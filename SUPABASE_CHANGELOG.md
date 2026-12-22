@@ -570,6 +570,23 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Zugehörige DB-Migrationen:** nicht zutreffend.
 - **PROD-Gegenstück:** nicht ausgeführt; gesondert freizugeben (T-13: vor der ersten Überführung in PROD).
 
+### SUPA-2026-032 – E21 L7: Edge Function `e21-retention-accounts` in PROD neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 22.12.2026.
+- **Umgebung:** **PROD**.
+- **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
+- **Änderungstyp:** Edge Function (Neuanlage). Die zugehörige SQL-Änderung ist DB-MIG-2026-E21-L7-PROD (vorher ausgeführt, Ledger `20261222205322`). Das ist Release-Schritt R5 aus `docs/prod-release/E21_L7_PROD_RELEASE_PLAN_2026-12-22.md`.
+- **Anlass/Zweck:** wie SUPA-2026-031 (DEV), jetzt für PROD.
+- **Betroffene Funktion:** e21-retention-accounts (PROD-ID `c35469de-3397-4341-ba5c-969fff9ff7f4`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, **`verify_jwt=false`**, ezbr_sha256 `d929448401c8179fd7e63fb5be27761e57987aa3cde2db78cddaf6312bc8e18d` (gleich wie DEV).
+  - **Der Schlüssel `E21_RETENTION_ACCOUNTS_SECRET` ist in PROD noch nicht hinterlegt.** Bis dahin lehnt die Funktion jeden Aufruf ab (401).
+- **Freigabe:** Nutzer am 22.12.2026: „Ja“ zu „Soll ich die Edge Function `e21-retention-accounts` in PROD bereitstellen und danach mit Git vergleichen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 2 Dateien (`index.ts`, `retention-accounts-logic.ts`). Die Testdatei wird nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/e21-retention-accounts/` auf `develop`, Commit `3153bf4` (unverändert seit DEV).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`. **Beide Dateien sind maschinell byte-gleich** mit `develop` (md5 `175c9c66…` bzw. `5330cc65…`).
+- **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen (dann 401). Das muss separat freigegeben werden. Vor einem Rückbau der Datenbank (DB-MIG-2026-E21-L7-PROD) ist es zwingend.
+
 ### SUPA-2026-031 – E21 L7: Edge Function `e21-retention-accounts` in DEV neu angelegt (Version 1)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
