@@ -45,7 +45,7 @@ Jedes Paket braucht vor der Ausführung eine eigene Freigabe. Bis einschließlic
 | L4 | Erste echte Löschung: nie angenommene Einladungen (90 Tage), eigene Protokolle (12 Monate), inkl. L4a (Schreibschutz dreier Protokolle je Zeile, damit Konten löschbar sind) – ✅ in PROD 20.12.2026; erster PROD-Trockenlauf: nichts fällig; Läufe nur auf Freigabe, noch kein Zeitplan |
 | L5 | Saisonbezogene Daten inkl. Namenskopien und Protokollen (T04) – Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l5/KONZEPT.md`); zurückgestellt hinter L6a und L7, weil in PROD frühestens 2029 fällig |
 | L6a / L6b | Fotos und Notizen / Spieler-Stammdaten – L6a-Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l6a/KONZEPT.md`); L6a ✅ in PROD 21.12.2026 (DEV-Praxistest bestanden; erster PROD-Trockenlauf: nichts fällig; Läufe nur auf Freigabe, noch kein Zeitplan; Plan `docs/prod-release/E21_L6A_PROD_RELEASE_PLAN_2026-12-21.md`) |
-| L7 | Konten – Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l7/KONZEPT.md`); in DEV, Praxistest bestanden 22.12.2026; PROD offen (vorher L7-F8 klären) |
+| L7 | Konten – Konzept entschieden 21.12.2026 (`docs/e21-loeschfristen/l7/KONZEPT.md`); in DEV, Praxistest bestanden 22.12.2026; ✅ **PROD 22.12.2026** (L7-F8 geklärt: Superadmin-Sicherung bleibt vorerst) |
 | PROD | je Paket eigener Release-Plan (Vorprüfung, Sicherung, Einzelschritte, Nachkontrolle) |
 
 Nicht in den Paketen: eigene Funktion „Konto löschen“ für Nutzer; Entscheidung über ein Protokoll für Rollenänderungen.

@@ -2380,6 +2380,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-PROD-2026-12-22-01 – PROD: E21 L7 erste Trockenläufe (R7) (22.12.2026)
+
+- **Status:** In PROD ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `qdugtpzgefpswnnqbusd`. Einzige Änderung: zwei Protokollzeilen in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` `L7`).
+- **Vorher:** R5 erledigt (SUPA-2026-032). R6: Der Product Owner hat einen neuen Schlüssel als Supabase-Secret `E21_RETENTION_ACCOUNTS_SECRET` (PROD) und als GitHub-Secret `E21_RETENTION_ACCOUNTS_SECRET_PROD` hinterlegt („Schlüssel hinterlegt“; Wert nicht im Chat).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in PROD der Trockenlauf mit `select public.e21_l7_plan();` ausgeführt und danach der GitHub-Ablauf „E21 Kontolauf“ für PROD als Trockenlauf gestartet werden darf.
+- **a)** `select public.e21_l7_plan();` → `{"konto_faellig": 0, "konto_unklar": 0, "profilbild_konto": 0, "profilbild_verwaist": 0}` ✅
+- **b)** „E21 Kontolauf“ `prod` / `dry_run` (GitHub-Lauf 51168676342) → HTTP 200 mit denselben Zahlen 0/0/0/0 ✅. Der Schlüssel stimmt an beiden Stellen.
+- **Bewertung:** In PROD ist derzeit nichts fällig. R8 (Entscheidung) entfällt, R9 (echter Lauf) ist nicht nötig. Weitere Läufe nur auf Freigabe (kein Zeitplan).
+
 ### DB-MIG-2026-E21-L7-PROD – E21 Löschfristen L7 (Datenbankteil) in PROD (22.12.2026)
 
 - **Status:** In PROD eingespielt am 22.12.2026. Projekt `qdugtpzgefpswnnqbusd`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt.

@@ -1,7 +1,14 @@
 # E21 Löschfristen Paket L7 – PROD-Release-Plan
 
 - **Stand:** 22.12.2026
-- **Status:** R1 bestanden 22.12.2026 (DB-READ-2026-12-22-02; in PROD heute nichts fällig). R2 Sicherung erstellt. R3/R4 bestanden 22.12.2026 (DB-MIG-2026-E21-L7-PROD, Ledger `20261222205322`). R5 Edge Function bereitgestellt (SUPA-2026-032, byte-gleich). Nächster Schritt R6 (Schlüssel durch den Product Owner). Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** **Abgeschlossen 22.12.2026.** Die Schritte im Einzelnen:
+  - R1 bestanden (DB-READ-2026-12-22-02).
+  - R2 Sicherung erstellt.
+  - R3/R4 bestanden (DB-MIG-2026-E21-L7-PROD, Ledger `20261222205322`).
+  - R5 Edge Function bereitgestellt (SUPA-2026-032).
+  - R6 Schlüssel durch den Product Owner hinterlegt.
+  - R7 Trockenläufe 0/0/0/0 (DB-PROD-2026-12-22-01).
+  - R8 entfällt, R9 nicht nötig. Weitere Läufe nur auf Freigabe.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/l7/KONZEPT.md` (L7-F1 bis L7-F10, L7-F8 geklärt 22.12.2026: Superadmin-Sicherung bleibt vorerst), `docs/e21-loeschfristen/l7/README.md`. Voraussetzung: L1, L2 und L4a in PROD (vorhanden).
 - **Wichtig:** Das Einspielen löscht nichts. Gelöscht wird nur bei einem echten Lauf. Dafür braucht es vorher einen Trockenlauf, Deine Freigabe der Zahlen und eine eigene Freigabe für den Lauf.
