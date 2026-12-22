@@ -3220,6 +3220,44 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Tests vorab:** lokal PostgreSQL 16 in beiden Varianten von `is_team_member` (60 Einzelprüfungen); CI PostgreSQL 17.6 grün (Lauf 50727256686).
 - **Rollback:** `supabase/rollback/20261221045658_e04_paket_2a_events_by_date_dev_rollback.sql` (md5 `41255b5a4fb6a64c178ae2c20b834fb9`, = `docs/e04-paket-2a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald ein Verein überführt ist; stellt die beiden Mannschaftsformular-Funktionen wörtlich im DEV-Text wieder her.
 
+### DB-DATA-2026-E04-7A-DEV – E04 Paket 7a: DEV-Praxistest Wiederherstellung mit Testverein IR (22.12.2026)
+
+- **Status:** In DEV ausgeführt am 22.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen. Keine Schemaänderung, kein Ledger-Eintrag (Datenänderung über `execute_sql`). Zustand danach wie vorher, bis auf `club_seasons.updated_at` der Saison „2026/2027“ von IR.
+- **Teil A (ohne SQL, Product Owner in der App):** Backup von IR erstellt, ein Training der laufenden Saison gelöscht, Wiederherstellung mit Vorschau und Ausführung. Ergebnis wie erwartet: Training ergänzt und automatisch der richtigen Saison zugeordnet, Hinweis „Saisons bleiben, wie sie sind“, keine Saison angelegt. ✅
+- **Teil B – Freigaben des Nutzers:** „Ja“ zu Schritt 1 (Saison 2026/2027 bei IR kurz abschließen); „Vorschau wie erwartet, Saison wieder öffnen“ zu Schritt 2.
+- **SQL Schritt 1:**
+  ```sql
+  begin;
+  do $$
+  declare v_club uuid := '48ae58e8-699f-4e2f-bf45-70dda23cbf95'; v_n int;
+  begin
+    if not exists (select 1 from public.club_season_migration where club_id = v_club) then
+      raise exception 'IR ist nicht überführt, Abbruch';
+    end if;
+    update public.club_seasons set closed_at = now()
+     where club_id = v_club and name = '2026/2027' and closed_at is null;
+    get diagnostics v_n = row_count;
+    if v_n <> 1 then raise exception 'Erwartet 1 Saison, gefunden %', v_n; end if;
+  end $$;
+  commit;
+  ```
+- **Vorschau dazwischen (nur Vorschau, nicht ausgeführt):** wie erwartet – Hinweis „… Termine werden nicht übernommen“, keine Ergänzungen bei Trainings und Spieltagen, Hinweis „Saisons bleiben, wie sie sind“. ✅
+- **SQL Schritt 2:**
+  ```sql
+  begin;
+  do $$
+  declare v_club uuid := '48ae58e8-699f-4e2f-bf45-70dda23cbf95'; v_n int;
+  begin
+    update public.club_seasons set closed_at = null, closed_by = null
+     where club_id = v_club and name = '2026/2027' and closed_at is not null;
+    get diagnostics v_n = row_count;
+    if v_n <> 1 then raise exception 'Erwartet 1 Saison, gefunden %', v_n; end if;
+  end $$;
+  commit;
+  ```
+- **Wirkung:** keine bleibende; Saison „2026/2027“ von IR wieder offen.
+- **Bezug:** SUPA-2026-032 (Edge Function Version 28), Technikkonzept Paket 3, Abschnitt 2.
+
 ### DB-DATA-2026-E04-2B-DEV – E04 Paket 2b: DEV-Praxistest mit Testverein IR (21.12.2026)
 
 - **Status:** In DEV ausgeführt am 21.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen. Keine Schemaänderung, kein Ledger-Eintrag (Datenänderung über `execute_sql`).
