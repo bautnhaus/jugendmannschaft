@@ -4799,6 +4799,7 @@ async function openRestoreReview(initialPreview,manifest){
   // Restore V2 Schritt 5: ergänzte Sperren/Aufhebungen kommen unverändert zurück – Hinweis vorab.
   const noticesBox=()=>model.notices&&model.notices.length?'<div class="rrBox rrNeutral">'+ic('flag')+'<div><b>Bitte beachten</b><div>Diese Einträge kommen unverändert aus dem Backup zurück. Es wird nichts neu berechnet.</div>'+model.notices.map(e=>'<div class="rrLi">• '+esc(e.title+(e.subtitle?' ('+e.subtitle+')':'')+': '+e.text)+'</div>').join('')+'</div></div>':'';
   // E24 Paket 4b-2: Hinweise zu Mannschaftswechseln (altes Backup ohne Wechsel, inaktiv ergänzte Spieler).
+  const e04Box=()=>(model.e04SkippedEvents>0?'<div class="rrBox rrNeutral">'+ic('do_not_disturb_on')+'<div><b>'+plural(model.e04SkippedEvents,'Termin wird','Termine werden')+' nicht übernommen</b><div>'+(model.e04SkippedEvents===1?'Für sein Datum gibt es in Deinem Verein keine offene Saison, oder er läge in einer anderen Saison als heute. Was an diesem Termin hängt, z. B. die Anwesenheit, wird ebenfalls nicht übernommen.':'Für ihr Datum gibt es in Deinem Verein keine offene Saison, oder sie lägen in einer anderen Saison als heute. Was an diesen Terminen hängt, z. B. die Anwesenheit, wird ebenfalls nicht übernommen.')+' Alles andere wird trotzdem wiederhergestellt.</div></div></div>':'')+(model.e04SeasonsNotRestored?'<div class="rrBox rrNeutral">'+ic('lock')+'<div><b>Saisons bleiben, wie sie sind</b><div>Die Saisons Deines Vereins werden im Vereinsbereich verwaltet. Eine Wiederherstellung legt keine Saison an und ändert keine.</div></div></div>':'');
   const retentionBox=()=>model.retentionExcluded>0?'<div class="rrBox rrNeutral">'+ic('delete')+'<div><b>'+plural(model.retentionExcluded,'Eintrag wird','Einträge werden')+' nicht ergänzt</b><div>'+(model.retentionExcluded===1?'Er wurde':'Sie wurden')+' nach Ablauf der Löschfrist gelöscht und '+(model.retentionExcluded===1?'kommt':'kommen')+' auch mit einer Wiederherstellung nicht zurück. Alles andere wird trotzdem wiederhergestellt.</div></div></div>':'';
   const transferBox=()=>model.transferNotices&&model.transferNotices.length?'<div class="rrBox rrNeutral">'+ic('sync_alt')+'<div><b>Mannschaftswechsel</b>'+model.transferNotices.map(e=>'<div class="rrLi">• '+esc((e.title?e.title+': ':'')+e.text)+'</div>').join('')+'</div></div>':'';
   // Abweichende heutige Einträge bleiben (aktueller Stand gewinnt) – sichtbar machen.
@@ -4851,6 +4852,7 @@ async function openRestoreReview(initialPreview,manifest){
       noticesBox()+
       skippedBox()+
       retentionBox()+
+      e04Box()+
       squadBox()+
       excludedBox()+
       (model.canApply?timerHtml():'')+

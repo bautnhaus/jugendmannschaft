@@ -6,6 +6,7 @@ import { CATEGORY_TABLES, validatePackageManifest, buildMergePreview } from "./r
 import { buildRestoreRowPlan, LINK_EXTRA_TARGET_TABLES } from "./restore-row-plan.js";
 import { canIssuePreviewReceipt, collectRestoreV1ActorIds, fingerprintPackage, fingerprintPreview, fingerprintTargetRows } from "./restore-preview-fingerprint.ts";
 import { collectRetentionCandidateIds, filterRetentionDeleted, RETENTION_LOOKUP_BATCH } from "./restore-retention-filter.js";
+import { filterE04ClubSeasons } from "./restore-e04-season-filter.js";
 import { PREVIEW_SELECTS, PREVIEW_PARENT_REFS, validateRestorePreviewRequest, makePreviewEnvelope, resolvePreviewReadClosure, validateBackupTeamClosure, RESTORE_PREVIEW_MAX_ROWS_PER_TABLE } from "./restore-preview-contract.js";
 
 const ORIGINS = new Set(["https://dev.kadassist.de", "https://kadassist.de"]);
@@ -258,6 +259,32 @@ Deno.serve(async (req: Request) => {
       retentionExcluded = filtered.excluded;
     }
 
+    // E04 Paket 7a (R-22): In Vereinen, deren Saisons im Vereinsbereich verwaltet werden, legt die
+    // Wiederherstellung keine Saison an und ändert keine. Termine ohne offene Vereinssaison für ihr
+    // Datum (oder mit Wechsel in eine andere Saison) werden samt allem, was an ihnen hängt, nicht übernommen.
+    stage = "e04_season_filter";
+    let e04Result: any = { applied: false, seasons_not_restored: 0, skipped_events: 0, reasons: {}, excluded: { total: 0, tables: {} } };
+    if (team.club_id) {
+      const { data: migration, error: migrationError } = await admin.from("club_season_migration").select("club_id").eq("club_id", team.club_id).maybeSingle();
+      if (migrationError) {
+        return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors: [{ code: "E04_CALENDAR_READ_FAILED" }] }), 200);
+      }
+      let clubSeasons: any[] = [];
+      if (migration) {
+        const { data: seasonsData, error: seasonsError } = await admin.from("club_seasons").select("id,start_date,end_date,closed_at").eq("club_id", team.club_id);
+        if (seasonsError || !Array.isArray(seasonsData)) {
+          return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors: [{ code: "E04_CALENDAR_READ_FAILED" }] }), 200);
+        }
+        clubSeasons = seasonsData;
+      }
+      const e04: any = filterE04ClubSeasons({ backupData: restoreData, targetData: current, calendar: { migrated: !!migration, seasons: clubSeasons }, parentRefs: REFS });
+      if (!e04.ok) {
+        return reply(req, makePreviewEnvelope({ scope, rowsByTable: {}, readErrors: [{ code: e04.code }] }), 200);
+      }
+      restoreData = e04.data;
+      e04Result = e04.result;
+    }
+
     // Avoid querying profiles for arbitrary IDs supplied by the untrusted backup:
     // this could expose a profile-existence oracle. Actor FK resolution is a
     // separate validation gate; the preview never silently remaps actors.
@@ -268,7 +295,15 @@ Deno.serve(async (req: Request) => {
     const backup = restoreData;
     const plan = buildMergePreview(backup, current, selectedTables);
     const seasonHistorySelected = (body.manifest.categories as string[]).includes("season_history");
-    const seasonGuard: any = (evaluateSeasonRestore as any)({
+    // E04 Paket 7a: Saisons verwaltet der Verein; die Saison-Prüfung je Mannschaft entfällt dann.
+    const seasonGuard: any = e04Result.applied ? {
+      status: "ready",
+      reason: "E04_SEASONS_MANAGED_BY_CLUB",
+      decisions: [],
+      insertCount: 0,
+      keepCount: 0,
+      blockedCount: 0,
+    } : (evaluateSeasonRestore as any)({
       backupSeasons: seasonHistorySelected ? (restoreData.seasons || []) : [],
       targetSeasons: seasonHistorySelected ? (current.seasons || []) : [],
       backupClosureAudit: seasonHistorySelected ? (restoreData.team_season_closure_audit || []) : [],
@@ -334,6 +369,8 @@ Deno.serve(async (req: Request) => {
       restore_plan: rowPlan,
       // E21 L3: nur zur Anzeige („Nach Ablauf der Löschfrist gelöscht“), Anzahl je Tabelle.
       retention_excluded: retentionExcluded,
+      // E04 Paket 7a: nur zur Anzeige (übersprungene Termine, nicht übernommene Saisons).
+      e04_season_filter: e04Result,
       season_guard: seasonGuard,
       actor_gate: actorGate,
       assets_gate: (body.manifest.categories as string[]).includes("files_images") || body.manifest.completeness?.files_images_included

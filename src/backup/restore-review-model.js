@@ -582,6 +582,9 @@ export function buildRestoreReviewModel({ preview, manifest, now = Date.now(), t
     ],
     // E21 L3: Anzahl der Einträge, die nach Ablauf der Löschfrist gelöscht wurden und nicht zurückkommen.
     retentionExcluded: Math.max(0, Math.trunc(Number(preview?.retention_excluded?.total) || 0)),
+    // E04 Paket 7a (R-22): Termine ohne offene Vereinssaison werden nicht übernommen; Saisons verwaltet der Verein.
+    e04SkippedEvents: preview?.e04_season_filter?.applied === true ? Math.max(0, Math.trunc(Number(preview.e04_season_filter.skipped_events) || 0)) : 0,
+    e04SeasonsNotRestored: preview?.e04_season_filter?.applied === true && Number(preview.e04_season_filter.seasons_not_restored) > 0,
     excludedLabels: [...excludedLabels, ...ALWAYS_EXCLUDED_LABELS],
     confirmedRowKeys: keys,
     receipt,
