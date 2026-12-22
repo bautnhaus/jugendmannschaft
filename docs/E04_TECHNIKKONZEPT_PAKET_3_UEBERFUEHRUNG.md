@@ -1,6 +1,6 @@
 # E04 Technikkonzept Paket 3: Saisonverwaltung im Verein und Überführung des Altbestands
 
-- **Status:** Technikkonzept mit Entscheidungen T-13 bis T-17 (21.12.2026). Vorabprüfung V11–V14 in DEV erledigt (Abschnitt 8.1). Nächster Schritt: Umsetzung 7a (Wiederherstellung) in DEV. Jeder weitere Schritt braucht eine eigene Freigabe.
+- **Status:** Technikkonzept mit Entscheidungen T-13 bis T-17 (21.12.2026). Vorabprüfung V11–V14 in DEV erledigt (Abschnitt 8.1). Paket 7a (Wiederherstellung in überführten Vereinen) umgesetzt und in DEV bereitgestellt (SUPA-2026-032). Nächster Schritt: Praxistest in DEV mit IR, danach 7a in PROD vor der ersten Überführung, dann SQL-Entwurf 3a. Jeder weitere Schritt braucht eine eigene Freigabe.
 - **Spezifikation:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-05, E-07, E-16, E-18, E-20, E-21; R-01, R-02, R-06, R-07, R-20, R-21, R-22; AK-16, AK-18)
 - **Vorgänger:** Paket 1 (`docs/E04_TECHNIKKONZEPT_PAKET_1_VEREINSSAISON.md`), Paket 2 (`docs/E04_TECHNIKKONZEPT_PAKET_2_TERMINE_NACH_DATUM.md`), beide in DEV und PROD.
 

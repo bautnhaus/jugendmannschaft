@@ -535,6 +535,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
+### SUPA-2026-032 – E04 Paket 7a: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 28)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 22.12.2026, ca. 15:15.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Aktualisierung). Keine SQL-Änderung.
+- **Anlass/Zweck:** R-22 (Technikkonzept Paket 3, Abschnitt 2): In Vereinen, deren Saisons im Vereinsbereich verwaltet werden, legt eine Wiederherstellung keine Saison an und ändert keine. Termine ohne offene Vereinssaison für ihr Datum, in einer abgeschlossenen Saison oder mit Wechsel in eine andere Saison werden samt allem, was daran hängt, nicht übernommen; die Vorschau zeigt das an (`e04_season_filter`).
+- **Betroffene Funktion:** ap-br02-restore-preview (DEV-ID `8b92c4d8-a6d9-4823-bef5-a74a7648e848`).
+- **Vorheriger Zustand:** Version 27, ACTIVE, `verify_jwt=true`, ezbr_sha256 `d4500df3579dd263c73b1fd9b147be004363e98b12a988992c9da5a0e69e377e`; alle 10 Dateien inhaltsgleich mit Commit `444c4ba` (Stand Version 25). **Versionen 26 und 27 sind hier nicht dokumentiert** (vermutlich aus einem parallelen Chat, ohne inhaltliche Änderung).
+- **Neuer Zustand:** Version 28, ACTIVE, `verify_jwt=true`, ezbr_sha256 `917521899198c6578caf71e2d4e3b74dc7785ec21e95c9a1b6672fae8200ba89`.
+- **Freigabe:** Nutzer am 22.12.2026: „Ja“ zur Bereitstellung in DEV mit Rücklesen und „Ja“ zu Option A (trotz Version 27 fortfahren und hier vermerken).
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 11 Dateien; geändert `index.ts` (md5 `c59a970fc818d092509fd55dbd44c745`), neu `restore-e04-season-filter.js` (md5 `b467b4790c708a078c583644807ec6cd`), übrige 9 unverändert. Testdateien und `restore-apply-contract.ts` werden nicht bereitgestellt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `4099a60` (CI grün: „AP-BR02 Preview Handler Check“).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 28, ACTIVE, `verify_jwt=true`, **alle 11 Dateien maschinell byte-gleich** mit `4099a60`. Fachlicher Nachweis steht noch aus (Praxistest mit IR).
+- **Rollback/Wiederherstellung:** Die 10 Dateien aus Commit `444c4ba` erneut bereitstellen; separat freizugeben. Ohne Auswirkung auf Daten.
+- **Zugehörige DB-Migrationen:** nicht zutreffend.
+- **PROD-Gegenstück:** nicht ausgeführt; gesondert freizugeben (T-13: vor der ersten Überführung in PROD).
+
 ### SUPA-2026-031 – E21 L7: Edge Function `e21-retention-accounts` in DEV neu angelegt (Version 1)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 21.12.2026.
