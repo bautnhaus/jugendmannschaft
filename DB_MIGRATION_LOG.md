@@ -2380,6 +2380,20 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-MIG-2026-E21-WOCHE – E21 Wochenprüfung der Löschfristen, Datenbankteil (DEV, 23.12.2026)
+
+- **Status:** In DEV eingespielt am 23.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in DEV der Datenbankteil der Wochenprüfung mit genau dieser Datei eingespielt und direkt danach die Kontrollabfrage lesend ausgeführt werden darf.
+- **Quelle:** `supabase/migrations/20261223100000_e21_weekly_check_dev.sql` (md5 `ade54ab9a810c92ef0b144fe544e3bab`, = `docs/e21-loeschfristen/zeitplan/migration_draft.sql`). Die Datei war vor der Ausführung gepusht (Commit `22495eb`, CI grün Lauf 51355484109). Der übergebene Text ist bytegleich mit der Datei (md5 geprüft).
+- **Ausführung:** `apply_migration`, Name `e21_weekly_check_dev`, Ergebnis `success`. **Ledger-Version `20261223145646`**.
+- **Inhalt:** `public.e21_weekly_check()` (nur `service_role`). Sie startet die Trockenläufe L2, L4, L6a Notizen, L6a Fotos und L7 und gibt nur `{faellig, unklar}` zurück.
+- **Kontrolle (lesend, freigegeben):** alles wie erwartet. ✅
+  - Funktion vorhanden: `true`
+  - `authenticated`/`anon` dürfen aufrufen: `false/false`
+  - `service_role` darf aufrufen: `true`
+  - Ledger: `20261223145646 e21_weekly_check_dev`
+- **Rückweg:** `supabase/rollback/20261223100000_e21_weekly_check_dev_rollback.sql`, nicht ausgeführt.
+
 ### DB-PROD-2026-12-22-01 – PROD: E21 L7 erste Trockenläufe (R7) (22.12.2026)
 
 - **Status:** In PROD ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `qdugtpzgefpswnnqbusd`. Einzige Änderung: zwei Protokollzeilen in `e21_private.retention_runs` (mode `dry_run`, nur Anzahlen, `paket` `L7`).
