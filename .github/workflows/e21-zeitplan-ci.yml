@@ -1,0 +1,65 @@
+name: E21 Wochenprüfung isolated checks
+# Prüft den SQL-Entwurf der Wochenprüfung in einer isolierten PostgreSQL-17.6-Instanz und die
+# Edge Function e21-weekly-check (Typprüfung, Tests). Kein Zugriff auf Supabase DEV oder PROD.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'docs/e21-loeschfristen/zeitplan/**'
+      - 'docs/e21-loeschfristen/l7/migration_draft.sql'
+      - 'docs/e21-loeschfristen/l7/test/bootstrap.sql'
+      - 'docs/e21-loeschfristen/l6a/migration_draft.sql'
+      - 'docs/e21-loeschfristen/l6a/test/bootstrap.sql'
+      - 'docs/e21-loeschfristen/l4/migration_draft.sql'
+      - 'docs/e21-loeschfristen/l4/test/bootstrap.sql'
+      - 'docs/e21-loeschfristen/l4a/**'
+      - 'docs/e21-loeschfristen/l2/migration_draft.sql'
+      - 'docs/e21-loeschfristen/l2/test/bootstrap.sql'
+      - 'docs/e21-loeschfristen/l1/**'
+      - 'docs/e24-paket-1a/migration_draft.sql'
+      - 'docs/e24-paket-2a/**'
+      - 'supabase/functions/e21-weekly-check/**'
+      - '.github/workflows/e21-zeitplan-ci.yml'
+  workflow_dispatch:
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e21_zeitplan_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d e21_zeitplan_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: e21_zeitplan_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated checks
+        run: bash docs/e21-loeschfristen/zeitplan/test/run.sh
+  deno:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check edge function
+        run: deno check supabase/functions/e21-weekly-check/index.ts
+      - name: Test weekly check logic
+        run: deno test supabase/functions/e21-weekly-check/weekly-check-logic_test.ts

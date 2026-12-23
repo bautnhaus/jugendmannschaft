@@ -1,0 +1,58 @@
+name: E21 Wochenprüfung
+# E21 Zeitplan der Löschläufe (docs/e21-loeschfristen/zeitplan/KONZEPT.md, Z-F1 bis Z-F10):
+# zählt nur, löscht nichts. Startet die Edge Function e21-weekly-check, die alle Trockenläufe
+# (L2, L4, L6a, L7) ausführt. Zeitplan: wöchentlich montags 02:41 UTC, nur PROD (Z-F2, Z-F6).
+# Von Hand auch für DEV startbar (Test).
+# Ergebnis „rot“ (Fehlschlag) heißt: Bitte anschauen – etwas ist fällig oder unklar, oder die Prüfung
+# ist fehlgeschlagen (Z-F4, Z-F7). GitHub schickt dann eine E-Mail.
+# Das Repository ist öffentlich: Die Ausgabe enthält nur ja/nein, keine Anzahlen (Z-F5).
+# Echte Löschläufe bleiben von Hand nach Freigabe („E21 Fotolauf“, „E21 Kontolauf“, SQL).
+# Schlüssel: GitHub-Secrets E21_WEEKLY_CHECK_SECRET_DEV / _PROD (gleicher Wert wie das Supabase-Secret
+# E21_WEEKLY_CHECK_SECRET des jeweiligen Projekts; eigener Schlüssel).
+on:
+  schedule:
+    - cron: '41 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      umgebung:
+        description: 'Umgebung'
+        type: choice
+        options: [prod, dev]
+        default: prod
+permissions:
+  contents: read
+jobs:
+  wochenpruefung:
+    runs-on: ubuntu-latest
+    env:
+      UMGEBUNG: ${{ inputs.umgebung || 'prod' }}
+      SECRET_DEV: ${{ secrets.E21_WEEKLY_CHECK_SECRET_DEV }}
+      SECRET_PROD: ${{ secrets.E21_WEEKLY_CHECK_SECRET_PROD }}
+    steps:
+      - name: Wochenprüfung aufrufen
+        run: |
+          set -euo pipefail
+          case "$UMGEBUNG" in
+            dev)  REF=pzazqvvoruqnqhcorbwx; KEY="$SECRET_DEV" ;;
+            prod) REF=qdugtpzgefpswnnqbusd; KEY="$SECRET_PROD" ;;
+            *) echo "Unbekannte Umgebung"; exit 1 ;;
+          esac
+          [ -n "$KEY" ] || { echo "Schlüssel für $UMGEBUNG fehlt (GitHub-Secret)"; exit 1; }
+          OUT="$(mktemp)"
+          CODE="$(curl -sS -o "$OUT" -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/e21-weekly-check" \
+            -H "Content-Type: application/json" -H "x-e21-retention-secret: $KEY" --data '{}')" || CODE="000"
+          echo "Umgebung: $UMGEBUNG, HTTP $CODE"
+          if [ "$CODE" != "200" ]; then
+            echo "Die Prüfung ist fehlgeschlagen. Bitte anschauen."
+            exit 1
+          fi
+          FAELLIG="$(jq -r 'if .faellig == true then "ja" elif .faellig == false then "nein" else "?" end' "$OUT")"
+          UNKLAR="$(jq -r 'if .unklar == true then "ja" elif .unklar == false then "nein" else "?" end' "$OUT")"
+          echo "fällig: $FAELLIG"
+          echo "unklar: $UNKLAR"
+          if [ "$FAELLIG" = "nein" ] && [ "$UNKLAR" = "nein" ]; then
+            echo "Nichts zu tun."
+            exit 0
+          fi
+          echo "Bitte anschauen: Die Anzahlen stehen im Protokoll der Datenbank (e21_private.retention_runs)."
+          exit 1
