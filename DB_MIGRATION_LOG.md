@@ -2380,6 +2380,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-DEV-2026-12-23-02 – DEV: E21 Wochenprüfung über GitHub (23.12.2026)
+
+- **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: 6 Protokollzeilen in `e21_private.retention_runs` (alle `dry_run`).
+- **Vorher:** Edge Function SUPA-2026-033. DEV-Schlüssel durch den Product Owner hinterlegt. Ablauf auf `main` (Deploy PROD 51392249895).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob auf GitHub der Ablauf „E21 Wochenprüfung“ von Hand gegen DEV gestartet werden darf.
+- **Ausführung:** `gh workflow run e21-weekly-check.yml --ref main -f umgebung=dev`, GitHub-Lauf 51393126609.
+- **Ergebnis:** HTTP 200, „fällig: nein“, „unklar: ja“. Der Lauf ist **rot (wie erwartet)**, weil die 4 Spieltage ohne Saison als unklar gelten (Z-F11 A). Das ist gleich wie DB-DEV-2026-12-23-01. ✅
+- **Bewertung:** Der ganze Weg funktioniert: GitHub, Schlüssel, Edge Function und Datenbank. In der öffentlichen Ausgabe stehen nur ja/nein, keine Anzahlen.
+
 ### DB-DEV-2026-12-23-01 – DEV: E21 Wochenprüfung erster Aufruf per SQL (23.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: 6 Protokollzeilen in `e21_private.retention_runs` (ids 14–19, alle `dry_run`).
