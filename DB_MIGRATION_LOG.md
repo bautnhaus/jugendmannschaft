@@ -2723,6 +2723,24 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-MIG-2026-E04-3A – E04 Paket 3a: Saisonverwaltung im Verein und Überführung (DEV, 23.12.2026)
+
+- **Status:** In DEV ausgeführt am 23.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob Paket 3a in Supabase DEV eingespielt und danach lesend nachkontrolliert werden darf.
+- **Quelle:** `docs/e04-paket-3a/migration_draft.sql` (md5 `cdabc9b9bd387276ba5975a1987dd3e6`), unverändert übergeben. Erst nach der Ausführung als `supabase/migrations/20261223153513_e04_paket_3a_club_season_admin_dev.sql` abgelegt (identisch, gleiche md5).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_3a_club_season_admin_dev`, Ergebnis `success`. **Ledger-Version `20261223153513`**.
+- **Wirkung:** neu Protokolltabelle `public.e04_club_migration_log` (leer, für Nutzer und `service_role` gesperrt); Funktionen für Nutzer `e04_create_club_season`, `e04_update_club_season`, `e04_delete_club_season`, `e04_club_season_hints`, `e04_migration_preview`, `e04_migrate_club` (nur Vereinsadmin bzw. Superadmin im Vereinskontext); interne Funktionen `e04_require_club_manager`, `e04_today`, `e04_check_club_season`, `e04_migration_plan`, `e04_active_after`; Rücknahme `e04_revert_club_migration` ohne Ausführungsrecht für Nutzer und `service_role`; Trigger `e04_seasons_linked_delete_guard` (zugeordnete Mannschaftssaison nicht direkt löschbar, in DEV betrifft das nur die eine Saison von IR). Neue Fehlercodes EA407–EA414. Pre- und Postflight bestanden, Prüfsummen von Saisons, Vereinssaisons, Trainings, Spieltagen und Kennzeichen unverändert. Kein Verein überführt.
+- **Nachkontrolle (nur lesend):** Funktionen 3a 13; Löschschutz-Trigger vorhanden; Protokoll leer; Rechte für Nutzer `true` (`authenticated` ja, `anon` nein); intern gesperrt `true`; Vereinssaisons 2, Saisons 6, Trainings 57, Spieltage 28, überführte Vereine 1 (unverändert gegenüber DB-READ-2026-12-23-E04-13). ✅
+- **Tests vorab:** lokal PostgreSQL 16 in beiden Varianten von `is_team_member` (49 Einzelprüfungen); CI PostgreSQL 17.6 grün (Lauf 51353979258).
+- **Rollback:** `supabase/rollback/20261223153513_e04_paket_3a_club_season_admin_dev_rollback.sql` (md5 `db55288fefa2bda97a7d1436ee851d28`, = `docs/e04-paket-3a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald im Protokoll eine Überführung steht. Der Testverein IR ist seit DB-DATA-2026-E04-2B-DEV ohne Protokoll überführt; für IR gibt es keine Rücknahme über 3a.
+
+### DB-READ-2026-12-23-E04-13 – DEV: E04 Paket 3a, Vorprüfung vor dem Einspielen (23.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage einmal in Supabase DEV ausgeführt werden darf.
+- **Abfrage:** wörtlich in `docs/e04-paket-3a/README.md` (Abschnitt „SQL Schritt 1“) und im Chat vorgelegt.
+- **Befund:** Paket 1a/2a vollständig `true`; Paket 3a vorhanden `false`; E05-Spalten 11 von 11; überführte Vereine `["IR"]`; zugeordnete Mannschaftssaisons nur IR (1); Vereinssaisons 2, Saisons 6, Trainings 57, Spieltage 28, Kennzeichen 1. Wie erwartet. ✅
+
 ### DB-READ-2026-12-21-E04-12 – DEV: E04 Paket 3, Vorabprüfung V11–V14 (21.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

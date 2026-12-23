@@ -1,6 +1,6 @@
 # E04 Paket 3a – SQL-Entwurf „Saisonverwaltung im Verein und Überführung“
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 22.12.2026 in beiden Varianten (`is_team_member` wie DEV und wie PROD): alle Ablaufschritte und 49 Einzelprüfungen. CI (PostgreSQL 17.6) grün am 23.12.2026 in beiden Varianten (Lauf 51353979258). **Nicht in DEV, nicht in PROD.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 22.12.2026 in beiden Varianten (`is_team_member` wie DEV und wie PROD): alle Ablaufschritte und 49 Einzelprüfungen. CI (PostgreSQL 17.6) grün am 23.12.2026 in beiden Varianten (Lauf 51353979258). **In DEV ausgeführt am 23.12.2026 (Ledger `20261223153513`, DB-MIG-2026-E04-3A). PROD nicht ausgeführt.**
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitte 3, 5, 6; Entscheidungen T-14 bis T-17). Setzt Paket 1a und 2a voraus.
 - **Ohne Wirkung für Nutzer**, solange niemand die neuen Funktionen aufruft (die App folgt mit 3b). Verändert keine bestehende Zeile (Prüfsummen im Postflight). Einzige sofort wirksame Regel: Löschschutz 3.6 (siehe unten).
 
@@ -32,7 +32,7 @@ Interne Hilfen ohne Recht für Nutzer: `e04_require_club_manager`, `e04_today`, 
 
 Zuordnung bei der Überführung: je Mannschaftssaison zuerst gleicher Name, dann gleicher Name ohne Groß-/Kleinschreibung, sonst die Vereinssaison mit den meisten ihrer Termine; je Mannschaft und Vereinssaison höchstens eine. „Aktiv“ nach Konzept 3.5.
 
-## Plan für DEV (je Schritt eigene Freigabe)
+## Plan für DEV (je Schritt eigene Freigabe) – erledigt 23.12.2026, Schritte 1–3 ✅ (DB-READ-2026-12-23-E04-13, DB-MIG-2026-E04-3A)
 
 Zielumgebung: Supabase DEV `pzazqvvoruqnqhcorbwx`. PROD bleibt unberührt.
 
