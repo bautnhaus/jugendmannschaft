@@ -1,7 +1,7 @@
 # E21 / D07 – Zeitplan für die Löschläufe (Konzept)
 
 - **Stand:** 22.12.2026
-- **Status:** Entwurf zur Entscheidung. Nichts umgesetzt, keine Datenbankabfrage, kein Workflow geändert.
+- **Status:** Konzept **entschieden am 23.12.2026** („Passt“): Z-F1 bis Z-F10 wie empfohlen. Das heißt: nur automatische Trockenläufe, wöchentlich nachts, ein GitHub-Ablauf „E21 Wochenprüfung“, „rot“ mit Mail bei Fälligem, Unklarem oder Fehler, öffentlich nur ja/nein, nur PROD, Protokollzeilen nach 24 Monaten löschen. Noch nichts umgesetzt.
 - **Grundlage:**
   - D07 Löschfristenmatrix: Fristen 30 Tage (Konten, Fotos und Profilbilder, Notizen nach Ausscheiden) und 12 Monate (Notizen, Einladungen, Protokolle).
   - Entscheidung zur Reihenfolge vom 22.12.2026: zuerst der Zeitplan, L5 erst nach E04 Paket 3.
