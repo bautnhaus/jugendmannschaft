@@ -2380,6 +2380,21 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-DEV-2026-12-23-01 – DEV: E21 Wochenprüfung erster Aufruf per SQL (23.12.2026)
+
+- **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: 6 Protokollzeilen in `e21_private.retention_runs` (ids 14–19, alle `dry_run`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in DEV die Wochenprüfung mit `select public.e21_weekly_check();` aufgerufen und danach die 6 neuen Protokollzeilen lesend angezeigt werden dürfen.
+- **Ergebnis:** `{"faellig": false, "unklar": true}`.
+- **Anzahlen:**
+  - L2: alles 0, außer `unklar_spieltage_ohne_saison` 4.
+  - L4: alles 0.
+  - L6a: 0/0.
+  - L6a-Fotos: 0/0.
+  - L7: 0/0/0/0.
+  - Zeile `Wochenpruefung`: unklar true, fällig false.
+- **Bewertung:** Das Ergebnis passt zu den Anzahlen. ✅ „Unklar“ kommt allein von 4 Spieltagen ohne Saison (bekannt aus L2/L5; erst durch E04 Paket 3 behoben).
+- **Folge zur Entscheidung:** PROD hatte laut L5-Konzept ebenfalls 4 Spieltage ohne Saison. Dann wäre die Wochenprüfung in PROD bis E04 Paket 3 **jede Woche rot**.
+
 ### DB-MIG-2026-E21-WOCHE – E21 Wochenprüfung der Löschfristen, Datenbankteil (DEV, 23.12.2026)
 
 - **Status:** In DEV eingespielt am 23.12.2026. Projekt `pzazqvvoruqnqhcorbwx`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt. PROD nicht ausgeführt.
