@@ -2388,6 +2388,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Ausführung:** `gh workflow run e21-weekly-check.yml --ref main -f umgebung=dev`, GitHub-Lauf 51393126609.
 - **Ergebnis:** HTTP 200, „fällig: nein“, „unklar: ja“. Der Lauf ist **rot (wie erwartet)**, weil die 4 Spieltage ohne Saison als unklar gelten (Z-F11 A). Das ist gleich wie DB-DEV-2026-12-23-01. ✅
 - **Bewertung:** Der ganze Weg funktioniert: GitHub, Schlüssel, Edge Function und Datenbank. In der öffentlichen Ausgabe stehen nur ja/nein, keine Anzahlen.
+- **Benachrichtigung:** Der Product Owner hat die GitHub-Mail „E21 Wochenprüfung: All jobs have failed“ erhalten (Bildschirmfoto IMG_3213, 23.12.2026). ✅ Z-F4 bestätigt.
 
 ### DB-DEV-2026-12-23-01 – DEV: E21 Wochenprüfung erster Aufruf per SQL (23.12.2026)
 
