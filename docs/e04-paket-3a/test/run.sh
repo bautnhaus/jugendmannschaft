@@ -2,6 +2,7 @@
 # E04 Paket 3a: Ablauf der isolierten Prüfung (lokal und in der CI).
 # Erwartet PG*-Umgebungsvariablen und eine leere Datenbank. Kein Zugriff auf DEV oder PROD.
 # Baut 1a und 2a wie DEV/PROD auf (Bootstrap, Migrationen), dann 3a.
+# E04_VARIANT=prod: Rechte-Helfer is_team_member(uuid) in der PROD-Fassung (wie 2a).
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 export PGTZ=Europe/Berlin
@@ -11,6 +12,7 @@ D=docs/e04-paket-3a
 Q="psql -v ON_ERROR_STOP=1 -q"
 
 $Q -f $D1/test/bootstrap.sql
+if [ "${E04_VARIANT:-dev}" = "prod" ]; then $Q -f $D2/test/prod_is_team_member.sql; echo "OK Variante PROD: is_team_member(uuid)"; fi
 $Q -f $D1/migration_draft.sql
 $Q -f $D2/test/fixture_2a.sql
 $Q -f $D2/migration_draft.sql

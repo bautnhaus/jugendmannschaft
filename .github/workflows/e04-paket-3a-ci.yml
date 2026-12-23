@@ -1,0 +1,48 @@
+name: E04 Paket 3a isolated PostgreSQL CI
+# Prüft den SQL-Entwurf E04 Paket 3a (Saisonverwaltung und Überführung) in einer isolierten
+# PostgreSQL-17.6-Instanz. Kein Zugriff auf Supabase DEV oder PROD.
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'docs/e04-paket-1a/**'
+      - 'docs/e04-paket-2a/**'
+      - 'docs/e04-paket-3a/**'
+      - '.github/workflows/e04-paket-3a-ci.yml'
+  workflow_dispatch:
+jobs:
+  postgres-17:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        variant: [dev, prod]
+    services:
+      postgres:
+        image: postgres:17.6
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: e04_paket_3a_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d e04_paket_3a_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: e04_paket_3a_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated E04 Paket 3a checks (${{ matrix.variant }})
+        env:
+          E04_VARIANT: ${{ matrix.variant }}
+        run: bash docs/e04-paket-3a/test/run.sh
