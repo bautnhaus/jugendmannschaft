@@ -1,6 +1,6 @@
 # E21 / D07 – Wochenprüfung der Löschfristen (Zeitplan)
 
-- **Status:** Entwurf, 23.12.2026. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 51355484109). **Datenbankteil in DEV seit 23.12.2026** (DB-MIG-2026-E21-WOCHE, Ledger `20261223145646`). Edge Function in DEV seit 23.12.2026 (SUPA-2026-033, Version 1); Schlüssel in DEV noch nicht hinterlegt. Nicht in PROD.
+- **Status:** Entwurf, 23.12.2026. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 51355484109). **Datenbankteil in DEV seit 23.12.2026** (DB-MIG-2026-E21-WOCHE, Ledger `20261223145646`). Edge Function in DEV seit 23.12.2026 (SUPA-2026-033, Version 1); Schlüssel in DEV hinterlegt am 23.12.2026 durch den Product Owner (Supabase `E21_WEEKLY_CHECK_SECRET`, GitHub `E21_WEEKLY_CHECK_SECRET_DEV`). Nicht in PROD.
 - **Konzept und Entscheidungen:** `KONZEPT.md` (Z-F1 bis Z-F10, entschieden 23.12.2026).
 - **Löscht nichts.** Echte Löschläufe bleiben von Hand nach Freigabe.
 
