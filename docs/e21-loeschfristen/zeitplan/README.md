@@ -1,6 +1,6 @@
 # E21 / D07 – Wochenprüfung der Löschfristen (Zeitplan)
 
-- **Status:** Entwurf, 23.12.2026. Lokal (PostgreSQL 16, Deno 2) grün. Nicht in DEV, nicht in PROD.
+- **Status:** Entwurf, 23.12.2026. Lokal (PostgreSQL 16, Deno 2) grün; CI (PostgreSQL 17.6, Deno) grün (Lauf 51355484109). Nicht in DEV, nicht in PROD.
 - **Konzept und Entscheidungen:** `KONZEPT.md` (Z-F1 bis Z-F10, entschieden 23.12.2026).
 - **Löscht nichts.** Echte Löschläufe bleiben von Hand nach Freigabe.
 
