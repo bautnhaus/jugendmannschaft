@@ -552,6 +552,24 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rollback/Wiederherstellung:** Die 10 Dateien aus Commit `444c4ba` erneut bereitstellen; separat freizugeben. Ohne Auswirkung auf Daten.
 - **Zugehörige DB-Migrationen:** nicht zutreffend.
 
+### SUPA-2026-033 – E21 Zeitplan: Edge Function `e21-weekly-check` in DEV neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 23.12.2026.
+- **Umgebung:** **DEV**.
+- **Supabase-Projektkennung:** pzazqvvoruqnqhcorbwx.
+- **Änderungstyp:** Edge Function (Neuanlage). Zugehörige SQL-Änderung: DB-MIG-2026-E21-WOCHE (vorher ausgeführt, Ledger `20261223145646`).
+- **Anlass/Zweck:** Wochenprüfung der Löschfristen. Sie zählt nur und löscht nichts. Der Start erfolgt nur von außen über den GitHub-Ablauf „E21 Wochenprüfung“. Beschreibung: `docs/e21-loeschfristen/zeitplan/README.md`.
+- **Betroffene Funktion:** e21-weekly-check (DEV-ID `583c61ed-f5f9-4c9b-adcc-6415461bcadf`).
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, **`verify_jwt=false`**, ezbr_sha256 `5335ce7f4d562314be8b9a5b1f223485be75158a6bedb510b7f2ca81d791da9c`.
+  - Schutz allein über den eigenen Schlüssel `E21_WEEKLY_CHECK_SECRET` im Kopf `x-e21-retention-secret`, mindestens 32 Zeichen.
+  - **Der Schlüssel ist noch nicht hinterlegt; bis dahin lehnt die Funktion jeden Aufruf ab (401).**
+- **Freigabe:** Nutzer am 23.12.2026: „Ja“ zu „Soll ich die Edge Function `e21-weekly-check` in DEV bereitstellen und danach mit Git vergleichen?“.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 2 Dateien (`index.ts`, `weekly-check-logic.ts`). Die Testdatei wird nicht deployt.
+- **Quellpfad und Commit-SHA:** `supabase/functions/e21-weekly-check/` auf `develop`, Commit `22495eb` (CI grün, Lauf 51355484109).
+- **Verifikation:** Per `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`. **Beide Dateien sind maschinell byte-gleich** mit `develop` (md5 `fceba232…` bzw. `e992344a…`).
+- **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen (dann 401). Das muss separat freigegeben werden.
+
 ### SUPA-2026-032 – E04 Paket 7a: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 28)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 22.12.2026, ca. 15:15.
