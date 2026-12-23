@@ -535,18 +535,20 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rechte:** Dienstrechte nur innerhalb des Dienstes; Aufruf nur angemeldet; Wirkung nur, wenn der Aufrufer `can_manage_club_context` für den Verein des Wechsels erfüllt und der heutige Stand noch dem Wechsel entspricht.
 - **Rollback/Wiederherstellung:** Funktion in PROD löschen; separat freizugeben. Ohne Auswirkung auf Daten; die App zeigt dann nach einem Wechsel den Hinweis „Das Foto wurde nicht übernommen“.
 
-### SUPA-2026-033 – E04 Paket 7a: Edge Function `ap-br02-restore-preview` in PROD aktualisiert (Version 6)
+### SUPA-2026-035 – E04 Paket 7a: Edge Function `ap-br02-restore-preview` in PROD aktualisiert (Version 6)
+
+- **Hinweis zur Nummer:** am 22.12.2026 zunächst als SUPA-2026-033 eingetragen; am 23.12.2026 umnummeriert, weil SUPA-2026-033 parallel auch für E21 vergeben wurde. Inhalt unverändert.
 
 - **Datum/Uhrzeit (Europe/Berlin):** 22.12.2026.
 - **Umgebung:** **PROD**.
 - **Supabase-Projektkennung:** qdugtpzgefpswnnqbusd.
 - **Änderungstyp:** Edge Function (Aktualisierung). Keine SQL-Änderung. Release-Schritt P2 aus `docs/prod-release/E04_PAKET_7A_PROD_RELEASE_PLAN_2026-12-22.md`.
-- **Anlass/Zweck:** wie SUPA-2026-032 (DEV), R-22. Ohne Wirkung, solange in PROD kein Verein überführt ist (T-13).
+- **Anlass/Zweck:** wie SUPA-2026-034 (DEV), R-22. Ohne Wirkung, solange in PROD kein Verein überführt ist (T-13).
 - **Betroffene Funktion:** ap-br02-restore-preview (ID `4514374d-a95a-4f01-a955-038088c463d6`).
 - **Vorheriger Zustand:** Version 5, ACTIVE, `verify_jwt=true`, ezbr_sha256 `d4500df3579dd263c73b1fd9b147be004363e98b12a988992c9da5a0e69e377e`; unmittelbar vor dem Deploy zurückgelesen: alle 10 Dateien byte-gleich mit Commit `444c4ba` (= Inhalt Version 4, SUPA-2026-028). **Version 5 ist hier nicht dokumentiert** (wie DEV 26/27, ohne inhaltliche Änderung).
 - **Neuer Zustand:** Version 6, ACTIVE, `verify_jwt=true`, ezbr_sha256 `917521899198c6578caf71e2d4e3b74dc7785ec21e95c9a1b6672fae8200ba89` (gleich DEV Version 28).
 - **Freigabe:** Nutzer am 22.12.2026: „Ja“ zu „Darf ich die Edge Function „ap-br02-restore-preview“ in PROD jetzt noch einmal lesen, die neue Fassung einspielen und danach zurücklesen und vergleichen?“.
-- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit denselben 11 Dateien wie in DEV (SUPA-2026-032). Testdateien und `restore-apply-contract.ts` werden nicht bereitgestellt.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit denselben 11 Dateien wie in DEV (SUPA-2026-034). Testdateien und `restore-apply-contract.ts` werden nicht bereitgestellt.
 - **Quellpfad und Commit-SHA:** `supabase/functions/ap-br02-restore-preview/` auf `develop`, Commit `4099a60` (Funktionsordner bis `3514c94` unverändert).
 - **Verifikation:** Per `get_edge_function` zurückgelesen: Version 6, ACTIVE, `verify_jwt=true`, **alle 11 Dateien maschinell byte-gleich** mit `4099a60`.
 - **Rollback/Wiederherstellung:** Die 10 Dateien aus Commit `444c4ba` erneut bereitstellen; separat freizugeben. Ohne Auswirkung auf Daten.
@@ -570,7 +572,9 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Verifikation:** Per `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`. **Beide Dateien sind maschinell byte-gleich** mit `develop` (md5 `fceba232…` bzw. `e992344a…`).
 - **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen (dann 401). Das muss separat freigegeben werden.
 
-### SUPA-2026-032 – E04 Paket 7a: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 28)
+### SUPA-2026-034 – E04 Paket 7a: Edge Function `ap-br02-restore-preview` in DEV aktualisiert (Version 28)
+
+- **Hinweis zur Nummer:** am 22.12.2026 zunächst als SUPA-2026-032 eingetragen; am 23.12.2026 umnummeriert, weil SUPA-2026-032 parallel auch für E21 vergeben wurde. Inhalt unverändert.
 
 - **Datum/Uhrzeit (Europe/Berlin):** 22.12.2026, ca. 15:15.
 - **Umgebung:** **DEV**.

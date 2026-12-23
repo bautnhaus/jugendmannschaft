@@ -3356,7 +3356,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   commit;
   ```
 - **Wirkung:** keine bleibende; Saison „2026/2027“ von IR wieder offen.
-- **Bezug:** SUPA-2026-032 (Edge Function Version 28), Technikkonzept Paket 3, Abschnitt 2.
+- **Bezug:** SUPA-2026-034 (Edge Function Version 28; ursprünglich als SUPA-2026-032 eingetragen), Technikkonzept Paket 3, Abschnitt 2.
 
 ### DB-DATA-2026-E04-2B-DEV – E04 Paket 2b: DEV-Praxistest mit Testverein IR (21.12.2026)
 
