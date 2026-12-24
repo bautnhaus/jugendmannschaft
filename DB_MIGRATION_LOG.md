@@ -2380,6 +2380,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-READ-2026-12-24-01 – PROD: E21 Wochenprüfung R1 Vorprüfung (24.12.2026)
+
+- **Status:** nur gelesen (nur Aufbau, keine Daten), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Vorprüfung R1 für die Wochenprüfung in PROD lesend ausgeführt werden darf.
+- **Abfrage:** wörtlich im Chat vorgelegt; Datei `docs/e21-loeschfristen/zeitplan/PROD_R1_VORPRUEFUNG.sql` (ausgeführt ohne Kopfkommentar).
+- **Befund:** 5 Trockenläufe vorhanden (5); Wochenprüfung nicht vorhanden (`false`); letzte Ledger-Versionen `20261222205322 e21_l7_accounts_prod`, `20261221210045 e04_paket_2a_events_by_date_prod`, `20261221175223 e21_l6a_photos_notes_prod`. ✅ R1 bestanden.
+
 ### DB-DEV-2026-12-23-02 – DEV: E21 Wochenprüfung über GitHub (23.12.2026)
 
 - **Status:** In DEV ausgeführt. Nur gezählt, **nichts gelöscht**. Projekt `pzazqvvoruqnqhcorbwx`. Einzige Änderung: 6 Protokollzeilen in `e21_private.retention_runs` (alle `dry_run`).
