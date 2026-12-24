@@ -2775,6 +2775,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-24-E04-14 – DEV: E04 Paket 3b, Ausgangslage Praxistest DEV Mannschaft (24.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage in DEV ausgeführt werden darf.
+- **Zweck:** Ausgangslage für den Praxistest des Bereichs „Saisons“ (Paket 3b) mit der DEV Mannschaft.
+- **Abfrage:** Verein der DEV Mannschaft (`4a8830e3-8852-4bb6-be22-279296d0a727`), Kennzeichen überführt, Mannschaften, Anzahl Vereinsadmins, Mannschaftssaisons, Vorschau über `e04_migration_plan` (stable, ohne Änderung). Wörtlich im Chat vorgelegt.
+- **Befund:** Verein TuS Hoberge, nicht überführt, 3 Mannschaften (DEV Mannschaft, G-Junioren, „[TEST] Kaderempfehlung – Isoliert“), 1 Vereinsadmin. Mannschaftssaisons: „2026/2027“ bei DEV Mannschaft und G-Junioren ohne Start/Ende, „TEST-Saison Kaderlogik 2026“ (01.09.–31.12.2026) bei der Testmannschaft. Vorschlag „TEST-Saison Kaderlogik 2026“ (01.09.–31.12.2026, 57 Termine) und „2026/2027“ (07.10.2026–09.01.2027, 52 Termine), überschneidend. 58 Termine ohne Vereinssaison (noch keine Vereinssaison angelegt), frühester am 10.09.2026; 0 Konflikte; `can_migrate` false.
+- **Entscheidung des Nutzers:** Praxistest mit TuS Hoberge (Option A), nach Rückfrage beim Chat E06 zur Umbenennung der Test-Saison. Empfohlen: eine Vereinssaison „2026/2027“ vom 01.07.2026 bis 30.06.2027.
+
 ### DB-MIG-2026-E04-3A – E04 Paket 3a: Saisonverwaltung im Verein und Überführung (DEV, 23.12.2026)
 
 - **Status:** In DEV ausgeführt am 23.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
