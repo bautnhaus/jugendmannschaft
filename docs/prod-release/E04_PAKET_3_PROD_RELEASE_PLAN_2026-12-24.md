@@ -1,7 +1,7 @@
 # E04 Paket 3a und 3b – PROD-Release-Plan (Saisonverwaltung im Verein)
 
 - **Stand:** 24.12.2026
-- **Status:** P0, P1 und P1b erledigt (24.12.2026); noch nichts in PROD geändert.
+- **Status:** P0 bis P4 erledigt (24.12.2026); 3a in PROD, App (P5) offen.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitte 3 bis 8, T-13 bis T-17), `docs/e04-paket-3a/README.md`.
 - **Nicht Teil dieses Plans:** 3c, die erste echte Überführung eines Vereins in PROD. Sie bekommt einen eigenen Plan mit Sicherung vorher (T-15).
@@ -41,9 +41,9 @@ Mit 3b sieht jeder Vereinsadmin in PROD „Saisons einrichten“ und könnte sei
 | P0 | DEV fertig: alle Nachweise aus Abschnitt 2; Entscheidung E1 = B | – | **erledigt 24.12.2026** |
 | P1 | Lesend in PROD: 1a/2a vorhanden, 3a nicht vorhanden, E05-Spalten 11, überführte Vereine 0, Zählstände (Vereinssaisons, Saisons, Trainings, Spieltage), Anzahl Vereine und Vereinsadmins (Bedingung zu E1), letzter Ledger-Eintrag. SQL wie „Schritt 1“ in `docs/e04-paket-3a/README.md`, ergänzt um Vereine, Vereinsadmins und Ledger | Claude | **erledigt 24.12.2026** (DB-READ-2026-12-24-E04-16): alles wie erwartet; Vereinssaisons 0, Saisons 1, Trainings 29, Spieltage 8; Vereine 2 mit je 1 Vereinsadmin, beide der Product Owner (Bedingung E1 erfüllt); letzter Ledger `20261224191254` |
 | P1b | PROD-Dateien anlegen: `supabase/migrations/<Zeit>_e04_paket_3a_club_season_admin_prod.sql` und Rückweg; Inhalt = DEV-Datei (in der CI bereits in der PROD-Variante geprüft) | Claude | **erledigt 24.12.2026**: `supabase/migrations/20261224220000_e04_paket_3a_club_season_admin_prod.sql` (md5 `45276240f80e5835a26f55103e0fd720`) und `supabase/rollback/20261224220000_e04_paket_3a_club_season_admin_prod_rollback.sql` (md5 `903f7a5820807d5dcc7eca870bad82c3`); Rumpf ab Zeile 3 = DEV-Dateien (`cdabc9b9bd387276ba5975a1987dd3e6` bzw. `db55288fefa2bda97a7d1436ee851d28`); vollständiger Testablauf lokal mit diesen Dateien in der PROD-Variante bestanden (PostgreSQL 16) |
-| P2 | Sicherung von PROD | Product Owner | offen |
-| P3 | 3a in PROD einspielen (`apply_migration`, Name `e04_paket_3a_club_season_admin_prod`) | Claude | offen |
-| P4 | Lesende Nachkontrolle wie in DEV: 13 Funktionen, Trigger, Protokoll leer, Rechte (`authenticated` ja, `anon` nein), interne Funktionen gesperrt, Zählstände wie P1, 0 überführte Vereine | Claude | offen |
+| P2 | Sicherung von PROD | Product Owner | **erledigt 24.12.2026** (Sicherung durch den Product Owner) |
+| P3 | 3a in PROD einspielen (`apply_migration`, Name `e04_paket_3a_club_season_admin_prod`) | Claude | **erledigt 24.12.2026**: `success`, Ledger `20261224213236` |
+| P4 | Lesende Nachkontrolle wie in DEV: 13 Funktionen, Trigger, Protokoll leer, Rechte (`authenticated` ja, `anon` nein), interne Funktionen gesperrt, Zählstände wie P1, 0 überführte Vereine | Claude | **erledigt 24.12.2026**: alles wie erwartet (DB-MIG-2026-E04-3A-PROD) |
 | P5 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`); `main` per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf den dann aktuellen `main` festhalten | Claude | offen |
 | P6 | Sichtprüfung in PROD: Bereich „Saisons“ im Verein mit „Saisons noch nicht eingerichtet“; **nicht** auf „Saisons einrichten“ tippen. Trainings und Spieltage sehen aus wie bisher | Product Owner | offen |
 

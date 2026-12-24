@@ -2775,6 +2775,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-MIG-2026-E04-3A-PROD – E04 Paket 3a: Saisonverwaltung im Verein und Überführung (PROD, 24.12.2026)
+
+- **Status:** In PROD ausgeführt am 24.12.2026, Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob 3a in PROD eingespielt (P3) und direkt danach lesend nachkontrolliert (P4) werden darf. Sicherung von PROD vorher durch den Product Owner (P2).
+- **Quelle:** `supabase/migrations/20261224220000_e04_paket_3a_club_season_admin_prod.sql` (md5 `45276240f80e5835a26f55103e0fd720`; Rumpf ab Zeile 3 = DEV-Datei `cdabc9b9bd387276ba5975a1987dd3e6`), unverändert übergeben. Der Dateiname behält seine Zeitangabe (wie bei 2a PROD), die Ledger-Version weicht ab.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_3a_club_season_admin_prod`, Ergebnis `success`. **Ledger-Version `20261224213236`**.
+- **Wirkung:** wie DB-MIG-2026-E04-3A (DEV): Protokolltabelle, Funktionen für Nutzer und interne Funktionen, Rücknahme ohne Ausführungsrecht, Löschschutz-Trigger, Fehlercodes EA407–EA414. Pre- und Postflight bestanden. Kein Verein überführt.
+- **Nachkontrolle (nur lesend, P4):** Funktionen 13; Löschschutz-Trigger `true`; Protokoll 0; Rechte für Nutzer `true`; intern gesperrt `true`; Vereinssaisons 0, Saisons 1, Trainings 29, Spieltage 8, überführte Vereine 0 (unverändert gegenüber DB-READ-2026-12-24-E04-16). ✅
+- **Rollback:** `supabase/rollback/20261224220000_e04_paket_3a_club_season_admin_prod_rollback.sql` (md5 `903f7a5820807d5dcc7eca870bad82c3`), nicht ausgeführt. Verweigert, sobald im Protokoll eine Überführung steht.
+
 ### DB-READ-2026-12-24-E04-16 – PROD: E04 Paket 3a/3b, P1 Ausgangslage vor dem Einspielen (24.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
