@@ -1,7 +1,7 @@
 # E21 Strang B – B1: Schriften und Bibliothek selbst ausliefern (Anforderung)
 
 - **Stand:** 24.12.2026
-- **Status:** Anforderung, Entwurf. Noch keine Änderung an der App.
+- **Status:** Freigegeben am 24.12.2026 („Ja“, mit den Vorschlägen B1-F1 bis B1-F3). Umgesetzt auf `develop` am 24.12.2026, siehe Abschnitt 7. DEV-Praxistest steht noch aus.
 - **Grundlage:** Entscheidung B-F6 A des Product Owners vom 24.12.2026 (`docs/legal/STRANG_B_BESTANDSAUFNAHME_2026-12-24.md`), Befund T02 des Prüfberichts vom 17.11.2026, `docs/legal/OFFENE_PUNKTE_RECHT.md` Abschnitt 5.
 
 ## 1. Ziel
@@ -56,3 +56,22 @@ Beim Öffnen von KADAssist sollen keine Daten mehr an Google Fonts oder jsDelivr
 5. PROD nach Freigabe (App-Release über „Deploy PROD“).
 
 Danach kann der Datenschutztext (B2) ohne Google Fonts und jsDelivr geschrieben werden. Ob danach noch etwas zu erklären ist (z. B. GitHub Pages), bleibt Teil von B2.
+
+## 7. Umsetzung (24.12.2026)
+
+- **Symbolschrift:** `vendor/material-symbols/v391/`
+  - Enthält die Schriftdatei, `LICENSE` (Apache-2.0) und `PROVENANCE.md`.
+  - Es ist genau die Datei, die Google Fonts bisher für die App ausgeliefert hat (v391, eine variable Schrift für alle Achsen). B1-F1 ist damit erfüllt: die ganze Schrift.
+  - In `index.html` ersetzt ein eigener `@font-face`-Block die 3 Google-Zeilen.
+- **Supabase-Bibliothek:** `vendor/supabase-js/2.121.0/`
+  - Enthält `supabase.js`, das offizielle Browser-Bündel aus npm, dazu `LICENSE` (MIT) und `PROVENANCE.md`.
+  - B1-F2 und B1-F3 sind damit erfüllt.
+  - Geladen wird es per `<script>` vor dem App-Modul. Die App nimmt `createClient` aus `window.supabase`. Sonst bleibt der Code unverändert.
+- **A-05 (`sw.js`):** Keine Änderung nötig. Die App registriert keinen Service Worker: In `index.html` und den anderen App-Dateien gibt es kein `serviceWorker.register`. `sw.js` ist also nicht aktiv. Das hatte schon der Prüfbericht vom 17.11.2026 festgestellt.
+- **Design System:** keine sichtbare Änderung, keine neuen Farben oder Größen. Die Prüfliste nach §10 ist für eine Änderung ohne Oberfläche nicht einschlägig. Hell und Dunkel werden im Praxistest geprüft (AK-02).
+- **Automatische Prüfung (AK-04, lokal, Chromium 390 px):**
+  - App über einen lokalen Server geöffnet, alle fremden Adressen gesperrt und mitgeschrieben.
+  - Ergebnis: **0 Anfragen an fremde Server**, keine Fehler in der Konsole, Anmeldeseite sichtbar.
+  - Supabase-Bibliothek vorhanden (`createClient` ist eine Funktion).
+  - Symbolschrift geladen: Das Symbol `calendar_month` ist 24 px breit, wird also als Symbol gezeichnet und nicht als Text.
+- **Bereitstellung DEV:** Jeder Push auf `develop` startet automatisch „Deploy DEV“ (`dev.kadassist.de`).

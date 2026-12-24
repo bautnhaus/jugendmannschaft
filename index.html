@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>KADAssist – Teamorganisation</title>
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+<style id="materialSymbolsFont">
+/* E21 B1: Symbolschrift selbst ausgeliefert (vendor/material-symbols/v391/PROVENANCE.md), statt Google Fonts */
+@font-face{font-family:"Material Symbols Outlined";font-style:normal;font-weight:400;src:url("./vendor/material-symbols/v391/MaterialSymbolsOutlined.woff2") format("woff2")}
+</style>
 <style id="designTokens">
 /* ==========================================================================
    KadAssist · Design Tokens
@@ -2443,8 +2444,10 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
 </nav></div>
 <div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox" id="modalContent"></div></div><div id="photoSheet" class="photoSheetBackdrop" onclick="if(event.target===this)closePhotoSheet()"></div><div id="status" class="status"></div>
 
+<script src="./vendor/supabase-js/2.121.0/supabase.js"></script>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+// E21 B1: Supabase-Bibliothek selbst ausgeliefert (vendor/supabase-js/2.121.0/PROVENANCE.md), statt jsDelivr
+const { createClient } = window.supabase;
 
 
 const CONFIG_KEY='jugendmannschaft_supabase_config_v1';
