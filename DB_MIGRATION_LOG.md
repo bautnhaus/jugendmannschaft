@@ -2380,6 +2380,20 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-MIG-2026-E21-WOCHE-PROD – E21 Wochenprüfung, Datenbankteil in PROD (24.12.2026)
+
+- **Status:** In PROD eingespielt am 24.12.2026. Projekt `qdugtpzgefpswnnqbusd`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt.
+- **Vorher:** R1 bestanden (DB-READ-2026-12-24-01). R2: Der Product Owner hat in der PROD-App eine Sicherung erstellt („Sicherung erstellt“).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob in PROD der Datenbankteil der Wochenprüfung mit genau dieser Datei eingespielt und direkt danach die Kontrollabfrage lesend ausgeführt werden darf.
+- **Quelle:** `supabase/migrations/20261223200000_e21_weekly_check_prod.sql` (md5 `24770802d8617608bb6e3958aff742d6`; Rumpf ab Zeile 3 = DEV-Datei `ade54ab9…`). Der übergebene Text ist bytegleich mit der Datei (md5 geprüft).
+- **Ausführung:** `apply_migration`, Name `e21_weekly_check_prod`, Ergebnis `success`. **Ledger-Version `20261224191254`**.
+- **Kontrolle R4 (lesend, freigegeben, `docs/e21-loeschfristen/zeitplan/PROD_R4_NACHKONTROLLE.sql`):** alles wie erwartet. ✅
+  - Funktion vorhanden: `true`
+  - `authenticated`/`anon` dürfen aufrufen: `false/false`
+  - `service_role` darf aufrufen: `true`
+  - Ledger: `20261224191254 e21_weekly_check_prod`
+- **Rückweg:** `supabase/rollback/20261223200000_e21_weekly_check_prod_rollback.sql`, nicht ausgeführt.
+
 ### DB-READ-2026-12-24-01 – PROD: E21 Wochenprüfung R1 Vorprüfung (24.12.2026)
 
 - **Status:** nur gelesen (nur Aufbau, keine Daten), nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
