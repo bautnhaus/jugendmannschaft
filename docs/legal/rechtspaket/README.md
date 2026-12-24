@@ -17,3 +17,11 @@
 | [D04_AVV.md](D04_AVV.md) | AVV | `D04_AVV.docx` `bcd1daf5e4b3e43349ddfc60bcc47a96` |
 | [D05_Spieler_Elterninformation.md](D05_Spieler_Elterninformation.md) | Spieler Elterninformation | `D05_Spieler_Elterninformation.docx` `8d0a1979a9bd5fa05e42c2397188ef9d` |
 | [D06_Einwilligungen.md](D06_Einwilligungen.md) | Einwilligungen | `D06_Einwilligungen.docx` `cf49a1b47a1eb20e9afd7295518ac32d` |
+
+## Überarbeitete Fassungen (Version 0.6)
+
+| Datei | Stand | Inhalt |
+|---|---|---|
+| [D02_Datenschutzerklaerung_v0.6.md](D02_Datenschutzerklaerung_v0.6.md) | 24.12.2026 | Technische Angaben auf den Stand vom 24.12.2026 gebracht. Neu bzw. geändert: Brevo, Cloudflare, B1, Datenkategorien E04/E22/E24/AP-BR02, private Bilder, Browser-Speicher, Löschfristen mit Umsetzungsstand. Änderungen sind mit ‹0.6› markiert. Nicht veröffentlichungsfertig, juristisch zu prüfen. |
+
+Die Fassungen 0.2 bleiben unverändert daneben stehen, damit man die Änderungen vergleichen kann.
