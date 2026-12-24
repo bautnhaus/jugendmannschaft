@@ -98,3 +98,8 @@ Ob „leicht erkennbar und unmittelbar erreichbar“ damit erfüllt ist, ist jur
 6. **B5 PROD** nach Freigabe.
 
 Die Texte werden erst veröffentlicht, wenn Betreiberangaben und Kontakt-E-Mail bestätigt sind und die juristische Prüfung abgeschlossen ist.
+
+## 8. Nachträge
+
+- **B-F8 (24.12.2026):** In DEV liegen nur synthetische Testdaten und Testkonten. Der Product Owner hat das bestätigt.
+- **B-F9 (24.12.2026):** Der Product Owner hat erlaubt, die DNS-Einträge von `kadassist.de` in Cloudflare nur lesend anzusehen. Der Abruf über die Cloudflare-Schnittstelle wurde aber von einer Sperrregel der Sitzung abgelehnt. Offen ist deshalb weiter, ob Cloudflare nur die DNS verwaltet oder auch den Verkehr weiterleitet (Proxy).

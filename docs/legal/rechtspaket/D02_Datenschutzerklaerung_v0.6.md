@@ -59,7 +59,7 @@ Für Datenbank, Authentifizierung, Dateispeicher und Serverfunktionen wird Supab
 
 Diese Angaben beziehen sich auf die jeweilige Projektregion. Sie bedeuten nicht, dass sämtliche Support-, Telemetrie-, Abrechnungs- oder Unterauftragnehmerverarbeitungen ausschließlich in diesen Regionen stattfinden.
 
-‹0.6› In der Testumgebung (DEV) werden nach dem dokumentierten Projektstand nur synthetische Testdaten und Testkonten verwendet. **Bitte bestätigen.**
+‹0.6› In der Testumgebung (DEV) werden nur synthetische Testdaten und Testkonten verwendet (bestätigt vom Product Owner am 24.12.2026, B-F8).
 
 Supabase ist im Verhältnis zum Betreiber hinsichtlich der vom Betreiber bzw. Verein übermittelten Anwendungsdaten grundsätzlich als Auftragsverarbeiter einzuordnen, soweit Supabase diese Daten nach Weisung verarbeitet. Die konkrete Vertrags- und Unterauftragsverarbeiterkette einschließlich des jeweils geltenden Data Processing Addendum (DPA) ist vor Veröffentlichung zu verifizieren.
 
