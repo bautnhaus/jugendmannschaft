@@ -13,6 +13,11 @@ Quelle: Übergabepaket vom 12.12.2026 (`00_UEBERGABE_KADASSIST_2026-12-12`, Absc
 - Gewünschte Datenschutzadresse: `datenschutz@kadassist.de`.
 - Falls nur eine Adresse möglich ist: `kontakt@kadassist.de` für allgemeine Anfragen und Datenschutzanfragen.
 - **Status: nicht eingerichtet, nicht getestet.** Ob das Paket Postfach und Alias enthält, ist im STRATO-Kundenkonto zu prüfen. Die frühere Annahme, dass Aliase verfügbar sind, ist nicht bestätigt.
+- **Ergänzung 24.12.2026 (Product Owner):**
+  - `kontakt@kadassist.de` und `datenschutz@kadassist.de` sind als **Aliasse** des Hauptpostfachs `webmaster@kadassist.de` eingerichtet. **Der Empfang über beide Aliasse funktioniert.**
+  - **Senden geht bisher nicht, auch nicht über das Hauptpostfach.** Die Ursache ist unklar.
+  - **Vermutung (nicht geprüft):** Die DNS liegt bei Cloudflare. Dort gibt es einen DMARC-Eintrag mit `p=reject`, aber **keinen SPF-Eintrag** für `kadassist.de` und **keinen DKIM-Schlüssel von STRATO** (Lesung vom 24.12.2026, siehe `STRANG_B_BESTANDSAUFNAHME_2026-12-24.md` Abschnitt 8). Empfänger könnten Mails von `@kadassist.de` deshalb abweisen.
+  - Eine Änderung an der DNS braucht eine ausdrückliche Freigabe.
 
 Vorgehen:
 1. Vorläufig beide Adressen als Wunschadressen führen.
