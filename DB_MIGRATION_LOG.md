@@ -2380,6 +2380,27 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Erster Versuch** (GitHub-Lauf 50794279830 war Deploy PROD; Fotolauf-Lauf **50795112767**): abgebrochen vor dem Aufruf, weil das GitHub-Secret `E21_RETENTION_SECRET_DEV` nicht übergeben wurde (falsch angelegt, vom Product Owner korrigiert). Supabase wurde nicht aufgerufen.
 - **Zweiter Versuch** (Lauf **50795914141**): HTTP 200, `{"mode": "dry_run", "counts": {"foto_datei_faellig": 0, "foto_verwaist": 0}}`. Schlüssel in GitHub und Supabase stimmen überein; Verbindung Edge Function → Datenbank funktioniert.
 
+### DB-PROD-2026-12-24-01 – PROD: E21 Wochenprüfung, erster Lauf von Hand (R7, 24.12.2026)
+
+- **Status:** In PROD ausgeführt (`qdugtpzgefpswnnqbusd`). Es wurde nur gezählt, **nichts gelöscht**. Einzige Änderung: 6 Protokollzeilen in `e21_private.retention_runs` (ids 7–12, alle `dry_run`).
+- **Vorher:**
+  - DB-MIG-2026-E21-WOCHE-PROD
+  - SUPA-2026-034
+  - R6: Der Product Owner hat die Schlüssel hinterlegt (Supabase `E21_WEEKLY_CHECK_SECRET`, GitHub `E21_WEEKLY_CHECK_SECRET_PROD`).
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Ablauf „E21 Wochenprüfung“ einmal von Hand gegen PROD gestartet werden darf und danach die 6 neuen Protokollzeilen lesend angezeigt werden dürfen.
+- **Ausführung:** `gh workflow run e21-weekly-check.yml --ref main -f umgebung=prod`, GitHub-Lauf 51652063834. Danach wurde `docs/e21-loeschfristen/zeitplan/PROD_R7_PROTOKOLL.sql` lesend ausgeführt.
+- **Ergebnis:** HTTP 200, „fällig: nein“, „unklar: ja“. Der Lauf ist rot (erwartet).
+- **Anzahlen:**
+  - L2: alles 0, außer `unklar_trainings_ohne_saison` 5 und `unklar_spieltage_ohne_saison` 1.
+  - L4: alles 0.
+  - L6a: 0/0.
+  - L6a-Fotos: 0/0.
+  - L7: 0/0/0/0.
+  - Zeile `Wochenpruefung`: unklar true, fällig false.
+- **Bewertung:** Das Ergebnis passt zu den Anzahlen. ✅ Das „Unklar“ ist seit L0/L2 bekannt (R1/R5 vom 20.12.2026: 5 Trainings und 1 Spieltag ohne Saison).
+  - **Korrektur:** Bei Z-F11 war von „4 Spieltagen ohne Saison auch in PROD“ die Rede. Das betrifft DEV. In PROD sind es 5 Trainings und 1 Spieltag.
+  - Die Entscheidung Z-F11 A bleibt davon unberührt: PROD ist bis E04 Paket 3 wöchentlich rot.
+
 ### DB-MIG-2026-E21-WOCHE-PROD – E21 Wochenprüfung, Datenbankteil in PROD (24.12.2026)
 
 - **Status:** In PROD eingespielt am 24.12.2026. Projekt `qdugtpzgefpswnnqbusd`. **Nichts gelöscht, kein Lauf aufgerufen.** Edge Function noch nicht bereitgestellt.
