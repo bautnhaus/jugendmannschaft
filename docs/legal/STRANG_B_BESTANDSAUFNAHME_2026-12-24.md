@@ -102,4 +102,9 @@ Die Texte werden erst veröffentlicht, wenn Betreiberangaben und Kontakt-E-Mail 
 ## 8. Nachträge
 
 - **B-F8 (24.12.2026):** In DEV liegen nur synthetische Testdaten und Testkonten. Der Product Owner hat das bestätigt.
-- **B-F9 (24.12.2026):** Der Product Owner hat erlaubt, die DNS-Einträge von `kadassist.de` in Cloudflare nur lesend anzusehen. Der Abruf über die Cloudflare-Schnittstelle wurde aber von einer Sperrregel der Sitzung abgelehnt. Offen ist deshalb weiter, ob Cloudflare nur die DNS verwaltet oder auch den Verkehr weiterleitet (Proxy).
+- **B-F9 (24.12.2026):** Der Product Owner hat erlaubt, die DNS-Einträge von `kadassist.de` in Cloudflare nur lesend anzusehen. Der Abruf über die Cloudflare-Schnittstelle wurde aber von einer Sperrregel der Sitzung abgelehnt. Nach Einzelfreigabe dieses einen Aufrufs durch den Product Owner wurden die Einträge am 24.12.2026 doch noch gelesen (`dns_records`, Zone `kadassist.de`, nur lesen, nichts geändert).
+  - **Befund:** 19 Einträge, **alle „DNS only“, keiner über Cloudflare geleitet (Proxy 0)**.
+  - `kadassist.de` (A/AAAA) zeigt auf GitHub Pages (185.199.108–111.153, 2606:50c0:8000–8003::153). `www` ist ein CNAME auf `kadassist.de`, `dev` ein CNAME auf GitHub Pages.
+  - Mail: Die MX-Einträge zeigen auf STRATO (`smtpin.rzone.de`). Dazu gibt es Autoconfig/Autodiscover von STRATO, DKIM für Brevo unter `mail.kadassist.de` und DMARC `p=reject`.
+  - **Folge für D02:** Cloudflare erhält keine Verbindungsdaten der Nutzer, ein kurzer Satz reicht (eingetragen in D02 0.6, Abschnitt 3.4).
+  - **Hinweis zu B-F2:** Der Empfang von Mails für `kadassist.de` ist auf STRATO eingerichtet. Ob die Postfächer `kontakt@` und `datenschutz@` existieren und Mails ankommen, zeigt das nicht. Das muss noch getestet werden.

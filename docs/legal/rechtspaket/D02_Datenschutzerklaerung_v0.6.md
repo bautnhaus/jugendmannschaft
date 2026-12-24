@@ -77,7 +77,7 @@ Es wird nicht behauptet, dass GitHub Zugriff auf die Supabase-Datenbank oder die
 
 ### 3.4 Cloudflare (DNS) und STRATO (Domain)
 
-‹0.6› Die Domain kadassist.de ist bei STRATO registriert; die DNS-Einträge werden bei Cloudflare verwaltet. **Zu prüfen:** ob Cloudflare nur Namensauflösung bereitstellt oder Aufrufe der Website auch über eigene Server leitet (Proxy). Nur im zweiten Fall verarbeitet Cloudflare Verbindungsdaten der Nutzer und ist hier ausführlicher zu nennen.
+‹0.6› Die Domain kadassist.de ist bei STRATO registriert; die DNS-Einträge (Namensauflösung) werden bei Cloudflare verwaltet. Cloudflare leitet die Aufrufe der Website nicht über eigene Server, sondern verweist nur auf die Server von GitHub Pages; Cloudflare erhält daher keine Verbindungsdaten der Nutzer der Anwendung. E-Mails an Adressen unter kadassist.de werden bei STRATO empfangen.
 
 ### 3.5 Externe Schriften und Bibliotheken
 
@@ -261,7 +261,7 @@ Soweit Informationen auf dem Endgerät gespeichert oder ausgelesen werden, ist �
 
 Empfänger können – je nach konkreter Verarbeitung – der jeweilige Verein, berechtigte Trainer und Administratoren sowie technische Dienstleister sein (Abschnitt 3).
 
-‹0.6› Bei Supabase, GitHub, Brevo und gegebenenfalls Cloudflare sind die jeweils geltenden Vertragsbedingungen, Unterauftragsverarbeiterlisten, Speicherorte und Drittlandübermittlungsmechanismen zu prüfen. Eine Übermittlung in ein Drittland darf nur unter den Voraussetzungen der Art. 44 ff. DSGVO erfolgen, beispielsweise auf Grundlage eines Angemessenheitsbeschlusses oder geeigneter Garantien nach Art. 46 DSGVO.
+‹0.6› Bei Supabase, GitHub und Brevo sind die jeweils geltenden Vertragsbedingungen, Unterauftragsverarbeiterlisten, Speicherorte und Drittlandübermittlungsmechanismen zu prüfen. Eine Übermittlung in ein Drittland darf nur unter den Voraussetzungen der Art. 44 ff. DSGVO erfolgen, beispielsweise auf Grundlage eines Angemessenheitsbeschlusses oder geeigneter Garantien nach Art. 46 DSGVO.
 
 \[PLATZHALTER: konkrete Unterauftragsverarbeiter, Länder, Übermittlungsmechanismen, DPA-Fassungen und ggf. ergänzende Maßnahmen eintragen.\]
 
@@ -351,7 +351,7 @@ Für Beschwerden ist die Aufsichtsbehörde zuständig, die sich nach dem Wohnsit
 
 - ‹0.6› Brevo: Vertrag/AVV, Speicherdauer der Versandprotokolle, Unterauftragsverarbeiter.
 
-- ‹0.6› Cloudflare: nur DNS oder auch Proxy? (lesend in Cloudflare prüfen, nur nach Freigabe).
+- ‹0.6› Cloudflare: geklärt am 24.12.2026 – nur DNS, kein Proxy (alle 19 Einträge „DNS only“).
 
 - ‹0.6› Nach Release B1: Abschnitt 3.5 kürzen.
 
