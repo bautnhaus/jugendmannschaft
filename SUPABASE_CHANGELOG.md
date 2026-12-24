@@ -554,6 +554,28 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rollback/Wiederherstellung:** Die 10 Dateien aus Commit `444c4ba` erneut bereitstellen; separat freizugeben. Ohne Auswirkung auf Daten.
 - **Zugehörige DB-Migrationen:** nicht zutreffend.
 
+### SUPA-2026-034 – E21 Zeitplan: Edge Function `e21-weekly-check` in PROD neu angelegt (Version 1)
+
+- **Datum/Uhrzeit (Europe/Berlin):** 24.12.2026.
+- **Umgebung:** **PROD**, Projekt `qdugtpzgefpswnnqbusd`.
+- **Änderungstyp:** Edge Function, Neuanlage.
+- **Plan:** `docs/prod-release/E21_WOCHENPRUEFUNG_PROD_RELEASE_PLAN_2026-12-23.md`, Schritt R5.
+- **Zugehörige SQL-Änderung:** DB-MIG-2026-E21-WOCHE-PROD (Ledger `20261224191254`).
+- **Anlass/Zweck:** Wochenprüfung der Löschfristen. Sie zählt nur und löscht nichts.
+- **Betroffene Funktion:** e21-weekly-check, PROD-ID `2b0ed7bd-cbb0-4c91-bf84-77e47c83d456`.
+- **Vorheriger Zustand:** nicht vorhanden.
+- **Neuer Zustand:** Version 1, ACTIVE, **`verify_jwt=false`**, ezbr_sha256 `5335ce7f4d562314be8b9a5b1f223485be75158a6bedb510b7f2ca81d791da9c` (gleich wie DEV, SUPA-2026-033).
+  - Der Schlüssel `E21_WEEKLY_CHECK_SECRET` ist in PROD **noch nicht hinterlegt**. Bis dahin wird jeder Aufruf abgewiesen (401).
+- **Freigabe:** Nutzer am 24.12.2026 mit „Ja“ auf die Frage, ob die Edge Function `e21-weekly-check` in PROD bereitgestellt und danach mit Git verglichen werden darf.
+- **Ausführungsweg:** Supabase-MCP `deploy_edge_function` mit 2 Dateien:
+  - `index.ts`
+  - `weekly-check-logic.ts`
+- **Quellpfad:** `supabase/functions/e21-weekly-check/` auf `develop`, Dateien unverändert seit SUPA-2026-033.
+- **Verifikation:** Mit `get_edge_function` zurückgelesen: Version 1, ACTIVE, `verify_jwt=false`. **Beide Dateien sind maschinell bytegleich** mit `develop`:
+  - `index.ts`: md5 `fceba232…`
+  - `weekly-check-logic.ts`: md5 `e992344a…`
+- **Rollback/Wiederherstellung:** Funktion im Dashboard löschen oder Schlüssel entfernen; dann wird jeder Aufruf abgewiesen (401). Beides nur nach eigener Freigabe.
+
 ### SUPA-2026-033 – E21 Zeitplan: Edge Function `e21-weekly-check` in DEV neu angelegt (Version 1)
 
 - **Datum/Uhrzeit (Europe/Berlin):** 23.12.2026.
