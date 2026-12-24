@@ -2775,6 +2775,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-24-E04-16 – PROD: E04 Paket 3a/3b, P1 Ausgangslage vor dem Einspielen (24.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage P1 in PROD ausgeführt werden darf.
+- **Abfrage:** „Schritt 1“ aus `docs/e04-paket-3a/README.md`, ergänzt um Anzahl Vereine, Vereinsadmins je Verein, Superadmins und letzten Ledger-Eintrag. Wörtlich im Chat vorgelegt. Keine Personendaten.
+- **Befund:** 1a/2a vollständig `true`; 3a vorhanden `false`; E05-Spalten 11; überführte Vereine `[]`; zugeordnete Mannschaftssaisons 0; Vereine 2 (Vereinsadmins: TV 1, Hoberge 1); Superadmins 1; Vereinssaisons 0, Saisons 1, Trainings 29, Spieltage 8, Kennzeichen 0; letzter Ledger `20261224191254`. Wie erwartet. ✅
+- **Bedingung E1:** Der Product Owner hat bestätigt, dass er in beiden Vereinen selbst der Vereinsadmin ist. E1 = B bleibt.
+
 ### DB-DATA-2026-E04-3B-DEV – DEV: Überführung TuS Hoberge über die App (Praxistest Paket 3b, 24.12.2026)
 
 - **Status:** In DEV ausgeführt am 24.12.2026, 20:38 Uhr, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.

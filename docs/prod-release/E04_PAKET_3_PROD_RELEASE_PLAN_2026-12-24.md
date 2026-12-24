@@ -1,7 +1,7 @@
 # E04 Paket 3a und 3b – PROD-Release-Plan (Saisonverwaltung im Verein)
 
 - **Stand:** 24.12.2026
-- **Status:** Entwurf, noch kein Schritt in PROD ausgeführt.
+- **Status:** P0 und P1 erledigt (24.12.2026); noch nichts in PROD geändert.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitte 3 bis 8, T-13 bis T-17), `docs/e04-paket-3a/README.md`.
 - **Nicht Teil dieses Plans:** 3c, die erste echte Überführung eines Vereins in PROD. Sie bekommt einen eigenen Plan mit Sicherung vorher (T-15).
@@ -39,7 +39,7 @@ Mit 3b sieht jeder Vereinsadmin in PROD „Saisons einrichten“ und könnte sei
 | Schritt | Inhalt | Wer | Stand |
 |---|---|---|---|
 | P0 | DEV fertig: alle Nachweise aus Abschnitt 2; Entscheidung E1 = B | – | **erledigt 24.12.2026** |
-| P1 | Lesend in PROD: 1a/2a vorhanden, 3a nicht vorhanden, E05-Spalten 11, überführte Vereine 0, Zählstände (Vereinssaisons, Saisons, Trainings, Spieltage), Anzahl Vereine und Vereinsadmins (Bedingung zu E1), letzter Ledger-Eintrag. SQL wie „Schritt 1“ in `docs/e04-paket-3a/README.md`, ergänzt um Vereine, Vereinsadmins und Ledger | Claude | offen |
+| P1 | Lesend in PROD: 1a/2a vorhanden, 3a nicht vorhanden, E05-Spalten 11, überführte Vereine 0, Zählstände (Vereinssaisons, Saisons, Trainings, Spieltage), Anzahl Vereine und Vereinsadmins (Bedingung zu E1), letzter Ledger-Eintrag. SQL wie „Schritt 1“ in `docs/e04-paket-3a/README.md`, ergänzt um Vereine, Vereinsadmins und Ledger | Claude | **erledigt 24.12.2026** (DB-READ-2026-12-24-E04-16): alles wie erwartet; Vereinssaisons 0, Saisons 1, Trainings 29, Spieltage 8; Vereine 2 mit je 1 Vereinsadmin, beide der Product Owner (Bedingung E1 erfüllt); letzter Ledger `20261224191254` |
 | P1b | PROD-Dateien anlegen: `supabase/migrations/<Zeit>_e04_paket_3a_club_season_admin_prod.sql` und Rückweg; Inhalt = DEV-Datei (in der CI bereits in der PROD-Variante geprüft) | Claude | offen |
 | P2 | Sicherung von PROD | Product Owner | offen |
 | P3 | 3a in PROD einspielen (`apply_migration`, Name `e04_paket_3a_club_season_admin_prod`) | Claude | offen |
