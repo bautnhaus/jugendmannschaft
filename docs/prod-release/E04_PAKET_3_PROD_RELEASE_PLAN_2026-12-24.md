@@ -1,7 +1,7 @@
 # E04 Paket 3a und 3b – PROD-Release-Plan (Saisonverwaltung im Verein)
 
 - **Stand:** 24.12.2026
-- **Status:** P0 bis P4 erledigt (24.12.2026); 3a in PROD, App (P5) offen.
+- **Status:** **Abgeschlossen 24.12.2026: P0–P6 erledigt, Paket 3a und 3b vollständig in PROD** (3a Ledger `20261224213236`, DB-MIG-2026-E04-3A-PROD; App über Deploy PROD Lauf 51671136750, `main` = `132fad3`). Noch kein Verein überführt; 3c folgt mit eigenem Plan.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitte 3 bis 8, T-13 bis T-17), `docs/e04-paket-3a/README.md`.
 - **Nicht Teil dieses Plans:** 3c, die erste echte Überführung eines Vereins in PROD. Sie bekommt einen eigenen Plan mit Sicherung vorher (T-15).
@@ -44,8 +44,8 @@ Mit 3b sieht jeder Vereinsadmin in PROD „Saisons einrichten“ und könnte sei
 | P2 | Sicherung von PROD | Product Owner | **erledigt 24.12.2026** (Sicherung durch den Product Owner) |
 | P3 | 3a in PROD einspielen (`apply_migration`, Name `e04_paket_3a_club_season_admin_prod`) | Claude | **erledigt 24.12.2026**: `success`, Ledger `20261224213236` |
 | P4 | Lesende Nachkontrolle wie in DEV: 13 Funktionen, Trigger, Protokoll leer, Rechte (`authenticated` ja, `anon` nein), interne Funktionen gesperrt, Zählstände wie P1, 0 überführte Vereine | Claude | **erledigt 24.12.2026**: alles wie erwartet (DB-MIG-2026-E04-3A-PROD) |
-| P5 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`); `main` per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf den dann aktuellen `main` festhalten | Claude | offen |
-| P6 | Sichtprüfung in PROD: Bereich „Saisons“ im Verein mit „Saisons noch nicht eingerichtet“; **nicht** auf „Saisons einrichten“ tippen. Trainings und Spieltage sehen aus wie bisher | Product Owner | offen |
+| P5 | `main..develop` unmittelbar vorher erneut prüfen (nur freigegebene App-Commits), dann „Deploy PROD“ (`workflow_dispatch`); `main` per Fast-Forward nachgestellt. Rückweg „Rollback PROD“ auf den dann aktuellen `main` festhalten | Claude | **erledigt 24.12.2026**: direkt vorher geprüft, App-Commits nur `ff018ef` (E04 3b) und `2396449` (E21 B1, laut `docs/e21-rechtstexte/b1-lokale-ressourcen/ANFORDERUNG.md` Abschnitt 8 gemeinsam mit E04 Paket 3 vorgesehen). Erster Versuch im Schritt „Deploy to GitHub Pages“ gescheitert (Artefakt nicht gefunden; `main` war bereits auf `132fad3` nachgezogen); `develop` unverändert geprüft, Lauf 51671136750 neu gestartet, Versuch 2 erfolgreich. Rückweg: „Rollback PROD“ auf `2b9a0a0` |
+| P6 | Sichtprüfung in PROD: Bereich „Saisons“ im Verein mit „Saisons noch nicht eingerichtet“; **nicht** auf „Saisons einrichten“ tippen. Trainings und Spieltage sehen aus wie bisher | Product Owner | **bestanden 24.12.2026**: Anmeldung und Symbole wie gewohnt; Bereich „Saisons“ mit „noch nicht eingerichtet“; Training und Spieltag wie bisher |
 
 Stand 24.12.2026: `main` = `2b9a0a0`. `main..develop` enthält zwei App-Commits: `ff018ef` (E04 3b) und `2396449` (E21 B1, Symbolschrift und Supabase-Bibliothek selbst ausliefern, aus einem anderen Chat).
 
