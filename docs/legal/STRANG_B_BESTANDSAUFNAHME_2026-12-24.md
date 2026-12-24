@@ -1,7 +1,7 @@
 # E21 Strang B – Bestandsaufnahme Rechtstexte
 
 - **Stand:** 24.12.2026
-- **Status:** Entwurf. Keine Entscheidung, keine Änderung an App, Datenbank, DNS oder PROD.
+- **Status:** Entwurf. Entschieden am 24.12.2026: B-F3 A und B-F6 A (siehe Abschnitt 6). Keine Änderung an App, Datenbank, DNS oder PROD.
 - **Grundlage:**
   - `OFFENE_PUNKTE_RECHT.md`
   - `KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md`
@@ -82,10 +82,10 @@ Ob „leicht erkennbar und unmittelbar erreichbar“ damit erfüllt ist, ist jur
 |---|---|---|---|
 | B-F1 | **Betreiberangaben:** Name, ladungsfähige Anschrift, Betreiberstatus (Privatperson? Gewerbe?) | nur Du kannst sie liefern; sie werden nicht erfunden | Du lieferst sie, wenn die Texte geschrieben werden, nicht im Chat, wenn Du das nicht möchtest. Sie können auch erst direkt in den Text kommen. |
 | B-F2 | **Kontakt-E-Mail:** Ist `kontakt@kadassist.de` (und ggf. `datenschutz@kadassist.de`) bei STRATO eingerichtet und getestet? | A einrichten und testen; B andere Adresse | A. Keine Adresse veröffentlichen, bevor der Empfang getestet ist. |
-| B-F3 | **Grundlage der Texte:** Entwürfe aus dem Rechtspaket 0.5 übernehmen oder neu schreiben? | A Rechtspaket 0.5 als Grundlage (Du lädst die Dateien hoch, ich übertrage sie als Markdown nach `docs/legal/` und arbeite die bekannten Änderungen ein = Version 0.6); B neu schreiben | A. Es gibt schon geprüfte Arbeit; die Liste der nötigen Änderungen steht in `OFFENE_PUNKTE_RECHT.md` Abschnitt 7. |
+| B-F3 | **Grundlage der Texte:** Entwürfe aus dem Rechtspaket 0.5 übernehmen oder neu schreiben? | A Rechtspaket 0.5 als Grundlage (Du lädst die Dateien hoch, ich übertrage sie als Markdown nach `docs/legal/` und arbeite die bekannten Änderungen ein = Version 0.6); B neu schreiben | A. Es gibt schon geprüfte Arbeit; die Liste der nötigen Änderungen steht in `OFFENE_PUNKTE_RECHT.md` Abschnitt 7. **Entscheidung Product Owner 24.12.2026: A.** Wartet auf das Hochladen der Dateien. |
 | B-F4 | **Form:** eigene Seiten ohne Anmeldung | A eigene Seiten; B nur in der App nach Anmeldung | A. Impressum und Datenschutz müssen auch ohne Konto erreichbar sein (juristisch zu prüfen). |
 | B-F5 | **Zustimmung beim Einladen:** Sollen neue Nutzer beim Passwortfestlegen den Nutzungsbedingungen zustimmen? | A nur Hinweis mit Link; B Zustimmung mit Speicherung (Datum und Version) | offen, juristisch zu prüfen. B bräuchte eine Datenbankänderung. |
-| B-F6 | **Google Fonts und jsDelivr** lokal ausliefern | A lokal ausliefern (eigenes technisches Paket); B so lassen und im Datenschutztext erklären | A. Dann fällt eine Übermittlung an Dritte weg und der Datenschutztext wird einfacher. |
+| B-F6 | **Google Fonts und jsDelivr** lokal ausliefern | A lokal ausliefern (eigenes technisches Paket); B so lassen und im Datenschutztext erklären | A. Dann fällt eine Übermittlung an Dritte weg und der Datenschutztext wird einfacher. **Entscheidung Product Owner 24.12.2026: A.** Anforderung: `docs/e21-rechtstexte/b1-lokale-ressourcen/ANFORDERUNG.md`. |
 | B-F7 | **Juristische Prüfung:** Wer prüft die Texte vor der Veröffentlichung, und wann? | z. B. Anwalt, Verband (DFB/Landesverband), Datenschutzberatung | Bitte festlegen; ohne Prüfung keine Veröffentlichung. |
 
 ## 7. Vorgeschlagene Reihenfolge
