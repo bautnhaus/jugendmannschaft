@@ -18,6 +18,10 @@ Quelle: Übergabepaket vom 12.12.2026 (`00_UEBERGABE_KADASSIST_2026-12-12`, Absc
   - **Senden geht bisher nicht, auch nicht über das Hauptpostfach.** Die Ursache ist unklar.
   - **Vermutung (nicht geprüft):** Die DNS liegt bei Cloudflare. Dort gibt es einen DMARC-Eintrag mit `p=reject`, aber **keinen SPF-Eintrag** für `kadassist.de` und **keinen DKIM-Schlüssel von STRATO** (Lesung vom 24.12.2026, siehe `STRANG_B_BESTANDSAUFNAHME_2026-12-24.md` Abschnitt 8). Empfänger könnten Mails von `@kadassist.de` deshalb abweisen.
   - Eine Änderung an der DNS braucht eine ausdrückliche Freigabe.
+  - **Bestätigt am 24.12.2026:** Beim Senden über das STRATO-Webmail an eine Gmail-Adresse kommt die Meldung „550 5.7.26 Empfang abgelehnt wegen DMARC Policy von kadassist.de“ (Bildschirmfoto des Product Owners). Damit ist das fehlende SPF die Ursache.
+  - **Lösung:** ein TXT-Eintrag in Cloudflare für `kadassist.de` mit `v=spf1 redirect=_spf.strato.com`. Das ist der STRATO-Standard für eigene Nameserver.
+  - **Stand:** Der Product Owner hat Claude den Eintrag freigegeben („Versuche du es“). Der Versuch über die Cloudflare-Schnittstelle schlug fehl: Die Verbindung hat keine Schreibrechte. **Angelegt wurde nichts.** Den Eintrag legt jetzt der Product Owner im Cloudflare-Dashboard an.
+  - **Davon getrennt:** Die iPhone-Mail meldet „Verbindung zu smtp.strato.de fehlgeschlagen“. Das liegt an den SMTP-Einstellungen im iPhone (ganze Adresse als Benutzername, SSL, Port 465), nicht an der DNS.
 
 Vorgehen:
 1. Vorläufig beide Adressen als Wunschadressen führen.
