@@ -1,7 +1,7 @@
 # E21 Strang B – B1: Schriften und Bibliothek selbst ausliefern (Anforderung)
 
 - **Stand:** 24.12.2026
-- **Status:** Freigegeben am 24.12.2026 („Ja“, mit den Vorschlägen B1-F1 bis B1-F3). Umgesetzt auf `develop` am 24.12.2026, siehe Abschnitt 7. DEV-Praxistest steht noch aus.
+- **Status:** Freigegeben am 24.12.2026 („Ja“, mit den Vorschlägen B1-F1 bis B1-F3). Umgesetzt auf `develop` am 24.12.2026, siehe Abschnitt 7. **DEV-Praxistest bestanden am 24.12.2026** (Product Owner: „Scheint alles gut zu sein“). PROD steht noch aus: Die Änderung geht mit dem nächsten App-Release über „Deploy PROD“ live, gemeinsam mit E04 Paket 3, siehe Abschnitt 8.
 - **Grundlage:** Entscheidung B-F6 A des Product Owners vom 24.12.2026 (`docs/legal/STRANG_B_BESTANDSAUFNAHME_2026-12-24.md`), Befund T02 des Prüfberichts vom 17.11.2026, `docs/legal/OFFENE_PUNKTE_RECHT.md` Abschnitt 5.
 
 ## 1. Ziel
@@ -75,3 +75,10 @@ Danach kann der Datenschutztext (B2) ohne Google Fonts und jsDelivr geschrieben 
   - Supabase-Bibliothek vorhanden (`createClient` ist eine Funktion).
   - Symbolschrift geladen: Das Symbol `calendar_month` ist 24 px breit, wird also als Symbol gezeichnet und nicht als Text.
 - **Bereitstellung DEV:** Jeder Push auf `develop` startet automatisch „Deploy DEV“ (`dev.kadassist.de`).
+
+## 8. PROD
+
+- Der App-Stand auf `develop` enthält neben B1 auch **E04 Paket 3b** (Bereich „Saisons“, Commit `ff018ef`). Dafür braucht es die Datenbank von E04 Paket 3a, und die ist bisher nur in DEV.
+- „Deploy PROD“ bringt immer den ganzen `develop`-Stand nach PROD. **B1 geht deshalb gemeinsam mit dem PROD-Release von E04 Paket 3** live, nicht vorher.
+- B1 braucht in PROD keine Datenbank-, Supabase- oder DNS-Änderung.
+- Nach dem Release kurz prüfen: In PROD erscheinen die Symbole, und die Anmeldung klappt.
