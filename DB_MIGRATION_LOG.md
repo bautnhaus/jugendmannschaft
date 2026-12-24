@@ -2775,6 +2775,22 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-DATA-2026-E04-3B-DEV – DEV: Überführung TuS Hoberge über die App (Praxistest Paket 3b, 24.12.2026)
+
+- **Status:** In DEV ausgeführt am 24.12.2026, 20:38 Uhr, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht betroffen.
+- **Freigabe des Nutzers:** Entscheidung „A“ (Praxistest mit TuS Hoberge), danach vom Product Owner selbst im Assistenten „Saisons einrichten“ auf dev.kadassist.de ausgeführt.
+- **Ausführung:** App, Bereich „Saisons“ (Commit `ff018ef`). Vereinssaison „2026/2027“ (01.07.2026–30.06.2027) angelegt (`e04_create_club_season`), danach `e04_migrate_club` mit Fingerabdruck der Vorschau.
+- **Wirkung:** Verein überführt; 3 Mannschaftssaisons zugeordnet und auf Name, Start und Ende der Vereinssaison gesetzt. Dazu gehört die Umbenennung „TEST-Saison Kaderlogik 2026“ → „2026/2027“ bei „[TEST] Kaderempfehlung – Isoliert“. Keine Saison neu angelegt, kein Termin verschoben, 58 Termine erfasst. Mannschaftsadmins des Vereins legen ab jetzt keine eigenen Saisons mehr an (EA406).
+- **Protokoll:** 1 Eintrag in `e04_club_migration_log`, nicht zurückgenommen.
+- **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe. Möglich, solange in neu entstandenen Saisons nichts hängt (hier keine neu entstanden).
+
+### DB-READ-2026-12-24-E04-15 – DEV: Nachkontrolle Praxistest TuS Hoberge (24.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Kontroll-Abfrage in DEV ausgeführt werden darf. Der erste Lauf brach wegen eines falschen Spaltennamens ab (`created_at` statt `migrated_at`), ohne etwas zu lesen. Die korrigierte Fassung wurde erneut vorgelegt und freigegeben.
+- **Abfrage:** Kennzeichen überführt, Vereinssaisons, Mannschaftssaisons, Trainings und Spieltage ohne oder außerhalb ihrer Saison, Protokoll. Wörtlich im Chat vorgelegt.
+- **Befund:** überführt `true`; 1 Vereinssaison 2026/2027 (01.07.2026–30.06.2027, offen); 3 Mannschaftssaisons zugeordnet mit gleichem Namen und Zeitraum; 0 Trainings und 0 Spieltage ohne oder außerhalb ihrer Saison; Protokoll 1 Eintrag (events 58, team_seasons_linked 3, team_seasons_created 0, events_moved 0). Wie erwartet. ✅
+
 ### DB-READ-2026-12-24-E04-14 – DEV: E04 Paket 3b, Ausgangslage Praxistest DEV Mannschaft (24.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
