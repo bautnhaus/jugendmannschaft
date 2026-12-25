@@ -27,4 +27,6 @@
 | [D01_Impressum_v0.6.md](D01_Impressum_v0.6.md) | 25.12.2026 | Kontakt-E-Mail `kontakt@kadassist.de` und Internetadresse eingesetzt; Zielgruppe; Hinweis zur Erreichbarkeit (B-F4). Name und Anschrift bleiben Platzhalter. Nicht veröffentlichungsfertig. |
 | [D03_Nutzungsbedingungen_v0.6.md](D03_Nutzungsbedingungen_v0.6.md) | 25.12.2026 | Einladung statt Registrierung, Vereinsanlage durch den Betreiber, Superadmin-Rolle offengelegt, Funktionsumfang, Sicherung/Wiederherstellung, Löschfristen und Kontolöschung. Neue Punkte „juristisch zu prüfen“. Nicht veröffentlichungsfertig. |
 
+| [D04_AVV_v0.6.md](D04_AVV_v0.6.md) | 25.12.2026 | Superadmin-Zugriff offengelegt, einheitliche Löschfristen als Weisung, Anlagen 1–5 auf den heutigen Stand (TOM mit Belegen, Brevo/Cloudflare/STRATO eingeordnet, Fristen mit Umsetzungsstand). Nicht unterschriftsreif; Nachweise und juristische Prüfung nötig. |
+
 Die Fassungen 0.2 bleiben unverändert daneben stehen, damit man die Änderungen vergleichen kann.

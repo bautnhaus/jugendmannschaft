@@ -16,6 +16,7 @@ Entwurfsfassung 0.6 \| Stand: 24.12.2026 \| Grundlage: Entwurfsfassung 0.2 vom 1
 | 8 | Alle Bilder liegen privat; Spielerfotos im privaten Speicher statt in der Datenbank | Entscheidungsregister T01; IMG-SEC-01 bis -04 |
 | 9 | Speicher im Browser konkret benannt; kein Service Worker aktiv; keine Cookies der App | `index.html` (lesend, 24.12.2026) |
 | 11 | Fristen aus D07 und Stand der automatischen Löschung (L0–L4, L6a, L7 in Betrieb; L5, L6b offen); wöchentliche Prüfung | `docs/e21-loeschfristen/`, `DB_MIGRATION_LOG.md` |
+| 1, 11, 12 | Datenschutzkontakt `datenschutz@kadassist.de` eingesetzt (Freigabe Product Owner 25.12.2026, B-F10; Empfang und Versand getestet) | `../OFFENE_PUNKTE_RECHT.md` Abschnitt 1 |
 | 14 | Sicherheitsangaben aktualisiert (private Bilder, verschlüsselte Sicherungsdateien) | T01; AP-BR02 |
 | Anhang | „Technische Konkretisierung 0.2“ durch „Technischer Stand 24.12.2026“ ersetzt; überholte Befunde entfernt | `../OFFENE_PUNKTE_RECHT.md` Abschnitt 6 |
 
@@ -29,7 +30,7 @@ Für den Betrieb der Plattform KadAssist und die nachfolgend ausdrücklich als e
 
 \[ladungsfähige Anschrift\]
 
-E-Mail: \[Datenschutz-Kontaktadresse\]
+‹0.6› E-Mail: datenschutz@kadassist.de
 
 KadAssist wird zunächst von einer natürlichen Person betrieben. Die Anwendung wird kostenlos und ohne Werbung angeboten.
 
@@ -293,7 +294,7 @@ Ein Löschanspruch, wirksamer Widerruf oder Wegfall des Zwecks kann eine früher
 
 Die einheitlichen Standardfristen sind eine KadAssist-weite organisatorische Vorgabe und keine Behauptung, dass das Gesetz für jede Datenkategorie eine feste Anzahl von Monaten oder Jahren vorschreibt.
 
-‹0.6› Die Funktion „Konto löschen“ ist in der Anwendung derzeit nicht freigeschaltet. Wer sein Konto vorzeitig löschen lassen möchte, wendet sich an \[Datenschutz-Kontaktadresse des Betreibers\] bzw. den zuständigen Verein.
+‹0.6› Die Funktion „Konto löschen“ ist in der Anwendung derzeit nicht freigeschaltet. Wer sein Konto vorzeitig löschen lassen möchte, wendet sich an datenschutz@kadassist.de bzw. den zuständigen Verein.
 
 Der Verein bleibt Verantwortlicher für die Verarbeitung seiner Vereinsdaten und muss die Rechtmäßigkeit der Zwecke und Datenkategorien sicherstellen. Der Betreiber setzt die für KadAssist festgelegten Standardfristen im Rahmen der AVV und der dokumentierten technischen Umsetzung um. Gesetzliche Pflichten des jeweiligen Vereins, die außerhalb von KadAssist entstehen, bleiben davon unberührt.
 
@@ -317,7 +318,7 @@ Betroffene Personen haben nach Maßgabe der DSGVO insbesondere Rechte auf:
 
 Soweit der Verein Verantwortlicher ist, sind Anfragen zu den Vereins- und Spielerdaten grundsätzlich an den Verein zu richten: \[Kontakt des jeweiligen Vereins ergänzen\]. Der Betreiber unterstützt den Verein im Rahmen der AVV.
 
-Für eigene Verarbeitungsvorgänge des Betreibers können Betroffene sich an \[Datenschutz-Kontaktadresse des Betreibers\] wenden.
+Für eigene Verarbeitungsvorgänge des Betreibers können Betroffene sich an ‹0.6› datenschutz@kadassist.de wenden.
 
 ## 13. Datenschutzverletzungen
 
