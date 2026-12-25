@@ -46,3 +46,11 @@ Den Schlüssel nie in den Chat, in Git oder in Protokolle schreiben.
 ## Bereitstellung des GitHub-Ablaufs
 
 GitHub startet Abläufe von Hand nur, wenn sie auf dem Hauptzweig liegen. Deshalb am 21.12.2026 nach Freigabe („Ja“) „Deploy PROD“ gestartet (Lauf 50794279830, erfolgreich): `main` von `507b592` auf `ada86e3`. Zwischen beiden Ständen nur Dokumentation, Supabase-Dateien und GitHub-Abläufe, **keine App-Änderung** (unmittelbar vor dem Start geprüft). Seitdem ist „E21 Fotolauf“ in GitHub aktiv. Rückweg: „Rollback PROD“ auf `507b592`.
+
+## Ergänzung 25.12.2026: Spielerfotos beim Entfernen und Ersetzen sofort löschen (DEV)
+
+- **Status:** in der App umgesetzt (`index.html`), isolierte Browsertests mit nachgebautem Speicher bestanden. **DEV-Praxistest offen.** Nicht in PROD.
+- **Entfernen:** Nachfrage „Foto endgültig löschen?“, danach löscht die App alle Fotodateien des Spielers im Ordner seiner Mannschaft, prüft nach und leert erst dann den Verweis.
+- **Ersetzen:** Nach dem Speichern des neuen Fotos löscht die App die bisherige Datei und prüft nach. Scheitert das Speichern, bleibt das alte Foto.
+- **Keine Änderung** an Datenbank, Rechten oder Serverdiensten; genutzt wird die vorhandene Regel `player_photos_delete_team`.
+- **Nicht enthalten:** früher zurückgebliebene Dateien (Fotolauf), Spieler im inaktiven Kader, Profilbilder von Konten, heruntergeladene Backups. Löschsperren (L2) wirken nicht auf das Löschen von Hand.
