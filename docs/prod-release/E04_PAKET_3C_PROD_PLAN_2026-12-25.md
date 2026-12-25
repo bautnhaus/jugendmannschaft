@@ -1,7 +1,7 @@
 # E04 Paket 3c – Plan erste echte Überführung in PROD
 
 - **Stand:** 25.12.2026
-- **Status:** **Hoberge am 25.12.2026 überführt** (C1–C6 erledigt, DB-DATA-2026-E04-3C-PROD). TV offen, eigene Freigabe.
+- **Status:** **Abgeschlossen 25.12.2026: Hoberge und TV überführt** (DB-DATA-2026-E04-3C-PROD, DB-DATA-2026-E04-3C-PROD-TV). Alle Vereine in PROD überführt.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitte 3 und 8, T-14 bis T-16), `docs/prod-release/E04_PAKET_3_PROD_RELEASE_PLAN_2026-12-24.md` (3a und 3b in PROD seit 24.12.2026).
 - **Ziel:** Der erste echte Verein in PROD wird überführt. Danach gehört jeder seiner Termine zu einer Saison mit Start und Ende, und Saisons legt nur noch der Vereinsadmin im Vereinsbereich an.
@@ -21,6 +21,7 @@
 | C4 | Überführung im Assistenten auf kadassist.de: Saison(en) wie in C2 anlegen, Schritt 3 prüfen, bestätigen, überführen. Bei einer Abweichung von C1 (andere Zahlen, Konflikt, Hinweis „geändert seit der Vorschau“) anhalten und Bildschirmfoto an Claude | Product Owner (Claude begleitet) | **erledigt 25.12.2026, 10:30 Uhr**: Hoberge überführt, ohne Abweichung von C1 (DB-DATA-2026-E04-3C-PROD) |
 | C5 | Lesende Nachkontrolle wie in DEV: Kennzeichen, Vereinssaison(en), Mannschaftssaisons zugeordnet, 0 Termine ohne oder außerhalb ihrer Saison, Protokoll 1 Eintrag; dazu Gegenprobe in der App (neues Training zeigt die Saison) | Claude, Product Owner | **erledigt 25.12.2026** (DB-READ-2026-12-25-E04-18): alles wie erwartet; Gegenprobe in der App bestanden |
 | C6 | Dokumentation: DB-DATA-2026-E04-3C-PROD, DB-READ-Einträge, Stand Backlog und Technikkonzept | Claude | **erledigt 25.12.2026** für Hoberge |
+| TV | Vorgehen A (C1 vom selben Tag gilt weiter): neue Sicherung durch den Product Owner, Überführung im Assistenten („Saison anlegen“ 2026/2027), lesende Nachkontrolle, Gegenprobe in der App | Product Owner, Claude | **erledigt 25.12.2026, 16:04 Uhr** (DB-DATA-2026-E04-3C-PROD-TV, DB-READ-2026-12-25-E04-19): wie erwartet |
 
 Der zweite Verein folgt danach auf demselben Weg (C1 kann dann knapp ausfallen); eigene Freigabe.
 

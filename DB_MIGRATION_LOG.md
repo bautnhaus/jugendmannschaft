@@ -2775,6 +2775,22 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-DATA-2026-E04-3C-PROD-TV – PROD: Überführung Verein TV (25.12.2026)
+
+- **Status:** In PROD ausgeführt am 25.12.2026, 16:04 Uhr, Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** Vorgehen A (kurzer Weg, C1 vom selben Tag gilt weiter); neue Sicherung von PROD unmittelbar vorher durch den Product Owner (bestätigt); Überführung vom Product Owner selbst im Assistenten auf kadassist.de.
+- **Ausführung:** Vereinssaison „2026/2027“ (01.07.2026–30.06.2027) über „Saison anlegen“ angelegt, danach `e04_migrate_club` mit Fingerabdruck der Vorschau.
+- **Wirkung:** Verein überführt; für die Testmannschaft Mannschaftssaison „2026/2027“ neu angelegt und zugeordnet; 5 Trainings ohne Saison dieser Saison zugeordnet; keine Spieltage, keine Karten oder Sperren betroffen.
+- **Protokoll:** 1 Eintrag in `e04_club_migration_log` (events 5, team_seasons_linked 0, team_seasons_created 1, events_moved 5), nicht zurückgenommen.
+- **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe.
+
+### DB-READ-2026-12-25-E04-19 – PROD: E04 Paket 3c, Nachkontrolle TV (25.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Nachkontrolle für TV in PROD ausgeführt werden darf.
+- **Abfrage:** wie DB-READ-2026-12-25-E04-18, für TV, zusätzlich Trainings je Mannschaftssaison; ohne Karten, weil TV keine hat. Wörtlich im Chat vorgelegt.
+- **Befund:** überführt `true`; 1 Vereinssaison 2026/2027 (01.07.2026–30.06.2027, offen); Testmannschaft: 1 Saison 2026/2027, zugeordnet, aktiv, 5 Trainings; 0 Trainings und 0 Spieltage ohne oder außerhalb; Protokoll 1 Eintrag; überführte Vereine gesamt 2. Wie erwartet. ✅ Gegenprobe in der App: „Training anlegen“ in der Testmannschaft zeigt „Saison 2026/2027“.
+
 ### DB-DATA-2026-E04-3C-PROD – PROD: erste echte Überführung, Verein Hoberge (25.12.2026)
 
 - **Status:** In PROD ausgeführt am 25.12.2026, 10:30 Uhr, Projekt `qdugtpzgefpswnnqbusd`.
