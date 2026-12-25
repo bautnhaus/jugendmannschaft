@@ -2775,6 +2775,22 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-DATA-2026-E04-3C-PROD – PROD: erste echte Überführung, Verein Hoberge (25.12.2026)
+
+- **Status:** In PROD ausgeführt am 25.12.2026, 10:30 Uhr, Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** Entscheidung C2 = A (Hoberge zuerst); Sicherung von PROD unmittelbar vorher durch den Product Owner (C3, bestätigt); Überführung vom Product Owner selbst im Assistenten „Saisons einrichten“ auf kadassist.de (C4).
+- **Ausführung:** Vereinssaison „2026/2027“ (01.07.2026–30.06.2027) über „Vorschlag übernehmen“ angelegt, danach `e04_migrate_club` mit Fingerabdruck der Vorschau.
+- **Wirkung:** Verein überführt; Mannschaftssaison „2026/2027“ der F-Jugend 2 zugeordnet (Name und Zeitraum unverändert); 1 Spieltag ohne Saison der Saison 2026/2027 zugeordnet; keine Saison neu angelegt; Karten unverändert. Mannschaftsadmins des Vereins legen ab jetzt keine eigenen Saisons mehr an.
+- **Protokoll:** 1 Eintrag in `e04_club_migration_log` (events 32, team_seasons_linked 1, team_seasons_created 0, events_moved 1), nicht zurückgenommen.
+- **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe.
+
+### DB-READ-2026-12-25-E04-18 – PROD: E04 Paket 3c, C5 Nachkontrolle Hoberge (25.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Nachkontrolle C5 in PROD ausgeführt werden darf.
+- **Abfrage:** Kennzeichen, Vereinssaisons, Mannschaftssaisons, Trainings und Spieltage ohne oder außerhalb ihrer Saison, Karten in derselben Saison wie ihr Training, Protokoll, Anzahl überführter Vereine. Wörtlich im Chat vorgelegt.
+- **Befund:** überführt `true`; 1 Vereinssaison 2026/2027 (01.07.2026–30.06.2027, offen); F-Jugend 2: 1 Saison zugeordnet, aktiv, gleicher Zeitraum; 0 Trainings und 0 Spieltage ohne oder außerhalb; Karten 2 von 2 in derselben Saison; Protokoll 1 Eintrag; überführte Vereine gesamt 1. Wie erwartet. ✅ Gegenprobe in der App: „Training anlegen“ in der F-Jugend 2 zeigt „Saison 2026/2027“.
+
 ### DB-READ-2026-12-25-E04-17 – PROD: E04 Paket 3c, C1 Vorabprüfung V11–V14 (25.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
