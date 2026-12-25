@@ -175,7 +175,7 @@ Einschätzung aus Dokumenten und Code, keine technische Lösung. Aufwand: klein 
 1. Vereinssaison als Grundlage, ohne sichtbare Änderung (s. o.).
 2. Termin-Zuordnung nach Datum am Server und in der App (R-03 bis R-05); Saisonfeld in den Mannschaftsformularen nur noch anzeigen (R-08).
 3. Saisonverwaltung im Vereinsbereich mit Hinweisen (R-01, R-02, R-06, R-07, R-21) und Überführung des Altbestands (R-20). Danach kann E21 L5 auf verlässliche Saisonenden bauen.
-4. Laufende Saison nach Datum in den E05-Funktionen; vereinsweiter Abschluss mit Vorschau, Protokoll, Name je Saison und Sperre nach Abschluss (R-09 bis R-13, R-23).
+4. Laufende Saison nach Datum in den E05-Funktionen; vereinsweiter Abschluss mit Vorschau, Protokoll, Name je Saison und Sperre nach Abschluss (R-09 bis R-13, R-23). Technikkonzept: `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md` (25.12.2026).
 5. Saisonplanung und Ausführung über E24 (R-14, R-15).
 6. Statistik mit Saisonauswahl (R-19).
 7. Backup/Wiederherstellung (R-22).
