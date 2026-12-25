@@ -1,7 +1,7 @@
 # E21 Wochenprüfung der Löschfristen – PROD-Release-Plan
 
 - **Stand:** 23.12.2026
-- **Status:** R1 bestanden 24.12.2026 (DB-READ-2026-12-24-01). R2 Sicherung erstellt. R3/R4 bestanden 24.12.2026 (DB-MIG-2026-E21-WOCHE-PROD, Ledger `20261224191254`). **Abgeschlossen 24.12.2026.** R5 bestanden (SUPA-2026-034, bytegleich). R6: Schlüssel hinterlegt. R7 bestanden (DB-PROD-2026-12-24-01, Lauf 51652063834: fällig nein, unklar ja wegen 5 Trainings und 1 Spieltag ohne Saison). Ab Mo 28.12.2026 läuft die Prüfung wöchentlich. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
+- **Status:** R1 bestanden 24.12.2026 (DB-READ-2026-12-24-01). R2 Sicherung erstellt. R3/R4 bestanden 24.12.2026 (DB-MIG-2026-E21-WOCHE-PROD, Ledger `20261224191254`). **Abgeschlossen 24.12.2026.** R5 bestanden (SUPA-2026-036, bytegleich). R6: Schlüssel hinterlegt. R7 bestanden (DB-PROD-2026-12-24-01, Lauf 51652063834: fällig nein, unklar ja wegen 5 Trainings und 1 Spieltag ohne Saison). Ab Mo 28.12.2026 läuft die Prüfung wöchentlich. Jeder Schritt braucht eine eigene Freigabe des Product Owners.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/e21-loeschfristen/zeitplan/KONZEPT.md` (Z-F1 bis Z-F11), `docs/e21-loeschfristen/zeitplan/README.md`. Voraussetzung: L2, L4, L6a und L7 in PROD (vorhanden).
 - **Wichtig:** Die Wochenprüfung **löscht nichts**. Sie zählt nur und schreibt je Lauf 6 Protokollzeilen mit Anzahlen.

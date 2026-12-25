@@ -554,7 +554,9 @@ Künftige tatsächliche Deployments und Konfigurationsänderungen werden ab dies
 - **Rollback/Wiederherstellung:** Die 10 Dateien aus Commit `444c4ba` erneut bereitstellen; separat freizugeben. Ohne Auswirkung auf Daten.
 - **Zugehörige DB-Migrationen:** nicht zutreffend.
 
-### SUPA-2026-034 – E21 Zeitplan: Edge Function `e21-weekly-check` in PROD neu angelegt (Version 1)
+### SUPA-2026-036 – E21 Zeitplan: Edge Function `e21-weekly-check` in PROD neu angelegt (Version 1)
+
+- **Hinweis zur Nummer:** Ursprünglich als SUPA-2026-034 eingetragen. Diese Nummer war doppelt vergeben (auch E04 Paket 7a DEV). Am 25.12.2026 auf Anweisung des Product Owners in SUPA-2026-036 umbenannt; der Inhalt ist unverändert.
 
 - **Datum/Uhrzeit (Europe/Berlin):** 24.12.2026.
 - **Umgebung:** **PROD**, Projekt `qdugtpzgefpswnnqbusd`.

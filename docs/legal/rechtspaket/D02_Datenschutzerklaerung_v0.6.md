@@ -11,7 +11,7 @@ Entwurfsfassung 0.6 \| Stand: 24.12.2026 \| Grundlage: Entwurfsfassung 0.2 vom 1
 
 | Abschnitt | Änderung gegenüber 0.2 | Beleg im Repository |
 |---|---|---|
-| 3 | Brevo (E-Mail-Versand) und Cloudflare (DNS) als Dienstleister ergänzt; Google Fonts und jsDelivr entfallen nach Release B1 | `PROJECT_CONTEXT.md` (Hosting, DNS, Brevo); `docs/e21-rechtstexte/b1-lokale-ressourcen/ANFORDERUNG.md` |
+| 3 | Brevo (E-Mail-Versand) und Cloudflare (DNS) als Dienstleister ergänzt; Google Fonts und jsDelivr entfallen (B1, PROD seit 24.12.2026) | `PROJECT_CONTEXT.md` (Hosting, DNS, Brevo); `docs/e21-rechtstexte/b1-lokale-ressourcen/ANFORDERUNG.md` |
 | 4 | Datenkategorien ergänzt: Mannschaftszugehörigkeit über Zeiträume und Wechsel (E24), Saisons (E04), In-App-Benachrichtigungen (E22), Sicherungs- und Wiederherstellungsprotokolle (AP-BR02), Löschprotokolle (E21) | `docs/legal/D07_BESTANDSAUFNAHME_2026-12-19.md`; `docs/E22_BENACHRICHTIGUNGEN_SPEZIFIKATION.md` |
 | 8 | Alle Bilder liegen privat; Spielerfotos im privaten Speicher statt in der Datenbank | Entscheidungsregister T01; IMG-SEC-01 bis -04 |
 | 9 | Speicher im Browser konkret benannt; kein Service Worker aktiv; keine Cookies der App | `index.html` (lesend, 24.12.2026) |
@@ -81,7 +81,7 @@ Es wird nicht behauptet, dass GitHub Zugriff auf die Supabase-Datenbank oder die
 
 ### 3.5 Externe Schriften und Bibliotheken
 
-‹0.6› Bis zum Release „B1“ lädt die Anwendung beim Öffnen eine Symbolschrift von Google Fonts und die Supabase-Programmbibliothek von jsDelivr; dabei erhalten diese Anbieter die IP-Adresse. **Ab Release B1** werden beide Dateien von kadassist.de selbst ausgeliefert, und beim Öffnen der Anwendung findet keine Verbindung zu diesen Anbietern mehr statt. *[Diesen Abschnitt vor Veröffentlichung auf den dann gültigen Stand kürzen.]*
+‹0.6› Die Anwendung lädt keine Schriften oder Programmbibliotheken von fremden Servern nach; alle dafür nötigen Dateien werden von kadassist.de selbst ausgeliefert. Beim Öffnen der Anwendung entsteht daher keine Verbindung zu Google Fonts, jsDelivr oder ähnlichen Anbietern.
 
 ### 3.6 Weitere Empfänger
 
@@ -353,7 +353,7 @@ Für Beschwerden ist die Aufsichtsbehörde zuständig, die sich nach dem Wohnsit
 
 - ‹0.6› Cloudflare: geklärt am 24.12.2026 – nur DNS, kein Proxy (alle 19 Einträge „DNS only“).
 
-- ‹0.6› Nach Release B1: Abschnitt 3.5 kürzen.
+- ‹0.6› Abschnitt 3.5 nach Release B1 gekürzt (25.12.2026).
 
 - Rollen-/Sichtbarkeitsmatrix erstellen.
 
@@ -375,7 +375,7 @@ Für Beschwerden ist die Aufsichtsbehörde zuständig, die sich nach dem Wohnsit
 | Spielerfotos | in `players.photo_data` als Daten-URL | privater Bucket `player-photos`; in PROD 0 befüllte `photo_data`-Zeilen | T01, IMG-SEC-01/-04 |
 | Einladungs-Weiterleitung | auf GitHub-Pages-Adresse | `https://kadassist.de/` | `../OFFENE_PUNKTE_RECHT.md` Abschnitt 6 (T08) |
 | E-Mail-Versand | unbekannt | Brevo als SMTP für Supabase Auth | `PROJECT_CONTEXT.md` |
-| Google Fonts / jsDelivr | eingebunden | in DEV entfernt (B1, 24.12.2026); PROD mit dem nächsten App-Release | B1-Anforderung |
+| Google Fonts / jsDelivr | eingebunden | entfernt (B1): DEV und PROD seit 24.12.2026 (Deploy PROD Lauf 51671136750) | B1-Anforderung |
 | Service Worker | Datei vorhanden, Registrierung nicht gefunden | unverändert: nicht registriert, also nicht aktiv | `index.html` |
 | Local Storage | Farbschema, Backup-Importdiagnose | Farbschema, „Neuigkeiten gesehen“, Anmeldesitzung (Supabase) | `index.html` |
 | Löschfristen | nicht umgesetzt | L0–L4, L6a, L7 und E22 in PROD; wöchentliche Prüfung seit 24.12.2026; L5, L6b offen | `docs/e21-loeschfristen/`, `DB_MIGRATION_LOG.md` |

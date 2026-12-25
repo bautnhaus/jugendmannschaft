@@ -2385,7 +2385,7 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Status:** In PROD ausgeführt (`qdugtpzgefpswnnqbusd`). Es wurde nur gezählt, **nichts gelöscht**. Einzige Änderung: 6 Protokollzeilen in `e21_private.retention_runs` (ids 7–12, alle `dry_run`).
 - **Vorher:**
   - DB-MIG-2026-E21-WOCHE-PROD
-  - SUPA-2026-034
+  - SUPA-2026-036 (ursprünglich als SUPA-2026-034 eingetragen)
   - R6: Der Product Owner hat die Schlüssel hinterlegt (Supabase `E21_WEEKLY_CHECK_SECRET`, GitHub `E21_WEEKLY_CHECK_SECRET_PROD`).
 - **Freigabe des Nutzers:** „Ja“ auf die Frage, ob der Ablauf „E21 Wochenprüfung“ einmal von Hand gegen PROD gestartet werden darf und danach die 6 neuen Protokollzeilen lesend angezeigt werden dürfen.
 - **Ausführung:** `gh workflow run e21-weekly-check.yml --ref main -f umgebung=prod`, GitHub-Lauf 51652063834. Danach wurde `docs/e21-loeschfristen/zeitplan/PROD_R7_PROTOKOLL.sql` lesend ausgeführt.

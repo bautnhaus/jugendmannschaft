@@ -1,7 +1,7 @@
 # E21 Strang B – B1: Schriften und Bibliothek selbst ausliefern (Anforderung)
 
 - **Stand:** 24.12.2026
-- **Status:** Freigegeben am 24.12.2026 („Ja“, mit den Vorschlägen B1-F1 bis B1-F3). Umgesetzt auf `develop` am 24.12.2026, siehe Abschnitt 7. **DEV-Praxistest bestanden am 24.12.2026** (Product Owner: „Scheint alles gut zu sein“). PROD steht noch aus: Die Änderung geht mit dem nächsten App-Release über „Deploy PROD“ live, gemeinsam mit E04 Paket 3, siehe Abschnitt 8.
+- **Status:** Freigegeben am 24.12.2026 („Ja“, mit den Vorschlägen B1-F1 bis B1-F3). Umgesetzt auf `develop` am 24.12.2026, siehe Abschnitt 7. **DEV-Praxistest bestanden am 24.12.2026** (Product Owner: „Scheint alles gut zu sein“). **In PROD seit 24.12.2026** (Deploy PROD Lauf 51671136750, mit E04 Paket 3; Sichtprüfung P6 bestanden), siehe Abschnitt 8.
 - **Grundlage:** Entscheidung B-F6 A des Product Owners vom 24.12.2026 (`docs/legal/STRANG_B_BESTANDSAUFNAHME_2026-12-24.md`), Befund T02 des Prüfberichts vom 17.11.2026, `docs/legal/OFFENE_PUNKTE_RECHT.md` Abschnitt 5.
 
 ## 1. Ziel
@@ -82,3 +82,5 @@ Danach kann der Datenschutztext (B2) ohne Google Fonts und jsDelivr geschrieben 
 - „Deploy PROD“ bringt immer den ganzen `develop`-Stand nach PROD. **B1 geht deshalb gemeinsam mit dem PROD-Release von E04 Paket 3** live, nicht vorher.
 - B1 braucht in PROD keine Datenbank-, Supabase- oder DNS-Änderung.
 - Nach dem Release kurz prüfen: In PROD erscheinen die Symbole, und die Anmeldung klappt.
+
+**Stand PROD (25.12.2026 nachgetragen):** B1 ist **seit 24.12.2026 in PROD**. Es ging zusammen mit E04 Paket 3 über „Deploy PROD“ live (Lauf 51671136750, `main` = `132fad3`). Die Sichtprüfung in PROD hat der Product Owner bestanden: „Anmeldung und Symbole wie gewohnt“ (Schritt P6 in `docs/prod-release/E04_PAKET_3_PROD_RELEASE_PLAN_2026-12-24.md`). Keine Datenbank-, Supabase- oder DNS-Änderung.
