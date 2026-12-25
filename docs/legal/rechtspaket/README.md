@@ -24,4 +24,7 @@
 |---|---|---|
 | [D02_Datenschutzerklaerung_v0.6.md](D02_Datenschutzerklaerung_v0.6.md) | 24.12.2026 | Technische Angaben auf den Stand vom 24.12.2026 gebracht. Neu bzw. geändert: Brevo, Cloudflare, B1, Datenkategorien E04/E22/E24/AP-BR02, private Bilder, Browser-Speicher, Löschfristen mit Umsetzungsstand. Änderungen sind mit ‹0.6› markiert. Nicht veröffentlichungsfertig, juristisch zu prüfen. |
 
+| [D01_Impressum_v0.6.md](D01_Impressum_v0.6.md) | 25.12.2026 | Kontakt-E-Mail `kontakt@kadassist.de` und Internetadresse eingesetzt; Zielgruppe; Hinweis zur Erreichbarkeit (B-F4). Name und Anschrift bleiben Platzhalter. Nicht veröffentlichungsfertig. |
+| [D03_Nutzungsbedingungen_v0.6.md](D03_Nutzungsbedingungen_v0.6.md) | 25.12.2026 | Einladung statt Registrierung, Vereinsanlage durch den Betreiber, Superadmin-Rolle offengelegt, Funktionsumfang, Sicherung/Wiederherstellung, Löschfristen und Kontolöschung. Neue Punkte „juristisch zu prüfen“. Nicht veröffentlichungsfertig. |
+
 Die Fassungen 0.2 bleiben unverändert daneben stehen, damit man die Änderungen vergleichen kann.
