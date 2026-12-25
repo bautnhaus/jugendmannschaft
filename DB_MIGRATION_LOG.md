@@ -2775,6 +2775,15 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
   - *ohne Fremdschlüssel (4):* `public.club_member_roles.user_id`, `public.team_role_change_log.actor_user_id` und `.affected_user_id`, `ap02_release_private.superadmin_membership_backup.user_id`.
 - **Bewertung:** Siehe `docs/e21-loeschfristen/l4/KONZEPT.md` §7.
 
+### DB-READ-2026-12-25-E04-17 – PROD: E04 Paket 3c, C1 Vorabprüfung V11–V14 (25.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage C1 in PROD ausgeführt werden darf.
+- **Abfrage:** je Verein Kennzeichen, Mannschaften, Mannschaftssaisons (Start, Ende, aktiv, abgeschlossen, Termine), Termine ohne oder außerhalb ihrer Saison, Karten/Sperren/Früh-Abbauten, Vorschau über `e04_migration_plan`. Wörtlich im Chat vorgelegt. Keine Personendaten.
+- **Befund Hoberge:** nicht überführt; 1 Mannschaft (F-Jugend 2); Saison „2026/2027“ (01.07.2026–30.06.2027, aktiv, nicht abgeschlossen) mit 24 Trainings und 7 Spieltagen; 1 Spieltag ohne Saison; 0 außerhalb; Karten 2, Sperren 0, Früh-Abbauten 0; Vorschlag „2026/2027“ (01.07.2026–30.06.2027, 32 Termine, keine Überschneidung); Termine 17.09.2026–20.06.2027; Konflikte 0.
+- **Befund TV:** nicht überführt; 1 Mannschaft (Testmannschaft) ohne Saison; 5 Trainings ohne Saison (18.12.–29.12.2026); E05 0; kein Vorschlag; Konflikte 0.
+- **Entscheidung C2:** A – Hoberge zuerst, mit „Vorschlag übernehmen“ (Vereinssaison „2026/2027“, 01.07.2026–30.06.2027). TV folgt danach mit eigener Freigabe.
+
 ### DB-MIG-2026-E04-3A-PROD – E04 Paket 3a: Saisonverwaltung im Verein und Überführung (PROD, 24.12.2026)
 
 - **Status:** In PROD ausgeführt am 24.12.2026, Projekt `qdugtpzgefpswnnqbusd`.
