@@ -45,7 +45,7 @@
 - Pakete L0–L4, L4a, L6a, L7 und L3 (Wiederherstellung holt fristgerecht Gelöschtes nicht zurück) sind umgesetzt. Details je Paket unter `docs/e21-loeschfristen/<paket>/`.
 - **Wöchentliche Prüfung** (Zeitplan) in DEV und PROD fertig: Montag 02:41 UTC gegen PROD, Ergebnis nur „fällig ja/nein“ und „unklar ja/nein“. Die Löschung selbst stößt der Product Owner nach Prüfung an.
   - PROD: Migration `20261223200000_e21_weekly_check_prod.sql`, Serverfunktion `e21-weekly-check` (SUPA-2026-036; die Nummer 034 war doppelt vergeben), erster Lauf → DB-PROD-2026-12-24-01.
-  - PROD zeigt wöchentlich „unklar“, bis E04 allen Terminen eine Saison zuordnet (5 Trainings, 1 Spieltag ohne Saison; Z-F11).
+  - Am 24.12.2026 zeigte PROD „unklar“ (5 Trainings, 1 Spieltag ohne Saison; Z-F11). **Nachtrag 25.12.2026:** E04 Paket 3 ist abgeschlossen; laut DB-READ-2026-12-25-E04-19 gibt es in PROD keine Trainings und Spieltage ohne Saison mehr. Ab dem nächsten Wochenlauf (Montag 28.12.2026) ist „unklar nein“ zu erwarten – nicht neu abfragen, sondern das Laufergebnis abwarten.
 - Unterlagen: `docs/e21-loeschfristen/zeitplan/` (KONZEPT, README, PROD-Plan unter `docs/prod-release/E21_WOCHENPRUEFUNG_PROD_RELEASE_PLAN_2026-12-23.md`).
 
 ### Strang B – Rechtstexte
@@ -84,7 +84,7 @@
 ### Technisch, noch nicht begonnen
 
 - **J-24 (technisch zu prüfen):** Kann ein vom Trainer von Hand entferntes Foto über eine ältere Sicherungsdatei zurückkommen? Der Schutz aus L3 greift nur für fristgerecht Gelöschtes.
-- **L5** (Saisondaten: Training 2 Jahre, Spieltage/Historie 3 Jahre nach Saisonende): Konzept `docs/e21-loeschfristen/l5/KONZEPT.md` entschieden, zurückgestellt. Frühestens Mitte 2029 fällig. Voraussetzung: E04 ordnet allen Terminen eine Saison zu (E04 3c steht noch aus).
+- **L5** (Saisondaten: Training 2 Jahre, Spieltage/Historie 3 Jahre nach Saisonende): Konzept `docs/e21-loeschfristen/l5/KONZEPT.md` entschieden, zurückgestellt. Frühestens Mitte 2029 fällig. **Nicht mehr durch E04 blockiert:** Paket 3 (einschließlich 3c) ist seit 25.12.2026 abgeschlossen (DB-DATA-2026-E04-3C-PROD-TV, DB-READ-2026-12-25-E04-19). Offen bleibt aus dem Konzept: Saisons ohne Enddatum und das Zusammenspiel mit E04 Paket 4 (Saisonabschluss im Verein, Technikkonzept in Arbeit) vor der Umsetzung abgleichen.
 - **L6b** (Spieler-Stammdaten 3 volle Kalenderjahre nach Ausscheiden): noch kein Konzept.
 - Funktion zum Löschen aller Daten eines Vereins bei Beendigung (J-16).
 - Erneute Sicherheitsprüfung (RLS, SECURITY DEFINER, Schutz vor kompromittierten Passwörtern) und Sicherungszyklus bei Supabase für die TOM (D04 Anlage 2).

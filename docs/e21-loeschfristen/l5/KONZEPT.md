@@ -2,6 +2,7 @@
 
 - **Stand:** 21.12.2026
 - **Status:** Konzept **entschieden am 21.12.2026** („Ich folge deiner Empfehlung“): L5-F0 bis L5-F6 wie vorgeschlagen. **L5 wird zurückgestellt**, zuerst L6a und L7 (L5-F0). Nichts umgesetzt, keine Datenbankabfrage. **Ergänzung 22.12.2026** (Entscheidung Product Owner: „Ich folge deiner Empfehlung“): L6a und L7 sind in PROD. L5 beginnt **erst, wenn E04 die Saisonzuordnung in der Datenbank erzwingt (nach E04 Paket 3)**. Vorher kommt der Zeitplan der Löschläufe (`docs/e21-loeschfristen/zeitplan/KONZEPT.md`).
+- **Nachtrag 25.12.2026:** E04 Paket 3 ist abgeschlossen (einschließlich 3c; DB-DATA-2026-E04-3C-PROD-TV, DB-READ-2026-12-25-E04-19: in PROD keine Trainings und Spieltage ohne Saison). L5 ist damit **nicht mehr durch E04 blockiert**. Vor der Umsetzung mit dem Technikkonzept E04 Paket 4 (Saisonabschluss) abgleichen.
 - **Grundlage:** D07 Zeilen „Trainingsanwesenheit und Rückmeldungen“ (2 Jahre nach Saisonende), „Spieltage, Verfügbarkeit und Nominierungen“ und „Tatsächliche Einsätze und sportliche Historie“ (je 3 Jahre nach Saisonende), Zusatzregeln 1, 5, 8 und 9; Entscheidung **T04** (löschen statt anonymisieren, einschließlich Namenskopien und Protokolle); **T05** (keine Rückkehr durch Wiederherstellung, L3). Bausteine aus L2/L4: Trockenlauf, `legal_holds`, `deleted_records`, echter Lauf nur mit den freigegebenen Zahlen.
 - **Wichtig:** L5 löscht Vereinsdaten aus dem Sportbetrieb. Löschen ist nicht umkehrbar.
 
