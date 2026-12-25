@@ -29,4 +29,9 @@
 
 | [D04_AVV_v0.6.md](D04_AVV_v0.6.md) | 25.12.2026 | Superadmin-Zugriff offengelegt, einheitliche Löschfristen als Weisung, Anlagen 1–5 auf den heutigen Stand (TOM mit Belegen, Brevo/Cloudflare/STRATO eingeordnet, Fristen mit Umsetzungsstand). Nicht unterschriftsreif; Nachweise und juristische Prüfung nötig. |
 
+| [D05_Spieler_Elterninformation_v0.6.md](D05_Spieler_Elterninformation_v0.6.md) | 25.12.2026 | Mannschaftswechsel, Teameinteilung, konkrete Speicherfristen, Abschnitt „Wenn ein Spieler den Verein verlässt“; überholte Angaben ersetzt. Vorlage für Vereine. |
+| [D06_Einwilligungen_v0.6.md](D06_Einwilligungen_v0.6.md) | 25.12.2026 | Speicherdauer Foto (Widerruf, spätestens 30 Tage nach Ausscheiden), Widerruf technisch beschrieben, technische Konkretisierung neu. Vorlage für Vereine. |
+
+Alle offenen Rechtsfragen gesammelt: [`../JURISTISCHE_PRUEFUNG_UEBERSICHT_2026-12-25.md`](../JURISTISCHE_PRUEFUNG_UEBERSICHT_2026-12-25.md).
+
 Die Fassungen 0.2 bleiben unverändert daneben stehen, damit man die Änderungen vergleichen kann.
