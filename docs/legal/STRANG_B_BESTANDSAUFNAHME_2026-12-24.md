@@ -108,3 +108,5 @@ Die Texte werden erst veröffentlicht, wenn Betreiberangaben und Kontakt-E-Mail 
   - Mail: Die MX-Einträge zeigen auf STRATO (`smtpin.rzone.de`). Dazu gibt es Autoconfig/Autodiscover von STRATO, DKIM für Brevo unter `mail.kadassist.de` und DMARC `p=reject`.
   - **Folge für D02:** Cloudflare erhält keine Verbindungsdaten der Nutzer, ein kurzer Satz reicht (eingetragen in D02 0.6, Abschnitt 3.4).
   - **Hinweis zu B-F2:** Der Empfang von Mails für `kadassist.de` ist auf STRATO eingerichtet. Ob die Postfächer `kontakt@` und `datenschutz@` existieren und Mails ankommen, zeigt das nicht. Das muss noch getestet werden.
+
+- **B-F2 (25.12.2026):** erledigt. `kontakt@kadassist.de` und `datenschutz@kadassist.de` sind Aliasse von `webmaster@`. Empfang und Versand sind getestet; dafür war der SPF-Eintrag in Cloudflare nötig, den der Product Owner angelegt hat.

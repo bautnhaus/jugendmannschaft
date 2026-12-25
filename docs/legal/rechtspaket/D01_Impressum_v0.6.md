@@ -9,7 +9,7 @@ KadAssist – Entwurfsfassung 0.6 \| Stand: 25.12.2026 \| Grundlage: Entwurfsfas
 
 | Stelle | Änderung gegenüber 0.2 | Beleg |
 |---|---|---|
-| Kontakt | `kontakt@kadassist.de` eingesetzt. Empfang getestet am 24.12.2026; Versand über `webmaster@` funktioniert seit 25.12.2026 (SPF-Eintrag); Versand mit dem Alias `kontakt@` als Absender noch zu testen | `../OFFENE_PUNKTE_RECHT.md` Abschnitt 1 |
+| Kontakt | `kontakt@kadassist.de` eingesetzt. Empfang getestet am 24.12.2026; Versand mit `kontakt@` als Absender getestet am 25.12.2026 (nach SPF-Eintrag) | `../OFFENE_PUNKTE_RECHT.md` Abschnitt 1 |
 | Internetadresse | `https://kadassist.de` eingesetzt | `CNAME`, `PROJECT_CONTEXT.md` |
 | Angaben zum Dienst | Zielgruppe um Vereinsadministratoren ergänzt; Zugang nur per Einladung | `index.html` (keine Selbstregistrierung) |
 | Erreichbarkeit | Hinweis, wo das Impressum in der App erscheinen soll (B-F4) | `../STRANG_B_BESTANDSAUFNAHME_2026-12-24.md` |
@@ -72,4 +72,4 @@ Nicht einschlägig, soweit der Betreiber tatsächlich weder in einem Register ei
 
 6.  ‹0.6› **Erreichbarkeit (B-F4):** Vorgesehen ist eine eigene Seite, die ohne Anmeldung erreichbar ist (z. B. `https://kadassist.de/impressum`). Verlinkt wird sie auf der Anmeldeseite, auf der Seite „Deine Einladung“ und unter „Mehr“ → „Einstellungen“ → „Rechtliches“. Ob das „leicht erkennbar, unmittelbar erreichbar und ständig verfügbar“ erfüllt, ist juristisch zu prüfen.
 
-7.  ‹0.6› Vor Veröffentlichung den Versand mit `kontakt@kadassist.de` als Absender testen, damit Anfragen auch beantwortet werden können.
+7.  ‹0.6› Empfang und Versand mit `kontakt@kadassist.de` sind getestet (24./25.12.2026).
