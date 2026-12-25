@@ -32,7 +32,7 @@ create function public.test_state() returns text language sql security definer a
   select md5(concat((select string_agg(x::text,'|' order by x.id) from public.seasons x), (select string_agg(x::text,'|' order by x.id) from public.club_seasons x),
     (select string_agg(x::text,'|' order by x.id) from public.training_suspensions x), (select string_agg(x::text,'|' order by x.id) from public.team_season_closure_audit x),
     (select string_agg(x::text,'|' order by x.id) from public.training_suspension_audit x), (select string_agg(x::text,'|' order by x.id) from public.e04_club_season_closure_log x),
-    (select count(*) from public.e04_season_tx))) $$;
+    (select string_agg(x::text,'|' order by x.id) from public.matchday_early_suspension_resets x), (select count(*) from public.matchday_early_suspension_reset_audit), (select count(*) from public.e04_season_tx))) $$;
 create function public.test_fp(uuid) returns text language sql as $$ select public.e04_close_preview($1)->>'fingerprint' $$;
 
 -- A. Rechte -------------------------------------------------------------------------------
@@ -142,6 +142,10 @@ select pg_temp.check((select count(*)=3 and sum(expired_suspensions_count)=3 fro
 select pg_temp.check((select team_name_snapshot='M1' and birth_cohorts_snapshot='2018/2019' from public.test_m where team='M1' and cs_name='M alt')
   and (select team_name_snapshot is null from public.test_m where team='M1' and cs_name='M neu'),'T-20: Name und Jahrgänge nur an der abgeschlossenen Saison');
 select pg_temp.check((select count(*)=1 and min(expired_suspensions)=3 and min(jsonb_array_length(teams))=3 and min(teams::text) not like '%P1%' from public.e04_club_season_closure_log),'T-21: ein Protokolleintrag mit 3 Mannschaften, ohne Spielernamen');
+select pg_temp.check((:'erg')::jsonb->>'cancelled_early_resets'='1' and (select status='cancelled' and cancelled_by=:VA and cancel_reason like '%Saison beendet%' from public.matchday_early_suspension_resets where id='ab000000-0000-0000-0000-00000000ee01'),'R-12: offener Sperrausgleich der alten Saison automatisch storniert');
+select pg_temp.check((select count(*)=1 from public.matchday_early_suspension_reset_audit where reset_id='ab000000-0000-0000-0000-00000000ee01' and action='cancelled' and changed_by=:VA and old_values->>'status'='pending')
+  and (select sum((t->>'cancelled_early_resets')::int)=1 from public.e04_club_season_closure_log l, jsonb_array_elements(l.teams) t),'Stornierung steht im Sperrausgleich- und im Abschlussprotokoll');
+select pg_temp.check((select status='pending' from public.matchday_early_suspension_resets where id=:'reset_neu'),'Sperrausgleich der neuen Saison bleibt offen');
 select pg_temp.check(not exists(select 1 from public.test_e22_log),'AK-19: keine Benachrichtigung');
 select pg_temp.check(not exists(select 1 from public.e04_season_tx),'Systemweg-Kennzeichen wieder entfernt');
 
@@ -195,13 +199,13 @@ delete from auth.users where id=:VA;
 select pg_temp.check((select closed_by is null and expired_suspensions=3 from public.e04_club_season_closure_log),'E21 L7: Kontolöschung leert nur „abgeschlossen von“');
 rollback;
 
--- G. Offener Sperrausgleich der alten Saison: heutiges E05-Verhalten, wenn der Spieltag nachträglich „durchgeführt“ wird
+-- G. Stornierter Sperrausgleich bleibt storniert, auch wenn der alte Spieltag später „durchgeführt“ wird
 set role authenticated;
 select pg_temp.as_user(:TR);
 update public.matchdays set status='done' where id='b0000000-0000-0000-0000-00000000ee01';
 reset role;
-select pg_temp.check((select status='done' from public.matchdays where id='b0000000-0000-0000-0000-00000000ee01'),'R-12: Spieltag der alten Saison nachträglich auf „durchgeführt“ setzbar');
-select 'HINWEIS: offener Sperrausgleich danach: '||status as hinweis from public.matchday_early_suspension_resets where id='ab000000-0000-0000-0000-00000000ee01';
+select pg_temp.check((select status='done' from public.matchdays where id='b0000000-0000-0000-0000-00000000ee01')
+  and (select status='cancelled' and applied_at is null from public.matchday_early_suspension_resets where id='ab000000-0000-0000-0000-00000000ee01'),'R-12: alter Spieltag nachträglich „durchgeführt“, Sperrausgleich bleibt storniert');
 
 -- H. Nicht überführter Verein B: alles wie heute ------------------------------------------------------
 set role authenticated;

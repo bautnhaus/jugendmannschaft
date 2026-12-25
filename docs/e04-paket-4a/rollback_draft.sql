@@ -93,10 +93,12 @@ $new$  perform public.e05_assert_suspension_correction_permission(
 $new$),
     -- Vorzeitigen Sperrausgleich stornieren: nach dem Abschluss gesperrt (R-12)
     ('public.cancel_early_suspension_reset(uuid,text)',
-$old$  perform public.e04_assert_season_not_closed(v_reset.season_id);  -- E04 Paket 4a
-  if v_reset.status<>'pending' then
+$old$  perform public.e04_assert_season_not_closed((select r.season_id from public.matchday_early_suspension_resets r where r.id=p_reset_id));  -- E04 Paket 4a
+  select * into v_reset from public.matchday_early_suspension_resets
+  where id=p_reset_id for update;
 $old$,
-$new$  if v_reset.status<>'pending' then
+$new$  select * into v_reset from public.matchday_early_suspension_resets
+  where id=p_reset_id for update;
 $new$),
     -- Sperren ableisten: nach dem Abschluss gesperrt (R-12)
     ('public.serve_matchday_suspensions(uuid)',

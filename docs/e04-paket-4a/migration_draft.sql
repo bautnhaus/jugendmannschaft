@@ -21,6 +21,9 @@ begin
   if to_regprocedure('e21_private.l7_null_allowed(jsonb,jsonb,text[])') is null then
     raise exception 'E04 4a Preflight: E21 L7 fehlt (Kontolöschung)';
   end if;
+  if to_regprocedure('public.e05_transition_early_reset(uuid,text,text,uuid)') is null then
+    raise exception 'E04 4a Preflight: E05-Funktion e05_transition_early_reset fehlt';
+  end if;
   if to_regclass('public.e04_club_season_closure_log') is not null
      or to_regprocedure('public.e04_close_club_season(uuid,text)') is not null
      or to_regprocedure('public.e04_team_season_open(uuid)') is not null
@@ -101,7 +104,7 @@ create table public.e04_club_season_closure_log (
   closed_by           uuid references auth.users(id) on delete set null,
   fingerprint         text not null,
   expired_suspensions integer not null check (expired_suspensions >= 0),
-  teams               jsonb not null     -- je Mannschaftssaison: Name, Jahrgänge, verfallene Sperren; keine Spielerdaten
+  teams               jsonb not null     -- je Mannschaftssaison: Name, Jahrgänge, verfallene Sperren, stornierte Sperrausgleiche; keine Spielerdaten
 );
 create index e04_club_season_closure_log_club_idx on public.e04_club_season_closure_log (club_id, closed_at);
 alter table public.e04_club_season_closure_log enable row level security;
@@ -253,10 +256,12 @@ $new$  perform public.e05_assert_suspension_correction_permission(
 $new$),
     -- Vorzeitigen Sperrausgleich stornieren: nach dem Abschluss gesperrt (R-12)
     ('public.cancel_early_suspension_reset(uuid,text)',
-$old$  if v_reset.status<>'pending' then
+$old$  select * into v_reset from public.matchday_early_suspension_resets
+  where id=p_reset_id for update;
 $old$,
-$new$  perform public.e04_assert_season_not_closed(v_reset.season_id);  -- E04 Paket 4a
-  if v_reset.status<>'pending' then
+$new$  perform public.e04_assert_season_not_closed((select r.season_id from public.matchday_early_suspension_resets r where r.id=p_reset_id));  -- E04 Paket 4a
+  select * into v_reset from public.matchday_early_suspension_resets
+  where id=p_reset_id for update;
 $new$),
     -- Sperren ableisten: nach dem Abschluss gesperrt (R-12)
     ('public.serve_matchday_suspensions(uuid)',
@@ -398,6 +403,9 @@ declare
   v_s record;
   v_n integer;
   v_total integer := 0;
+  v_r record;
+  v_resets integer;
+  v_resets_total integer := 0;
   v_teams jsonb := '[]'::jsonb;
 begin
   select * into v_cs from public.club_seasons where id = p_club_season_id;
@@ -476,6 +484,18 @@ begin
     select count(*) into v_n from audited;
     v_total := v_total + v_n;
 
+    -- Offene vorzeitige Sperrausgleiche stornieren (R-12); Status und Protokoll schreibt die E05-Funktion
+    v_resets := 0;
+    for v_r in
+      select r.id from public.matchday_early_suspension_resets r
+       where r.season_id = v_s.id and r.status = 'pending' order by r.id for update
+    loop
+      if public.e05_transition_early_reset(v_r.id, 'cancelled', 'Automatisch storniert: Saison beendet.', v_actor) then
+        v_resets := v_resets + 1;
+      end if;
+    end loop;
+    v_resets_total := v_resets_total + v_resets;
+
     update public.seasons
        set is_active = false, team_name_snapshot = v_s.team_name, birth_cohorts_snapshot = v_s.birth_cohorts
      where id = v_s.id;
@@ -488,7 +508,8 @@ begin
 
     v_teams := v_teams || jsonb_build_object(
       'team_id', v_s.team_id, 'season_id', v_s.id, 'team_name', v_s.team_name,
-      'birth_cohorts', v_s.birth_cohorts, 'expired_suspensions', v_n);
+      'birth_cohorts', v_s.birth_cohorts, 'expired_suspensions', v_n,
+      'cancelled_early_resets', v_resets);
   end loop;
 
   update public.club_seasons set closed_at = v_now, closed_by = v_actor where id = p_club_season_id;
@@ -500,7 +521,8 @@ begin
 
   if not v_marker then delete from public.e04_season_tx where txid = txid_current(); end if;
   return jsonb_build_object('club_season_id', v_cs.id, 'name', v_cs.name, 'closed_at', v_now,
-                            'team_seasons', jsonb_array_length(v_teams), 'expired_suspensions', v_total);
+                            'team_seasons', jsonb_array_length(v_teams), 'expired_suspensions', v_total,
+                            'cancelled_early_resets', v_resets_total);
 end;
 $function$;
 revoke all on function public.e04_close_club_season(uuid, text) from public, anon;

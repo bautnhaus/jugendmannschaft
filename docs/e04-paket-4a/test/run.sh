@@ -74,7 +74,7 @@ echo "OK zweite Ausführung abgebrochen; Rückweg stellt Funktionen, Rechte und 
 $Q -f $D/migration_draft.sql
 
 PGOPTIONS="" psql -X -v ON_ERROR_STOP=1 -q -At -f $D/test/assertions.sql > "$TMP/a.log" 2>&1 || { tail -5 "$TMP/a.log"; fail "Prüfungen"; }
-sed -n 's/^.*NOTICE:  OK/  OK/p; /^HINWEIS/p' "$TMP/a.log"
+sed -n 's/^.*NOTICE:  OK/  OK/p' "$TMP/a.log"
 echo "OK $(grep -c 'NOTICE:  OK' "$TMP/a.log") Einzelprüfungen"
 
 # Gleichzeitigkeit, Verein O (neu angelegt, dadurch überführt)
@@ -88,6 +88,9 @@ insert into public.club_member_roles values ('00000000-0000-0000-0000-00000000dd
 insert into public.club_seasons(id,club_id,name,start_date,end_date) values ('70000000-0000-0000-0000-00000000dd01','c0000000-0000-0000-0000-0000000000dd','O alt',current_date-300,current_date-1);
 insert into public.players(id,team_id,name) values ('20000000-0000-0000-0000-00000000dd01','10000000-0000-0000-0000-00000000dd01','O'),('20000000-0000-0000-0000-00000000dd02','10000000-0000-0000-0000-00000000dd01','O2');
 insert into public.trainings(id,team_id,training_date) values ('a0000000-0000-0000-0000-00000000dd01','10000000-0000-0000-0000-00000000dd01',current_date-3);
+insert into public.matchdays(id,team_id,match_date,opponent,status) values ('b0000000-0000-0000-0000-00000000dd01','10000000-0000-0000-0000-00000000dd01',current_date-2,'G','planned');
+insert into public.matchday_early_suspension_resets(id,team_id,team_name_snapshot,season_id,season_name_snapshot,player_id,player_name_snapshot,matchday_id,matchday_date_snapshot,reason)
+  select 'ab000000-0000-0000-0000-00000000dd01',m.team_id,'O1',m.season_id,'O alt','20000000-0000-0000-0000-00000000dd02','O2',m.id,m.match_date,'x' from public.matchdays m where m.id='b0000000-0000-0000-0000-00000000dd01';
 insert into public.attendance select 'a0000000-0000-0000-0000-00000000dd01',id,true from public.players where team_id='10000000-0000-0000-0000-00000000dd01';
 SQL
 OV=$(AS 00000000-0000-0000-0000-00000000dd03); OT=$(AS 00000000-0000-0000-0000-00000000dd01); OS=70000000-0000-0000-0000-00000000dd01
@@ -99,16 +102,22 @@ OUT=$($Q -c "$OV select public.e04_close_club_season('$OS','$F')" 2>&1 || true);
 echo "$OUT" | grep -q "Seit der Vorschau" || fail "rote Karte während des Abschlusses: $OUT"
 echo "OK Rote Karte läuft gerade: Abschluss wartet und verlangt eine neue Vorschau"
 F=$(FP)
+( $Q -c "begin; $OT select public.cancel_early_suspension_reset('ab000000-0000-0000-0000-00000000dd01','x'); select pg_sleep(2); rollback;" ) & BG=$!; sleep 0.7
+$Q -c "begin; $OV select public.e04_close_club_season('$OS','$F'); rollback;" || fail "Abschluss nach laufender Stornierung"; wait $BG
+echo "OK Stornierung läuft gerade: Abschluss wartet, keine gegenseitige Blockade"
+F=$(FP)
 ( $Q -c "begin; $OV select public.e04_close_club_season('$OS','$F'); select pg_sleep(4); commit;" ) & BG=$!; sleep 1
 ( $Q -c "$OT $(CARD 2)" > "$TMP/1" 2>&1 || true ) & P1=$!
 ( $Q -c "$OT insert into public.trainings(team_id,training_date) values ('10000000-0000-0000-0000-00000000dd01',current_date-2)" > "$TMP/2" 2>&1 || true ) & P2=$!
 ( $Q -c "$OV select public.e04_close_club_season('$OS','$F')" > "$TMP/3" 2>&1 || true ) & P3=$!
-wait $BG || fail "Abschluss bei gleichzeitigen Zugriffen"; wait $P1 $P2 $P3
+( $Q -c "$OT select public.cancel_early_suspension_reset('ab000000-0000-0000-0000-00000000dd01','x')" > "$TMP/4" 2>&1 || true ) & P4=$!
+wait $BG || fail "Abschluss bei gleichzeitigen Zugriffen"; wait $P1 $P2 $P3 $P4
 grep -q "Karten, Sterne und Sperren" "$TMP/1" || fail "Karte während Abschluss: $(cat "$TMP/1")"
 grep -q "keine Termine mehr angelegt" "$TMP/2" || fail "Training während Abschluss: $(cat "$TMP/2")"
+grep -q "Karten, Sterne und Sperren" "$TMP/4" || fail "Stornierung während Abschluss: $(cat "$TMP/4")"
 grep -q "ist abgeschlossen" "$TMP/3" || fail "zweiter Abschluss: $(cat "$TMP/3")"
 [ "$(psql -XAtc "select count(*) from public.e04_club_season_closure_log where club_season_id='$OS'")" = "1" ] || fail "Protokoll doppelt"
-echo "OK Abschluss läuft gerade: Karte, neues Training und zweiter Abschluss warten und werden dann abgelehnt"
+echo "OK Abschluss läuft gerade: Karte, neues Training, Stornierung und zweiter Abschluss warten und werden dann abgelehnt"
 
 if $Q -f $D/rollback_draft.sql 2>/dev/null; then fail "Rückweg trotz Abschluss"; fi
 echo "OK Rückweg nach einem Abschluss abgelehnt"

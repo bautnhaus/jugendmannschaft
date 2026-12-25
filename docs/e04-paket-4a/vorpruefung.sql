@@ -33,7 +33,8 @@ $old$  perform public.e05_assert_suspension_correction_permission(
   );
 $old$),
 ('public.cancel_early_suspension_reset(uuid,text)',
-$old$  if v_reset.status<>'pending' then
+$old$  select * into v_reset from public.matchday_early_suspension_resets
+  where id=p_reset_id for update;
 $old$),
 ('public.serve_matchday_suspensions(uuid)',
 $old$  if v_match_status is distinct from 'done' then
@@ -57,7 +58,8 @@ select jsonb_build_object(
   'voraussetzungen', to_regclass('public.e04_club_migration_log') is not null
      and to_regclass('public.club_season_migration') is not null
      and to_regprocedure('public.e04_internal_in_progress()') is not null
-     and to_regprocedure('e21_private.l7_null_allowed(jsonb,jsonb,text[])') is not null,
+     and to_regprocedure('e21_private.l7_null_allowed(jsonb,jsonb,text[])') is not null
+     and to_regprocedure('public.e05_transition_early_reset(uuid,text,text,uuid)') is not null,
   'paket_4a_vorhanden', to_regclass('public.e04_club_season_closure_log') is not null
      or to_regprocedure('public.e04_close_club_season(uuid,text)') is not null,
   'geprueft', (select count(*) from befund),
