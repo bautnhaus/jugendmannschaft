@@ -2784,6 +2784,13 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Protokoll:** 1 Eintrag in `e04_club_migration_log` (events 5, team_seasons_linked 0, team_seasons_created 1, events_moved 5), nicht zurückgenommen.
 - **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe.
 
+### DB-READ-2026-12-26-E04-21 – PROD: E04 Paket 4, P1 Vorprüfung (26.12.2026)
+
+- **Status:** Einmal lesend in PROD ausgeführt, Projekt `qdugtpzgefpswnnqbusd`. Nichts geändert.
+- **Freigabe des Nutzers:** „Ja, Dokumentation pushen und Vorprüfung in PROD ausführen“.
+- **SQL:** `docs/e04-paket-4a/vorpruefung.sql` (md5 `8374829a887292e396f7c54e8e79638c`), unverändert.
+- **Ergebnis:** Voraussetzungen `true`; 4a vorhanden `false`; 11 Funktionen geprüft, 0 Abweichungen; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0. ✅
+
 ### DB-DATA-2026-E04-4B-DEV – E04 Paket 4b: DEV-Praxistest Saisonabschluss mit Testverein IR (26.12.2026)
 
 - **Status:** Vom Product Owner am 26.12.2026 in der DEV-App ausgeführt, Projekt `pzazqvvoruqnqhcorbwx`. Kein SQL, keine Schemaänderung, kein Ledger-Eintrag. PROD nicht betroffen.
