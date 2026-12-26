@@ -1,7 +1,7 @@
 # E04 Paket 4a und 4b – PROD-Release-Plan (Saisonabschluss, laufende Saison nach Datum)
 
 - **Stand:** 26.12.2026
-- **Status:** P1 und P2 erledigt. In PROD noch nichts geändert.
+- **Status:** P1–P5 erledigt, **4a ist in PROD** (Ledger `20261226213914`, DB-MIG-2026-E04-4A-PROD). P6 (App 4b) und P7 offen.
 - **Frist:** vor dem 01.07.2027. 4a und 4b gehen zusammen nach PROD (T-23), zuerst 4a.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md`, `docs/e04-paket-4a/README.md`, `docs/e04-paket-4b/README.md`.
@@ -31,9 +31,9 @@
 |---|---|---|---|
 | P1 | Lesende Vorprüfung in PROD mit `docs/e04-paket-4a/vorpruefung.sql` (md5 `8374829a887292e396f7c54e8e79638c`). Erwartet: Voraussetzungen `true`, 4a nicht vorhanden, 11 Funktionen geprüft, 0 Abweichungen. Bei Abweichung Abbruch | Claude | **erledigt 26.12.2026** (DB-READ-2026-12-26-E04-21): wie erwartet; Vereine 2, überführt 2, Vereinssaisons 2 (abgeschlossen 0), Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 |
 | P2 | PROD-Dateien anlegen (Migration und Rückweg, Inhalt = DEV-Dateien) und Testablauf damit in der PROD-Fassung wiederholen | Claude | **erledigt 26.12.2026**: `supabase/migrations/20261226230000_e04_paket_4a_season_closure_prod.sql` (md5 `84e5c49f9af689b506257441044bfaa7`) und `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`); Rumpf ab Zeile 3 = DEV-Dateien; vollständiger Testablauf lokal mit diesen Dateien bestanden (PostgreSQL 16, PROD-Fassung, 80 Prüfungen, E05-Bestandstests) |
-| P3 | Sicherung von PROD unmittelbar vor P4 | Product Owner | offen |
-| P4 | 4a in PROD einspielen (`apply_migration`, Name `e04_paket_4a_season_closure_prod`) | Claude | offen |
-| P5 | Lesende Nachkontrolle wie in DEV: 8 neue und 11 angepasste Funktionen, 5 Trigger, Rechte, Protokoll leer, Zahlen wie in P1 | Claude | offen |
+| P3 | Sicherung von PROD unmittelbar vor P4 | Product Owner | **erledigt 26.12.2026** |
+| P4 | 4a in PROD einspielen (`apply_migration`, Name `e04_paket_4a_season_closure_prod`) | Claude | **erledigt 26.12.2026**: `success`, Ledger `20261226213914` |
+| P5 | Lesende Nachkontrolle wie in DEV: 8 neue und 11 angepasste Funktionen, 5 Trigger, Rechte, Protokoll leer, Zahlen wie in P1 | Claude | **erledigt 26.12.2026**: alles wie erwartet |
 | P6 | `main..develop` unmittelbar vorher erneut prüfen, dann „Deploy PROD“; Rückweg auf den dann aktuellen `main` festhalten | Claude | offen |
 | P7 | Sichtprüfung in PROD: Mannschaft, Kopfzeile, Spielerkarte, Kaderempfehlung und Bereich „Saisons“ wie gewohnt; kein Hinweis zum Abschluss | Product Owner | offen |
 

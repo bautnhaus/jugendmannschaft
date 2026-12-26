@@ -1,6 +1,6 @@
 # E04 Paket 4a – SQL-Entwurf „Laufende Saison nach Datum und Saisonabschluss“
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 25.12.2026 in beiden Varianten (E05-Funktionen in DEV- und in PROD-Fassung): alle Ablaufschritte, 80 Einzelprüfungen, E05-Bestandstests 01–11. CI (PostgreSQL 17.6) grün am 25.12.2026 in beiden Varianten (Lauf 51844781337). **In DEV ausgeführt am 26.12.2026 (Ledger `20261226091837`, DB-MIG-2026-E04-4A). PROD nicht ausgeführt.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 25.12.2026 in beiden Varianten (E05-Funktionen in DEV- und in PROD-Fassung): alle Ablaufschritte, 80 Einzelprüfungen, E05-Bestandstests 01–11. CI (PostgreSQL 17.6) grün am 25.12.2026 in beiden Varianten (Lauf 51844781337). **In DEV ausgeführt am 26.12.2026 (Ledger `20261226091837`, DB-MIG-2026-E04-4A) und in PROD am 26.12.2026 (Ledger `20261226213914`, DB-MIG-2026-E04-4A-PROD).**
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md` (T-18 bis T-24). Setzt 1a, 2a, 3a und E21 L7 (`e21_private.l7_null_allowed`, nur benutzt) voraus. E21 wird nicht geändert.
 - **Frist:** vor dem 01.07.2027 in PROD.
 

@@ -2784,6 +2784,16 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Protokoll:** 1 Eintrag in `e04_club_migration_log` (events 5, team_seasons_linked 0, team_seasons_created 1, events_moved 5), nicht zurückgenommen.
 - **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe.
 
+### DB-MIG-2026-E04-4A-PROD – E04 Paket 4a: Laufende Saison nach Datum und Saisonabschluss (PROD, 26.12.2026)
+
+- **Status:** In PROD ausgeführt am 26.12.2026, Projekt `qdugtpzgefpswnnqbusd`. **Ledger-Version `20261226213914`**.
+- **Freigabe des Nutzers:** „Sicherung fertig, 4a in PROD einspielen“ (Sicherung unmittelbar vorher durch den Product Owner).
+- **Quelle:** `supabase/migrations/20261226230000_e04_paket_4a_season_closure_prod.sql` (md5 `84e5c49f9af689b506257441044bfaa7`, Commit `2289bb1`), Rumpf ab Zeile 3 = DEV-Datei.
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_4a_season_closure_prod`, Ergebnis `success`.
+- **Wirkung:** wie DB-MIG-2026-E04-4A (DEV). Pre- und Postflight bestanden, bestehende Daten unverändert, keine Saison abgeschlossen. Die App in PROD ist noch ohne 4b.
+- **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
+- **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
+
 ### DB-READ-2026-12-26-E04-21 – PROD: E04 Paket 4, P1 Vorprüfung (26.12.2026)
 
 - **Status:** Einmal lesend in PROD ausgeführt, Projekt `qdugtpzgefpswnnqbusd`. Nichts geändert.
