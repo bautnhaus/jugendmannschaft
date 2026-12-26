@@ -2784,6 +2784,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Protokoll:** 1 Eintrag in `e04_club_migration_log` (events 5, team_seasons_linked 0, team_seasons_created 1, events_moved 5), nicht zurückgenommen.
 - **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe.
 
+### DB-DATA-2026-E04-4B-DEV – E04 Paket 4b: DEV-Praxistest Saisonabschluss mit Testverein IR (26.12.2026)
+
+- **Status:** Vom Product Owner am 26.12.2026 in der DEV-App ausgeführt, Projekt `pzazqvvoruqnqhcorbwx`. Kein SQL, keine Schemaänderung, kein Ledger-Eintrag. PROD nicht betroffen.
+- **App-Stand:** Commit `67aae19`, Deploy DEV Lauf 51995162598.
+- **Ablauf:** Vereinssaison „2024/2025“ (01.07.2024–30.06.2025) angelegt; Spieltag am 10.05.2025 angelegt; Vorschau geöffnet; Saison abgeschlossen; weiterer Spieltag am 17.05.2025 abgelehnt; laufende Saison und Spielerkarte geprüft.
+- **Ergebnis laut Product Owner:** „Ja, alle sieben Schritte haben geklappt“. ✅ Keine Datenbankabfrage zur Kontrolle ausgeführt.
+- **Bleibt bestehen:** Die Saison „2024/2025“ von IR ist dauerhaft abgeschlossen. Der Rückweg von 4a in DEV und die Rücknahme der Überführung von IR sind damit nicht mehr möglich (so vorgesehen).
+
 ### DB-MIG-2026-E04-4A – E04 Paket 4a: Laufende Saison nach Datum und Saisonabschluss (DEV, 26.12.2026)
 
 - **Status:** In DEV ausgeführt am 26.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
