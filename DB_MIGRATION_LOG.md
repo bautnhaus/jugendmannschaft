@@ -2784,6 +2784,24 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Protokoll:** 1 Eintrag in `e04_club_migration_log` (events 5, team_seasons_linked 0, team_seasons_created 1, events_moved 5), nicht zurückgenommen.
 - **Rücknahme:** nur über `e04_revert_club_migration` mit eigener Freigabe.
 
+### DB-MIG-2026-E04-4A – E04 Paket 4a: Laufende Saison nach Datum und Saisonabschluss (DEV, 26.12.2026)
+
+- **Status:** In DEV ausgeführt am 26.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja, Migration in DEV einspielen und danach kontrollieren“.
+- **Quelle:** `docs/e04-paket-4a/migration_draft.sql` (md5 `d085e1813c402ef34b512098639e7d5c`, Commit `a7d7224`), unverändert übergeben. Erst nach der Ausführung als `supabase/migrations/20261226091837_e04_paket_4a_season_closure_dev.sql` abgelegt (identisch, gleiche md5).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_4a_season_closure_dev`, Ergebnis `success`. **Ledger-Version `20261226091837`**.
+- **Wirkung:** neu Protokolltabelle `public.e04_club_season_closure_log` (leer, für Nutzer und `service_role` gesperrt, unveränderbar bis auf das Leeren von `closed_by` durch E21 L7); Spalten `seasons.team_name_snapshot`, `seasons.birth_cohorts_snapshot` (leer); Funktionen für Nutzer `e04_close_preview`, `e04_close_club_season` (nur Vereinsadmin bzw. Superadmin im Vereinskontext); interne Funktionen `e04_closure_plan`, `e04_team_season_open`, `e04_assert_season_not_closed`; Triggerfunktionen `e04_seasons_closed_guard`, `e04_clubs_mark_migrated`, `e04_reject_closure_log_mutation`; fünf Trigger. In 11 vorhandenen Funktionen (acht aus E05 zu Karten und Sperren, dazu `close_team_season`, `e04_revert_club_migration`, `e04_club_season_hints`) je genau eine Textstelle angepasst. Neue Fehlercodes EA415–EA418. Pre- und Postflight bestanden, Prüfsummen von Saisons, Vereinssaisons, Kennzeichen, Sperren und E05-Abschlussprotokoll unverändert. Keine Saison abgeschlossen.
+- **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 3, überführt 2, Vereinssaisons 3, davon abgeschlossen 1, Mannschaftssaisons 6, offene Sperren 12, offene Sperrausgleiche 4 (unverändert gegenüber DB-READ-2026-12-26-E04-20). ✅
+- **Tests vorab:** lokal PostgreSQL 16 in beiden Varianten (80 Einzelprüfungen, E05-Bestandstests 01–11); CI PostgreSQL 17.6 grün (Lauf 51844781337).
+- **Rollback:** `supabase/rollback/20261226091837_e04_paket_4a_season_closure_dev_rollback.sql` (md5 `69f474de1ac05644b86b6c09a4c270fa`, = `docs/e04-paket-4a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
+
+### DB-READ-2026-12-26-E04-20 – DEV: E04 Paket 4a, Vorprüfung vor dem Einspielen (26.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die lesende Abfrage einmal in Supabase DEV ausgeführt werden darf.
+- **Abfrage:** wörtlich in `docs/e04-paket-4a/vorpruefung.sql` und im Chat vorgelegt.
+- **Befund:** Voraussetzungen `true`; Paket 4a vorhanden `false`; 11 Funktionen geprüft, keine abweichend; Vereine 3, überführt 2, Vereinssaisons 3, davon abgeschlossen 1 (nach Dokumentation „2025/2026“ des Testvereins IR aus DB-DATA-2026-E04-2B-DEV), Mannschaftssaisons 6, offene Sperren 12, offene Sperrausgleiche 4. Wie erwartet. ✅
+
 ### DB-READ-2026-12-25-E04-19 – PROD: E04 Paket 3c, Nachkontrolle TV (25.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`.

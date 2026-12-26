@@ -1,6 +1,6 @@
 # E04 Paket 4a – SQL-Entwurf „Laufende Saison nach Datum und Saisonabschluss“
 
-- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 25.12.2026 in beiden Varianten (E05-Funktionen in DEV- und in PROD-Fassung): alle Ablaufschritte, 80 Einzelprüfungen, E05-Bestandstests 01–11. CI (PostgreSQL 17.6) grün am 25.12.2026 für die erste Fassung ohne automatische Stornierung (Lauf 51844252736). **Weder in DEV noch in PROD ausgeführt.**
+- **Status:** Entwurf. Lokal (PostgreSQL 16) grün am 25.12.2026 in beiden Varianten (E05-Funktionen in DEV- und in PROD-Fassung): alle Ablaufschritte, 80 Einzelprüfungen, E05-Bestandstests 01–11. CI (PostgreSQL 17.6) grün am 25.12.2026 in beiden Varianten (Lauf 51844781337). **In DEV ausgeführt am 26.12.2026 (Ledger `20261226091837`, DB-MIG-2026-E04-4A). PROD nicht ausgeführt.**
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md` (T-18 bis T-24). Setzt 1a, 2a, 3a und E21 L7 (`e21_private.l7_null_allowed`, nur benutzt) voraus. E21 wird nicht geändert.
 - **Frist:** vor dem 01.07.2027 in PROD.
 
@@ -48,7 +48,7 @@ Die 11 vorhandenen Funktionen werden nicht neu geschrieben: Je Funktion wird gen
 
 Leere Datenbank, PG-Umgebungsvariablen mit Superuser: `E04_VARIANT=dev|prod bash docs/e04-paket-4a/test/run.sh` und `bash docs/e04-paket-4a/test/e05_regression.sh` (legt eigene Datenbanken `e05r_*` an und löscht sie wieder).
 
-## Plan für DEV (je Schritt eigene Freigabe)
+## Plan für DEV (je Schritt eigene Freigabe) – Schritte 1–3 erledigt 26.12.2026 (DB-READ-2026-12-26-E04-20, DB-MIG-2026-E04-4A)
 
 1. **Lesende Vorprüfung** mit `vorpruefung.sql`. Abbruch, wenn etwas abweicht.
 2. **Migration in DEV**, Name `e04_paket_4a_season_closure_dev`, Inhalt unverändert; Ablage unter `supabase/migrations` und `supabase/rollback`, Eintrag im `DB_MIGRATION_LOG.md`.

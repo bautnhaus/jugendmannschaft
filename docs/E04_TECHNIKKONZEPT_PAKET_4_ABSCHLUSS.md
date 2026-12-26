@@ -1,7 +1,7 @@
 # E04 Technikkonzept Paket 4: Laufende Saison nach Datum und Saisonabschluss im Verein
 
-- **Stand:** 25.12.2026
-- **Status:** Konzept, Entscheidungen T-18 bis T-24 am 25.12.2026 getroffen (alle Option A bzw. wie vorgeschlagen). Kein Code, kein SQL; Umsetzung je Teilpaket mit eigener Freigabe.
+- **Stand:** 26.12.2026
+- **Status:** Konzept, Entscheidungen T-18 bis T-24 am 25.12.2026 getroffen (alle Option A bzw. wie vorgeschlagen). Paket 4a (Datenbank) am 26.12.2026 in DEV ausgeführt (DB-MIG-2026-E04-4A, `docs/e04-paket-4a/`), PROD offen; 4b (App) offen. Offene vorzeitige Sperrausgleiche werden beim Abschluss automatisch storniert (PO, 25.12.2026). Umsetzung je Teilpaket mit eigener Freigabe.
 - **Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (E-05, E-06, E-09, E-10, E-12 bis E-14, E-16, E-20; R-02, R-07, R-09 bis R-13, R-21, R-23; AK-06 bis AK-11, AK-19, AK-20), `docs/E04_TECHNIKKONZEPT_PAKET_3_UEBERFUEHRUNG.md` (Abschnitt 3.5 „Aktiv bis Paket 4“).
 - **Ausgangslage:** Seit 25.12.2026 sind alle Vereine in PROD überführt (Hoberge, TV). Beide Vereinssaisons 2026/2027 enden am 30.06.2027.
 - **Abhängigkeiten:** E05 (abgeschlossen) wird nicht geöffnet; die Anpassungen an E05-Funktionen sind Teil von E04. E21 wird nicht geändert. E22: kein neues Ereignis (R7).
