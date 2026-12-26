@@ -1,7 +1,7 @@
 # E04 Paket 4a und 4b – PROD-Release-Plan (Saisonabschluss, laufende Saison nach Datum)
 
 - **Stand:** 26.12.2026
-- **Status:** P1–P5 erledigt, **4a ist in PROD** (Ledger `20261226213914`, DB-MIG-2026-E04-4A-PROD). P6 (App 4b) und P7 offen.
+- **Status:** **Abgeschlossen 26.12.2026: P1–P7 erledigt, 4a und 4b vollständig in PROD** (4a Ledger `20261226213914`, DB-MIG-2026-E04-4A-PROD; App über Deploy PROD Lauf 52014406220, `main` = `b8ac9eb`).
 - **Frist:** vor dem 01.07.2027. 4a und 4b gehen zusammen nach PROD (T-23), zuerst 4a.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md`, `docs/e04-paket-4a/README.md`, `docs/e04-paket-4b/README.md`.
@@ -34,8 +34,8 @@
 | P3 | Sicherung von PROD unmittelbar vor P4 | Product Owner | **erledigt 26.12.2026** |
 | P4 | 4a in PROD einspielen (`apply_migration`, Name `e04_paket_4a_season_closure_prod`) | Claude | **erledigt 26.12.2026**: `success`, Ledger `20261226213914` |
 | P5 | Lesende Nachkontrolle wie in DEV: 8 neue und 11 angepasste Funktionen, 5 Trigger, Rechte, Protokoll leer, Zahlen wie in P1 | Claude | **erledigt 26.12.2026**: alles wie erwartet |
-| P6 | `main..develop` unmittelbar vorher erneut prüfen, dann „Deploy PROD“; Rückweg auf den dann aktuellen `main` festhalten | Claude | offen |
-| P7 | Sichtprüfung in PROD: Mannschaft, Kopfzeile, Spielerkarte, Kaderempfehlung und Bereich „Saisons“ wie gewohnt; kein Hinweis zum Abschluss | Product Owner | offen |
+| P6 | `main..develop` unmittelbar vorher erneut prüfen, dann „Deploy PROD“; Rückweg auf den dann aktuellen `main` festhalten | Claude | **erledigt 26.12.2026**: direkt vorher geprüft, App-Commits nur `67aae19` (E04 4b) und `e0d32df` (E21 Fotos, freigegeben); Lauf 52014406220 erfolgreich, `main` = `b8ac9eb`. Rückweg: „Rollback PROD“ auf `132fad3` |
+| P7 | Sichtprüfung in PROD: Mannschaft, Kopfzeile, Spielerkarte, Kaderempfehlung und Bereich „Saisons“ wie gewohnt; kein Hinweis zum Abschluss | Product Owner | **bestanden 26.12.2026** („alle sechs Punkte stimmen“) |
 
 Stand 26.12.2026: `main` = `132fad3`. `main..develop` enthält zwei App-Commits: `67aae19` (E04 4b) und `e0d32df` (E21, Spielerfotos beim Entfernen und Ersetzen sofort löschen, aus einem anderen Chat).
 

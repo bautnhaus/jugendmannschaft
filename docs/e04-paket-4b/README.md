@@ -1,6 +1,6 @@
 # E04 Paket 4b – App: Saison abschließen und laufende Saison nach Datum
 
-- **Status (26.12.2026):** Bilder und Bedienweg vom Product Owner freigegeben (`docs/design-system/bilder/E04_P4b_*`). Umsetzung in `index.html` lokal geprüft und in DEV (Commit `67aae19`). **DEV-Praxistest bestanden am 26.12.2026** (Testverein IR, DB-DATA-2026-E04-4B-DEV). PROD offen.
+- **Status (26.12.2026):** Bilder und Bedienweg vom Product Owner freigegeben (`docs/design-system/bilder/E04_P4b_*`). Umsetzung in `index.html` lokal geprüft und in DEV (Commit `67aae19`). **DEV-Praxistest bestanden am 26.12.2026** (Testverein IR, DB-DATA-2026-E04-4B-DEV). **In PROD seit 26.12.2026** (Deploy PROD Lauf 52014406220, `main` = `b8ac9eb`), Sichtprüfung bestanden.
 - **Voraussetzung:** Datenbank aus Paket 4a. In PROD darf 4b erst nach 4a live gehen.
 - **Wirkung:** nur in überführten Vereinen; alle anderen bleiben wie bisher.
 
