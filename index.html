@@ -3037,7 +3037,7 @@ async function loadApp(){
     const trainerIds=(trainerRows||[]).map(m=>m.user_id);let profileRows=[];if(trainerIds.length){const {data:profilesData,error:profilesError}=await c.from('profiles').select('id,display_name,avatar_url').in('id',trainerIds);if(profilesError)console.warn('Mitgliederprofile konnten nicht vollständig geladen werden:',profilesError.message);else profileRows=profilesData||[];}const profilesById=new Map(profileRows.map(p=>[p.id,p]));state.trainers=(trainerRows||[]).map(m=>{const p=profilesById.get(m.user_id)||{};return {user_id:m.user_id,roles:Array.isArray(m.roles)?m.roles:[m.role||'trainer'],role:(Array.isArray(m.roles)?m.roles:[m.role||'trainer']).includes('admin')?'admin':'trainer',display_name:p.display_name||'',avatar_url:p.avatar_url||'',email:m.email||''};});
   }
   const {data:teamRow,error:te}=await c.from('teams').select('id,name,club_id,recommended_squad_size').eq('id',team).single();if(te)throw te;currentClubId=teamRow?.club_id||null;currentWelcomeTeamName=String(teamRow?.name||'').trim();recommendedSquadSize=Number(teamRow?.recommended_squad_size)||16;canManageClub=false;if(currentClubId){const {data:clubAdminFlag,error:clubAdminError}=await c.rpc('is_club_admin',{p_club_id:currentClubId});if(clubAdminError)console.warn('Vereinsverwaltung konnte nicht geprüft werden:',clubAdminError.message);else canManageClub=clubAdminFlag===true;}const clubPanel=$('clubAdminPanel');if(clubPanel)clubPanel.classList.toggle('hidden',!canManageClub||contextReadOnly||!!window.teamContextTransition);
-  const {data:seasonRows,error:se}=await c.from('seasons').select('id,name,start_date,end_date,is_active').eq('team_id',team).eq('is_active',true).limit(1);if(se)throw se;season=seasonRows?.[0]||null;currentWelcomeSeasonName=String(season?.name||'').trim();await e04LoadTeamCalendar();await loadDashboardWelcomeClub();
+  await e04LoadTeamCalendar();season=await e04RunningSeason(team,e04Cal);currentWelcomeSeasonName=String(season?.name||'').trim();await loadDashboardWelcomeClub();
   const {data:pos,error:pe}=await c.from('positions').select('id,name,sort_order,color').eq('team_id',team).order('sort_order').order('name');if(pe)throw pe;
   const {data:players,error:pl}=await c.from('players').select('id,team_id,name,first_name,last_name,birth_year,preferred_foot,level,photo_data,photo_path,notes,active,created_at').eq('team_id',team).eq('active',true);if(pl)throw pl;
   // Inaktive Spieler müssen für historische Trainingsansichten geladen werden,
@@ -3106,6 +3106,17 @@ const E04_MSG={EA401:['Keine Saison für dieses Datum','Für dieses Datum gibt e
 function e04ErrorText(e){return E04_MSG[e?.code]?.[1]||'';}
 async function e04ClubCalendar(clubId){if(!clubId)return null;try{const {data,error}=await getClient().rpc('e04_club_season_calendar',{p_club_id:clubId});if(error)throw error;return data||null;}catch(e){console.warn('Saisonkalender konnte nicht geladen werden:',e?.message||e);return null;}}
 async function e04LoadTeamCalendar(){e04Cal=null;if(!team)return;try{const {data,error}=await getClient().rpc('e04_team_season_calendar',{p_team_id:team});if(error)throw error;e04Cal=data||null;}catch(e){console.warn('Saisonkalender konnte nicht geladen werden:',e?.message||e);}}
+// E04 Paket 4b: laufende Saison der Mannschaft. In überführten Vereinen nach Datum; id bleibt leer, solange die Mannschaft
+// in dieser Saison noch keinen Termin hat. Sonst (oder ohne Kalender) wie bisher die aktive Saison.
+async function e04RunningSeason(teamId,cal){
+  const q=getClient().from('seasons').select('id,name,start_date,end_date,is_active').eq('team_id',teamId);
+  if(!cal?.migrated){const {data,error}=await q.eq('is_active',true).limit(1);if(error)throw error;return data?.[0]||null;}
+  const cs=(cal.seasons||[]).find(x=>x.id===cal.current_club_season_id);if(!cs)return null;
+  const {data,error}=await q.eq('club_season_id',cs.id).limit(1);if(error)throw error;
+  return data?.[0]||{id:null,name:cs.name,start_date:cs.start_date,end_date:cs.end_date};
+}
+// Der erste Termin legt die Saison der Mannschaft an; danach die id nachladen.
+async function e04EnsureSeasonId(){if(!e04On()||!season||season.id)return true;const t=team;try{const s=await e04RunningSeason(t,e04Cal);if(team===t&&s)season=s;return true;}catch(e){console.warn('Laufende Saison konnte nicht geladen werden:',e?.message||e);return false;}}
 function e04SeasonFor(d){return d?(e04Cal?.seasons||[]).find(s=>d>=s.start_date&&d<=s.end_date)||null:null;}
 function e04DateCheck(date,oldDate){if(!e04On()||!date)return {ok:true};const s=e04SeasonFor(date);if(oldDate!==undefined){if(date===oldDate)return {ok:true,season:s};const o=e04SeasonFor(oldDate);if(!s)return {ok:false,code:'EA401'};if(o&&o.id!==s.id)return {ok:false,code:'EA403',help:'Wähle ein Datum zwischen '+e04Date(o.start_date)+' und '+e04Date(o.end_date)+'.'};return {ok:true,season:s};}if(!s)return {ok:false,code:'EA401'};if(s.is_closed)return {ok:false,code:'EA402'};return {ok:true,season:s};}
 function e04NoticeHtml(title,text){return '<div class="notice warning e04SeasonNotice" role="alert"><strong>'+esc(title)+'</strong>'+esc(text)+'</div>';}
@@ -3337,6 +3348,8 @@ function isSquad(p){const rank=top16Ranking();return rank.slice(0,Math.max(1,Num
 function levelBadge(level){if(!level)return '<span class="badge">kein Level</span>';const c=(level==='Herausragend'||level==='Profi')?'outstanding':level==='Stark'?'strong':level==='Fortgeschritten'?'medium':'weak';return `<span class="badge ${c}">${esc(LEVEL_LABELS[level]||level)}</span>`;}
 window.setPlayerSort=key=>{playerSort={key,dir:'asc'};renderPlayers();};
 async function loadPlayerEventStats(force=false){
+  if(!await e04EnsureSeasonId()){playerEventStatsTeam=null;playerEventStatsSeason=null;showStatus('Ereignisübersicht konnte nicht geladen werden. Bitte erneut versuchen.','error');return;}
+  if(team&&!season?.id&&e04On()){playerEventStats={};playerEventStatsTeam=team;playerEventStatsSeason=null;return;}
   if(!team||!season?.id)return;
   if(!force&&playerEventStatsTeam===team&&playerEventStatsSeason===season.id)return;
   if(playerEventStatsLoading)return;
@@ -3456,6 +3469,7 @@ window.openPlayerCard=async id=>{
   const p=state.players.find(x=>x.id===id)||state.inactivePlayers.find(x=>x.id===id);
   if(!p)return;
   let eventCardCounts={cards:0,suspensions:0,stars:0};
+  await e04EnsureSeasonId();
   if(season?.id){
     try{
       const c=getClient();
@@ -4191,7 +4205,7 @@ window.clearMatchday=()=>{matchdaySelection=new Set();saveMatchdaySelection();};
 window.saveMatchdayRecommendation=async()=>{
   const md=state.matchdays.find(x=>x.id===currentMatchdayId);if(!md)return;
   await loadPlayerEventStats(true);
-  if(playerEventStatsTeam!==team||playerEventStatsSeason!==season?.id){showStatus('Ereignisdaten konnten nicht geladen werden. Die Kaderempfehlung wurde nicht gespeichert. Bitte erneut versuchen.','error');return;}
+  if(playerEventStatsTeam!==team||playerEventStatsSeason!==(season?.id??null)){showStatus('Ereignisdaten konnten nicht geladen werden. Die Kaderempfehlung wurde nicht gespeichert. Bitte erneut versuchen.','error');return;}
   await loadMatchdaySuspensions(md.id);await loadMatchdayNominationReminders(md.id,true);const ids=top16Ranking().slice(0,Math.max(1,Number(recommendedSquadSize)||16)).map(p=>p.id);
   try{const {data,error}=await getClient().rpc('save_matchday_recommendation',{p_matchday_id:md.id,p_player_ids:ids});if(error)throw error;md.recommendation=ids;md.recommendationAt=new Date().toISOString();matchdayListSort='top16';renderMatchday();showStatus('Kaderempfehlung gespeichert. Die Spielerliste ist nach Kaderempfehlung sortiert; Spieler wurden nicht automatisch nominiert.','ok');}
   catch(e){showStatus('Kaderempfehlung konnte nicht gespeichert werden: '+(e.message||e),'error');}
@@ -5247,13 +5261,12 @@ window.renderClubTeamOverviewFacts=(team,overview,seasonName='')=>{
 };
 window.refreshSelectedAdminTeamSummary=async(teamRow=window.selectedAdminTeam)=>{
  if(!teamRow?.id)return;
- const {data:seasonRows,error:seasonError}=await getClient().from('seasons').select('name').eq('team_id',teamRow.id).eq('is_active',true).limit(1);
- if(seasonError)throw seasonError;
+ const cal=await e04ClubCalendar(teamRow.club_id||currentClubId),running=await e04RunningSeason(teamRow.id,cal);
  const overview=await window.loadClubTeamOverviewData(teamRow.club_id||currentClubId);
  window.selectedAdminTeam={...(window.selectedAdminTeam||{}),...teamRow};
  const name=$('superAdminTeamDetailName');if(name){name.textContent=teamRow.name||'Mannschaft';name.dataset.teamId=teamRow.id;}
- const activeSeasonName=String(seasonRows?.[0]?.name||'').trim();
- const meta=$('superAdminTeamDetailMeta');if(meta)meta.textContent=activeSeasonName?'Saison '+activeSeasonName:'Keine aktive Saison hinterlegt';
+ const activeSeasonName=String(running?.name||'').trim();
+ const meta=$('superAdminTeamDetailMeta');if(meta)meta.textContent=activeSeasonName?'Saison '+activeSeasonName:cal?.migrated?'Keine laufende Saison':'Keine aktive Saison hinterlegt';
  const info=$('superAdminTeamDetailInfo');if(info)info.innerHTML=window.renderClubTeamOverviewFacts(teamRow,overview,activeSeasonName);
 };
 window.renderSuperAdminClubTeamContextList=async(clubId,listId='superAdminClubTeamList',withEdit=false)=>{
@@ -5385,7 +5398,8 @@ window.openPlayerTransfer=async()=>{
 };
 // E04 Paket 3b: Bereich „Saisons“ im Vereinsbereich (Vorschaubilder docs/design-system/bilder/E04_P3b_*).
 // Nur Vereinsadmin bzw. Superadmin im Vereinskontext; die Rechte prüft der Server (e04_club_season_hints,
-// e04_migration_preview, e04_migrate_club, e04_create/update/delete_club_season). Texte zu EA407–EA414 liefert der Server.
+// e04_migration_preview, e04_migrate_club, e04_create/update/delete_club_season; Paket 4b: e04_close_preview,
+// e04_close_club_season, Bilder E04_P4b_*). Texte zu EA407–EA418 liefert der Server.
 const e04Ic=n=>'<span class="material-symbols-outlined" aria-hidden="true">'+n+'</span>';
 const e04Span=(a,b)=>a&&b?e04Date(a)+' – '+e04Date(b):'ohne Zeitraum';
 const e04Plural=(n,one,many)=>n+' '+(n===1?one:many);
@@ -5398,7 +5412,7 @@ function e04ProposeAfter(seasons){const last=(seasons||[]).slice().sort((a,b)=>S
 function e04ProposeFor(date){const y=Number(date.slice(0,4)),m=Number(date.slice(5,7)),s=(m>=7?y:y-1)+'-07-01',e=e04AddYear(s);return {name:e04NameFor(s,e,''),start_date:s,end_date:e};}
 function e04ErrText(error,fallback){if(!error)return fallback;if(error.code==='42501')return 'Dafür fehlt Dir die Berechtigung.';if(/^EA4\d\d$/.test(error.code||'')||error.code==='22023')return error.message||fallback;return fallback;}
 function e04ErrNotice(text){const i=text.indexOf('. ');return i>0?e04NoticeHtml(text.slice(0,i+1),text.slice(i+2)):e04NoticeHtml('',text);}
-function e04SeasonBadge(s,cal,today){if(s.id===cal?.current_club_season_id)return '<span class="trainingStatus done">läuft</span>';if(s.is_closed)return '<span class="badge">abgeschlossen</span>';if(String(s.start_date)>today)return '<span class="trainingStatus planned">geplant</span>';return '';}
+function e04SeasonBadge(s,cal,today){if(s.id===cal?.current_club_season_id)return '<span class="trainingStatus done">läuft</span>';if(s.is_closed)return '<span class="badge">abgeschlossen</span>';if(String(s.start_date)>today)return '<span class="trainingStatus planned">geplant</span>';if(String(s.end_date)<today)return '<span class="badge">beendet</span>';return '';}
 let e04ClubSeasonData=null;
 window.e04RenderClubSeasons=async(clubId)=>{
   const box=$('e04ClubSeasonsSection');if(!box)return;
@@ -5411,7 +5425,7 @@ window.e04RenderClubSeasons=async(clubId)=>{
   // Ohne Recht (kein Vereinsadmin) oder ohne Paket 3a in der Datenbank bleibt der Bereich verborgen.
   if(h.error||!Array.isArray(h.data)){hide();return;}
   const hints=h.data,cal=c.error?null:c.data,migrated=!hints.some(x=>x.code==='not_migrated');
-  e04ClubSeasonData={clubId,cal,migrated};
+  e04ClubSeasonData={clubId,cal,migrated,closable:hints.filter(x=>x.code==='closure_due').map(x=>x.club_season_id)};
   let html='<div class="toolbar trainingPageHeader isFlush formSection"><h3>Saisons</h3>'+(migrated?'<button type="button" class="primary iconAddButton" data-e04cs="add" aria-label="Saison anlegen" title="Saison anlegen">'+e04Ic('add')+'</button>':'')+'</div>';
   if(!migrated){
     html+='<div class="notice">Die Saisons Deines Vereins sind noch nicht eingerichtet. Die App arbeitet bis dahin wie bisher.</div><button type="button" class="accent isBlock adminListAction" data-e04cs="setup">Saisons einrichten</button>';
@@ -5419,13 +5433,14 @@ window.e04RenderClubSeasons=async(clubId)=>{
     hints.forEach(x=>{
       if(x.code==='no_current_season')html+=e04NoticeHtml('Heute läuft keine Saison.','In dieser Zeit können keine Termine angelegt werden.');
       if(x.code==='season_ending'){const n=Number(x.days_left);html+=e04NoticeHtml('Die Saison '+(x.season_name||'')+' endet '+(n<=0?'heute':n===1?'morgen':'in '+n+' Tagen')+'.','Lege die nächste Saison an.');}
+      if(x.code==='closure_due')html+=e04NoticeHtml('Die Saison '+(x.season_name||'')+' ist beendet.','Trage fehlende Karten und Spieltage nach. Schließe die Saison danach ab.')+'<button type="button" class="accent isBlock adminListAction" data-e04cs="close" data-id="'+esc(x.club_season_id)+'">Saison '+esc(x.season_name||'')+' abschließen</button>';
     });
     const today=e04TodayBerlin(),seasons=(cal?.seasons||[]).slice().sort((a,b)=>String(b.start_date).localeCompare(String(a.start_date)));
     html+=seasons.length?'<div class="rrList formField">'+seasons.map(s=>'<button type="button" class="rrRow" data-e04cs="open" data-id="'+esc(s.id)+'"><span class="rrRowMain"><span class="rrRowTitle">'+esc(s.name)+'</span><span class="rrRowSub">'+esc(e04Span(s.start_date,s.end_date))+'</span></span>'+e04SeasonBadge(s,cal,today)+'<span class="material-symbols-outlined playerListChevron" aria-hidden="true">arrow_forward_ios</span></button>').join('')+'</div>':'<p class="muted small">Für diesen Verein ist noch keine Saison angelegt.</p>';
   }
   box.innerHTML=html;box.classList.remove('hidden');
   box.onclick=e=>{const b=e.target.closest('[data-e04cs]');if(!b)return;const a=b.getAttribute('data-e04cs');
-    if(a==='setup')window.e04OpenClubSeasons('wizard');else if(a==='add')window.e04OpenClubSeasons('create');else if(a==='open')window.e04OpenClubSeasons('season',b.dataset.id);};
+    if(a==='setup')window.e04OpenClubSeasons('wizard');else if(a==='add')window.e04OpenClubSeasons('create');else if(a==='open')window.e04OpenClubSeasons('season',b.dataset.id);else if(a==='close')window.e04OpenClubSeasons('close',b.dataset.id);};
 };
 window.e04OpenClubSeasons=async(mode,seasonId)=>{
   const data=e04ClubSeasonData;if(!data?.clubId)return;
@@ -5449,6 +5464,7 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
       (st.formError?e04ErrNotice(st.formError):'')+
       '<p class="muted small adminFormHelp">'+(edit?'Ein neuer Name gilt auch für alle Mannschaften.':esc(f.help||'Du kannst alles ändern.'))+'</p>'+
       '<div class="toolbar"><button type="submit" class="primary" id="e04CsSave">'+(edit?'Änderungen speichern':'Saison anlegen')+'</button></div>'+
+      (edit&&(data.closable||[]).includes(f.id)?'<h3 class="formSection">Saison abschließen</h3><p class="muted small">Die Saison ist beendet. Vor dem Abschluss siehst Du eine Vorschau.</p><button type="button" class="accent isBlock adminListAction" data-cs="closeseason">Saison abschließen</button>':'')+
       (edit?'<h3 class="formSection">Saison löschen</h3><p class="muted small">Du kannst eine Saison nur löschen, solange sie noch nicht verwendet wird.</p><button type="button" class="danger isBlock adminListAction" data-cs="delete">'+e04Ic('delete')+'Saison löschen</button>':'')+
       '</form>');
   }
@@ -5483,7 +5499,65 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
   }
   function viewClosed(s){
     render(head('Saison '+s.name)+'<dl class="kvList"><dt>Zeitraum</dt><dd>'+esc(e04Span(s.start_date,s.end_date))+'</dd><dt>Status</dt><dd>abgeschlossen</dd></dl>'+
-      '<div class="rrBox rrNeutral">'+e04Ic('lock')+'<span>Diese Saison ist abgeschlossen und kann nicht mehr geändert werden.</span></div>');
+      '<div class="rrBox rrNeutral">'+e04Ic('lock')+'<span>Diese Saison ist abgeschlossen. Karten, Sterne und Sperren können nicht mehr geändert werden. Anwesenheit, Rückmeldungen und Einsätze könnt Ihr weiter nachtragen.</span></div>');
+  }
+
+  // Paket 4b: Saison abschließen (Vorschau → Häkchen → Ergebnis)
+  const closeTitle='Saison abschließen';
+  function closeProblem(title,text,reload){
+    render(head(closeTitle)+'<div class="rrBox rrWarn">'+e04Ic(reload?'sync':'block')+'<div><b>'+esc(title)+'</b><div>'+esc(text)+' Es wurde nichts geändert.</div></div></div><div class="rrActions"><button type="button" class="primary" data-cs="'+(reload?'closereload':'close')+'">'+(reload?'Vorschau neu laden':'Schließen')+'</button></div>');
+  }
+  async function openClose(id){
+    st.closing=true;st.closeId=id;st.consent=false;st.preview=null;loading(closeTitle);
+    const {data:p,error}=await client.rpc('e04_close_preview',{p_club_season_id:id});
+    if(!$('modal').classList.contains('show'))return;
+    if(error||!p){closeProblem('Die Vorschau konnte nicht geladen werden',e04ErrText(error,'Bitte versuche es gleich noch einmal.'));return;}
+    if(!p.can_close){closeProblem('Die Saison ist noch nicht beendet','Du kannst sie frühestens am '+e04Date(p.earliest_date)+' abschließen.');return;}
+    st.preview=p;viewClose();
+  }
+  function closeTeamCard(t){
+    const item=(i,x)=>'<div>'+e04Ic(i)+'<span>'+esc(x)+'</span></div>',items=[];
+    const n=Number(t.expiring_suspensions)||0,k=Number(t.pending_early_resets)||0,md=t.planned_matchdays||[];
+    if(n)items.push(item('block',n===1?'1 offene Sperre verfällt':n+' offene Sperren verfallen'));
+    if(k)items.push(item('event_available',k===1?'1 vorgemerkter Sperrausgleich wird storniert':k+' vorgemerkte Sperrausgleiche werden storniert'));
+    const label=m=>e04Date(m.date)+(m.opponent?' gegen '+m.opponent:'');
+    if(md.length)items.push(item('emoji_events',(md.length===1?'1 Spieltag steht':md.length+' Spieltage stehen')+' noch auf „geplant“: '+md.slice(0,4).map(label).join(', ')+(md.length>4?' und '+(md.length-4)+' weitere':'')));
+    if(t.trainer_missing)items.push(item('person','Für diese Mannschaft ist kein Trainer eingetragen'));
+    if(!t.season_id)items.push(item('info','Keine Termine in dieser Saison'));
+    if(!items.length)items.push(item('check_circle','Nichts mehr offen'));
+    return '<section class="rrCard"><b class="rrCardTitle">'+esc(t.team_name||'Mannschaft')+(t.team_active===false?' (inaktiv)':'')+'</b><div class="rrBullets">'+items.join('')+'</div></section>';
+  }
+  function viewClose(){
+    const p=st.preview,teams=p.teams||[];
+    render(head(closeTitle)+'<dl class="kvList"><dt>Saison</dt><dd>'+esc(p.name)+'</dd><dt>Zeitraum</dt><dd>'+esc(e04Span(p.start_date,p.end_date))+'</dd></dl>'+
+      '<div class="rrBox rrNeutral">'+e04Ic('visibility')+'<span><b>Nur Vorschau</b> – es wurde noch nichts geändert.</span></div>'+
+      (teams.length?'<h3 class="rrSecTitle">Mannschaften ('+teams.length+')</h3>'+teams.map(closeTeamCard).join(''):'')+
+      '<div class="rrBox rrInfo">'+e04Ic('info')+'<div><b>Das ändert sich</b>'+lines(['Karten, Sterne und Sperren dieser Saison können nicht mehr geändert werden.','In dieser Saison können keine Termine mehr angelegt werden.','Name und Jahrgänge jeder Mannschaft werden für diese Saison festgehalten.'])+'</div></div>'+
+      '<div class="rrBox rrNeutral">'+e04Ic('lock')+'<div><b>Bleibt, wie es ist</b><div>Anwesenheit, Rückmeldungen und Einsätze könnt Ihr weiter nachtragen. Nichts wird gelöscht.</div></div></div>'+
+      '<div class="rrBox rrInfo">'+e04Ic('all_inclusive')+'<span><b>Alles oder nichts:</b> Klappt es für eine Mannschaft nicht, wird keine abgeschlossen.</span></div>'+
+      '<label class="rrConsent"><input type="checkbox" data-cs-consent'+(st.consent?' checked':'')+'><span>Ich habe die Vorschau geprüft. Den Abschluss kann ich nicht rückgängig machen.</span></label>'+
+      '<div class="rrActions"><button type="button" class="primary" id="e04CsApply" data-cs="closeapply"'+(st.consent?'':' disabled')+'>Saison jetzt abschließen</button>'+(st.consent?'':'<p class="btnHelp">Bestätige zuerst, dass Du die Vorschau geprüft hast.</p>')+'</div>');
+  }
+  async function applyClose(){
+    if(st.busy||!st.consent||!st.preview)return;st.busy=true;
+    const btn=$('e04CsApply');if(btn){btn.disabled=true;btn.classList.add('busy');btn.innerHTML=e04Ic('progress_activity')+'Wird abgeschlossen …';}
+    const box=content.querySelector('[data-cs-consent]');if(box)box.disabled=true;
+    const {data:r,error}=await client.rpc('e04_close_club_season',{p_club_season_id:st.closeId,p_fingerprint:st.preview.fingerprint});
+    st.busy=false;
+    if(error||!r){
+      // Ohne Antwort des Servers ist offen, ob der Abschluss geklappt hat; dann nichts behaupten und die Liste neu laden.
+      if(!error?.code){st.changed=true;if(!$('modal').classList.contains('show')){window.e04RenderClubSeasons(clubId);return;}render(head(closeTitle)+'<div class="rrBox rrWarn">'+e04Ic('warning')+'<div><b>Keine Antwort erhalten</b><div>Wir wissen nicht, ob der Abschluss geklappt hat. Prüfe die Verbindung und sieh unter „Saisons“ nach, ob die Saison abgeschlossen ist.</div></div></div><div class="rrActions"><button type="button" class="primary" data-cs="close">Zu den Saisons</button></div>');return;}
+      if(!$('modal').classList.contains('show')){showStatus('Die Saison wurde nicht abgeschlossen. '+e04ErrText(error,'Bitte versuche es gleich noch einmal.'),'error');return;}
+      if(error.code==='EA412')closeProblem('Seit der Vorschau hat sich etwas geändert.','Bitte sieh Dir die Vorschau noch einmal an.',true);
+      else closeProblem('Abschluss so nicht möglich',e04ErrText(error,'Bitte versuche es gleich noch einmal.'));
+      return;
+    }
+    st.changed=true;st.result=r;
+    if(!$('modal').classList.contains('show')){window.e04RenderClubSeasons(clubId);if(team)e04LoadTeamCalendar();showStatus('Saison '+r.name+' abgeschlossen.','ok');return;}
+    const now=new Date(),n=Number(r.team_seasons)||0,x=Number(r.expired_suspensions)||0,k=Number(r.cancelled_early_resets)||0,li=(i,t)=>'<div>'+e04Ic(i)+'<span>'+esc(t)+'</span></div>';
+    render(head(closeTitle)+'<section class="rrCard rrHero"><div class="rrHeroIcon success">'+e04Ic('check_circle')+'</div><h3>Saison '+esc(r.name)+' abgeschlossen</h3><p class="rrHeroText">Der Abschluss gilt für <b>'+(n?esc(e04Plural(n,'Mannschaft','Mannschaften')):'den ganzen Verein')+'</b>.</p></section>'+
+      '<div class="rrBox rrNeutral"><div class="rrBullets">'+(x?li('block',x===1?'1 offene Sperre ist verfallen.':x+' offene Sperren sind verfallen.'):'')+(k?li('event_available',k===1?'1 vorgemerkter Sperrausgleich wurde storniert.':k+' vorgemerkte Sperrausgleiche wurden storniert.'):'')+li('history','Abgeschlossen am '+transferDate(now)+' um '+transferTime(now)+'. Der Abschluss ist im Protokoll festgehalten.')+'</div></div>'+
+      '<div class="rrActions"><button type="button" class="primary" data-cs="close">Fertig</button></div>');
   }
 
   // Assistent „Saisons einrichten“ (Ablauf-Dialog E-20)
@@ -5583,6 +5657,9 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
   const onClick=async e=>{const b=e.target.closest('[data-cs]');if(!b||b.disabled)return;const a=b.getAttribute('data-cs');
     if(a==='close'){closeModal();return;}
     if(a==='delete'){deleteSeason();return;}
+    if(a==='closeseason'){openClose(st.form?.id);return;}
+    if(a==='closereload'){openClose(st.closeId);return;}
+    if(a==='closeapply'){applyClose();return;}
     if(a==='step1'){viewStep1();return;}
     if(a==='step2'){st.form=null;viewStep2();return;}
     if(a==='step3'){st.consent=false;viewStep3();return;}
@@ -5594,13 +5671,14 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
     if(a==='addwiz'){const w=st.preview?.events_without_season||[];const pr=w.length?e04ProposeFor(String(w[0].date)):e04ProposeAfter(st.preview?.club_seasons);openForm(null,{...pr,help:w.length?'Vorschlag passend zum ersten Termin ohne Saison. Du kannst alles ändern.':'Vorschlag: Start am Tag nach dem Ende der letzten Saison, Dauer ein Jahr. Du kannst alles ändern.'});}
   };
   const onSubmit=e=>{if(e.target.matches('[data-cs-form]')){e.preventDefault();saveForm();}};
-  const onChange=e=>{if(e.target.matches('[data-cs-consent]')){st.consent=e.target.checked;const y=content.scrollTop;viewStep3();content.scrollTop=y;}};
+  const onChange=e=>{if(e.target.matches('[data-cs-consent]')){st.consent=e.target.checked;const y=content.scrollTop;if(st.closing)viewClose();else viewStep3();content.scrollTop=y;}};
   openModal('');content.addEventListener('click',onClick);content.addEventListener('submit',onSubmit);content.addEventListener('change',onChange);
   const observer=new MutationObserver(()=>{if(!$('modal').classList.contains('show')){content.removeEventListener('click',onClick);content.removeEventListener('submit',onSubmit);content.removeEventListener('change',onChange);observer.disconnect();
     if(st.changed){window.e04RenderClubSeasons(clubId);if(team&&st.result)e04LoadTeamCalendar?.();}}});
   observer.observe($('modal'),{attributes:true,attributeFilter:['class']});
 
   if(mode==='create'){openForm(null,{...e04ProposeAfter(data.cal?.seasons),help:(data.cal?.seasons||[]).length?'Vorschlag: Start am Tag nach dem Ende der letzten Saison, Dauer ein Jahr. Du kannst alles ändern.':'Du kannst alles ändern.'});return;}
+  if(mode==='close'){openClose(seasonId);return;}
   if(mode==='season'){const s=(data.cal?.seasons||[]).find(x=>x.id===seasonId);if(!s){closeModal();return;}if(s.is_closed)viewClosed(s);else openForm(s);return;}
   st.fromWizard=true;loading('Saisons einrichten');await loadPreview();viewStep1();
 };
@@ -5935,11 +6013,7 @@ window.openMehrPage=(page)=>{
             if(error)throw error;
             clubInfo=data;
           }
-          const {data:activeSeasons,error:seasonError}=await client.from('seasons')
-            .select('id,name,start_date,end_date,is_active')
-            .eq('team_id',teamInfo.id).eq('is_active',true).limit(1);
-          if(seasonError)throw seasonError;
-          const activeSeason=activeSeasons?.[0]||null;
+          const activeSeason=await e04RunningSeason(teamInfo.id,e04Cal);
           const crestUrl=clubInfo?.crest_path?privateImageMarkup('club-assets',clubInfo.crest_path,'Vereinswappen','imgFill'):'';
           const venue=[clubInfo?.home_venue_name,clubInfo?.home_venue_street,[clubInfo?.home_venue_postal_code,clubInfo?.home_venue_city].filter(Boolean).join(' '),clubInfo?.home_venue_country].filter(Boolean).join(', ');
           const trainingVenue=[clubInfo?.training_venue_name,clubInfo?.training_venue_street,[clubInfo?.training_venue_postal_code,clubInfo?.training_venue_city].filter(Boolean).join(' '),clubInfo?.training_venue_country].filter(Boolean).join(', ');
@@ -5948,7 +6022,7 @@ window.openMehrPage=(page)=>{
             '<div class="detailHeaderText"><h2>'+esc(teamInfo.name||'Mannschaft')+'</h2><p class="muted small pageHeaderSub">'+esc(clubInfo?.name||'Kein Verein zugeordnet')+'</p></div></div>',
             '<div class="card isSpaced"><h3>Mannschaft</h3><dl class="kvList">',
             '<dt>Kadergröße</dt><dd>'+esc(String(teamInfo.recommended_squad_size??'—'))+'</dd>',
-            '<dt>Saison</dt><dd>'+(activeSeason?esc(activeSeason.name||'—'):'Keine aktive Saison hinterlegt')+'</dd>',
+            '<dt>Saison</dt><dd>'+(activeSeason?esc(activeSeason.name||'—'):e04On()?'Keine laufende Saison':'Keine aktive Saison hinterlegt')+'</dd>',
             '<dt>Deine Rolle</dt><dd>'+esc(currentTeamRoles.includes('admin')?'Mannschaftsadmin':'Trainer')+'</dd>',
             '</dl></div>',
             clubInfo?'<div class="card isSpaced"><h3>Verein</h3><dl class="kvList">'
