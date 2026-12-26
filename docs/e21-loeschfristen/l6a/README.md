@@ -49,8 +49,9 @@ GitHub startet Abläufe von Hand nur, wenn sie auf dem Hauptzweig liegen. Deshal
 
 ## Ergänzung 25.12.2026: Spielerfotos beim Entfernen und Ersetzen sofort löschen (DEV)
 
-- **Status:** in der App umgesetzt (`index.html`), isolierte Browsertests mit nachgebautem Speicher bestanden. **DEV-Praxistest offen.** Nicht in PROD.
+- **Status:** in der App umgesetzt (`index.html`), isolierte Browsertests mit nachgebautem Speicher bestanden. **DEV-Praxistest vom Product Owner am 26.12.2026 als bestanden gemeldet.** Freigabe für PROD am 26.12.2026 („Ja“), gemeinsam mit E04 Paket 4b; Übernahme nach PROD noch offen.
 - **Entfernen:** Nachfrage „Foto endgültig löschen?“, danach löscht die App alle Fotodateien des Spielers im Ordner seiner Mannschaft, prüft nach und leert erst dann den Verweis.
 - **Ersetzen:** Nach dem Speichern des neuen Fotos löscht die App die bisherige Datei und prüft nach. Scheitert das Speichern, bleibt das alte Foto.
 - **Keine Änderung** an Datenbank, Rechten oder Serverdiensten; genutzt wird die vorhandene Regel `player_photos_delete_team`.
 - **Nicht enthalten:** früher zurückgebliebene Dateien (Fotolauf), Spieler im inaktiven Kader, Profilbilder von Konten, heruntergeladene Backups. Löschsperren (L2) wirken nicht auf das Löschen von Hand.
+- **Vereinsadmin:** Über die Vereinsansicht ist eine Mannschaft in der App nur ansehbar; Fotos lassen sich dort nicht ändern (DEV 26.12.2026, Bildschirmfoto). Die Datenbank erlaubt es laut IMG-SEC-04. Welche Regel gelten soll, ist später zu entscheiden.

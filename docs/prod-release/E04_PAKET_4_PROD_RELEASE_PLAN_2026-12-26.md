@@ -41,7 +41,7 @@ Stand 26.12.2026: `main` = `132fad3`. `main..develop` enthält zwei App-Commits:
 
 ## 4. Entscheidung vor P6
 
-„Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit, also auch `e0d32df`. P6 erst, wenn der Product Owner oder der E21-Chat diese Änderung für PROD freigegeben hat. Laut `docs/e21-loeschfristen/l6a/README.md` ist ihr DEV-Praxistest noch offen. P1 bis P5 hängen davon nicht ab. **Offen.**
+„Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit, also auch `e0d32df`. P6 erst, wenn der Product Owner oder der E21-Chat diese Änderung für PROD freigegeben hat. Laut `docs/e21-loeschfristen/l6a/README.md` ist ihr DEV-Praxistest noch offen. P1 bis P5 hängen davon nicht ab. **Entschieden am 26.12.2026:** Der Product Owner hat im E21-Chat `e0d32df` für PROD zusammen mit E04 Paket 4b freigegeben („Ja“); der DEV-Praxistest ist als bestanden gemeldet. Der Start von „Deploy PROD“ (P6) braucht weiterhin eine eigene Freigabe.
 
 ## 5. Rückwege
 
