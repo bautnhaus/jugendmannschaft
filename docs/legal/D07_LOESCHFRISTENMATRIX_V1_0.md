@@ -20,7 +20,9 @@ Die Matrix konkretisiert den Grundsatz der Speicherbegrenzung aus Art. 5 Abs. 1 
 | Spieler-Stammdaten | 3 volle Kalenderjahre nach Ausscheiden | Ende der Vereins-/Teamzugehörigkeit | Danach personenbezogene Daten löschen, soweit keine dokumentierte Ausnahme greift. |
 | Trainingsanwesenheit und Rückmeldungen | 2 Jahre | Ende der jeweiligen Saison | Saisonbezogene Daten löschen oder irreversibel anonymisieren, sofern eine Statistik weiter benötigt wird. |
 | Spieltage, Verfügbarkeit und Nominierungen | 3 Jahre | Ende der jeweiligen Saison | Personenbezug entfernen; bloßes Ausblenden des Namens reicht nicht. |
-| Tatsächliche Einsätze und sportliche Historie | 3 Jahre | Ende der jeweiligen Saison | Personenbezug entfernen; nur echte Anonymisierung ist zulässig. |
+| Tatsächliche Einsätze und sportliche Historie | 3 Jahre | Ende der jeweiligen Saison | Personenbezug entfernen; nur echte Anonymisierung ist zulässig. Ohne Sterne, Karten und Sperren (eigene Zeile). |
+| Sterne, Karten und Sperren mit Ausnahmen und Protokollen (geändert 27.12.2026, vorher 3 Jahre) | 3 Monate | Ende der jeweiligen Saison | Löschen, sobald die Saison abgeschlossen ist; höchstens 14 Tage nach Fristablauf. **Noch nicht umgesetzt** (`docs/e21-loeschfristen/l5c/`). |
+| Protokolle zum Saisonabschluss (Ergänzung 27.12.2026) | 3 Jahre | Ende der jeweiligen Saison | Nur Anzahlen, keine Spielerdaten. |
 | Spielerfotos und Profilbilder | 30 Tage | Ausscheiden; bei Widerruf/Löschanspruch gesondert unverzüglich prüfen | Bei Wegfall des Zwecks bzw. berechtigtem Löschverlangen früher löschen; alle Bildspeicherorte einbeziehen. |
 | Spieler- und Trainer-Notizen | 12 Monate, spätestens 30 Tage nach Ausscheiden | Letzte relevante Aktualisierung bzw. Ausscheiden | Nur zweckbezogene Notizen; unnötige oder besonders sensible Inhalte vermeiden. |
 | Trainer- und Mitgliederkonten | 30 Tage nach Ende der letzten Berechtigung | Ende der letzten Vereins-/Teamrolle | Berechtigungen sofort entziehen. Konto nur löschen, wenn keine weitere KadAssist-Mitgliedschaft oder legitime Kontonutzung besteht. |
@@ -69,3 +71,5 @@ Zusatzregel 9 (Mannschaftswechsel innerhalb desselben Vereins) wurde am 13.12.20
 Am 19.12.2026 hat der Product Owner die Fristen für In-App-Benachrichtigungen aus E22 als Ergänzung der Matrix angenommen. Sie sind die bisher einzige technisch umgesetzte Frist dieser Matrix. Für alle übrigen Zeilen gilt weiterhin: nicht automatisiert umgesetzt. Die juristische Prüfung der Ergänzung steht wie für die übrigen Fristen aus.
 
 Am 27.12.2026 hat der Product Owner die Fristen für geplante Mannschaftswechsel und das Protokoll ausgeführter Sammelwechsel (E04 Paket 5) angenommen („Ja, beide Fristen gelten so“). Technische Umsetzung und juristische Prüfung stehen aus.
+
+Am 27.12.2026 hat der Product Owner außerdem K1 bis K5 angenommen: Sterne, Karten und Sperren samt Protokollen 3 Monate nach Saisonende (vorher 3 Jahre), Protokolle zum Saisonabschluss 3 Jahre. Juristische Prüfung steht aus.
