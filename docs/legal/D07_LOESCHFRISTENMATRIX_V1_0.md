@@ -4,7 +4,7 @@
 - **Version:** 1.0
 - **Beschlussdatum:** 17.11.2026
 - **Status:** Fachlich freigegeben; juristische Abschlussprüfung und technische Umsetzung ausstehend
-- **Ergänzungen:** Zusatzregel 9 (13.12.2026, E24); Datenkategorie „In-App-Benachrichtigungen“ (19.12.2026, E22)
+- **Ergänzungen:** Zusatzregel 9 (13.12.2026, E24); Datenkategorie „In-App-Benachrichtigungen“ (19.12.2026, E22); Datenkategorien „Geplante Mannschaftswechsel“ und „Protokoll ausgeführter Sammelwechsel“ (27.12.2026, E04 Paket 5)
 - **Geltungsbereich:** Alle KadAssist-Vereine
 
 ## 1. Verbindliche Produktentscheidung
@@ -29,6 +29,8 @@ Die Matrix konkretisiert den Grundsatz der Speicherbegrenzung aus Art. 5 Abs. 1 
 | Sicherheits- und Zugriffsprotokolle | 12 Monate | Zeitpunkt des Logeintrags | Zugriff beschränken; keine unnötigen Inhalts- oder Bewegungsprofile protokollieren. |
 | Temporäre Exportdateien auf dem Server | 7 Tage | Erstellung des Exports | Automatisch löschen; heruntergeladene lokale Kopien müssen Nutzer eigenständig schützen und löschen. |
 | In-App-Benachrichtigungen (Ergänzung 19.12.2026, E22) | gelesen: 30 Tage; ungelesen: 90 Tage | Zeitpunkt des Lesens bzw. der Erstellung; Entzug der Mannschaftsrolle des Empfängers | Täglicher automatischer Löschlauf; bei Entzug der Mannschaftsrolle sofort löschen; mit dem Benutzerkonto löschen. Benachrichtigungen werden nicht gesichert und nicht wiederhergestellt. **Technisch umgesetzt, in PROD seit 18.12.2026** (`e22_private.purge_notifications()`, siehe `docs/E22_TECHNISCHES_KONZEPT.md` §7). |
+| Geplante Mannschaftswechsel (Ergänzung 27.12.2026, E04 Paket 5) | sofort nach der Ausführung; sonst mit dem Abschluss der geplanten Saison, spätestens 3 Monate nach deren Ende | Ausführung, Abschluss bzw. Ende der geplanten Saison | Mit dem Spieler löschen. Die Planung wird nicht gesichert und nicht wiederhergestellt. **Noch nicht umgesetzt** (Paket 5 geplant bis Ende April 2027). |
+| Protokoll ausgeführter Sammelwechsel (Ergänzung 27.12.2026, E04 Paket 5) | 12 Monate | Zeitpunkt der Ausführung | Nur Anzahlen, keine Spielernamen; vor Änderungen geschützt, das Löschen nach Frist muss möglich sein. Die einzelnen Wechsel gehören zu den Spieler-Stammdaten. **Noch nicht umgesetzt.** |
 | Datenbank-Backups | maximal 35 Tage | Erstellung des Backups | Nach Ablauf überschreiben/löschen; gelöschte Daten dürfen aus Backups nicht regulär wieder verfügbar gemacht werden. |
 
 ## 3. Verbindliche Zusatzregeln
@@ -65,3 +67,5 @@ Die fachlichen Standardfristen wurden am 17.11.2026 freigegeben. Die Matrix ist 
 Zusatzregel 9 (Mannschaftswechsel innerhalb desselben Vereins) wurde am 13.12.2026 als fachliche Klarstellung ergänzt; sie ändert keine Standardfrist.
 
 Am 19.12.2026 hat der Product Owner die Fristen für In-App-Benachrichtigungen aus E22 als Ergänzung der Matrix angenommen. Sie sind die bisher einzige technisch umgesetzte Frist dieser Matrix. Für alle übrigen Zeilen gilt weiterhin: nicht automatisiert umgesetzt. Die juristische Prüfung der Ergänzung steht wie für die übrigen Fristen aus.
+
+Am 27.12.2026 hat der Product Owner die Fristen für geplante Mannschaftswechsel und das Protokoll ausgeführter Sammelwechsel (E04 Paket 5) angenommen („Ja, beide Fristen gelten so“). Technische Umsetzung und juristische Prüfung stehen aus.
