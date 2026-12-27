@@ -2794,6 +2794,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
 - **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
 
+### DB-READ-2026-12-27-E04-22 – DEV: E04 Paket 5, Vorprüfung V15–V17 (27.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.
+- **Freigabe:** „Ja, die drei Abfragen in DEV ausführen“ (SQL wörtlich im Chat vorgelegt).
+- **Abfrage:** `remove_team`, Trigger, Regeln und Rechte an `teams` (V15); Prüfsummen und Rechte von sechs E24-/E04-Funktionen, Zeitlimit (V16); Anzahl inaktiver Mannschaften mit aktiven Spielern (V17). Keine Personendaten.
+- **Befund:** `remove_team` prüft keine aktiven Spieler; `teams_update` erlaubt Mannschaftsadmins direkte Änderungen; Zeitlimit 8 s; Altfälle 0.
+- **Prüfsummen (`md5(pg_get_functiondef)`):** `e24_transfer_players` `4b6a9c9aff375601869122a95432504d`, `e24_transfer_plan` `1f09f61d177e0c83ddc54807d463056c`, `e24_preview_transfer` `c8c5e0ad4147c2911f3e53d3960c7d4d`, `e04_close_preview` `e5ead9c8ceb1c973fc1f801a90517986`, `e04_club_season_hints` `9a438c0d199d9677bf6ed85e487b515e`, `e04_delete_club_season` `e88650794a0ce95ac7c09ce1b064ae98`.
+
 ### DB-READ-2026-12-27-E21-01 – PROD: Fotodateien im Speicher gezählt (27.12.2026)
 
 - **Status:** Einmal lesend in PROD ausgeführt (`begin transaction read only … rollback`), Projekt `qdugtpzgefpswnnqbusd`. Nichts geändert.
