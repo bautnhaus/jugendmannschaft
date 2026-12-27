@@ -1,7 +1,7 @@
 # E04 Technikkonzept Paket 5: Saisonplanung und gesammelter Wechsel zum Saisonbeginn
 
 - **Stand:** 27.12.2026
-- **Status:** Konzept, Entscheidungen T-25 bis T-35 am 27.12.2026 getroffen (T-29: B, sonst A; Abschnitt 5). **5a in DEV ausgeführt am 27.12.2026** (`docs/e04-paket-5a/README.md`), 5b offen, PROD offen. Jede Umsetzung braucht eine eigene Freigabe.
+- **Status:** Konzept, Entscheidungen T-25 bis T-38 am 27.12.2026 getroffen (T-29: B, sonst A; Abschnitt 5). **5a in DEV ausgeführt am 27.12.2026** (`docs/e04-paket-5a/README.md`), 5b lokal umgesetzt (`docs/e04-paket-5b/README.md`), PROD offen. Jede Umsetzung braucht eine eigene Freigabe.
 - **Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (A2, A3; E-08, E-11, E-20 bis E-22; R-06, R-10, R-14, R-15, R-18, R-21, R-23; AK-02, AK-08, AK-12, AK-14, AK-19, AK-20), `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md` (E24), `docs/E24_TECHNIKKONZEPT_PAKET_2_WECHSELVORGANG.md`, `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md`, `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md`.
 - **Geprüft wurde** der Code auf `develop` (`29104c0`): `index.html`, Migrationen, Edge Functions. Was nur in der Datenbank steht, ist als offen markiert (Abschnitt 7).
 - **Abhängigkeiten:** E24, E05 und E23 bleiben abgeschlossen; die Ergänzung am Wechsel ist Teil von E04. An E21 und E22 wird nichts geändert.
@@ -165,6 +165,9 @@ Ein Knopf „Alle nicht möglichen entfernen“ macht das Bereinigen (R-15) einf
 | T-33 | Paketschnitt | **A** 5a Datenbank, 5b App, zusammen nach PROD. **B** zuerst nur Planung, Ausführung später | **A**: Der Knopf zum Ausführen erscheint ohnehin erst ab Saisonbeginn. B bräuchte zwei PROD-Termine und lässt weniger Zeit zum Testen der Ausführung | **A** (27.12.2026) |
 | T-34 | Ab wann sehen Trainer und Mannschaftsadmins die Planung? (Folge aus T-29) | **A** sofort, als „vorläufig“ gekennzeichnet. **B** erst, wenn der Vereinsadmin sie für die Mannschaften freigibt | **A**: einfacher, kein zusätzlicher Schritt, den man vergessen kann. B schützt Zwischenstände, braucht aber einen Freigabe-Schalter | **A** (27.12.2026) |
 | T-35 | Wer darf eine Mannschaft stilllegen? (Folge aus V15) | **A** nur, wer den Verein verwaltet, auch bei direktem Serveraufruf. **B** wie bisher auch der Mannschaftsadmin per direktem Serveraufruf | **A**: Am Server gilt dasselbe wie in der App | **A** (27.12.2026) |
+| T-36 | Häkchen vor dem gesammelten Wechsel | **A** mit Häkchen wie beim Abschluss. **B** ohne wie beim normalen Wechsel | **A**: viele Spieler auf einmal; Zusagen und Nominierungen kommen nicht zurück | **A** (27.12.2026) |
+| T-37 | Ort der Karte „Geplante Wechsel“ für Trainer | **A** oben unter „Spieler“, zugeklappt, nur wenn etwas geplant ist. **B** unter der Spielerliste | **A**: unten wird sie leicht übersehen | **A** (27.12.2026) |
+| T-38 | Hinweise zum Umbenennen (Mannschaft bleibt zusammen, E-09) | **A** Hinweis beim Start der Planung und bei der neuen Mannschaft. **B** weglassen | **A**: verhindert unnötige Wechsel. Ein geplanter Wechsel hängt an der Mannschaft, nicht an ihrem Namen | **A** (27.12.2026) |
 
 ## 6. Teilpakete und Zeitplan
 

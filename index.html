@@ -2129,6 +2129,7 @@ html[data-theme] .rrHeroText b{color:var(--text)}
 html[data-theme] details.rrTech{background:var(--surface-2);border:0;border-radius:var(--radius-control);padding:0 var(--space-5)}
 html[data-theme] :is(details.rrTech,details.rrList) > summary{list-style:none;cursor:pointer}
 html[data-theme] :is(details.rrTech,details.rrList) > summary::-webkit-details-marker{display:none}
+html[data-theme] #e04TeamPlan details[open] > summary > .material-symbols-outlined:last-child{transform:rotate(180deg)}
 html[data-theme] details.rrTech > summary{display:flex;align-items:center;gap:var(--space-3);min-height:var(--size-lg);font-size:var(--fs-body-s);font-weight:var(--fw-semibold);color:var(--text)}
 html[data-theme] details.rrTech > summary > .material-symbols-outlined{font-size:20px;color:var(--text-soft)}
 html[data-theme] .rrTechTitle{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2379,7 +2380,7 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
     <div class="card" id="dashboardStatsCard"><div class="statsGrid"><div><div class="muted">Spieler</div><div id="dashboardPlayerCount" class="stat">0</div></div><div><div class="muted">Trainings</div><div id="dashboardTrainingCount" class="stat">0</div></div><div><div class="muted">Spieltage</div><div id="dashboardMatchdayCount" class="stat">0</div></div></div></div>
     <div id="dashboardEvents" class="dashboardEvents"></div>
   </section>
-  <section id="players" class="tab hidden"><div class="card trainingPageCard"><div class="toolbar trainingPageHeader"><h2>Spieler</h2><button class="primary iconAddButton" onclick="addPlayer()" aria-label="Spieler hinzufügen" title="Spieler hinzufügen"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div><div id="playerTable"></div></div></section>
+  <section id="players" class="tab hidden"><div class="card trainingPageCard"><div class="toolbar trainingPageHeader"><h2>Spieler</h2><button class="primary iconAddButton" onclick="addPlayer()" aria-label="Spieler hinzufügen" title="Spieler hinzufügen"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div><div id="e04TeamPlan" class="hidden"></div><div id="playerTable"></div></div></section>
   <section id="trainings" class="tab hidden"><div class="card trainingPageCard"><div class="toolbar trainingPageHeader"><h2>Trainings</h2><button class="primary iconAddButton" onclick="addTraining()" aria-label="Training hinzufügen" title="Training hinzufügen"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div><div id="trainingList"></div></div></section>
   <section id="matchday" class="tab hidden"><div class="card trainingPageCard"><div class="toolbar trainingPageHeader"><h2>Spieltage</h2><button class="primary iconAddButton" onclick="addMatchday()" aria-label="Spieltag anlegen" title="Spieltag anlegen"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div><div id="matchdayList"></div></div></section>
   <section id="settings" class="tab hidden">
@@ -2889,6 +2890,7 @@ async function loadApp(){
   const c=getClient();
   // Jeder erneute App-Aufbau kann einen anderen Login-, Vereins- oder Teamkontext bedeuten.
   clearPrivateImageCache();
+  $('e04TeamPlan')?.classList.add('hidden');
   await loadMyProfile().catch(e=>console.warn('Eigenes Profil konnte nicht geladen werden:',e));
   // Wichtig beim Kontowechsel: keine UI-Berechtigungen aus der vorherigen Sitzung übernehmen.
   // Plattform-/Vereinsstarts blenden Navigationseinträge aus; bei einem anschließenden
@@ -3037,7 +3039,7 @@ async function loadApp(){
     const trainerIds=(trainerRows||[]).map(m=>m.user_id);let profileRows=[];if(trainerIds.length){const {data:profilesData,error:profilesError}=await c.from('profiles').select('id,display_name,avatar_url').in('id',trainerIds);if(profilesError)console.warn('Mitgliederprofile konnten nicht vollständig geladen werden:',profilesError.message);else profileRows=profilesData||[];}const profilesById=new Map(profileRows.map(p=>[p.id,p]));state.trainers=(trainerRows||[]).map(m=>{const p=profilesById.get(m.user_id)||{};return {user_id:m.user_id,roles:Array.isArray(m.roles)?m.roles:[m.role||'trainer'],role:(Array.isArray(m.roles)?m.roles:[m.role||'trainer']).includes('admin')?'admin':'trainer',display_name:p.display_name||'',avatar_url:p.avatar_url||'',email:m.email||''};});
   }
   const {data:teamRow,error:te}=await c.from('teams').select('id,name,club_id,recommended_squad_size').eq('id',team).single();if(te)throw te;currentClubId=teamRow?.club_id||null;currentWelcomeTeamName=String(teamRow?.name||'').trim();recommendedSquadSize=Number(teamRow?.recommended_squad_size)||16;canManageClub=false;if(currentClubId){const {data:clubAdminFlag,error:clubAdminError}=await c.rpc('is_club_admin',{p_club_id:currentClubId});if(clubAdminError)console.warn('Vereinsverwaltung konnte nicht geprüft werden:',clubAdminError.message);else canManageClub=clubAdminFlag===true;}const clubPanel=$('clubAdminPanel');if(clubPanel)clubPanel.classList.toggle('hidden',!canManageClub||contextReadOnly||!!window.teamContextTransition);
-  await e04LoadTeamCalendar();season=await e04RunningSeason(team,e04Cal);currentWelcomeSeasonName=String(season?.name||'').trim();await loadDashboardWelcomeClub();
+  await e04LoadTeamCalendar();e04LoadTeamPlan();season=await e04RunningSeason(team,e04Cal);currentWelcomeSeasonName=String(season?.name||'').trim();await loadDashboardWelcomeClub();
   const {data:pos,error:pe}=await c.from('positions').select('id,name,sort_order,color').eq('team_id',team).order('sort_order').order('name');if(pe)throw pe;
   const {data:players,error:pl}=await c.from('players').select('id,team_id,name,first_name,last_name,birth_year,preferred_foot,level,photo_data,photo_path,notes,active,created_at').eq('team_id',team).eq('active',true);if(pl)throw pl;
   // Inaktive Spieler müssen für historische Trainingsansichten geladen werden,
@@ -3106,6 +3108,20 @@ const E04_MSG={EA401:['Keine Saison für dieses Datum','Für dieses Datum gibt e
 function e04ErrorText(e){return E04_MSG[e?.code]?.[1]||'';}
 async function e04ClubCalendar(clubId){if(!clubId)return null;try{const {data,error}=await getClient().rpc('e04_club_season_calendar',{p_club_id:clubId});if(error)throw error;return data||null;}catch(e){console.warn('Saisonkalender konnte nicht geladen werden:',e?.message||e);return null;}}
 async function e04LoadTeamCalendar(){e04Cal=null;if(!team)return;try{const {data,error}=await getClient().rpc('e04_team_season_calendar',{p_team_id:team});if(error)throw error;e04Cal=data||null;}catch(e){console.warn('Saisonkalender konnte nicht geladen werden:',e?.message||e);}}
+// E04 Paket 5b: geplante Wechsel der eigenen Mannschaft, nur lesen (T-29, T-34). Wer kein Recht hat, sieht nichts.
+async function e04LoadTeamPlan(){
+  const box=$('e04TeamPlan'),t=team;if(!box)return;const hide=()=>{box.classList.add('hidden');box.innerHTML='';};
+  if(!t||!e04On()){hide();return;}
+  let plans=[];try{const {data,error}=await getClient().rpc('e04_plan_team',{p_team_id:t});if(error)throw error;plans=Array.isArray(data)?data:[];}catch(e){console.warn('Geplante Wechsel nicht verfügbar:',e?.message||e);}
+  if(team!==t)return;if(!plans.length){hide();return;}
+  const ic=n=>'<span class="material-symbols-outlined" aria-hidden="true">'+n+'</span>',today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+  const row=(i,x,text)=>'<div class="rrRow">'+ic(i)+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(x.player_name)+'</span><span class="rrRowSub">'+esc(text+x.team_name)+'</span></span></div>';
+  box.innerHTML=plans.map(p=>{const out=p.leaving||[],inn=p.joining||[],sub=[out.length?out.length+(out.length===1?' geht':' gehen'):'',inn.length?inn.length+(inn.length===1?' kommt':' kommen'):''].filter(Boolean).join(' · ');
+    return '<details class="rrList adminListAction"><summary class="rrRow">'+ic('sync_alt')+'<span class="rrRowMain"><span class="rrRowTitle">Geplante Wechsel</span><span class="rrRowSub">'+sub+'</span></span><span class="trainingStatus">vorläufig</span>'+ic('expand_more')+'</summary>'+
+      out.map(x=>row('arrow_forward',x,'geht zu ')).join('')+inn.map(x=>row('person_add',x,'kommt aus ')).join('')+
+      '<div class="rrRow"><span class="rrRowMain"><span class="rrRowSub">'+esc('Geplant zur Saison '+p.name+(String(p.start_date)>today?' ab '+e04Date(p.start_date)+'. Bis dahin kann der Vereinsadmin noch etwas ändern.':'. Der Vereinsadmin hat die Wechsel noch nicht ausgeführt.'))+'</span></span></div></details>';}).join('');
+  box.classList.remove('hidden');
+}
 // E04 Paket 4b: laufende Saison der Mannschaft. In überführten Vereinen nach Datum; id bleibt leer, solange die Mannschaft
 // in dieser Saison noch keinen Termin hat. Sonst (oder ohne Kalender) wie bisher die aktive Saison.
 async function e04RunningSeason(teamId,cal){
@@ -5295,7 +5311,7 @@ window.renderSuperAdminClubTeamContextList=async(clubId,listId='superAdminClubTe
   await window.refreshSelectedAdminTeamSummary(window.selectedAdminTeam);
   window.scrollTo?.({top:0,behavior:'smooth'});window.teamContextTransition=false;$('appView')?.classList.remove('hidden');
  }catch(e){window.teamContextTransition=false;$('appView')?.classList.remove('hidden');throw e;}
-};window.toggleSelectedAdminTeamOptions=()=>{const m=$('selectedAdminTeamOptions');if(!m)return;const opening=m.classList.contains('hidden');m.classList.toggle('hidden',!opening);const b=m.parentElement?.querySelector('button[aria-label="Mannschaftsoptionen"]');if(b)b.setAttribute('aria-expanded',String(opening));};window.closeSelectedAdminTeamOptions=()=>{const m=$('selectedAdminTeamOptions');if(!m)return;m.classList.add('hidden');const b=m.parentElement?.querySelector('button[aria-label="Mannschaftsoptionen"]');if(b)b.setAttribute('aria-expanded','false');};document.addEventListener('click',event=>{const m=$('selectedAdminTeamOptions');if(!m||m.classList.contains('hidden'))return;if(event.target.closest('#superAdminTeamDetailView .teamMemberOptionsWrap'))return;window.closeSelectedAdminTeamOptions();});document.addEventListener('keydown',event=>{if(event.key==='Escape')window.closeSelectedAdminTeamOptions();});window.removeSelectedAdminTeam=async()=>{const t=window.selectedAdminTeam;if(!t?.id||!currentClubId||!canManageClub){showStatus('Keine Berechtigung zur Mannschaftsverwaltung.','error');return;}if(!await confirmDialog({title:'Mannschaft deaktivieren?',text:'Soll die Mannschaft „'+(t.name||'Mannschaft')+'“ wirklich deaktiviert werden? Sie wird ausgeblendet; bestehende Daten bleiben erhalten.',confirmLabel:'Deaktivieren',danger:true}))return;try{const {error}=await getClient().rpc('remove_team',{p_team_id:t.id});if(error)throw error;showStatus('Mannschaft deaktiviert.','success');await window.backToSuperAdminTeams();await window.renderSuperAdminClubTeamContextList(currentClubId);}catch(e){console.error(e);showStatus(e?.message||'Mannschaft konnte nicht entfernt werden.','error');}};window.openAdminTeamContextFromClub=async(teamId)=>{try{const {data:teamRow,error:teamError}=await getClient().from('teams').select('id,name,club_id,birth_cohorts,abbreviation,recommended_squad_size').eq('id',teamId).single();if(teamError)throw teamError;const {error}=await getClient().rpc('select_team_context',{p_team_id:teamId});if(error)throw error;await window.showSelectedAdminTeamDetail(teamRow);}catch(e){console.error(e);showStatus(e?.message||'Mannschaftskontext konnte nicht geöffnet werden.','error');}finally{openingAdminContext=false;}};window.superAdminNavigationMode='management';window.selectSuperAdminClub=async(selected)=>{if(!isSuperAdmin){showStatus('Keine Plattformberechtigung.','error');return;}if(!selected){showStatus('Bitte eine Vereinskachel auswählen.','error');return;}try{const {error:contextError}=await getClient().rpc('select_club_context',{p_club_id:selected});if(contextError)throw contextError;const {data:club,error:clubError}=await getClient().from('clubs').select('id,name,short_name,crest_path,home_venue_name,home_venue_street,home_venue_postal_code,home_venue_city,home_venue_country,training_location_differs,training_venue_name,training_venue_street,training_venue_postal_code,training_venue_city,training_venue_country').eq('id',selected).single();if(clubError)throw clubError;currentClubId=selected;canManageClub=true;currentWelcomeClub=club;currentWelcomeTeamName='';currentWelcomeSeasonName='';window.activeSuperAdminClub=club;renderDashboardWelcomeContext();const crestImg=$('superAdminClubDetailCrest');const crestFallback=$('superAdminClubDetailCrestFallback');const hasCrest=Boolean(club.crest_path);if(crestImg)setPrivateImageElement(crestImg,'club-assets',club.crest_path);if(crestFallback)crestFallback.classList.toggle('hidden',hasCrest);$('superAdminClubListView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.remove('hidden');$('clubTeamCreateButton')?.classList.toggle('hidden',!canManageClub);$('superAdminClubDetailName').textContent=club.name||'Verein ohne Namen';const venueParts=[club.home_venue_name,club.home_venue_street,[club.home_venue_postal_code,club.home_venue_city].filter(Boolean).join(' '),club.home_venue_country].filter(v=>v!=null&&String(v).trim()!=='').map(String);const venueText=venueParts.join(', ');const trainingText=club.training_location_differs?[club.training_venue_name,club.training_venue_street,[club.training_venue_postal_code,club.training_venue_city].filter(Boolean).join(' '),club.training_venue_country].filter(v=>v!=null&&String(v).trim()!=='').map(String).join(', '):'Wie Heimspielstätte';window.renderClubInfoList($('superAdminClubDetailInfo'),[['Kurzname',club.short_name?String(club.short_name):''],['Heimspielstätte',venueText||'Nicht hinterlegt'],['Trainingsort',trainingText]]);await window.renderSuperAdminClubTeamContextList(selected);$('superAdminTeamContext')?.classList.add('hidden');$('clubAdminPanel')?.classList.add('hidden');$('superAdminStatus')?.classList.add('hidden');await window.renderClubMembers();const nextSection=window.superAdminNextSection;window.superAdminNextSection=null;if(nextSection==='members')await window.openSuperAdminClubSection('members');}catch(e){console.error(e);currentClubId=null;canManageClub=false;window.superAdminNextSection=null;showStatus(e?.message||'Verein konnte nicht sicher geöffnet werden.','error');}};window.superAdminNextSection=null;window.activeSuperAdminClub=null;window.backToSuperAdminClubs=()=>{$('superAdminClubDetailView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubListView')?.classList.remove('hidden');/* Bei geöffnetem Mannschaftskontext Verein nicht vergessen, sonst fehlt er z. B. beim Einladen. */if(clubOnlyMode||!team){currentClubId=null;canManageClub=false;currentWelcomeClub=null;currentWelcomeTeamName='';currentWelcomeSeasonName='';window.activeSuperAdminClub=null;renderDashboardWelcomeContext();}$('clubAdminPanel')?.classList.add('hidden');if(isSuperAdmin&&clubOnlyMode){window.superAdminNavigationMode='context';window.superAdminNextSection=null;window.openMehrPage('club');}};window.backToSuperAdminClubDetail=()=>{$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.remove('hidden');};window.backToSuperAdminTeams=()=>{$('superAdminTeamDetailView')?.classList.add('hidden');$('superAdminTeamSettingView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.remove('hidden');$('appView')?.classList.remove('hidden');window.showTab('settings');$('superAdminPanel')?.classList.remove('hidden');window.scrollTo?.({top:0,behavior:'smooth'});};window.backToSelectedTeamDetail=()=>{const card=window.activeTeamSettingCard,origin=window.activeTeamSettingOrigin;if(card&&origin?.parent){origin.parent.insertBefore(card,origin.next&&origin.next.parentNode===origin.parent?origin.next:null);}window.activeTeamSettingCard=null;window.activeTeamSettingOrigin=null;document.querySelectorAll('.settingsSection.adminOnly').forEach(x=>x.classList.add('hidden'));$('superAdminTeamSettingView')?.classList.add('hidden');$('superAdminTeamDetailView')?.classList.remove('hidden');$('appView')?.classList.remove('hidden');window.showTab('settings');$('superAdminPanel')?.classList.remove('hidden');};window.openSelectedTeamSetting=async(section)=>{const selected=window.selectedAdminTeam;if(!selected?.id){showStatus('Bitte zuerst eine Mannschaft auswählen.','error');return;}try{const ids={trainers:'teamTrainerSettingsCard',squad:'teamSquadSettingsCard',positions:'teamPositionSettingsCard'};const card=document.getElementById(ids[section]);if(!card)throw new Error('Der Einstellungsbereich wurde nicht gefunden.');if(window.activeTeamSettingCard){showStatus('Bitte zuerst zur Mannschaft zurückkehren.','error');return;}window.activeTeamSettingOrigin={parent:card.parentNode,next:card.nextSibling};window.activeTeamSettingCard=card;$('superAdminTeamSettingContent').appendChild(card);document.querySelectorAll('.settingsSection.adminOnly').forEach(x=>x.classList.add('hidden'));$('superAdminTeamDetailView')?.classList.add('hidden');$('superAdminTeamSettingTitle').textContent=section==='trainers'?'Mitglieder und Rollen':section==='squad'?'Kadergröße':'Positionen';
+};window.toggleSelectedAdminTeamOptions=()=>{const m=$('selectedAdminTeamOptions');if(!m)return;const opening=m.classList.contains('hidden');m.classList.toggle('hidden',!opening);const b=m.parentElement?.querySelector('button[aria-label="Mannschaftsoptionen"]');if(b)b.setAttribute('aria-expanded',String(opening));};window.closeSelectedAdminTeamOptions=()=>{const m=$('selectedAdminTeamOptions');if(!m)return;m.classList.add('hidden');const b=m.parentElement?.querySelector('button[aria-label="Mannschaftsoptionen"]');if(b)b.setAttribute('aria-expanded','false');};document.addEventListener('click',event=>{const m=$('selectedAdminTeamOptions');if(!m||m.classList.contains('hidden'))return;if(event.target.closest('#superAdminTeamDetailView .teamMemberOptionsWrap'))return;window.closeSelectedAdminTeamOptions();});document.addEventListener('keydown',event=>{if(event.key==='Escape')window.closeSelectedAdminTeamOptions();});window.removeSelectedAdminTeam=async()=>{const t=window.selectedAdminTeam;if(!t?.id||!currentClubId||!canManageClub){showStatus('Keine Berechtigung zur Mannschaftsverwaltung.','error');return;}let e04Check={active:[],planned:[]};try{e04Check=await e04TeamRemovalCheck(t,currentClubId);}catch(e){console.warn('Prüfung vor dem Deaktivieren nicht möglich:',e?.message||e);}if(e04Check.active.length){e04ShowTeamHasPlayers(t,e04Check);return;}const e04N=e04Check.planned.length;if(!await confirmDialog({title:'Mannschaft deaktivieren?',text:'Soll die Mannschaft „'+(t.name||'Mannschaft')+'“ wirklich deaktiviert werden? Sie wird ausgeblendet; bestehende Daten bleiben erhalten.'+(e04N?' Achtung: '+(e04N===1?'1 geplanter Wechsel':e04N+' geplante Wechsel')+' in diese Mannschaft '+(e04N===1?'ist':'sind')+' dann nicht mehr möglich.':''),confirmLabel:'Deaktivieren',danger:true}))return;try{const {error}=await getClient().rpc('remove_team',{p_team_id:t.id});if(error)throw error;showStatus('Mannschaft deaktiviert.','success');await window.backToSuperAdminTeams();await window.renderSuperAdminClubTeamContextList(currentClubId);}catch(e){console.error(e);showStatus(e?.message||'Mannschaft konnte nicht entfernt werden.','error');}};window.openAdminTeamContextFromClub=async(teamId)=>{try{const {data:teamRow,error:teamError}=await getClient().from('teams').select('id,name,club_id,birth_cohorts,abbreviation,recommended_squad_size').eq('id',teamId).single();if(teamError)throw teamError;const {error}=await getClient().rpc('select_team_context',{p_team_id:teamId});if(error)throw error;await window.showSelectedAdminTeamDetail(teamRow);}catch(e){console.error(e);showStatus(e?.message||'Mannschaftskontext konnte nicht geöffnet werden.','error');}finally{openingAdminContext=false;}};window.superAdminNavigationMode='management';window.selectSuperAdminClub=async(selected)=>{if(!isSuperAdmin){showStatus('Keine Plattformberechtigung.','error');return;}if(!selected){showStatus('Bitte eine Vereinskachel auswählen.','error');return;}try{const {error:contextError}=await getClient().rpc('select_club_context',{p_club_id:selected});if(contextError)throw contextError;const {data:club,error:clubError}=await getClient().from('clubs').select('id,name,short_name,crest_path,home_venue_name,home_venue_street,home_venue_postal_code,home_venue_city,home_venue_country,training_location_differs,training_venue_name,training_venue_street,training_venue_postal_code,training_venue_city,training_venue_country').eq('id',selected).single();if(clubError)throw clubError;currentClubId=selected;canManageClub=true;currentWelcomeClub=club;currentWelcomeTeamName='';currentWelcomeSeasonName='';window.activeSuperAdminClub=club;renderDashboardWelcomeContext();const crestImg=$('superAdminClubDetailCrest');const crestFallback=$('superAdminClubDetailCrestFallback');const hasCrest=Boolean(club.crest_path);if(crestImg)setPrivateImageElement(crestImg,'club-assets',club.crest_path);if(crestFallback)crestFallback.classList.toggle('hidden',hasCrest);$('superAdminClubListView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.remove('hidden');$('clubTeamCreateButton')?.classList.toggle('hidden',!canManageClub);$('superAdminClubDetailName').textContent=club.name||'Verein ohne Namen';const venueParts=[club.home_venue_name,club.home_venue_street,[club.home_venue_postal_code,club.home_venue_city].filter(Boolean).join(' '),club.home_venue_country].filter(v=>v!=null&&String(v).trim()!=='').map(String);const venueText=venueParts.join(', ');const trainingText=club.training_location_differs?[club.training_venue_name,club.training_venue_street,[club.training_venue_postal_code,club.training_venue_city].filter(Boolean).join(' '),club.training_venue_country].filter(v=>v!=null&&String(v).trim()!=='').map(String).join(', '):'Wie Heimspielstätte';window.renderClubInfoList($('superAdminClubDetailInfo'),[['Kurzname',club.short_name?String(club.short_name):''],['Heimspielstätte',venueText||'Nicht hinterlegt'],['Trainingsort',trainingText]]);await window.renderSuperAdminClubTeamContextList(selected);$('superAdminTeamContext')?.classList.add('hidden');$('clubAdminPanel')?.classList.add('hidden');$('superAdminStatus')?.classList.add('hidden');await window.renderClubMembers();const nextSection=window.superAdminNextSection;window.superAdminNextSection=null;if(nextSection==='members')await window.openSuperAdminClubSection('members');}catch(e){console.error(e);currentClubId=null;canManageClub=false;window.superAdminNextSection=null;showStatus(e?.message||'Verein konnte nicht sicher geöffnet werden.','error');}};window.superAdminNextSection=null;window.activeSuperAdminClub=null;window.backToSuperAdminClubs=()=>{$('superAdminClubDetailView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubListView')?.classList.remove('hidden');/* Bei geöffnetem Mannschaftskontext Verein nicht vergessen, sonst fehlt er z. B. beim Einladen. */if(clubOnlyMode||!team){currentClubId=null;canManageClub=false;currentWelcomeClub=null;currentWelcomeTeamName='';currentWelcomeSeasonName='';window.activeSuperAdminClub=null;renderDashboardWelcomeContext();}$('clubAdminPanel')?.classList.add('hidden');if(isSuperAdmin&&clubOnlyMode){window.superAdminNavigationMode='context';window.superAdminNextSection=null;window.openMehrPage('club');}};window.backToSuperAdminClubDetail=()=>{$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.remove('hidden');};window.backToSuperAdminTeams=()=>{$('superAdminTeamDetailView')?.classList.add('hidden');$('superAdminTeamSettingView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminClubDetailView')?.classList.remove('hidden');$('appView')?.classList.remove('hidden');window.showTab('settings');$('superAdminPanel')?.classList.remove('hidden');window.scrollTo?.({top:0,behavior:'smooth'});};window.backToSelectedTeamDetail=()=>{const card=window.activeTeamSettingCard,origin=window.activeTeamSettingOrigin;if(card&&origin?.parent){origin.parent.insertBefore(card,origin.next&&origin.next.parentNode===origin.parent?origin.next:null);}window.activeTeamSettingCard=null;window.activeTeamSettingOrigin=null;document.querySelectorAll('.settingsSection.adminOnly').forEach(x=>x.classList.add('hidden'));$('superAdminTeamSettingView')?.classList.add('hidden');$('superAdminTeamDetailView')?.classList.remove('hidden');$('appView')?.classList.remove('hidden');window.showTab('settings');$('superAdminPanel')?.classList.remove('hidden');};window.openSelectedTeamSetting=async(section)=>{const selected=window.selectedAdminTeam;if(!selected?.id){showStatus('Bitte zuerst eine Mannschaft auswählen.','error');return;}try{const ids={trainers:'teamTrainerSettingsCard',squad:'teamSquadSettingsCard',positions:'teamPositionSettingsCard'};const card=document.getElementById(ids[section]);if(!card)throw new Error('Der Einstellungsbereich wurde nicht gefunden.');if(window.activeTeamSettingCard){showStatus('Bitte zuerst zur Mannschaft zurückkehren.','error');return;}window.activeTeamSettingOrigin={parent:card.parentNode,next:card.nextSibling};window.activeTeamSettingCard=card;$('superAdminTeamSettingContent').appendChild(card);document.querySelectorAll('.settingsSection.adminOnly').forEach(x=>x.classList.add('hidden'));$('superAdminTeamDetailView')?.classList.add('hidden');$('superAdminTeamSettingTitle').textContent=section==='trainers'?'Mitglieder und Rollen':section==='squad'?'Kadergröße':'Positionen';
    $('superAdminTeamSettingView')?.classList.remove('hidden');$('appView')?.classList.remove('hidden');window.showTab('settings');$('superAdminPanel')?.classList.remove('hidden');}catch(e){showStatus(e?.message||'Mannschaftseinstellungen konnten nicht geöffnet werden.','error');}};window.openSelectedTeamWorkspace=async()=>{const selected=window.selectedAdminTeam;if(!selected?.id)return;try{const {error}=await getClient().rpc('select_team_context',{p_team_id:selected.id});if(error)throw error;await window.showSelectedAdminTeamDetail(selected);}catch(e){showStatus(e?.message||'Mannschaft konnte nicht geöffnet werden.','error');}finally{openingAdminContext=false;}};window.openSuperAdminClubSection=async(section)=>{if(!currentClubId||!canManageClub){showStatus('Bitte zuerst einen Verein auswählen.','error');return;}const title=$('superAdminClubSubTitle'),content=$('superAdminClubSubContent');$('superAdminClubDetailView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.remove('hidden');content.innerHTML='<p class="muted small">Lade Daten …</p>';if(section==='teams'){title.textContent='Mannschaften';content.innerHTML='<button type="button" class="primary formLead formLeadBelow" onclick="window.toggleTeamCreateForm()">+ Mannschaft anlegen</button><div id="superAdminTeamRows"><p class="muted small">Mannschaften werden geladen …</p></div>';await window.renderSuperAdminClubTeamContextList(currentClubId,'superAdminTeamRows',true);}else if(section==='members'){title.textContent='Vereinsmitglieder';try{const {data,error}=await getClient().rpc('get_club_members_v3',{p_club_id:currentClubId});if(error)throw error;clubMembersCache=data||[];const {data:teams,error:teamError}=await getClient().from('teams').select('id,name,abbreviation').eq('club_id',currentClubId).eq('active',true);if(teamError)throw teamError;const teamShortById=new Map((teams||[]).map(t=>[t.id,(t.abbreviation||'').trim()||String(t.name||'M').split(/\\s+/).map(w=>w[0]).join('').slice(0,4)]));const bar=document.createElement('div');bar.className='playerFilterChips';bar.style.margin='14px 0 10px';const hasClubAdmin=clubMembersCache.some(m=>!!m.is_club_admin);const hasTeamAdmin=clubMembersCache.some(m=>(m.teams||[]).some(t=>(t.roles||[]).some(r=>String(r).toLowerCase()==='admin')));const hasTrainer=clubMembersCache.some(m=>(m.teams||[]).some(t=>(t.roles||[]).some(r=>String(r).toLowerCase()==='trainer')));bar.innerHTML='<button type="button" class="playerFilterChip active" data-member-filter="all">Alle ('+clubMembersCache.length+')</button>'+(hasClubAdmin?'<button type="button" class="playerFilterChip" data-member-filter="club_admin">Vereinsadmins</button>':'')+(hasTeamAdmin?'<button type="button" class="playerFilterChip" data-member-filter="admin">Mannschaftsadmins</button>':'')+(hasTrainer?'<button type="button" class="playerFilterChip" data-member-filter="trainer">Trainer</button>':'');const list=document.createElement('div');list.className='playerListRows';list.style.marginTop='10px';content.innerHTML='<div class="card"><div class="toolbar trainingPageHeader isFlush"><h3>Mitglieder und Rollen des Vereins</h3><button type="button" class="primary iconAddButton" onclick="openClubMemberInvite()" aria-label="Mitglied einladen" title="Mitglied einladen"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div><p class="muted small pageHeaderSub">Vereinsmitglieder und ihre Rollen verwalten.</p><div id="clubMemberCardFilters"></div><div id="clubMemberCardList" class="playerListRows"></div><div id="clubMemberCardFooter" class="playerListFooter"></div></div>';const cardFilters=content.querySelector('#clubMemberCardFilters');const cardList=content.querySelector('#clubMemberCardList');const footer=content.querySelector('#clubMemberCardFooter');cardFilters.appendChild(bar);cardList.replaceWith(list);const render=filter=>{const rows=clubMembersCache.filter(m=>filter==='all'||(filter==='club_admin'?!!m.is_club_admin:filter==='admin'?(m.teams||[]).some(t=>(t.roles||[]).some(r=>String(r).toLowerCase()==='admin')):(m.teams||[]).some(t=>(t.roles||[]).some(r=>String(r).toLowerCase()==='trainer'))));bar.querySelectorAll('[data-member-filter]').forEach(b=>b.classList.toggle('active',b.dataset.memberFilter===filter));if(!rows.length){list.innerHTML='<p class="muted small">Keine Mitglieder für diesen Filter.</p>';if(footer)footer.textContent='0 von '+clubMembersCache.length+' Mitgliedern';return;}list.innerHTML=rows.map(m=>{const roles=(m.is_club_admin?'<span class="playerListPosition">Vereinsadmin</span>':'<span class="playerListPosition">Vereinsmitglied</span>')+(m.teams||[]).flatMap(t=>(t.roles||[]).map(role=>{const short=teamShortById.get(t.team_id)||String(t.team_name||'M').split(/\\s+/).map(w=>w[0]).join('').slice(0,4);const label=role==='admin'?'Admin':role==='trainer'?'Trainer':role;return '<span class="playerListPosition">'+clubEsc(short)+' · '+clubEsc(label)+'</span>';})).join('');const menu='<div class="clubMemberOptionsWrap teamMemberOptionsWrap"><button type="button" class="iconMore" data-member-options="'+clubEsc(m.user_id)+'" aria-label="Optionen" title="Optionen" aria-expanded="'+(window.clubMemberOptionsOpenId===m.user_id)+'">'+materialIcon('more_vert')+'</button>'+(window.clubMemberOptionsOpenId===m.user_id?'<div class="matchdayOptionsMenu" role="menu"><button type="button" role="menuitem" data-edit-member="'+clubEsc(m.user_id)+'">'+materialIcon('edit_square')+' Bearbeiten</button><button type="button" role="menuitem" class="dangerText" data-remove-member="'+clubEsc(m.user_id)+'">'+materialIcon('person_remove')+' Aus Verein entfernen</button></div>':'')+'</div>';return '<div class="teamMemberOptionsWrap"><div class="playerListRow"><span class="playerListAvatar">'+(m.avatar_url?'<span class="playerPhoto">'+privateImageMarkup('profile-avatars',m.avatar_url,'')+'</span>':'<span class="playerAvatar">'+materialIcon('account_circle')+'</span>')+'</span><span class="playerListIdentity"><span class="playerListName">'+clubEsc(m.display_name||m.email||'Mitglied ohne Namen')+'</span><span class="muted small memberEmailEllipsis">'+clubEsc(m.email||'E-Mail nicht verfügbar')+'</span><span class="playerListPositions">'+roles+'</span></span>'+menu+'</div></div>';}).join('');if(footer)footer.textContent=rows.length+' von '+clubMembersCache.length+' Mitgliedern';list.querySelectorAll('[data-member-options]').forEach(btn=>btn.addEventListener('click',event=>{event.stopPropagation();window.clubMemberOptionsOpenId=window.clubMemberOptionsOpenId===btn.dataset.memberOptions?null:btn.dataset.memberOptions;render(filter);}));list.querySelectorAll('[data-edit-member]').forEach(btn=>btn.addEventListener('click',event=>{event.stopPropagation();window.clubMemberOptionsOpenId=null;render(filter);window.openClubMemberEditor(btn.dataset.editMember);}));list.querySelectorAll('[data-remove-member]').forEach(btn=>btn.addEventListener('click',event=>{event.stopPropagation();window.clubMemberOptionsOpenId=null;render(filter);window.removeClubMember(btn.dataset.removeMember);}));};window.renderClubMemberCards=render;window.clubMemberCardsFilter=window.clubMemberCardsFilter||'all';bar.querySelectorAll('[data-member-filter]').forEach(btn=>btn.addEventListener('click',()=>{window.clubMemberOptionsOpenId=null;window.clubMemberCardsFilter=btn.dataset.memberFilter;render(window.clubMemberCardsFilter);}));render(window.clubMemberCardsFilter);}catch(e){console.error(e);content.innerHTML='<p class="muted small">Vereinsmitglieder konnten nicht geladen werden.</p>';}}};
 let clubMembersCache=[];let clubPlayersCache=[];let clubTeamsCache=[];
 const clubEsc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -5412,7 +5428,7 @@ function e04ProposeAfter(seasons){const last=(seasons||[]).slice().sort((a,b)=>S
 function e04ProposeFor(date){const y=Number(date.slice(0,4)),m=Number(date.slice(5,7)),s=(m>=7?y:y-1)+'-07-01',e=e04AddYear(s);return {name:e04NameFor(s,e,''),start_date:s,end_date:e};}
 function e04ErrText(error,fallback){if(!error)return fallback;if(error.code==='42501')return 'Dafür fehlt Dir die Berechtigung.';if(/^EA4\d\d$/.test(error.code||'')||error.code==='22023')return error.message||fallback;return fallback;}
 function e04ErrNotice(text){const i=text.indexOf('. ');return i>0?e04NoticeHtml(text.slice(0,i+1),text.slice(i+2)):e04NoticeHtml('',text);}
-function e04SeasonBadge(s,cal,today){if(s.id===cal?.current_club_season_id)return '<span class="trainingStatus done">läuft</span>';if(s.is_closed)return '<span class="badge">abgeschlossen</span>';if(String(s.start_date)>today)return '<span class="trainingStatus planned">geplant</span>';if(String(s.end_date)<today)return '<span class="badge">beendet</span>';return '';}
+function e04SeasonBadge(s,cal,today){if(s.id===cal?.current_club_season_id)return '<span class="trainingStatus done">läuft</span>';if(s.is_closed)return '<span class="trainingStatus">abgeschlossen</span>';if(String(s.start_date)>today)return '<span class="trainingStatus planned">geplant</span>';if(String(s.end_date)<today)return '<span class="trainingStatus">beendet</span>';return '';}
 let e04ClubSeasonData=null;
 window.e04RenderClubSeasons=async(clubId)=>{
   const box=$('e04ClubSeasonsSection');if(!box)return;
@@ -5435,12 +5451,16 @@ window.e04RenderClubSeasons=async(clubId)=>{
       if(x.code==='season_ending'){const n=Number(x.days_left);html+=e04NoticeHtml('Die Saison '+(x.season_name||'')+' endet '+(n<=0?'heute':n===1?'morgen':'in '+n+' Tagen')+'.','Lege die nächste Saison an.');}
       if(x.code==='closure_due')html+=e04NoticeHtml('Die Saison '+(x.season_name||'')+' ist beendet.','Trage fehlende Karten und Spieltage nach. Schließe die Saison danach ab.')+'<button type="button" class="accent isBlock adminListAction" data-e04cs="close" data-id="'+esc(x.club_season_id)+'">Saison '+esc(x.season_name||'')+' abschließen</button>';
     });
+    hints.filter(x=>x.code==='planned_transfers_due').forEach(x=>{const n=Number(x.count)||0,b=Number(x.blocked)||0;
+      html+=e04NoticeHtml(n===1?'1 geplanter Wechsel steht aus.':n+' geplante Wechsel stehen aus.','Saison '+(x.season_name||'')+'. '+(b?(b===1?'1 Wechsel ist':b+' Wechsel sind')+' so nicht möglich. Bitte kläre das zuerst.':n===1?'Sieh ihn Dir an und führe ihn aus.':'Sieh sie Dir an und führe sie aus.'))+'<button type="button" class="accent isBlock adminListAction" data-e04cs="plan" data-id="'+esc(x.club_season_id)+'">'+e04Ic('sync_alt')+'Geplante Wechsel ansehen</button>';});
     const today=e04TodayBerlin(),seasons=(cal?.seasons||[]).slice().sort((a,b)=>String(b.start_date).localeCompare(String(a.start_date)));
     html+=seasons.length?'<div class="rrList formField">'+seasons.map(s=>'<button type="button" class="rrRow" data-e04cs="open" data-id="'+esc(s.id)+'"><span class="rrRowMain"><span class="rrRowTitle">'+esc(s.name)+'</span><span class="rrRowSub">'+esc(e04Span(s.start_date,s.end_date))+'</span></span>'+e04SeasonBadge(s,cal,today)+'<span class="material-symbols-outlined playerListChevron" aria-hidden="true">arrow_forward_ios</span></button>').join('')+'</div>':'<p class="muted small">Für diesen Verein ist noch keine Saison angelegt.</p>';
+    const next=seasons.filter(s=>!s.is_closed&&String(s.start_date)>today).pop();
+    if(next)html+='<button type="button" class="accent isBlock adminListAction" data-e04cs="plan" data-id="'+esc(next.id)+'">'+e04Ic('sync_alt')+'Wechsel für '+esc(next.name)+' planen</button>';
   }
   box.innerHTML=html;box.classList.remove('hidden');
   box.onclick=e=>{const b=e.target.closest('[data-e04cs]');if(!b)return;const a=b.getAttribute('data-e04cs');
-    if(a==='setup')window.e04OpenClubSeasons('wizard');else if(a==='add')window.e04OpenClubSeasons('create');else if(a==='open')window.e04OpenClubSeasons('season',b.dataset.id);else if(a==='close')window.e04OpenClubSeasons('close',b.dataset.id);};
+    if(a==='setup')window.e04OpenClubSeasons('wizard');else if(a==='add')window.e04OpenClubSeasons('create');else if(a==='open')window.e04OpenClubSeasons('season',b.dataset.id);else if(a==='close')window.e04OpenClubSeasons('close',b.dataset.id);else if(a==='plan')window.e04OpenSeasonPlan(b.dataset.id);};
 };
 window.e04OpenClubSeasons=async(mode,seasonId)=>{
   const data=e04ClubSeasonData;if(!data?.clubId)return;
@@ -5455,6 +5475,7 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
   function render(html){const content=$('modalContent');content.innerHTML='<div class="rrView">'+html+'</div>';content.scrollTop=0;$('modal').classList.add('show');}
 
   // Formular „Saison anlegen“ / „Saison bearbeiten“ (E-08)
+  function canPlan(id){const today=e04TodayBerlin(),s=(data.cal?.seasons||[]).filter(x=>!x.is_closed),x=s.find(y=>y.id===id);return !st.fromWizard&&data.migrated&&!!x&&String(x.end_date)>=today&&!s.some(o=>String(o.start_date)>today&&String(o.start_date)<String(x.start_date));}
   function viewForm(){
     const f=st.form,edit=!!f.id,back=st.fromWizard?'step2':'';
     render('<form class="adminCreationForm" data-cs-form>'+head(edit?'Saison bearbeiten':'Saison anlegen',back)+
@@ -5464,6 +5485,7 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
       (st.formError?e04ErrNotice(st.formError):'')+
       '<p class="muted small adminFormHelp">'+(edit?'Ein neuer Name gilt auch für alle Mannschaften.':esc(f.help||'Du kannst alles ändern.'))+'</p>'+
       '<div class="toolbar"><button type="submit" class="primary" id="e04CsSave">'+(edit?'Änderungen speichern':'Saison anlegen')+'</button></div>'+
+      (edit&&canPlan(f.id)?'<h3 class="formSection">Wechsel planen</h3><p class="muted small">Lege fest, wer zu dieser Saison die Mannschaft wechselt.</p><button type="button" class="accent isBlock adminListAction" data-cs="plan">'+e04Ic('sync_alt')+'Wechsel planen</button>':'')+
       (edit&&(data.closable||[]).includes(f.id)?'<h3 class="formSection">Saison abschließen</h3><p class="muted small">Die Saison ist beendet. Vor dem Abschluss siehst Du eine Vorschau.</p><button type="button" class="accent isBlock adminListAction" data-cs="closeseason">Saison abschließen</button>':'')+
       (edit?'<h3 class="formSection">Saison löschen</h3><p class="muted small">Du kannst eine Saison nur löschen, solange sie noch nicht verwendet wird.</p><button type="button" class="danger isBlock adminListAction" data-cs="delete">'+e04Ic('delete')+'Saison löschen</button>':'')+
       '</form>');
@@ -5522,6 +5544,8 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
     if(k)items.push(item('event_available',k===1?'1 vorgemerkter Sperrausgleich wird storniert':k+' vorgemerkte Sperrausgleiche werden storniert'));
     const label=m=>e04Date(m.date)+(m.opponent?' gegen '+m.opponent:'');
     if(md.length)items.push(item('emoji_events',(md.length===1?'1 Spieltag steht':md.length+' Spieltage stehen')+' noch auf „geplant“: '+md.slice(0,4).map(label).join(', ')+(md.length>4?' und '+(md.length-4)+' weitere':'')));
+    const pt=Number((st.preview?.planned_transfers||[]).find(x=>x.team_id===t.team_id)?.count)||0;
+    if(pt)items.push(item('sync_alt',pt===1?'1 geplanter Wechsel zur neuen Saison steht noch aus':pt+' geplante Wechsel zur neuen Saison stehen noch aus'));
     if(t.trainer_missing)items.push(item('person','Für diese Mannschaft ist kein Trainer eingetragen'));
     if(!t.season_id)items.push(item('info','Keine Termine in dieser Saison'));
     if(!items.length)items.push(item('check_circle','Nichts mehr offen'));
@@ -5532,6 +5556,8 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
     render(head(closeTitle)+'<dl class="kvList"><dt>Saison</dt><dd>'+esc(p.name)+'</dd><dt>Zeitraum</dt><dd>'+esc(e04Span(p.start_date,p.end_date))+'</dd></dl>'+
       '<div class="rrBox rrNeutral">'+e04Ic('visibility')+'<span><b>Nur Vorschau</b> – es wurde noch nichts geändert.</span></div>'+
       (teams.length?'<h3 class="rrSecTitle">Mannschaften ('+teams.length+')</h3>'+teams.map(closeTeamCard).join(''):'')+
+      ((p.planned_transfers||[]).length?'<div class="rrBox rrNeutral">'+e04Ic('sync_alt')+'<div><b>Geplante Wechsel bleiben erhalten</b><div>Wechsel zur neuen Saison kannst Du nach dem Abschluss ausführen.</div></div></div>':'')+
+      (Number(p.expiring_plan_entries)?'<div class="rrBox rrWarn">'+e04Ic('warning')+'<div><b>'+(Number(p.expiring_plan_entries)===1?'1 geplanter Wechsel entfällt':Number(p.expiring_plan_entries)+' geplante Wechsel entfallen')+'</b><div>'+(Number(p.expiring_plan_entries)===1?'Er war':'Sie waren')+' für diese Saison geplant und '+(Number(p.expiring_plan_entries)===1?'wurde':'wurden')+' nicht ausgeführt.</div></div></div>':'')+
       '<div class="rrBox rrInfo">'+e04Ic('info')+'<div><b>Das ändert sich</b>'+lines(['Karten, Sterne und Sperren dieser Saison können nicht mehr geändert werden.','In dieser Saison können keine Termine mehr angelegt werden.','Name und Jahrgänge jeder Mannschaft werden für diese Saison festgehalten.'])+'</div></div>'+
       '<div class="rrBox rrNeutral">'+e04Ic('lock')+'<div><b>Bleibt, wie es ist</b><div>Anwesenheit, Rückmeldungen und Einsätze könnt Ihr weiter nachtragen. Nichts wird gelöscht.</div></div></div>'+
       '<div class="rrBox rrInfo">'+e04Ic('all_inclusive')+'<span><b>Alles oder nichts:</b> Klappt es für eine Mannschaft nicht, wird keine abgeschlossen.</span></div>'+
@@ -5657,6 +5683,7 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
   const onClick=async e=>{const b=e.target.closest('[data-cs]');if(!b||b.disabled)return;const a=b.getAttribute('data-cs');
     if(a==='close'){closeModal();return;}
     if(a==='delete'){deleteSeason();return;}
+    if(a==='plan'){const id=st.form?.id;closeModal();setTimeout(()=>window.e04OpenSeasonPlan(id));return;}
     if(a==='closeseason'){openClose(st.form?.id);return;}
     if(a==='closereload'){openClose(st.closeId);return;}
     if(a==='closeapply'){applyClose();return;}
@@ -5682,6 +5709,234 @@ window.e04OpenClubSeasons=async(mode,seasonId)=>{
   if(mode==='season'){const s=(data.cal?.seasons||[]).find(x=>x.id===seasonId);if(!s){closeModal();return;}if(s.is_closed)viewClosed(s);else openForm(s);return;}
   st.fromWizard=true;loading('Saisons einrichten');await loadPreview();viewStep1();
 };
+// E04 Paket 5b: Saisonplanung und gesammelter Wechsel (Bilder docs/design-system/bilder/E04_P5b_*). Planen und Ausführen nur für
+// Vereinsadmin bzw. Superadmin im Vereinskontext; die Rechte prüft der Server (e04_plan_get/set/remove/preview/execute).
+// Danach übernimmt wie beim normalen Wechsel der Dienst e24-move-player-photo die Fotos.
+const e04PlanReason={
+  already_in_target:e=>'Ist schon in '+(e.to_team_name||'dieser Mannschaft'),
+  moved:e=>'Ist inzwischen in '+(e.current_team_name||'einer anderen Mannschaft')+'. Geplant: '+(e.to_team_name||''),
+  player_inactive:e=>'Ist nicht mehr im Kader von '+(e.from_team_name||'der bisherigen Mannschaft'),
+  target_inactive:e=>(e.to_team_name||'Die neue Mannschaft')+' ist nicht mehr aktiv',
+  suspension_matchday_not_processed:e=>'Offene Sperre in '+(e.from_team_name||'der bisherigen Mannschaft')+' muss zuerst geklärt werden'
+};
+const e04PlanReasonText=e=>(e04PlanReason[e.code]||(()=>'Kann gerade nicht wechseln'))(e);
+window.e04OpenSeasonPlan=async seasonId=>{
+  const clubId=e04ClubSeasonData?.clubId;if(!clubId||!seasonId)return;
+  const client=getClient(),T='Wechsel planen',P='Wechsel prüfen';
+  const st={plan:null,players:[],teams:[],source:'',selected:new Set(),target:'',entry:null,preview:null,consent:false,result:null,photoWarn:false,busy:false,changed:false,error:''};
+  const head=(title,back)=>'<div class="rrHeader dlgHead">'+(back?'<button type="button" class="iconBack" data-sp="'+back+'" aria-label="Zurück">'+e04Ic('arrow_back_ios_new')+'</button>':'')+'<h2 id="dlgTitle">'+esc(title)+'</h2><button type="button" class="iconButton dlgClose" data-sp="close" aria-label="Schließen">'+e04Ic('close')+'</button></div>';
+  const open=()=>$('modal').classList.contains('show');
+  function render(html,keepScroll){const c=$('modalContent'),y=keepScroll?c.scrollTop:0;c.innerHTML='<div class="rrView">'+html+'</div>';c.scrollTop=y;$('modal').classList.add('show');}
+  const box=(tone,icon,title,text)=>'<div class="rrBox '+tone+'">'+e04Ic(icon)+'<div><b>'+esc(title)+'</b><div>'+esc(text)+'</div></div></div>';
+  const only=(title,text)=>'<div class="rrBox rrInfo">'+e04Ic('visibility')+'<span><b>'+title+'</b> – '+text+'</span></div>';
+  const kv=(...p)=>'<dl class="kvList">'+p.map(([a,b])=>'<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl>';
+  const main=(t,s)=>'<span class="rrRowMain"><span class="rrRowTitle">'+esc(t)+'</span>'+(s?'<span class="rrRowSub">'+esc(s)+'</span>':'')+'</span>';
+  const tap=(e,sub)=>'<button type="button" class="rrRow" data-sp="edit" data-id="'+esc(e.player_id)+'">'+main(e.player_name,sub)+'<span class="material-symbols-outlined playerListChevron" aria-hidden="true">arrow_forward_ios</span></button>';
+  const btn=(cls,act,text,off)=>'<button type="button" class="'+cls+'" data-sp="'+act+'"'+(off?' disabled':'')+'>'+text+'</button>';
+  const help=t=>'<p class="btnHelp">'+esc(t)+'</p>';
+  const err=()=>{const h=st.error?e04ErrNotice(st.error):'';st.error='';return h;};
+  const loading=(title,back)=>render(head(title,back)+'<div class="rrBox rrInfo" role="status">'+e04Ic('progress_activity')+'<span>Wird geladen …</span></div>');
+  const teamOptions=(skip,sel)=>'<option value="">Bitte Mannschaft auswählen …</option>'+st.teams.filter(t=>t.id!==skip).map(t=>'<option value="'+esc(t.id)+'"'+(t.id===sel?' selected':'')+'>'+esc(t.name)+'</option>').join('');
+  const entries=()=>st.plan?.entries||[],blocked=()=>entries().filter(e=>e.code);
+  const entryOf=id=>entries().find(e=>e.player_id===id);
+
+  async function load(){
+    const [p,pl,t]=await Promise.all([client.rpc('e04_plan_get',{p_club_season_id:seasonId}),client.rpc('get_club_players',{p_club_id:clubId}),client.from('teams').select('id,name').eq('club_id',clubId).eq('active',true).order('name')]);
+    const error=p.error||pl.error||t.error;
+    if(error||!p.data){st.plan=null;st.loadError=e04ErrText(error,'Bitte versuche es gleich noch einmal.');return false;}
+    st.plan=p.data;st.players=(pl.data||[]).filter(x=>x.active===true);st.teams=(t.data||[]).map(x=>({id:x.id,name:x.name}));return true;
+  }
+  async function show(){const ok=await load();if(!open())return;if(ok)viewPlan();else render(head(T)+box('rrWarn','error','Die Planung konnte nicht geladen werden',st.loadError+' Es wurde nichts geändert.')+'<div class="rrActions">'+btn('primary','reload','Erneut laden')+'</div>');}
+
+  function viewPlan(){
+    st.entry=null;st.preview=null;const p=st.plan,all=entries(),bad=blocked(),good=all.filter(e=>!e.code);
+    const groups=[];good.forEach(e=>{let g=groups.find(x=>x.id===e.to_team_id);if(!g)groups.push(g={id:e.to_team_id,name:e.to_team_name,rows:[]});g.rows.push(e);});
+    const add=c=>p.can_plan?btn(c,'add',e04Ic('add')+'Wechsel hinzufügen'):'';
+    let foot;
+    if(p.started&&all.length)foot=btn('primary','preview','Vorschau anzeigen '+e04Ic('arrow_forward'),bad.length)+(bad.length?help('Kläre zuerst die Wechsel, die nicht möglich sind.'):'')+add('secondary');
+    else foot=add('primary');
+    render(head(T)+kv(['Saison',p.name],['Wechsel möglich ab',e04Date(p.start_date)])+err()+
+      (all.length?only('Nur geplant','es wurde noch kein Spieler gewechselt.'):box('rrInfo','info','Noch nichts geplant','Lege vorab fest, wer zur neuen Saison die Mannschaft wechselt. Bis Du die Wechsel ausführst, ändert sich nichts.')+
+        box('rrNeutral','groups','Bleibt eine Mannschaft zusammen?','Dann benenne sie nach dem Saisonabschluss um. Du musst keine Spieler wechseln.'))+
+      (bad.length?box('rrWarn','block',bad.length===1?'1 Wechsel ist so nicht möglich':bad.length+' Wechsel sind so nicht möglich','Solange '+(bad.length===1?'er':'sie')+' in der Planung '+(bad.length===1?'steht':'stehen')+', kannst Du keinen Wechsel ausführen. Tippe auf den Spieler, um das zu klären.')+
+        '<div class="rrList">'+bad.map(e=>tap(e,e04PlanReasonText(e))).join('')+'</div>'+(bad.length>1?btn('secondary isBlock','removebad','Alle '+bad.length+' aus der Planung entfernen'):''):'')+
+      groups.map(g=>'<h3 class="rrSecTitle">Neu in '+esc(g.name)+' ('+g.rows.length+')</h3><div class="rrList">'+g.rows.map(e=>tap(e,'aus '+e.from_team_name)).join('')+'</div>').join('')+
+      box('rrNeutral','info','Alle anderen bleiben','Spieler ohne geplanten Wechsel bleiben in ihrer Mannschaft.')+
+      (foot?'<div class="rrActions">'+foot+'</div>':''));
+  }
+  // Spieler und neue Mannschaft wählen
+  const sourcePlayers=()=>st.players.filter(p=>p.team_id===st.source);
+  const freePlayers=()=>sourcePlayers().filter(p=>!entryOf(p.player_id));
+  function viewSelect(keepScroll){
+    const teams=st.teams.filter(t=>st.players.some(p=>p.team_id===t.id)),ps=sourcePlayers(),free=freePlayers(),n=st.selected.size;
+    const list=!st.source?'':'<h3 class="rrSecTitle">Spieler ('+n+' ausgewählt)</h3><div class="rrList">'+
+      (free.length?'<label class="rrRow"><input type="checkbox" data-sp-all'+(free.every(p=>st.selected.has(p.player_id))?' checked':'')+'>'+main(free.length===ps.length?'Alle auswählen':'Alle ohne geplanten Wechsel')+'</label>':'')+
+      ps.map(p=>{const e=entryOf(p.player_id);return '<label class="rrRow"><input type="checkbox" data-sp-player="'+esc(p.player_id)+'"'+(st.selected.has(p.player_id)?' checked':'')+'>'+main(p.player_name,e?'schon geplant: '+e.to_team_name:'')+'</label>';}).join('')+'</div>';
+    render(head('Spieler auswählen','plan')+'<p class="muted">Wer wechselt zur Saison '+esc(st.plan.name)+'?</p>'+
+      '<label>Bisherige Mannschaft<select data-sp-source><option value="">Bitte Mannschaft auswählen …</option>'+teams.map(t=>'<option value="'+esc(t.id)+'"'+(t.id===st.source?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select></label>'+list+
+      '<div class="rrActions">'+btn('primary','target','Weiter '+e04Ic('arrow_forward'),!n)+(n?'':help('Wähle mindestens einen Spieler aus.'))+'</div>',keepScroll);
+  }
+  function viewTarget(){
+    const n=st.selected.size,again=[...st.selected].filter(entryOf).length;
+    render(head('Neue Mannschaft','select')+'<p class="muted">'+(n===1?'Wohin wechselt der Spieler?':'Wohin wechseln die '+n+' Spieler?')+'</p>'+
+      '<label>Neue Mannschaft<select data-sp-target>'+teamOptions(st.source,st.target)+'</select></label>'+
+      '<p class="muted small">Der Wechsel gilt für diese Mannschaft, auch wenn sie später umbenannt wird. Fehlt eine Mannschaft, lege sie zuerst unter „Mannschaften“ an.</p>'+err()+
+      (again?box('rrWarn','sync_alt','Planung wird ersetzt',again===1?'Für 1 Spieler gibt es schon einen geplanten Wechsel.':'Für '+again+' Spieler gibt es schon geplante Wechsel.'):'')+
+      '<div class="rrBox rrNeutral">'+e04Ic('visibility')+'<span>Trainer und Mannschaftsadmins beider Mannschaften sehen die Planung sofort als „vorläufig“.</span></div>'+
+      '<div class="rrActions">'+btn('primary','save','In die Planung übernehmen',!st.target)+(st.target?'':help('Wähle zuerst die neue Mannschaft aus.'))+'</div>');
+  }
+  // Einen Eintrag ändern oder klären
+  function viewEntry(){
+    const e=st.entry,code=e.code,remove=btn('secondary','remove',e04Ic('delete')+'Aus Planung entfernen');
+    if(!code||code==='target_inactive'){
+      const known=st.teams.some(t=>t.id===e.to_team_id),pick=st.target||(known?e.to_team_id:'');
+      const ready=!!pick&&pick!==e.to_team_id;
+      render(head(code?'Wechsel klären':'Wechsel ändern','plan')+kv(['Spieler',e.player_name],['Bisherige Mannschaft',e.from_team_name])+
+        (code?box('rrWarn','block',e04PlanReasonText(e),'Wähle eine andere Mannschaft oder entferne den Wechsel aus der Planung.'):'')+
+        '<label>Neue Mannschaft<select data-sp-retarget>'+teamOptions(e.from_team_id,pick)+'</select></label>'+err()+
+        '<div class="rrActions">'+btn('primary','retarget','Änderung speichern',!ready)+(ready?'':help('Wähle zuerst eine andere Mannschaft aus.'))+remove+'</div>');return;
+    }
+    const text={
+      moved:['sync_alt',e.player_name+' hat inzwischen gewechselt','Du kannst die Planung übernehmen. Dann geht es zur neuen Saison von '+e.current_team_name+' zu '+e.to_team_name+'.'],
+      already_in_target:['check_circle',e.player_name+' ist schon in '+e.to_team_name,'Der Wechsel ist erledigt. Entferne ihn aus der Planung.'],
+      player_inactive:['person_remove',e.player_name+' ist nicht mehr im aktiven Kader','Entferne den Wechsel. Oder nimm den Spieler zuerst in '+e.from_team_name+' wieder auf.'],
+      suspension_matchday_not_processed:['block','Eine Sperre ist noch offen','Sie gehört zu einem schon abgeschlossenen Spieltag. Kläre sie zuerst in '+e.from_team_name+' oder entferne den Wechsel.']
+    }[code]||['block',e.player_name+' kann gerade nicht wechseln','Entferne den Wechsel aus der Planung und melde das bitte dem Support.'];
+    render(head('Wechsel klären','plan')+kv(['Spieler',e.player_name],['Geplant','von '+e.from_team_name+' zu '+e.to_team_name],...(e.current_team_name?[['Heute in',e.current_team_name]]:[]))+box('rrWarn',...text)+err()+
+      '<div class="rrActions">'+(code==='moved'&&e.current_player_id?btn('primary','adopt','Planung übernehmen')+remove:btn('primary','remove',e04Ic('delete')+'Aus Planung entfernen'))+'</div>');
+  }
+  // Schreiben; danach immer den Stand des Servers zeigen
+  async function write(fn,args,view){
+    if(st.busy)return;st.busy=true;$('modalContent').querySelectorAll('.rrActions button').forEach(b=>{b.disabled=true;});
+    const {error}=await client.rpc(fn,{p_club_season_id:seasonId,...args});st.busy=false;
+    if(!error||!error.code)st.changed=true;
+    if(!open()){if(error)showStatus(e04ErrText(error,'Die Planung konnte nicht gespeichert werden.'),'error');return;}
+    if(error){st.error=error.code?e04ErrText(error,'Die Planung konnte nicht gespeichert werden. Bitte versuche es gleich noch einmal.'):'Keine Antwort erhalten. Prüfe die Verbindung und sieh in der Planung nach.';if(view&&error.code)view();else await show();return;}
+    st.selected=new Set();st.source='';st.target='';await show();
+  }
+
+  // Vorschau → Häkchen → Ergebnis
+  function problem(title,text,act,label){render(head(P)+box('rrWarn',act==='preview'?'sync':'block',title,text)+'<div class="rrActions">'+btn('primary',act,label)+'</div>');}
+  async function openPreview(){
+    st.consent=false;st.preview=null;loading(P,'reload');
+    const {data:p,error}=await client.rpc('e04_plan_preview',{p_club_season_id:seasonId});
+    if(!open())return;
+    if(error||!p){problem('Die Vorschau konnte nicht geladen werden',e04ErrText(error,'Bitte versuche es gleich noch einmal.')+' Es wurde kein Spieler gewechselt.','reload','Zurück zur Planung');return;}
+    st.preview=p;viewPreview();
+  }
+  const sum=(ps,...k)=>ps.reduce((a,p)=>a+k.reduce((b,x)=>b+(Number(p[x])||0),0),0);
+  function rowSub(p){
+    const r=sum([p],'training_responses_to_no','matchday_responses_to_no'),n=k=>Number(p[k])||0,x=[];
+    if(p.kind==='return')x.push('Rückkehr, frühere Daten sind wieder da');
+    if(r)x.push(e04Plural(r,'Zusage','Zusagen')+' zu '+(r===1?'Absage':'Absagen'));
+    if(n('nominations_removed'))x.push(e04Plural(n('nominations_removed'),'Nominierung','Nominierungen')+' entfernt');
+    if(n('training_assignments_removed'))x.push(e04Plural(n('training_assignments_removed'),'Trainingsgruppe','Trainingsgruppen')+' entfernt');
+    if(n('reminders_ended'))x.push(e04Plural(n('reminders_ended'),'Vormerkung','Vormerkungen')+' beendet');
+    if(p.open_suspension)x.push('offene Sperre bleibt in '+p.from_team_name);
+    if(n('positions_dropped'))x.push(e04Plural(n('positions_dropped'),'Position entfällt','Positionen entfallen'));
+    return 'aus '+p.from_team_name+' · '+(x.join(' · ')||'keine Folgen');
+  }
+  function viewPreview(keepScroll){
+    const p=st.preview,targets=p.targets||[],bad=p.blocked||[],ps=targets.flatMap(t=>t.players||[]);
+    if(bad.length){render(head(P,'reload')+box('rrWarn','block','Wechsel so nicht möglich','Bei mindestens einem Spieler passt etwas nicht. Deshalb wechselt keiner. Es wurde nichts geändert.')+'<div class="rrList">'+bad.map(e=>tap(e,e04PlanReasonText(e))).join('')+'</div><div class="rrActions">'+btn('primary','reload','Zurück zur Planung')+'</div>');return;}
+    if(!ps.length){problem('Nichts mehr geplant','Für diese Saison stehen keine Wechsel aus.','reload','Zurück zur Planung');return;}
+    if(!p.can_execute){problem('Die Saison hat noch nicht begonnen','Du kannst die Wechsel frühestens am '+e04Date(p.earliest_date)+' ausführen. Es wurde kein Spieler gewechselt.','reload','Zurück zur Planung');return;}
+    const li=(i,t)=>'<div>'+e04Ic(i)+'<span>'+esc(t)+'</span></div>',r=sum(ps,'training_responses_to_no','matchday_responses_to_no'),n=sum(ps,'nominations_removed'),g=sum(ps,'training_assignments_removed'),m=sum(ps,'reminders_ended'),prev=p.previous_season_open;
+    const effects=(r?li('cancel',r===1?'1 Zusage wird zur Absage':r+' Zusagen werden zu Absagen'):'')+(n?li('apparel',n===1?'1 Nominierung wird entfernt':n+' Nominierungen werden entfernt'):'')+(g?li('groups',g===1?'1 Zuordnung zu einer Trainingsgruppe wird entfernt':g+' Zuordnungen zu Trainingsgruppen werden entfernt'):'')+(m?li('event_available',m===1?'1 Vormerkung wird beendet':m+' Vormerkungen werden beendet'):'');
+    render(head(P,'reload')+'<section class="rrCard"><div><b class="rrCardTitle">'+ps.length+' Spieler wechseln</b><div class="rrMuted">Saison '+esc(p.name)+' · in '+(targets.length===1?'1 neue Mannschaft':targets.length+' neue Mannschaften')+'</div></div>'+
+      only('Nur Vorschau','es wurde noch nichts geändert.')+'<div class="rrLabel">Das passiert in den bisherigen Mannschaften</div><div class="rrBullets">'+(effects||li('check_circle','Keine Zusagen oder Nominierungen betroffen'))+'</div></section>'+
+      (prev?box('rrWarn','warning','Schließe am besten zuerst die Saison '+prev.name+' ab','Nach dem Wechsel kannst Du für diese Spieler keine Karten und Sterne aus der alten Saison mehr nachtragen. Du kannst trotzdem weitermachen.'):'')+
+      targets.map(t=>'<h3 class="rrSecTitle">Neu in '+esc(t.team_name)+' ('+t.players.length+')</h3><div class="rrList">'+t.players.map(x=>'<div class="rrRow">'+e04Ic(x.kind==='return'?'undo':'person')+main(x.player_name,rowSub(x))+'</div>').join('')+'</div>').join('')+
+      box('rrNeutral','lock','Bleibt in der bisherigen Mannschaft','Anwesenheit, Einsätze, Karten, Sterne, Sperren und Notizen.')+
+      box('rrNeutral','sync_alt','Geht mit','Name, Jahrgang, Spielbein, Level und Foto. Positionen nur, wenn es sie in der neuen Mannschaft mit gleichem Namen gibt.')+
+      '<div class="rrBox rrInfo">'+e04Ic('all_inclusive')+'<span><b>Alles oder nichts:</b> Klappt der Wechsel für einen Spieler nicht, wechselt keiner.</span></div>'+
+      '<label class="rrConsent"><input type="checkbox" data-sp-consent'+(st.consent?' checked':'')+'><span>Ich habe die Vorschau geprüft. Entfallene Zusagen und Nominierungen kommen nicht zurück.</span></label>'+
+      '<div class="rrActions">'+btn('primary','apply',e04Ic('sync_alt')+(ps.length===1?'Jetzt wechseln':'Jetzt alle wechseln'),!st.consent)+(st.consent?'':help('Bestätige zuerst, dass Du die Vorschau geprüft hast.'))+btn('secondary','reload','Zurück zur Planung')+'</div>',keepScroll);
+  }
+  async function movePhotos(){
+    try{const {data,error}=await client.functions.invoke('e24-move-player-photo',{body:{batch_id:st.result.batch_id}});st.photoWarn=!!error||!!data?.failed?.length;}catch(_){st.photoWarn=true;}
+  }
+  async function apply(){
+    if(st.busy||!st.consent||!st.preview)return;st.busy=true;
+    $('modalContent').querySelectorAll('.rrActions button,[data-sp-consent],.iconBack').forEach(b=>{b.disabled=true;});
+    const b=$('modalContent').querySelector('[data-sp="apply"]');if(b){b.classList.add('busy');b.innerHTML=e04Ic('progress_activity')+'Wechsel werden ausgeführt …';}
+    const {data:r,error}=await client.rpc('e04_plan_execute',{p_club_season_id:seasonId,p_fingerprint:st.preview.fingerprint});
+    if(error||!r){
+      st.busy=false;const known=!!error?.code;if(!known)st.changed=true;
+      if(!open()){showStatus(known?'Es wurde kein Spieler gewechselt. '+e04ErrText(error,'Bitte versuche es gleich noch einmal.'):'Keine Antwort erhalten. Sieh unter „Saisons“ nach, ob die Wechsel noch ausstehen.','error');if(!known)refresh();return;}
+      if(!known)problem('Keine Antwort erhalten','Wir wissen nicht, ob die Wechsel geklappt haben. Prüfe die Verbindung und lade die Planung neu. Stehen die Wechsel dort nicht mehr, sind sie erledigt.','reload','Planung neu laden');
+      else if(error.code==='EA412'||error.code==='EA423')problem('Seit der Vorschau hat sich etwas geändert.','Bitte sieh Dir die Vorschau noch einmal an. Es wurde kein Spieler gewechselt.','preview','Vorschau neu laden');
+      else problem('Wechsel so nicht möglich',e04ErrText(error,'Bitte versuche es gleich noch einmal.')+' Es wurde kein Spieler gewechselt.','reload','Zurück zur Planung');
+      return;
+    }
+    st.result=r;st.changed=true;await movePhotos();st.busy=false;
+    if(open())viewResult();else{showStatus(e04Plural(Number(r.count)||0,'Spieler','Spieler')+' gewechselt.'+(st.photoWarn?' Nicht alle Fotos wurden übernommen.':''),st.photoWarn?'error':'ok');refresh();}
+  }
+  function viewResult(){
+    const r=st.result,n=Number(r.count)||0,by=[];(r.moves||[]).forEach(m=>{let g=by.find(x=>x.id===m.to_team_id);if(!g)by.push(g={id:m.to_team_id,name:m.to_team_name,n:0,from:[]});g.n+=Number(m.count)||0;g.from.push(m.count+' aus '+m.from_team_name);});
+    render(head('Spieler wechseln')+'<section class="rrCard rrHero"><div class="rrHeroIcon success">'+e04Ic('check_circle')+'</div><h3>'+n+' Spieler gewechselt</h3><p class="rrHeroText">Die geplanten Wechsel zur Saison <b>'+esc(r.name)+'</b> sind erledigt.</p></section>'+
+      '<div class="rrList">'+by.map(g=>'<div class="rrRow">'+e04Ic('groups')+main('Neu in '+g.name+': '+g.n+' Spieler',g.from.join(' · '))+'</div>').join('')+'</div>'+
+      (st.photoWarn?box('rrWarn','no_photography','Nicht alle Fotos wurden übernommen','Die Wechsel sind trotzdem vollständig. Versuche es noch einmal oder füge fehlende Fotos in der neuen Mannschaft neu hinzu.')+btn('secondary isBlock','photos','Fotos erneut übernehmen'):'')+
+      '<div class="rrBox rrNeutral"><div class="rrBullets"><div>'+e04Ic('history')+'<span>Gewechselt am '+esc(transferDate(r.transferred_at))+' um '+esc(transferTime(r.transferred_at))+'. Die Wechsel sind im Protokoll festgehalten.</span></div><div>'+e04Ic('undo')+'<span>Ein Versehen? Hole einzelne Spieler über „Spieler wechseln“ zurück. Ihre früheren Daten sind dann wieder da.</span></div></div></div>'+
+      '<div class="rrActions">'+btn('primary','close','Fertig')+'</div>');
+  }
+  async function refresh(){
+    if(st.refreshed)return;st.refreshed=true;
+    const list=$('superAdminClubTeamList');
+    try{if(st.result&&list&&window.renderSuperAdminClubTeamContextList)await window.renderSuperAdminClubTeamContextList(clubId);else await window.e04RenderClubSeasons(clubId);}catch(e){console.warn('Saisons nicht aktualisiert:',e);}
+    if(!team)return;
+    const moved=(st.result?.moves||[]).some(m=>m.from_team_id===team||m.to_team_id===team);
+    try{if(moved)await loadApp();else await e04LoadTeamPlan();}catch(e){console.warn('Ansicht nach dem Wechsel nicht aktualisiert:',e);}
+  }
+
+  const content=$('modalContent');
+  const onClick=async ev=>{const b=ev.target.closest('[data-sp]');if(!b||b.disabled)return;const a=b.getAttribute('data-sp');
+    if(a==='close'){closeModal();return;}
+    if(st.busy)return;
+    if(a==='plan'){viewPlan();return;}
+    if(a==='reload'){loading(T);show();return;}
+    if(a==='add'){st.selected=new Set();st.source='';st.target='';viewSelect();return;}
+    if(a==='select'){viewSelect();return;}
+    if(a==='target'){viewTarget();return;}
+    if(a==='save'){write('e04_plan_set',{p_player_ids:[...st.selected],p_to_team_id:st.target},viewTarget);return;}
+    if(a==='edit'){const id=b.dataset.id;st.entry=(st.preview?.blocked||[]).find(x=>x.player_id===id)||entryOf(id);st.target='';if(st.entry)viewEntry();return;}
+    if(a==='retarget'){write('e04_plan_set',{p_player_ids:[st.entry.player_id],p_to_team_id:st.target},viewEntry);return;}
+    if(a==='adopt'){write('e04_plan_set',{p_player_ids:[st.entry.current_player_id],p_to_team_id:st.entry.to_team_id},viewEntry);return;}
+    if(a==='remove'){write('e04_plan_remove',{p_player_ids:[st.entry.player_id]},viewEntry);return;}
+    if(a==='removebad'){const ids=blocked().map(e=>e.player_id);if(await confirmDialog({title:'Wechsel entfernen?',text:ids.length+' Wechsel, die nicht möglich sind, werden aus der Planung entfernt. Die Spieler bleiben, wo sie sind.',confirmLabel:'Entfernen',danger:true}))write('e04_plan_remove',{p_player_ids:ids});return;}
+    if(a==='preview'){openPreview();return;}
+    if(a==='apply'){apply();return;}
+    if(a==='photos'){st.busy=true;b.disabled=true;b.innerHTML=e04Ic('progress_activity')+'Fotos werden übernommen …';await movePhotos();st.busy=false;if(open())viewResult();}
+  };
+  const onChange=ev=>{const el=ev.target;
+    if(el.matches('[data-sp-source]')){st.source=el.value;st.selected=new Set();st.target='';viewSelect();}
+    else if(el.matches('[data-sp-all]')){freePlayers().forEach(p=>el.checked?st.selected.add(p.player_id):st.selected.delete(p.player_id));viewSelect(true);}
+    else if(el.matches('[data-sp-player]')){const id=el.getAttribute('data-sp-player');if(el.checked)st.selected.add(id);else st.selected.delete(id);viewSelect(true);}
+    else if(el.matches('[data-sp-target]')){st.target=el.value;viewTarget();}
+    else if(el.matches('[data-sp-retarget]')){st.target=el.value;viewEntry();}
+    else if(el.matches('[data-sp-consent]')){st.consent=el.checked;viewPreview(true);}};
+  openModal('');content.addEventListener('click',onClick);content.addEventListener('change',onChange);
+  const observer=new MutationObserver(()=>{if(!open()){content.removeEventListener('click',onClick);content.removeEventListener('change',onChange);observer.disconnect();if(st.changed&&!st.busy)refresh();}});
+  observer.observe($('modal'),{attributes:true,attributeFilter:['class']});
+  loading(T);show();
+};
+// Mannschaft deaktivieren (R-18): Solange aktive Spieler da sind, zeigt die App sie und den nächsten Schritt. Der Server prüft dasselbe.
+async function e04TeamRemovalCheck(t,clubId){
+  const client=getClient(),{data,error}=await client.rpc('get_club_players',{p_club_id:clubId});if(error)throw error;
+  const active=(data||[]).filter(p=>p.team_id===t.id&&p.active===true),planned=[];
+  const seasons=e04ClubSeasonData?.clubId===clubId&&e04ClubSeasonData.migrated?(e04ClubSeasonData.cal?.seasons||[]).filter(s=>!s.is_closed):[];
+  for(const r of await Promise.all(seasons.map(s=>client.rpc('e04_plan_get',{p_club_season_id:s.id}))))(r.data?.entries||[]).filter(e=>e.to_team_id===t.id&&e.code!=='already_in_target').forEach(e=>planned.push(e.player_name+', Saison '+r.data.name));
+  return {active,planned};
+}
+function e04ShowTeamHasPlayers(t,{active,planned}){
+  const box=(tone,icon,title,text,items)=>'<div class="rrBox '+tone+'">'+e04Ic(icon)+'<div><b>'+esc(title)+'</b><div>'+esc(text)+'</div>'+(items||[]).map(l=>'<div class="rrLi">• '+esc(l)+'</div>').join('')+'</div></div>';
+  openModal('<div class="rrView"><div class="rrHeader dlgHead"><h2 id="dlgTitle">Mannschaft deaktivieren</h2><button type="button" class="iconButton dlgClose" onclick="closeModal()" aria-label="Schließen">'+e04Ic('close')+'</button></div>'+
+    box('rrWarn','block',(t.name||'Die Mannschaft')+' hat noch aktive Spieler','Du kannst die Mannschaft erst deaktivieren, wenn sie keine aktiven Spieler mehr hat. Es wurde nichts geändert.')+
+    '<h3 class="rrSecTitle">Aktive Spieler ('+active.length+')</h3><div class="rrList">'+active.map(p=>'<div class="rrRow">'+e04Ic('person')+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(p.player_name)+'</span></span></div>').join('')+'</div>'+
+    (planned.length?box('rrNeutral','sync_alt',planned.length===1?'1 Wechsel in diese Mannschaft ist geplant':planned.length+' Wechsel in diese Mannschaft sind geplant','Plane das unter „Saisons“ um, bevor Du die Mannschaft deaktivierst.',planned):'')+
+    '<p class="muted small">Spieler, die den Verein verlassen, nimmt der Mannschaftsadmin aus dem aktiven Kader.</p>'+
+    '<div class="rrActions"><button type="button" class="primary" onclick="closeModal();window.openPlayerTransfer()">'+e04Ic('sync_alt')+'Spieler wechseln</button></div></div>');
+}
 window.openClubMemberEditor=async userId=>{
   if(!canManageClub||!currentClubId){showStatus('Bitte zuerst einen berechtigten Vereinskontext öffnen.','error');return;}
   if(!userId){window.openClubMemberInvite();return;}
