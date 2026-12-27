@@ -2794,6 +2794,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
 - **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
 
+### DB-READ-2026-12-27-E21-01 – PROD: Fotodateien im Speicher gezählt (27.12.2026)
+
+- **Status:** Einmal lesend in PROD ausgeführt (`begin transaction read only … rollback`), Projekt `qdugtpzgefpswnnqbusd`. Nichts geändert.
+- **Freigabe des Nutzers:** „Ja“ auf „Darf ich diese lesende Zählung einmal in Supabase PROD ausführen?“; vollständiges SQL im Chat vorgelegt.
+- **Zweck:** Nach der Übernahme der sofortigen Fotolöschung (`e0d32df`) zurückgebliebene Dateien in `player-photos` finden, unabhängig vom Alter.
+- **SQL:** Anzahl der Objekte in `storage.objects` mit `bucket_id = 'player-photos'` insgesamt, mit und ohne Verweis in `players.photo_path`, davon ohne Verweis und älter als 30 Tage; Anzahl der Spieler mit `photo_path`; davon ohne passende Datei.
+- **Ergebnis:** Fotodateien 0, verwendet 0, nicht verwendet 0, älter als 30 Tage 0, Spieler mit Foto 0, Spieler ohne passende Datei 0. ✅ Kein Löschlauf nötig. Die Altspalte `photo_data` wurde nicht mitgezählt.
+
 ### DB-READ-2026-12-26-E04-21 – PROD: E04 Paket 4, P1 Vorprüfung (26.12.2026)
 
 - **Status:** Einmal lesend in PROD ausgeführt, Projekt `qdugtpzgefpswnnqbusd`. Nichts geändert.
