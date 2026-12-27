@@ -2794,6 +2794,23 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
 - **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
 
+### DB-MIG-2026-E04-5A – E04 Paket 5a: Saisonplanung und gesammelter Wechsel (DEV, 27.12.2026)
+
+- **Status:** In DEV ausgeführt am 27.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja, Migration 5a in DEV einspielen und Nachkontrolle ausführen“.
+- **Quelle:** `docs/e04-paket-5a/migration_draft.sql` (md5 `75a61ec29135f616f69b73ef4c0f9420`, Commit `fa26808`). Nach der Ausführung als `supabase/migrations/20261227125210_e04_paket_5a_season_plan_dev.sql` abgelegt (identisch, gleiche md5).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_5a_season_plan_dev`, Ergebnis `success`. **Ledger-Version `20261227125210`**.
+- **Wirkung:** neu die Tabellen `public.e04_season_plan_entries` und `public.e04_season_plan_log` (leer, für Nutzer und `service_role` gesperrt; Protokoll unveränderbar bis auf das Leeren von `executed_by` durch E21 L7); Funktionen für Nutzer `e04_plan_get`, `e04_plan_set`, `e04_plan_remove`, `e04_plan_preview`, `e04_plan_execute` (nur Vereinsadmin bzw. Superadmin im Vereinskontext) und `e04_plan_team` (nur lesen, Trainer und Mannschaftsadmins der Mannschaft); fünf interne `e04_plan_*`-Funktionen; interne Funktion `e24_transfer_players_in_batch` mit dem bisherigen Ablauf von `e24_transfer_players`, das nur noch dorthin weiterleitet; drei Triggerfunktionen und fünf Trigger. In `e04_close_preview`, `e04_club_season_hints` und `e04_delete_club_season` je eine Textstelle angepasst. Mannschaften lassen sich nur ohne aktive Spieler und nur durch die Vereinsverwaltung stilllegen (T-31, T-35). Neue Fehlercodes EA419–EA426. Pre- und Postflight bestanden.
+- **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt):** Tabellen 2; Planungsfunktionen 11; Trigger 5; angepasste E04-Funktionen 3; Ausführen für `authenticated` `true`, für `anon` `false`; interner Wechsel aufrufbar `false`; Planung direkt lesbar `false`; geplante Wechsel 0, Ausführungen 0; Vereinssaisons 4, aktive Spieler 50, Wechselprotokoll 8 (unverändert gegenüber DB-READ-2026-12-27-E04-23). ✅
+- **Tests vorab:** lokal PostgreSQL 16 in beiden Varianten (73 Einzelprüfungen, Bestandstests E04 4a und E24 2a); CI PostgreSQL 17.6 grün (Lauf 52110036371).
+- **Rollback:** `supabase/rollback/20261227125210_e04_paket_5a_season_plan_dev_rollback.sql` (md5 `ddd5740b9a1410e268a54f7e337bde12`, = `docs/e04-paket-5a/rollback_draft.sql`), nicht ausgeführt. Bricht ab, sobald Wechsel geplant oder ausgeführt sind.
+
+### DB-READ-2026-12-27-E04-23 – DEV: E04 Paket 5a, Vorprüfung vor dem Einspielen (27.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. Freigabe „Ja“ (SQL wörtlich im Chat vorgelegt).
+- **Abfrage:** `docs/e04-paket-5a/vorpruefung.sql`. Keine Personendaten.
+- **Befund:** Voraussetzungen erfüllt; 5a nicht vorhanden; 6 Textstellen geprüft, 0 Abweichungen; Vereinssaisons 4, aktive Spieler 50, Wechselprotokoll 8, inaktive Mannschaften mit aktiven Spielern 0.
+
 ### DB-READ-2026-12-27-E04-22 – DEV: E04 Paket 5, Vorprüfung V15–V17 (27.12.2026)
 
 - **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`.

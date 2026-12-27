@@ -1,7 +1,7 @@
 # E04 Technikkonzept Paket 5: Saisonplanung und gesammelter Wechsel zum Saisonbeginn
 
 - **Stand:** 27.12.2026
-- **Status:** Konzept, Entscheidungen T-25 bis T-34 am 27.12.2026 getroffen (T-29: B, sonst A; Abschnitt 5). Kein SQL, kein Code, keine Datenbankabfrage. Jede Umsetzung braucht eine eigene Freigabe.
+- **Status:** Konzept, Entscheidungen T-25 bis T-35 am 27.12.2026 getroffen (T-29: B, sonst A; Abschnitt 5). **5a in DEV ausgeführt am 27.12.2026** (`docs/e04-paket-5a/README.md`), 5b offen, PROD offen. Jede Umsetzung braucht eine eigene Freigabe.
 - **Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (A2, A3; E-08, E-11, E-20 bis E-22; R-06, R-10, R-14, R-15, R-18, R-21, R-23; AK-02, AK-08, AK-12, AK-14, AK-19, AK-20), `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md` (E24), `docs/E24_TECHNIKKONZEPT_PAKET_2_WECHSELVORGANG.md`, `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md`, `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md`.
 - **Geprüft wurde** der Code auf `develop` (`29104c0`): `index.html`, Migrationen, Edge Functions. Was nur in der Datenbank steht, ist als offen markiert (Abschnitt 7).
 - **Abhängigkeiten:** E24, E05 und E23 bleiben abgeschlossen; die Ergänzung am Wechsel ist Teil von E04. An E21 und E22 wird nichts geändert.
@@ -55,9 +55,8 @@ Dazu kommt: **Ein Vereinsadmin, der nicht zugleich Mannschaftsadmin ist, kann Sp
 
 | Feld | Bedeutung |
 |---|---|
-| Verein, Vereinssaison | wofür geplant ist |
-| Spieler | Verweis auf den heutigen Spielereintrag; je Saison höchstens einmal |
-| Ausgangsmannschaft | Mannschaft beim Planen, um spätere Änderungen zu erkennen |
+| Vereinssaison | wofür geplant ist; der Verein ergibt sich daraus |
+| Spieler | Verweis auf den heutigen Spielereintrag; je Saison höchstens einmal. Die Ausgangsmannschaft ergibt sich daraus, denn ein Eintrag wechselt nie die Mannschaft |
 | Zielmannschaft | wohin |
 | angelegt/geändert von und am | Nachvollziehbarkeit |
 
@@ -165,6 +164,7 @@ Ein Knopf „Alle nicht möglichen entfernen“ macht das Bereinigen (R-15) einf
 | T-32 | Ein Vorgang mit mehreren Zielmannschaften | **A** E24-Ablauf intern um die gemeinsame Vorgangsnummer ergänzen. **B** je Ziel einen eigenen E24-Vorgang aufrufen. **C** eigene, zweite Wechselfunktion | **A**: eine Wechsellogik, eine Sammelmeldung je Mannschaft (AK-19). B erzeugt mehrere Meldungen. C müsste doppelt gepflegt werden | **A** (27.12.2026) |
 | T-33 | Paketschnitt | **A** 5a Datenbank, 5b App, zusammen nach PROD. **B** zuerst nur Planung, Ausführung später | **A**: Der Knopf zum Ausführen erscheint ohnehin erst ab Saisonbeginn. B bräuchte zwei PROD-Termine und lässt weniger Zeit zum Testen der Ausführung | **A** (27.12.2026) |
 | T-34 | Ab wann sehen Trainer und Mannschaftsadmins die Planung? (Folge aus T-29) | **A** sofort, als „vorläufig“ gekennzeichnet. **B** erst, wenn der Vereinsadmin sie für die Mannschaften freigibt | **A**: einfacher, kein zusätzlicher Schritt, den man vergessen kann. B schützt Zwischenstände, braucht aber einen Freigabe-Schalter | **A** (27.12.2026) |
+| T-35 | Wer darf eine Mannschaft stilllegen? (Folge aus V15) | **A** nur, wer den Verein verwaltet, auch bei direktem Serveraufruf. **B** wie bisher auch der Mannschaftsadmin per direktem Serveraufruf | **A**: Am Server gilt dasselbe wie in der App | **A** (27.12.2026) |
 
 ## 6. Teilpakete und Zeitplan
 

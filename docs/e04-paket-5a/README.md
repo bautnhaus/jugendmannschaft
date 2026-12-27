@@ -1,6 +1,6 @@
 # E04 Paket 5a – SQL-Entwurf „Saisonplanung und gesammelter Wechsel“
 
-- **Status:** Entwurf, **nicht ausgeführt**. Lokal (PostgreSQL 16) grün am 27.12.2026 in beiden Varianten (E05-Funktionen in DEV- und in PROD-Fassung): 73 Einzelprüfungen, 4 Gleichzeitigkeits- und Rückwegschritte, Bestandstests E04 4a (80) und E24 2a (69). CI (PostgreSQL 17.6) noch nicht gelaufen.
+- **Status:** **In DEV ausgeführt am 27.12.2026 (Ledger `20261227125210`, DB-MIG-2026-E04-5A). PROD nicht ausgeführt.** Lokal (PostgreSQL 16) grün am 27.12.2026 in beiden Varianten (E05-Funktionen in DEV- und in PROD-Fassung): 73 Einzelprüfungen, 4 Gleichzeitigkeits- und Rückwegschritte, Bestandstests E04 4a (80) und E24 2a (69). CI (PostgreSQL 17.6) grün am 27.12.2026 in beiden Varianten (Lauf 52110036371).
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_5_SAISONPLANUNG.md` (T-25 bis T-34), Vorprüfung DB-READ-2026-12-27-E04-22. Setzt E24 2a, E04 1a–4a und E21 L7 voraus.
 
 ## Dateien
@@ -53,7 +53,7 @@ Neue Fehlercodes: EA419 Saison nicht planbar, EA420 Spieler nicht möglich, EA42
 
 Leere Datenbank, PG-Umgebungsvariablen mit Superuser: `E04_VARIANT=dev|prod bash docs/e04-paket-5a/test/run.sh`; zweite leere Datenbank: `bash docs/e04-paket-5a/test/e24_regression.sh`.
 
-## Plan für DEV (je Schritt eigene Freigabe)
+## Plan für DEV (je Schritt eigene Freigabe) – Schritte 1–3 und Nachkontrolle erledigt 27.12.2026
 
 1. Entwurf auf `develop`, CI grün.
 2. Lesende Vorprüfung mit `vorpruefung.sql`. Abbruch, wenn etwas abweicht.
