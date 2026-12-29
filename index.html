@@ -2386,6 +2386,7 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
   <section id="settings" class="tab hidden">
   <div id="mehrHomeView" class="mehrView">
     <div class="toolbar trainingPageHeader mehrHomeHeader"><h2>Mehr</h2></div>
+    <div id="mehrNewsSlot"></div>
     <div id="mehrActiveContext" class="mehrContext muted small hidden"></div>
     <div class="playerListRows mehrMenu">
       <button type="button" class="playerListRow" onclick="window.openMehrPage('personal')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">person</span></span></span><span class="playerListIdentity"><span class="playerListName">Dein Bereich</span><span class="muted small">Konto und Darstellung</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>
@@ -3109,16 +3110,19 @@ function e04ErrorText(e){return E04_MSG[e?.code]?.[1]||'';}
 async function e04ClubCalendar(clubId){if(!clubId)return null;try{const {data,error}=await getClient().rpc('e04_club_season_calendar',{p_club_id:clubId});if(error)throw error;return data||null;}catch(e){console.warn('Saisonkalender konnte nicht geladen werden:',e?.message||e);return null;}}
 async function e04LoadTeamCalendar(){e04Cal=null;if(!team)return;try{const {data,error}=await getClient().rpc('e04_team_season_calendar',{p_team_id:team});if(error)throw error;e04Cal=data||null;}catch(e){console.warn('Saisonkalender konnte nicht geladen werden:',e?.message||e);}}
 // E04 Paket 5b: geplante Wechsel der eigenen Mannschaft, nur lesen (T-29, T-34). Wer kein Recht hat, sieht nichts.
+// Gibt es geplante Wechsel? null = wird gerade geladen; so lange wartet der Hinweis auf der Startseite (E-37).
+let e04TeamPlanned=false;
 async function e04LoadTeamPlan(){
   const box=$('e04TeamPlan'),t=team;if(!box)return;const hide=()=>{box.classList.add('hidden');box.innerHTML='';};
-  if(!t||!e04On()){hide();return;}
+  if(!t||!e04On()){e04TeamPlanned=false;hide();return;}
+  e04TeamPlanned=null;
   let plans=[];try{const {data,error}=await getClient().rpc('e04_plan_team',{p_team_id:t});if(error)throw error;plans=Array.isArray(data)?data:[];}catch(e){console.warn('Geplante Wechsel nicht verfügbar:',e?.message||e);}
-  if(team!==t)return;if(!plans.length){hide();return;}
+  if(team!==t)return;e04TeamPlanned=plans.length>0;renderAppNews();if(!plans.length){hide();return;}
   const ic=n=>'<span class="material-symbols-outlined" aria-hidden="true">'+n+'</span>',today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
   const row=(i,x,text)=>'<div class="rrRow">'+ic(i)+'<span class="rrRowMain"><span class="rrRowTitle">'+esc(x.player_name)+'</span><span class="rrRowSub">'+esc(text+x.team_name)+'</span></span></div>';
   box.innerHTML=plans.map(p=>{const out=p.leaving||[],inn=p.joining||[],sub=[out.length?out.length+(out.length===1?' geht':' gehen'):'',inn.length?inn.length+(inn.length===1?' kommt':' kommen'):''].filter(Boolean).join(' · ');
     return '<details class="rrList adminListAction"><summary class="rrRow">'+ic('sync_alt')+'<span class="rrRowMain"><span class="rrRowTitle">Geplante Wechsel</span><span class="rrRowSub">'+sub+'</span></span><span class="trainingStatus">vorläufig</span>'+ic('expand_more')+'</summary>'+
-      out.map(x=>row('arrow_forward',x,'geht zu ')).join('')+inn.map(x=>row('person_add',x,'kommt aus ')).join('')+
+      out.map(x=>row('person_remove',x,'geht zu ')).join('')+inn.map(x=>row('person_add',x,'kommt aus ')).join('')+
       '<div class="rrRow"><span class="rrRowMain"><span class="rrRowSub">'+esc('Geplant zur Saison '+p.name+(String(p.start_date)>today?' ab '+e04Date(p.start_date)+'. Bis dahin kann der Vereinsadmin noch etwas ändern.':'. Der Vereinsadmin hat die Wechsel noch nicht ausgeführt.')+' Bitte behandle diese Planung vertraulich.')+'</span></span></div></details>';}).join('');
   box.classList.remove('hidden');
 }
@@ -5102,20 +5106,33 @@ async function loadDashboardWelcomeClub(){
   }
   renderDashboardWelcomeContext();
 }
-/* E-34 Hinweis „Neu in KADAssist“: einmal je Gerät, bis zum Datum in „until“. Für die nächste Neuerung nur APP_NEWS austauschen (neue id). Titel ohne „Neu:“, das Etikett „Neu“ setzt die App davor (E-35). */
-const APP_NEWS={id:'2026-12-e06-teambildung',title:'Teams nach Stärke',text:'Beim Teams bilden wählst Du jetzt „Gleich stark“ oder „Nach Stärke“. Die Tour zeigt Dir in 6 Schritten, wie es geht.',url:'neu/teambildung.html',until:'2027-03-31'};
+/* E-34, E-37 Hinweise „Neu in KADAssist“: einmal je Gerät, bis zum Datum in „until“, je Rolle am passenden Ort (slot, show). Neueste zuerst.
+   Die App zeigt je Ort nur einen Hinweis, den nächsten erst beim nächsten Öffnen. Titel ohne „Neu:“, das Etikett „Neu“ setzt die App davor (E-35). */
+// E04 Paket 5: in PROD noch aus, bis die Datenschutztexte veröffentlicht und die Eltern informiert sind. Zum Einschalten: const SEASON_NEWS_ENABLED=true;
+const SEASON_NEWS_ENABLED=!SUPABASE_URL.includes('qdugtpzgefpswnnqbusd');
+const APP_NEWS=[
+  {id:'2026-12-e04-saisonplanung',slot:'mehrNewsSlot',show:()=>SEASON_NEWS_ENABLED&&clubOnlyMode&&canManageClub&&!isSuperAdmin&&Boolean(currentClubId),title:'Wechsel zur neuen Saison planen',text:'Lege vorab fest, wer die Mannschaft wechselt. Die Tour zeigt Dir in 8 Schritten, wie es geht.',url:'neu/saisonplanung.html',until:'2027-09-30'},
+  {id:'2026-12-e04-geplante-wechsel',slot:'appNewsSlot',show:()=>SEASON_NEWS_ENABLED&&Boolean(team)&&!canManageClub&&!isSuperAdmin&&e04TeamPlanned===true,title:'Geplante Wechsel',text:'Für Deine Mannschaft sind Wechsel zur neuen Saison geplant. Die Tour zeigt Dir in 4 Schritten, wo Du sie siehst.',url:'neu/geplante-wechsel.html',until:'2027-09-30'},
+  {id:'2026-12-e06-teambildung',slot:'appNewsSlot',show:()=>Boolean(team)&&!clubMemberOnlyMode&&e04TeamPlanned!==null,title:'Teams nach Stärke',text:'Beim Teams bilden wählst Du jetzt „Gleich stark“ oder „Nach Stärke“. Die Tour zeigt Dir in 6 Schritten, wie es geht.',url:'neu/teambildung.html',until:'2027-03-31'}
+];
 const APP_NEWS_KEY='kadassist-news-seen';
+let appNewsClosed=false;
+/* Gesehene Kennungen, mit Komma getrennt. Ein alter Eintrag mit nur einer Kennung bleibt gültig. */
+function appNewsSeen(){try{return (localStorage.getItem(APP_NEWS_KEY)||'').split(',').filter(Boolean);}catch(_){return [];}}
 /* Symbole über notifSym() (E-33): Material Symbol mit aria-hidden, damit Screenreader den Symbolnamen nicht vorlesen. */
-function appNewsSeen(){try{return localStorage.getItem(APP_NEWS_KEY)===APP_NEWS.id;}catch(_){return false;}}
 function renderAppNews(){
-  const slot=$('appNewsSlot');if(!slot)return;
-  const show=Boolean(team)&&!clubMemberOnlyMode&&todayISO()<=APP_NEWS.until&&!appNewsSeen();
-  slot.innerHTML=show?'<div class="notice withIcon appNews" role="region" aria-label="Neu in KADAssist">'+notifSym('new_releases')+'<div><b><span class="appNewsBadge">Neu</span>'+esc(APP_NEWS.title)+'</b>'+esc(APP_NEWS.text)+'<div class="appNewsActions"><button type="button" class="primary md" onclick="window.closeAppNews(true)">Tour ansehen'+notifSym('arrow_forward')+'</button></div></div><button type="button" class="iconButton appNewsClose" aria-label="Hinweis schließen" onclick="window.closeAppNews(false)">'+notifSym('close')+'</button></div>':'';
+  const seen=appNewsSeen(),today=todayISO();
+  ['appNewsSlot','mehrNewsSlot'].forEach(id=>{
+    const slot=$(id);if(!slot)return;
+    const n=appNewsClosed?null:APP_NEWS.find(x=>x.slot===id&&today<=x.until&&!seen.includes(x.id)&&x.show());
+    slot.innerHTML=n?'<div class="notice withIcon appNews" role="region" aria-label="Neu in KADAssist">'+notifSym('new_releases')+'<div><b><span class="appNewsBadge">Neu</span>'+esc(n.title)+'</b>'+esc(n.text)+'<div class="appNewsActions"><button type="button" class="primary md" onclick="window.closeAppNews(\''+n.id+'\',true)">Tour ansehen'+notifSym('arrow_forward')+'</button></div></div><button type="button" class="iconButton appNewsClose" aria-label="Hinweis schließen" onclick="window.closeAppNews(\''+n.id+'\',false)">'+notifSym('close')+'</button></div>':'';
+  });
 }
-window.closeAppNews=openTour=>{
-  try{localStorage.setItem(APP_NEWS_KEY,APP_NEWS.id);}catch(_){}
-  if(openTour)window.open(APP_NEWS.url,'_blank','noopener');
-  const slot=$('appNewsSlot');if(slot)slot.innerHTML='';
+window.closeAppNews=(id,openTour)=>{
+  const n=APP_NEWS.find(x=>x.id===id);if(!n)return;
+  try{localStorage.setItem(APP_NEWS_KEY,[...new Set([...appNewsSeen(),id])].join(','));}catch(_){}
+  if(openTour)window.open(n.url,'_blank','noopener');
+  appNewsClosed=true;renderAppNews();
 };
 function renderDashboard(){
   const greeting=$('dashboardGreeting'),teamSeason=$('dashboardTeamSeason'),events=$('dashboardEvents');
@@ -6204,7 +6221,7 @@ window.openMehrPage=(page)=>{
     data:['Daten & Sicherung','Sichere oder stelle Daten wieder her.']
   };
   const c=config[page]||config.home;$('mehrPageTitle').textContent=c[0];$('mehrPageSubtitle').textContent=c[1];
-  if(page==='home'){legacy.classList.add('hidden');pageView.classList.add('hidden');home.classList.remove('hidden');}
+  if(page==='home'){legacy.classList.add('hidden');pageView.classList.add('hidden');home.classList.remove('hidden');renderAppNews();}
   else if(page==='personal'){showSection(personal);}
   else if(page==='club'){
     if(isSuperAdmin&&clubOnlyMode){window.superAdminNavigationMode='context';window.superAdminNextSection=null;showSection(club);$('superAdminClubListView')?.classList.remove('hidden');$('superAdminClubDetailView')?.classList.add('hidden');$('superAdminClubSubView')?.classList.add('hidden');$('superAdminTeamDetailView')?.classList.add('hidden');$('superAdminTeamSettingView')?.classList.add('hidden');}

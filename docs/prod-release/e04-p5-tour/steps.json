@@ -1,0 +1,34 @@
+{
+ "saisonplanung": {
+  "page": "Neu: Wechsel zur neuen Saison planen",
+  "steps": [
+   {"neu": true, "title": "Wechsel planen", "text": "Tippe auf „Mehr“ und dann auf „Verein / Mannschaft“. Unter „Saisons“ planst Du die Wechsel zur nächsten Saison. Fehlt sie noch, lege sie mit + an."},
+   {"title": "Bleibt die Mannschaft zusammen?", "text": "Dann musst Du nichts planen. Benenne sie nach dem Saisonabschluss einfach um. Plane nur Spieler, die in eine andere Mannschaft gehen."},
+   {"neu": true, "title": "Spieler auswählen", "text": "Wähle die bisherige Mannschaft und dann einen, mehrere oder alle Spieler."},
+   {"neu": true, "title": "Neue Mannschaft wählen", "text": "Übernimm die Wechsel in die Planung. Trainer und Mannschaftsadmins beider Mannschaften sehen sie sofort als „vorläufig“."},
+   {"neu": true, "title": "Alles bleibt änderbar", "text": "Noch hat kein Spieler gewechselt. Tippe auf einen Namen, um den Wechsel zu ändern oder zu entfernen."},
+   {"neu": true, "title": "Ab Saisonbeginn ausführen", "text": "Die App erinnert Dich hier an die Wechsel. Von allein wechselt niemand: Du siehst sie Dir an und entscheidest."},
+   {"neu": true, "title": "Prüfen und wechseln", "text": "Die Vorschau zeigt die Folgen für jeden Spieler. Setze das Häkchen. Danach wechseln alle auf einmal."},
+   {"title": "Gut zu wissen", "list": [
+    ["visibility", "Wer sieht die Planung?", "Vereinsadmins sehen alles. Trainer und Mannschaftsadmins sehen nur die Wechsel ihrer Mannschaft. Spieler und Eltern sehen nichts."],
+    ["lock", "Vertraulich behandeln", "Auch Trainer und Mannschaftsadmins lesen in der App die Bitte, die Planung vertraulich zu behandeln."],
+    ["event_available", "Erst abschließen, dann wechseln", "Trage Karten und Sterne der alten Saison nach und schließe sie ab."],
+    ["group", "Rollen bleiben gleich", "Trainer und Mannschaftsadmins wechseln nicht mit. Passe ihre Rollen bei Bedarf selbst an."]
+   ]}
+  ]
+ },
+ "geplante-wechsel": {
+  "page": "Neu: Geplante Wechsel",
+  "steps": [
+   {"neu": true, "title": "Geplante Wechsel", "text": "Plant Dein Verein Wechsel für Deine Mannschaft, siehst Du sie oben unter „Spieler“. Tippe darauf, um sie zu öffnen."},
+   {"neu": true, "title": "Wer geht, wer kommt?", "text": "Du siehst, welche Spieler in eine andere Mannschaft gehen und wer zu Dir kommt."},
+   {"title": "Vorläufig und vertraulich", "text": "Bis die Wechsel ausgeführt sind, kann sich noch etwas ändern. Bitte gib die Planung deshalb nicht weiter."},
+   {"title": "Gut zu wissen", "list": [
+    ["visibility", "Du musst nichts tun", "Du kannst die Planung ansehen. Ändern und ausführen können sie nur Vereinsadmins."],
+    ["chat", "Etwas stimmt nicht?", "Dann melde Dich bei Deinem Vereinsadmin."],
+    ["edit_note", "Vor dem Wechsel nachtragen", "Trage Karten und Sterne der alten Saison rechtzeitig nach. Nach dem Wechsel geht das für diese Spieler nicht mehr."],
+    ["apparel", "Zusagen und Nominierungen", "Wechselt ein Spieler, gelten seine Zusagen und Nominierungen in der alten Mannschaft nicht mehr."]
+   ]}
+  ]
+ }
+}
