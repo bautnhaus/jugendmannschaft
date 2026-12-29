@@ -27,6 +27,8 @@
 - Das Repository ist **öffentlich**: keine personenbezogenen Daten committen.
 - Sprache: Deutsch, „Du“, einfach.
 
+**Nachtrag 29.12.2026 – kein „Deploy PROD“ ohne Rücksprache:** Auf `develop` liegt E04 Paket 5b (Saisonplanung in der App), das noch nicht nach PROD darf: In PROD fehlen die Datenbankteile 5a und 5c, und die ergänzten Datenschutztexte sind noch nicht veröffentlicht. „Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit. **Vor jedem PROD-Deploy erst mit dem Product Owner klären.** Plan: `docs/prod-release/E04_PAKET_5_PROD_RELEASE_PLAN_2026-12-29.md` (Abschnitt 3).
+
 ## 3. Umgebung
 
 | | DEV | PROD |
