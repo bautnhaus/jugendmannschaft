@@ -94,7 +94,7 @@ const SERVER=`(()=>{
   O('Mannschaft ohne Planung: keine Karte',await card([])===0);
   O('Mannschaft mit Planung: Karte',await card([{name:'2027/2028',start_date:'2027-07-01',leaving:[{player_name:'Ben <i>Klein</i>',team_name:'U12 A'},{player_name:'Lena Beispiel',team_name:'U12 A'}],joining:[{player_name:'Nele West',team_name:'U10 A'}]}])===1);
   await page.clock.setFixedTime(new Date('2027-04-12T10:00:00Z'));await E(()=>__x.plan());s=await text('#e04TeamPlan');O('Karte zugeklappt mit Anzahl',/2 gehen · 1 kommt/.test(s)&&/vorläufig/.test(s));await shot('16_mannschaft_zu','#players');
-  await page.click('#e04TeamPlan summary');s=await text('#e04TeamPlan');O('Pfeil gedreht',await E(()=>getComputedStyle(document.querySelector('#e04TeamPlan summary > :last-child')).transform)!=='none');O('Karte offen, fremder Text nicht als HTML',s.includes('Ben <i>Klein</i>')&&/kommt aus U10 A/.test(s)&&/ab 01.07.2027/.test(s));await shot('17_mannschaft_offen','#players');
+  await page.click('#e04TeamPlan summary');s=await text('#e04TeamPlan');O('Pfeil gedreht',await E(()=>getComputedStyle(document.querySelector('#e04TeamPlan summary > :last-child')).transform)!=='none');O('Karte offen, fremder Text nicht als HTML',s.includes('Ben <i>Klein</i>')&&/kommt aus U10 A/.test(s)&&/ab 01.07.2027/.test(s)&&/Bitte behandle diese Planung vertraulich\./.test(s));await shot('17_mannschaft_offen','#players');
   await E(async()=>{__rpc.e04_plan_team=()=>({data:null,error:{code:'42501',message:'x'}});await __x.plan();});O('Ohne Recht verborgen',await page.locator('#e04TeamPlan.hidden').count()===1);
   O('ohne Skriptfehler '+JSON.stringify(errs),!errs.length);await ctx.close();
  }));

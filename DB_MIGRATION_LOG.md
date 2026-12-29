@@ -2794,6 +2794,14 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
 - **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
 
+### DB-DATA-2026-E04-5B-DEV – E04 Paket 5b: DEV-Praxistest Saisonplanung und gesammelter Wechsel (29.12.2026)
+
+- **Status:** Vom Product Owner in der DEV-App ausgeführt, Projekt `pzazqvvoruqnqhcorbwx`. Kein SQL, keine Schemaänderung, kein Ledger-Eintrag. PROD nicht betroffen.
+- **App-Stand:** Commit `6f49f80`, Deploy DEV Lauf 52121975180.
+- **Vorgegebene Checkliste (12 Punkte):** Wechsel planen, umplanen, entfernen; Hinweis im Bereich „Saisons“; Karte für Trainer; Vorschau, Häkchen, Ausführung; Kader und Fotos danach; Sammelmeldung; Deaktivieren mit aktiven Spielern gesperrt; nächste Saison ohne Vorschau; Hell und Dunkel.
+- **Ergebnis laut Product Owner:** „Scheint alles wie erwartet zu sein“. ✅ Einzelergebnisse je Punkt, Testverein und Zahl der Wechsel wurden nicht notiert. Keine Datenbankabfrage zur Kontrolle ausgeführt.
+- **Folge:** Ausgeführte Wechsel bleiben in DEV bestehen. Ist eine Ausführung protokolliert, lehnt der Rückweg von 5a in DEV ab (so vorgesehen).
+
 ### DB-MIG-2026-E04-5A – E04 Paket 5a: Saisonplanung und gesammelter Wechsel (DEV, 27.12.2026)
 
 - **Status:** In DEV ausgeführt am 27.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.

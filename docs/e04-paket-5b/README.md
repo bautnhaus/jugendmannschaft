@@ -1,6 +1,6 @@
 # E04 Paket 5b – App: Saisonplanung und gesammelter Wechsel
 
-- **Status (27.12.2026):** Bilder vom Product Owner freigegeben (`docs/design-system/bilder/E04_P5b_*`). In `index.html` umgesetzt und lokal geprüft. DEV-Praxistest offen. **PROD nicht ausgeliefert.**
+- **Status (27.12.2026):** Bilder vom Product Owner freigegeben (`docs/design-system/bilder/E04_P5b_*`). In `index.html` umgesetzt, in DEV ausgeliefert (Commit `6f49f80`, Deploy DEV Lauf 52121975180). DEV-Praxistest am 29.12.2026 bestanden (DB-DATA-2026-E04-5B-DEV). **PROD nicht ausgeliefert.** Der Satz zur Vertraulichkeit (T-40) kommt mit Paket 5c dazu.
 - **Voraussetzung:** Datenbank aus Paket 5a. In PROD darf 5b erst nach 5a live gehen.
 - **Wirkung:** nur in überführten Vereinen.
 - **Entscheidungen:** T-36, T-37, T-38 (alle A), siehe Technikkonzept Paket 5.
@@ -22,4 +22,4 @@ Nur vorhandene Bausteine (E-05, E-12, E-14, E-15, E-18, E-20, E-21, E-22), kein 
 
 ## Prüfung
 
-`REPO=<Repo> OUT=<Ordner> node docs/e04-paket-5b/test/app.cjs`: 248 Prüfungen bestanden, 360/390px, Hell und Dunkel, erfundene Daten, kein Netz. Die 105 Prüfungen aus Paket 4b bestehen weiter. Der Test ahmt den Server nach; das Zusammenspiel mit der echten Datenbank prüft der DEV-Praxistest. Texte wie „Tim <b>Muster</b>“ sind Absicht und zeigen, dass eingegebener Text nicht als Code ausgeführt wird.
+`REPO=<Repo> OUT=<Ordner> node docs/e04-paket-5b/test/app.cjs`: 248 Prüfungen bestanden, 360/390px, Hell und Dunkel, erfundene Daten, kein Netz. Die 105 Prüfungen aus Paket 4b bestehen weiter. Der Test ahmt den Server nach; das Zusammenspiel mit der echten Datenbank prüfte der Product Owner im DEV-Praxistest. Texte wie „Tim <b>Muster</b>“ sind Absicht und zeigen, dass eingegebener Text nicht als Code ausgeführt wird.

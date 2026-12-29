@@ -1,7 +1,7 @@
 # E04 Technikkonzept Paket 5: Saisonplanung und gesammelter Wechsel zum Saisonbeginn
 
 - **Stand:** 27.12.2026
-- **Status:** Konzept, Entscheidungen T-25 bis T-38 am 27.12.2026 getroffen (T-29: B, sonst A; Abschnitt 5). **5a in DEV ausgeführt am 27.12.2026** (`docs/e04-paket-5a/README.md`), 5b lokal umgesetzt (`docs/e04-paket-5b/README.md`), PROD offen. Jede Umsetzung braucht eine eigene Freigabe.
+- **Status:** Konzept, Entscheidungen T-25 bis T-38 am 27.12.2026 getroffen (T-29: B, sonst A; Abschnitt 5). **5a in DEV ausgeführt am 27.12.2026** (`docs/e04-paket-5a/README.md`), 5b in DEV ausgeliefert, Praxistest am 29.12.2026 bestanden (`docs/e04-paket-5b/README.md`). **Löschfristen und Vertraulichkeitshinweis (Abschnitt 4) fehlten in 5a und 5b;** sie kommen mit 5c (`docs/e04-paket-5c/README.md`, T-39, T-40). PROD offen: vorher 5c und die ergänzten Datenschutztexte. Jede Umsetzung braucht eine eigene Freigabe.
 - **Grundlage:** `docs/E04_SAISONVERWALTUNG_SPEZIFIKATION.md` (A2, A3; E-08, E-11, E-20 bis E-22; R-06, R-10, R-14, R-15, R-18, R-21, R-23; AK-02, AK-08, AK-12, AK-14, AK-19, AK-20), `docs/IDEE_MANNSCHAFTSWECHSEL_SPEZIFIKATION.md` (E24), `docs/E24_TECHNIKKONZEPT_PAKET_2_WECHSELVORGANG.md`, `docs/E24_TECHNIKKONZEPT_PAKET_4_BACKUP.md`, `docs/E04_TECHNIKKONZEPT_PAKET_4_ABSCHLUSS.md`.
 - **Geprüft wurde** der Code auf `develop` (`29104c0`): `index.html`, Migrationen, Edge Functions. Was nur in der Datenbank steht, ist als offen markiert (Abschnitt 7).
 - **Abhängigkeiten:** E24, E05 und E23 bleiben abgeschlossen; die Ergänzung am Wechsel ist Teil von E04. An E21 und E22 wird nichts geändert.
@@ -168,6 +168,8 @@ Ein Knopf „Alle nicht möglichen entfernen“ macht das Bereinigen (R-15) einf
 | T-36 | Häkchen vor dem gesammelten Wechsel | **A** mit Häkchen wie beim Abschluss. **B** ohne wie beim normalen Wechsel | **A**: viele Spieler auf einmal; Zusagen und Nominierungen kommen nicht zurück | **A** (27.12.2026) |
 | T-37 | Ort der Karte „Geplante Wechsel“ für Trainer | **A** oben unter „Spieler“, zugeklappt, nur wenn etwas geplant ist. **B** unter der Spielerliste | **A**: unten wird sie leicht übersehen | **A** (27.12.2026) |
 | T-38 | Hinweise zum Umbenennen (Mannschaft bleibt zusammen, E-09) | **A** Hinweis beim Start der Planung und bei der neuen Mannschaft. **B** weglassen | **A**: verhindert unnötige Wechsel. Ein geplanter Wechsel hängt an der Mannschaft, nicht an ihrem Namen | **A** (27.12.2026) |
+| T-39 | Löschfristen aus D07 (Abschnitt 4), in 5a übersehen | **A** jetzt als Paket 5c, zusammen mit 5a und 5b nach PROD. **B** später, das erste Protokoll wäre frühestens im Juli 2028 fällig | **A**: vom Konzept verlangt, bis Mitte April ist Zeit | **A** (29.12.2026) |
+| T-40 | Hinweis „vertraulich“ auf der Trainer-Karte | **A** Satz unten: „Bitte behandle diese Planung vertraulich.“ **B** Etikett „vorläufig, vertraulich“ | **A**: neben dem Titel ist auf dem iPhone wenig Platz | **A** (29.12.2026) |
 
 ## 6. Teilpakete und Zeitplan
 
@@ -178,7 +180,8 @@ Ein Knopf „Alle nicht möglichen entfernen“ macht das Bereinigen (R-15) einf
 | **5a Datenbank** | 3.1 bis 3.3: SQL-Entwurf, Rückweg, Tests, CI, dann DEV | Mitte Februar |
 | **5b Bilder** | Vorher/Nachher-Bilder, Freigabe | Ende Februar |
 | **5b App** | 3.4 in `index.html`, DEV, iPhone-Praxistest | Ende März |
-| **PROD** | eigener Release-Plan wie bei Paket 4: Vorprüfung, Sicherung, 5a, Nachkontrolle, 5b, Sichtprüfung | Mitte April (Puffer bis Ende April) |
+| **5c** | Löschfristen, Wochenprüfung, Satz auf der Trainer-Karte (T-39, T-40); lokal, CI, DEV | Ende Februar |
+| **PROD** | eigener Release-Plan wie bei Paket 4: Vorprüfung, Sicherung, 5a, 5c, Nachkontrolle, 5b, Sichtprüfung | Mitte April (Puffer bis Ende April) |
 | Erste echte Ausführung | durch die Vereinsadmins, vorher Sicherung von PROD | ab 01.07.2027 |
 
 Voraussetzung für die Planung: Die Vereinsadmins legen die Saison 2027/2028 und neue Zielmannschaften vorher an.

@@ -3119,7 +3119,7 @@ async function e04LoadTeamPlan(){
   box.innerHTML=plans.map(p=>{const out=p.leaving||[],inn=p.joining||[],sub=[out.length?out.length+(out.length===1?' geht':' gehen'):'',inn.length?inn.length+(inn.length===1?' kommt':' kommen'):''].filter(Boolean).join(' · ');
     return '<details class="rrList adminListAction"><summary class="rrRow">'+ic('sync_alt')+'<span class="rrRowMain"><span class="rrRowTitle">Geplante Wechsel</span><span class="rrRowSub">'+sub+'</span></span><span class="trainingStatus">vorläufig</span>'+ic('expand_more')+'</summary>'+
       out.map(x=>row('arrow_forward',x,'geht zu ')).join('')+inn.map(x=>row('person_add',x,'kommt aus ')).join('')+
-      '<div class="rrRow"><span class="rrRowMain"><span class="rrRowSub">'+esc('Geplant zur Saison '+p.name+(String(p.start_date)>today?' ab '+e04Date(p.start_date)+'. Bis dahin kann der Vereinsadmin noch etwas ändern.':'. Der Vereinsadmin hat die Wechsel noch nicht ausgeführt.'))+'</span></span></div></details>';}).join('');
+      '<div class="rrRow"><span class="rrRowMain"><span class="rrRowSub">'+esc('Geplant zur Saison '+p.name+(String(p.start_date)>today?' ab '+e04Date(p.start_date)+'. Bis dahin kann der Vereinsadmin noch etwas ändern.':'. Der Vereinsadmin hat die Wechsel noch nicht ausgeführt.')+' Bitte behandle diese Planung vertraulich.')+'</span></span></div></details>';}).join('');
   box.classList.remove('hidden');
 }
 // E04 Paket 4b: laufende Saison der Mannschaft. In überführten Vereinen nach Datum; id bleibt leer, solange die Mannschaft
