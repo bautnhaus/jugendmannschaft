@@ -40,4 +40,4 @@ select e21_private.retention_run_e04_plan(true, '<freigegebene Zahlen>'::jsonb);
 ## Nächste Schritte (jeder mit eigener Freigabe)
 
 1. D07-Vermerk „Noch nicht umgesetzt“ im E21-Chat anpassen lassen.
-2. PROD zusammen mit 5a und 5b: `docs/prod-release/E04_PAKET_5_PROD_RELEASE_PLAN_2026-12-29.md`.
+2. Ergebnis der ersten planmäßigen Wochenprüfung in PROD mit 5c ansehen (Montag, 04.01.2027).

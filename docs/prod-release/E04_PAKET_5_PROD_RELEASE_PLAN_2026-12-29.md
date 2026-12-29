@@ -1,7 +1,7 @@
 # E04 Paket 5a, 5b und 5c – PROD-Release-Plan (Saisonplanung und gesammelter Wechsel)
 
 - **Stand:** 29.12.2026
-- **Status:** **P1 bis P6 am 29.12.2026 erledigt: 5a und 5c in PROD. App 5b noch nicht in PROD.** Jeder Schritt braucht eine eigene Freigabe.
+- **Status:** **Abgeschlossen am 29.12.2026: P1 bis P9 erledigt, 5a, 5b und 5c in PROD** (App über Deploy PROD Lauf 52525666240, `main` = `4fd5744`). Offen bleibt die Information der Vereine und Eltern (Abschnitt 3, Punkt 1).
 - **Ziel:** Mitte April 2027, spätestens Ende April 2027. Ausführung der Wechsel ab 01.07.2027.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_5_SAISONPLANUNG.md`, READMEs in `docs/e04-paket-5a/`, `5b/`, `5c/`.
@@ -33,7 +33,7 @@
 2. **Offene DEV-Punkte:** keine, erledigt am 29.12.2026.
 3. **Umfang:** „Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit. Umgekehrt nähme ein Deploy aus einem anderen Chat 5b mit.
 
-**Bis P8 gilt daher:** Kein „Deploy PROD“ aus einem anderen Chat, ohne vorher 5b zu klären. Ohne 5a in PROD hätte der Knopf „Wechsel planen“ keine Funktion dahinter; mit 5a, aber ohne Bedingung 1 wäre die Planung zu früh sichtbar.
+**Bis P8 galt (seit 29.12.2026 erledigt):** Kein „Deploy PROD“ aus einem anderen Chat, ohne vorher 5b zu klären. Ohne 5a in PROD hätte der Knopf „Wechsel planen“ keine Funktion dahinter; mit 5a, aber ohne Bedingung 1 wäre die Planung zu früh sichtbar.
 
 ## 4. Ablauf (je Schritt eigene Freigabe)
 
@@ -45,11 +45,11 @@
 | P4 | 5a einspielen, lesende Nachkontrolle wie in DEV. **Erledigt 29.12.2026:** Ledger `20261229123232`, Nachkontrolle wie erwartet (DB-MIG-2026-E04-5A-PROD) | Claude |
 | P5 | Lesende Vorprüfung 5c (`docs/e04-paket-5c/vorpruefung.sql`, md5 `d029f95edc30feee1ee62a8ca5bd79f9`), dann 5c einspielen. **Erledigt 29.12.2026:** Ledger `20261229125635` (DB-MIG-2026-E04-5C-PROD) | Claude |
 | P6 | Lesende Nachkontrolle 5c (`docs/e04-paket-5c/nachkontrolle.sql`). **Erledigt 29.12.2026:** wie erwartet | Claude |
-| P7 | Bedingung 1 bestätigen; `main..develop` direkt vorher prüfen; Rückweg auf den aktuellen `main` festhalten | Product Owner, Claude |
-| P8 | „Deploy PROD“ | Claude |
-| P9 | Sichtprüfung: Bereich „Saisons“ zeigt „Wechsel für … planen“, sobald die nächste Saison angelegt ist; Mannschaft, Spieler und Kader wie gewohnt | Product Owner |
+| P7 | Bedingung 1 bestätigen; `main..develop` direkt vorher prüfen; Rückweg auf den aktuellen `main` festhalten. **Erledigt 29.12.2026:** App-Commits nur `6f49f80` und `7c1f817`. Rückweg: „Rollback PROD“ auf `b8ac9eb`. Bedingung 1 ist nicht erfüllt; der Product Owner hat trotzdem ausliefern lassen (Abschnitt 3) | Product Owner, Claude |
+| P8 | „Deploy PROD“. **Erledigt 29.12.2026:** Lauf 52525666240 erfolgreich, `main` = `4fd5744` | Claude |
+| P9 | Sichtprüfung: Bereich „Saisons“ zeigt „Wechsel für … planen“, sobald die nächste Saison angelegt ist; Mannschaft, Spieler und Kader wie gewohnt. **Bestanden 29.12.2026** („Sichtprüfung passt“) | Product Owner |
 
-Stand 29.12.2026: `main` = `b8ac9eb`. In `main..develop` ändern nur `6f49f80` und `7c1f817` (beide E04 Paket 5) die App.
+Stand vor P8 (29.12.2026): `main` = `b8ac9eb`. In `main..develop` ändern nur `6f49f80` und `7c1f817` (beide E04 Paket 5) die App.
 
 ## 5. Rückwege
 

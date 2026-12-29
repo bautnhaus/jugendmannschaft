@@ -1,7 +1,7 @@
 # E04 Paket 5b – App: Saisonplanung und gesammelter Wechsel
 
-- **Status (27.12.2026):** Bilder vom Product Owner freigegeben (`docs/design-system/bilder/E04_P5b_*`). In `index.html` umgesetzt, in DEV ausgeliefert (Commit `6f49f80`, Deploy DEV Lauf 52121975180). DEV-Praxistest am 29.12.2026 bestanden (DB-DATA-2026-E04-5B-DEV). **PROD nicht ausgeliefert.** Der Satz zur Vertraulichkeit (T-40) kommt mit Paket 5c dazu.
-- **Voraussetzung:** Datenbank aus Paket 5a. In PROD darf 5b erst nach 5a live gehen.
+- **Status (27.12.2026):** Bilder vom Product Owner freigegeben (`docs/design-system/bilder/E04_P5b_*`). In `index.html` umgesetzt, in DEV ausgeliefert (Commit `6f49f80`, Deploy DEV Lauf 52121975180). DEV-Praxistest am 29.12.2026 bestanden (DB-DATA-2026-E04-5B-DEV). **In PROD seit 29.12.2026** (Deploy PROD Lauf 52525666240, `main` = `4fd5744`), Sichtprüfung durch den Product Owner bestanden. Der Satz zur Vertraulichkeit (T-40) kam mit Commit `7c1f817` dazu.
+- **Voraussetzung:** Datenbank aus Paket 5a. In PROD ging 5b nach 5a und 5c live.
 - **Wirkung:** nur in überführten Vereinen.
 - **Entscheidungen:** T-36, T-37, T-38 (alle A), siehe Technikkonzept Paket 5.
 
