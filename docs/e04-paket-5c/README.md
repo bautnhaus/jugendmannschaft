@@ -1,6 +1,6 @@
 # E04 Paket 5c – Löschfristen der Saisonplanung
 
-- **Status (29.12.2026):** **In DEV ausgeführt am 29.12.2026 (Ledger `20261229113049`, DB-MIG-2026-E04-5C). PROD nicht ausgeführt.** Lokal (PostgreSQL 16) grün in DEV- und PROD-Fassung, CI (PostgreSQL 17.6) grün (Lauf 52493963283).
+- **Status (29.12.2026):** **In DEV ausgeführt am 29.12.2026 (Ledger `20261229113049`, DB-MIG-2026-E04-5C) und in PROD am 29.12.2026 (Ledger `20261229125635`, DB-MIG-2026-E04-5C-PROD).** Lokal (PostgreSQL 16) grün in DEV- und PROD-Fassung, CI (PostgreSQL 17.6) grün (Lauf 52493963283).
 - **Anlass:** Vorgaben aus D07 vom 27.12.2026, die in 5a und 5b fehlten (Technikkonzept Paket 5, Abschnitt 4).
 - **Entscheidungen (29.12.2026):** T-39 A (jetzt, zusammen mit 5a und 5b nach PROD), T-40 A (Satz auf der Trainer-Karte).
 - **Löscht nichts von selbst.** Erst zählen, dann Freigabe der Zahlen, dann der echte Lauf mit genau diesen Zahlen.

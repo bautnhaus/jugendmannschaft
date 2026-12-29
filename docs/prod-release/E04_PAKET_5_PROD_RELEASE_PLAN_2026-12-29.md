@@ -1,7 +1,7 @@
 # E04 Paket 5a, 5b und 5c – PROD-Release-Plan (Saisonplanung und gesammelter Wechsel)
 
 - **Stand:** 29.12.2026
-- **Status:** **Begonnen am 29.12.2026, noch nichts in PROD ausgeführt.** Jeder Schritt braucht eine eigene Freigabe.
+- **Status:** **P1 bis P6 am 29.12.2026 erledigt: 5a und 5c in PROD. App 5b noch nicht in PROD.** Jeder Schritt braucht eine eigene Freigabe.
 - **Ziel:** Mitte April 2027, spätestens Ende April 2027. Ausführung der Wechsel ab 01.07.2027.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_5_SAISONPLANUNG.md`, READMEs in `docs/e04-paket-5a/`, `5b/`, `5c/`.
@@ -29,7 +29,7 @@
 
 ## 3. Bedingungen vor dem Start
 
-1. **Datenschutz:** Vereine und Eltern haben die ergänzte Information, dass Trainer beider Mannschaften die Planung sehen (Konzept Abschnitt 4; Entwürfe 0.7 noch nicht veröffentlicht). Zuständig: Product Owner und E21-Chat. **29.12.2026, Product Owner:** „Unabhängig von den Texten mit prod Paket 5 starten“. P1 bis P6 laufen daher sofort. Vor P8 wird festgehalten, wie mit der Information umgegangen wird.
+1. **Datenschutz:** Vereine und Eltern haben die ergänzte Information, dass Trainer beider Mannschaften die Planung sehen (Konzept Abschnitt 4; Entwürfe 0.7 noch nicht veröffentlicht). Zuständig: Product Owner und E21-Chat. **29.12.2026, Product Owner:** „Unabhängig von den Texten mit prod Paket 5 starten“. P1 bis P6 laufen daher sofort. **Vor P8 entschieden (29.12.2026):** „App jetzt ausliefern, Doku pushen und Deploy PROD starten“. Empfehlung an den Product Owner: Die Vereinsadmins planen erst, wenn die Eltern informiert sind; die App erzwingt das nicht.
 2. **Offene DEV-Punkte:** keine, erledigt am 29.12.2026.
 3. **Umfang:** „Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit. Umgekehrt nähme ein Deploy aus einem anderen Chat 5b mit.
 
@@ -39,12 +39,12 @@
 
 | Schritt | Inhalt | Wer |
 |---|---|---|
-| P1 | Lesende Vorprüfung in PROD mit `docs/e04-paket-5a/vorpruefung.sql` (md5 `9e848117055e3ad1b4562a483824c7ef`). Erwartet: Voraussetzungen `true`, 5a nicht vorhanden, 6 Stellen geprüft, 0 Abweichungen. Dazu `docs/e04-paket-5c/vorpruefung_vor_5a.sql`: Voraussetzungen `true`, 5c nicht vorhanden, Wochenprüfung 1 Treffer | Claude |
+| P1 | Lesende Vorprüfung in PROD mit `docs/e04-paket-5a/vorpruefung.sql` (md5 `9e848117055e3ad1b4562a483824c7ef`). Erwartet: Voraussetzungen `true`, 5a nicht vorhanden, 6 Stellen geprüft, 0 Abweichungen. Dazu `docs/e04-paket-5c/vorpruefung_vor_5a.sql`: Voraussetzungen `true`, 5c nicht vorhanden, Wochenprüfung 1 Treffer. **Erledigt 29.12.2026** (DB-READ-2026-12-29-E04-25): alles wie erwartet | Claude |
 | P2 | PROD-Dateien für 5a und 5c anlegen (Rumpf = DEV-Dateien) und den Testablauf damit in der PROD-Fassung wiederholen. **Erledigt 29.12.2026:** `supabase/migrations/20261229180000_e04_paket_5a_season_plan_prod.sql` (md5 `d5965ef4278a5b0eb4b7be630bda265f`) und `20261229181000_e04_paket_5c_plan_retention_prod.sql` (md5 `e327a87ca60ee1729ef10b0bf8d8146b`), Rückwege unter `supabase/rollback/` (md5 `fd36f47baad84a03a40e4e1ecdec105a`, `11b27b92a009ae76d84df1b9169434fd`); alle Prüfungen lokal mit diesen Dateien bestanden | Claude |
-| P3 | Sicherung von PROD unmittelbar vor P4 | Product Owner |
-| P4 | 5a einspielen, lesende Nachkontrolle wie in DEV | Claude |
-| P5 | Lesende Vorprüfung 5c (`docs/e04-paket-5c/vorpruefung.sql`, md5 `d029f95edc30feee1ee62a8ca5bd79f9`), dann 5c einspielen | Claude |
-| P6 | Lesende Nachkontrolle 5c (`docs/e04-paket-5c/nachkontrolle.sql`) | Claude |
+| P3 | Sicherung von PROD unmittelbar vor P4. **Erledigt 29.12.2026** | Product Owner |
+| P4 | 5a einspielen, lesende Nachkontrolle wie in DEV. **Erledigt 29.12.2026:** Ledger `20261229123232`, Nachkontrolle wie erwartet (DB-MIG-2026-E04-5A-PROD) | Claude |
+| P5 | Lesende Vorprüfung 5c (`docs/e04-paket-5c/vorpruefung.sql`, md5 `d029f95edc30feee1ee62a8ca5bd79f9`), dann 5c einspielen. **Erledigt 29.12.2026:** Ledger `20261229125635` (DB-MIG-2026-E04-5C-PROD) | Claude |
+| P6 | Lesende Nachkontrolle 5c (`docs/e04-paket-5c/nachkontrolle.sql`). **Erledigt 29.12.2026:** wie erwartet | Claude |
 | P7 | Bedingung 1 bestätigen; `main..develop` direkt vorher prüfen; Rückweg auf den aktuellen `main` festhalten | Product Owner, Claude |
 | P8 | „Deploy PROD“ | Claude |
 | P9 | Sichtprüfung: Bereich „Saisons“ zeigt „Wechsel für … planen“, sobald die nächste Saison angelegt ist; Mannschaft, Spieler und Kader wie gewohnt | Product Owner |

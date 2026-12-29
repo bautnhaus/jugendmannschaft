@@ -2794,6 +2794,35 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
 - **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
 
+### DB-MIG-2026-E04-5C-PROD – E04 Paket 5c: Löschfristen der Saisonplanung (PROD, 29.12.2026)
+
+- **Status:** In PROD ausgeführt am 29.12.2026, Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja, 5c in PROD einspielen“.
+- **Quelle:** `supabase/migrations/20261229181000_e04_paket_5c_plan_retention_prod.sql` (md5 `e327a87ca60ee1729ef10b0bf8d8146b`, Commit `d672760`; Rumpf ab Zeile 3 = DEV-Datei).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_5c_plan_retention_prod`, Ergebnis `success`. **Ledger-Version `20261229125635`**.
+- **Vorprüfung direkt davor (`docs/e04-paket-5c/vorpruefung.sql`):** Voraussetzungen erfüllt, 5c und E21 L5c nicht vorhanden, beide Textstellen genau einmal, Verweise 0, nur der bekannte Lösch-Trigger, Planungen 0, Ausführungen 0.
+- **Wirkung:** wie DB-MIG-2026-E04-5C in DEV. Keine Daten gelöscht oder geändert.
+- **Nachkontrolle (nur lesend, `docs/e04-paket-5c/nachkontrolle.sql`):** neue Tabellen 2, neue Funktionen 2, Schutzregeln 3 (davon 1 mit Ausnahme), beide Funktionen angepasst, Zugriff für Nutzer 0, Wochenprüfung nur für den Dienst, Merker 0, Ausnahmeliste 0, Planungen 0, Ausführungen 0. ✅
+- **Nicht ausgeführt:** Wochenprüfung in PROD nach der Migration; der nächste Lauf ist der planmäßige am Montag (04.01.2027).
+- **Rollback:** `supabase/rollback/20261229181000_e04_paket_5c_plan_retention_prod_rollback.sql` (md5 `11b27b92a009ae76d84df1b9169434fd`), nicht ausgeführt. Vor dem Rückweg von 5a ausführen.
+
+### DB-MIG-2026-E04-5A-PROD – E04 Paket 5a: Saisonplanung und gesammelter Wechsel (PROD, 29.12.2026)
+
+- **Status:** In PROD ausgeführt am 29.12.2026, Projekt `qdugtpzgefpswnnqbusd`.
+- **Freigabe des Nutzers:** „Ja und ja“ auf die Fragen, ob die Sicherung von PROD fertig ist und ob 5a mit Nachkontrolle eingespielt werden darf (Sicherung durch den Product Owner).
+- **Quelle:** `supabase/migrations/20261229180000_e04_paket_5a_season_plan_prod.sql` (md5 `d5965ef4278a5b0eb4b7be630bda265f`, Commit `d672760`; Rumpf ab Zeile 3 = DEV-Datei).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_5a_season_plan_prod`, Ergebnis `success`. **Ledger-Version `20261229123232`**.
+- **Wirkung:** wie DB-MIG-2026-E04-5A in DEV. Keine bestehende Zeile geändert. Mannschaften mit aktiven Spielern lassen sich ab jetzt nicht mehr stilllegen.
+- **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt):** Tabellen 2, Planungsfunktionen 11, Trigger 5, angepasste E04-Funktionen 3; Ausführen nur angemeldet; interner Wechsel und Planung nicht direkt erreichbar; geplante Wechsel 0, Ausführungen 0; Vereinssaisons 2, aktive Spieler 34, Wechselprotokoll 0 (unverändert gegenüber DB-READ-2026-12-29-E04-25). ✅
+- **Tests vorab:** mit den PROD-Dateien lokal bestanden (PostgreSQL 16, PROD-Fassung; Bestandstests E04 4a und E24 2a).
+- **Rollback:** `supabase/rollback/20261229180000_e04_paket_5a_season_plan_prod_rollback.sql` (md5 `fd36f47baad84a03a40e4e1ecdec105a`), nicht ausgeführt. Bricht ab, sobald Wechsel geplant oder ausgeführt sind.
+
+### DB-READ-2026-12-29-E04-25 – PROD: E04 Paket 5, Vorprüfung (P1, 29.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt PROD `qdugtpzgefpswnnqbusd`. Freigabe „Ja“ (SQL wörtlich im Chat vorgelegt).
+- **Abfragen:** `docs/e04-paket-5a/vorpruefung.sql` und `docs/e04-paket-5c/vorpruefung_vor_5a.sql`. Keine Personendaten.
+- **Befund:** Voraussetzungen für 5a und 5c erfüllt; 5a, 5c und E21 L5c nicht vorhanden; 6 Textstellen für 5a geprüft, 0 Abweichungen; Stelle in der Wochenprüfung genau einmal; Vereinssaisons 2, aktive Spieler 34, Wechselprotokoll 0, inaktive Mannschaften mit aktiven Spielern 0.
+
 ### DB-MIG-2026-E04-5C – E04 Paket 5c: Löschfristen der Saisonplanung (DEV, 29.12.2026)
 
 - **Status:** In DEV ausgeführt am 29.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
