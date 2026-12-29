@@ -89,7 +89,7 @@
 
 - ~~J-24~~ **technisch geklärt am 29.12.2026:** Fotos kommen über die Wiederherstellung nie zurück (`docs/e21-rechtstexte/j24-foto-wiederherstellung/ERGEBNIS.md`).
 - **L5** (Saisondaten: Training 2 Jahre, Spieltage/Historie 3 Jahre nach Saisonende): Konzept `docs/e21-loeschfristen/l5/KONZEPT.md` entschieden, zurückgestellt. Frühestens Mitte 2029 fällig. **Nicht mehr durch E04 blockiert:** Paket 3 (einschließlich 3c) ist seit 25.12.2026 abgeschlossen (DB-DATA-2026-E04-3C-PROD-TV, DB-READ-2026-12-25-E04-19). Offen bleibt aus dem Konzept: Saisons ohne Enddatum und das Zusammenspiel mit E04 Paket 4 (Saisonabschluss im Verein, Technikkonzept in Arbeit) vor der Umsetzung abgleichen.
-- **L6b** (Spieler-Stammdaten 3 volle Kalenderjahre nach Ausscheiden): noch kein Konzept.
+- **L6b** (Spieler-Stammdaten 3 volle Kalenderjahre nach Ausscheiden): Konzept-Entwurf vom 29.12.2026 in `docs/e21-loeschfristen/l6b/KONZEPT.md`, Fragen L6b-F0 bis L6b-F7 warten auf Entscheidung. Frühestens fällig 01.01.2030.
 - Funktion zum Löschen aller Daten eines Vereins bei Beendigung (J-16).
 - Erneute Sicherheitsprüfung (RLS, SECURITY DEFINER, Schutz vor kompromittierten Passwörtern) und Sicherungszyklus bei Supabase für die TOM (D04 Anlage 2).
 - Gültigkeit der Einladungslinks.
