@@ -65,7 +65,7 @@ Alle Entscheidungen mit ✅ in der Übersicht sind seit dem 13.12.2026 auch in *
 | E-34 | Hinweis „Neu in KADAssist“ auf der Startseite (einmalig, mit Tour) | Komponenten-Nutzung + Icon | ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #36, `e49eb97`) | `bilder/E34_Neuigkeit_vorher_nachher_{hell,dunkel}.png`, `mockup/E34_neuigkeit_mockup.cjs`, `tools/e34-check/check.cjs` |
 | E-35 | Hinweis „Neu in KADAssist“ stärker hervorheben (Etikett „Neu“, Haupt-Knopf) | Komponenten-Nutzung | ✅ Umgesetzt, in PROD seit 19.12.2026 (Deploy #37, `7ec4eea`), Sichtprüfung in PROD bestanden. Davor in DEV geprüft laut Deiner Rückmeldung. Entschieden 19.12.2026 (Variante „1+2“) | `bilder/E35_Neuigkeit_hervorheben_{hell,dunkel}.png`, `mockup/E35_neuigkeit_hervorheben_{mockup.cjs,compose.py}`, `tools/e34-check/check.cjs` |
 | E-36 | Hinweise ringsum 12 px Innenabstand (wie Karten) | Tokens + Komponente | ✅ Umgesetzt, in PROD seit 20.12.2026 (Deploy #38, `d18ac28`), Sichtprüfung in PROD bestanden. Auf DEV geprüft laut Deiner Rückmeldung „Passt“, entschieden 20.12.2026 | `bilder/E36_Hinweis_Innenabstand{,_Ausschnitt}_{hell,dunkel}.png`, `mockup/E36_hinweis_innenabstand_{mockup.cjs,compose.py}` |
-| E-37 | Hinweis „Neu in KADAssist“ je Rolle, Touren zu E04 Paket 5, Symbole „Geplante Wechsel“ | Komponenten-Nutzung + Icon | 🟢 Entschieden am 29.12.2026, 🟣 In DEV (29.12.2026), iPhone-Test offen | `bilder/E37_Neuigkeit_je_Rolle_{hell,dunkel}.png`, `bilder/E37_Geplante_Wechsel_Symbole.png`, `mockup/E37_neuigkeit_je_rolle_mockup.cjs`, `tools/e37-check/check.cjs` |
+| E-37 | Hinweis „Neu in KADAssist“ je Rolle, Touren zu E04 Paket 5, Symbole „Geplante Wechsel“ | Komponenten-Nutzung + Icon | 🟣 In DEV, auf DEV geprüft (29.12.2026, „DEV-Test passt“). PROD offen | `bilder/E37_Neuigkeit_je_Rolle_{hell,dunkel}.png`, `bilder/E37_Geplante_Wechsel_Symbole.png`, `mockup/E37_neuigkeit_je_rolle_mockup.cjs`, `tools/e37-check/check.cjs` |
 | T-02 | Token-Ergänzung für E-12 – E-25 | Grundlage Umsetzung | ✅ Umgesetzt (10.12.2026, auf DEV geprüft laut Deiner Rückmeldung) | `tokens/tokens.css`, `tokens/TOKENS.md` |
 
 ---
@@ -1125,7 +1125,7 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 
 ## E-37 · Hinweis „Neu in KADAssist“ je Rolle
 
-**Status:** 🟢 Entschieden am 29.12.2026 laut Deiner Rückmeldung „Ich folge deinen Empfehlungen. Texte passen“. 🟣 In DEV seit 29.12.2026, iPhone-Test offen.
+**Status:** 🟢 Entschieden am 29.12.2026 laut Deiner Rückmeldung „Ich folge deinen Empfehlungen. Texte passen“. 🟣 In DEV seit 29.12.2026 (`39a56c0`), auf dem iPhone in DEV geprüft laut Deiner Rückmeldung „DEV-Test passt“ (29.12.2026). PROD offen.
 
 **Problem:** Die Saisonplanung (E04 Paket 5) bietet je Rolle Verschiedenes. Der Hinweis aus E-34 kannte nur eine Neuigkeit für alle und stand nur auf der Startseite. Vereinsadmins starten aber immer unter „Mehr“, auch mit zusätzlicher Trainerrolle.
 

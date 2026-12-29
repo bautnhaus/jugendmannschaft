@@ -63,3 +63,15 @@ Stand vor P8 (29.12.2026): `main` = `b8ac9eb`. In `main..develop` ändern nur `6
 - **Gesammelter Wechsel:** verfallene Zusagen und Nominierungen kommen nicht zurück. Vorschau und Häkchen schützen vor Versehen.
 - **Abbruch der Verbindung während der Ausführung:** Die App lädt den Stand neu, kann die Fotos dann aber nicht nachziehen.
 - **Trainer-Karte:** zeigt den Stand beim Laden der App oder Mannschaft.
+
+## 7. Nachtrag: Touren und Hinweise (E-37)
+
+Seit 29.12.2026 in DEV (`39a56c0`), auf dem iPhone in DEV geprüft („DEV-Test passt“). Keine Datenbankänderung. Einzelheiten: `docs/design-system/ENTSCHEIDUNGEN.md` (E-37).
+
+| Schritt | Inhalt | Stand |
+|---|---|---|
+| N1 | Symbole in „Geplante Wechsel“ und Tour-Seiten `neu/saisonplanung.html`, `neu/geplante-wechsel.html`. Gehen mit dem nächsten „Deploy PROD“ mit, auch wenn ein anderer Chat es startet | offen |
+| N2 | Neue Hinweise in PROD einschalten: in `index.html` `const SEASON_NEWS_ENABLED=true;`. Erst wenn die Datenschutztexte veröffentlicht und die Eltern informiert sind; braucht eine eigene Freigabe und ein eigenes „Deploy PROD“ | offen |
+| N3 | Sichtprüfung in PROD: Vereinsadmin unter „Mehr“, Trainer mit geplanten Wechseln auf der Startseite | offen |
+
+Zieht sich N2 bis nach dem 30.09.2027 hin, vorher das Datum `until` der beiden Hinweise anpassen.
