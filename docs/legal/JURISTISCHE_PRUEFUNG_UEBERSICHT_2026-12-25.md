@@ -76,7 +76,7 @@ Die Fassungen 0.2 (17.11.2026) liegen zum Vergleich daneben; Änderungen in 0.6 
 | J-21 | Löschen statt Anonymisieren bei Saisondaten (T04) | Entscheidungen T04; L5 |
 | J-22 | Wöchentliche Prüfung, Löschung erst nach Freigabe: Ist der Verzug von bis zu gut einer Woche nach Fristende noch fristgerecht, und muss er im Text stehen? | D02 Abschn. 11; Zeitplan-Konzept |
 | J-23 | Öffentliche GitHub-Protokolle der Prüfläufe (nur ja/nein) – unbedenklich? | Zeitplan-Konzept Z-F5 |
-| J-24 | Sicherungsdateien auf Geräten der Administratoren enthalten ggf. gelöschte Daten (z. B. Fotos, Namen); KadAssist verhindert nur das Zurückspielen. Genügt die Information (D07 Zusatzregel 7)? Kann ein vom Trainer entferntes Foto über eine ältere Sicherung zurückkommen? (technisch zu prüfen) | D02 Abschn. 11; D06 interner Hinweis; L3, L6a, L7 |
+| J-24 | Sicherungsdateien auf Geräten der Administratoren enthalten ggf. gelöschte Daten (z. B. Fotos, Namen); KadAssist verhindert nur das Zurückspielen. Genügt die Information (D07 Zusatzregel 7)? *Technisch geklärt 29.12.2026:* Ein Foto kommt über die Wiederherstellung nie zurück, auch nicht nach Entfernen von Hand (`docs/e21-rechtstexte/j24-foto-wiederherstellung/ERGEBNIS.md`); offen bleibt nur die Kopie in der Sicherungsdatei selbst. | D02 Abschn. 11; D06 interner Hinweis; L3, L6a, L7 |
 | J-25 | Einladungen: „90 Tage ab Einladung“ statt „ab Ablauf“ | L4 |
 | J-26 | Wiederherstellungs- und Rollenprotokolle nach 12 Monaten löschen – genügt das der Nachweispflicht des Vereins? | L4 |
 | J-27 | Saisonabschluss- und Sperrprotokolle nach 3 Jahren löschen oder länger für Rechtsansprüche? Fristbeginn für Termine ohne Saison | L5 |

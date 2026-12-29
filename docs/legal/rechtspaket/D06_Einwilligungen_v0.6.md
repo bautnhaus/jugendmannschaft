@@ -119,4 +119,4 @@ Profilbilder von Trainern und Administratoren liegen getrennt davon ebenfalls in
 
 Vor Einsatz der internen Foto-Einwilligung muss der Verein prüfen, ob eine Einwilligung tatsächlich die passende Rechtsgrundlage ist oder ob eine andere Rechtsgrundlage die interne Nutzung trägt. Öffentliche Veröffentlichungen bleiben davon strikt getrennt und benötigen eine konkrete Zweck- und Empfängerbeschreibung.
 
-*\[Interner Hinweis, nicht veröffentlichen: In Sicherungsdateien, die Administratoren auf ihr Gerät laden, können Fotos enthalten sein. Nach einem Widerruf werden sie bei einer späteren Wiederherstellung nur dann nicht zurückgeholt, wenn das Foto nach Frist gelöscht wurde (T05). Ein vom Trainer entferntes Foto könnte über eine ältere Sicherungsdatei zurückkommen – prüfen.\]*
+*\[Interner Hinweis, nicht veröffentlichen: In Sicherungsdateien, die Administratoren auf ihr Gerät laden, können Fotos enthalten sein. Die Wiederherstellung stellt Fotos nie wieder her, auch nicht nach einem Widerruf und Entfernen von Hand (geprüft 29.12.2026, J-24). Die Kopie in der Sicherungsdatei selbst liegt beim Verein.\]*
