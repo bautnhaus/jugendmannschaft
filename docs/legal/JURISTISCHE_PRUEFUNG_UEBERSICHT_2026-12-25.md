@@ -17,10 +17,10 @@
 | Nr. | Dokument | Datei |
 |---|---|---|
 | D01 | Impressum | `rechtspaket/D01_Impressum_v0.6.md` |
-| D02 | Datenschutzerklärung | `rechtspaket/D02_Datenschutzerklaerung_v0.6.md` |
+| D02 | Datenschutzerklärung | `rechtspaket/D02_Datenschutzerklaerung_v0.7.md` |
 | D03 | Nutzungsbedingungen | `rechtspaket/D03_Nutzungsbedingungen_v0.6.md` |
 | D04 | Auftragsverarbeitungsvertrag mit Anlagen | `rechtspaket/D04_AVV_v0.6.md` |
-| D05 | Spieler- und Elterninformation (Vorlage für Vereine) | `rechtspaket/D05_Spieler_Elterninformation_v0.6.md` |
+| D05 | Spieler- und Elterninformation (Vorlage für Vereine) | `rechtspaket/D05_Spieler_Elterninformation_v0.7.md` |
 | D06 | Einwilligungen (Vorlage für Vereine) | `rechtspaket/D06_Einwilligungen_v0.6.md` |
 | D07 | Aufbewahrungs- und Löschfristenmatrix 1.0 | `D07_LOESCHFRISTENMATRIX_V1_0.md` |
 | – | Entscheidungen T01–T05 | `KADASSIST_DATENSCHUTZ_ENTSCHEIDUNGEN.md` |
@@ -91,6 +91,13 @@ Die Fassungen 0.2 (17.11.2026) liegen zum Vergleich daneben; Änderungen in 0.6 
 |---|---|---|
 | J-32 | Interne Spielerfotos: Einwilligung oder andere Rechtsgrundlage? Altersgrenzen und Einbeziehung der Kinder (Versionen A/B/C) | D05; D06 |
 | J-33 | Bildmetadaten (z. B. Standort) beim Hochladen – technisch zu prüfen, ggf. entfernen | D02 Abschn. 8 |
+
+### G. Nachtrag 29.12.2026 – Saisonplanung (E04 Paket 5)
+
+| Nr. | Frage | Fundstelle |
+|---|---|---|
+| J-34 | Trainer der künftigen Mannschaft sehen einen geplanten Wechsel (Name, bisherige Mannschaft) schon vor dem Wechsel. Von der Rechtsgrundlage des Vereins gedeckt? Müssen Spieler/Eltern **vor** der ersten Planung informiert sein? (Die Funktion ist seit 29.12.2026 in PROD.) | D02 0.7 Abschn. 4.8, 7; D05 0.7 |
+| J-35 | Sterne, Karten und Sperren nach 3 Monaten statt 3 Jahren löschen – ausreichend für Nachweise bei Sperren? | D07 (27.12.2026); D02 0.7 Abschn. 11 |
 
 ## 4. Was noch vom Betreiber kommt (keine Rechtsfrage)
 

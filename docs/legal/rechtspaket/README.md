@@ -32,6 +32,9 @@
 | [D05_Spieler_Elterninformation_v0.6.md](D05_Spieler_Elterninformation_v0.6.md) | 25.12.2026 | Mannschaftswechsel, Teameinteilung, konkrete Speicherfristen, Abschnitt „Wenn ein Spieler den Verein verlässt“; überholte Angaben ersetzt. Vorlage für Vereine. |
 | [D06_Einwilligungen_v0.6.md](D06_Einwilligungen_v0.6.md) | 25.12.2026 | Speicherdauer Foto (Widerruf, spätestens 30 Tage nach Ausscheiden), Widerruf technisch beschrieben, technische Konkretisierung neu. Vorlage für Vereine. |
 
+| [D02_Datenschutzerklaerung_v0.7.md](D02_Datenschutzerklaerung_v0.7.md) | 29.12.2026 | Saisonplanung (E04 Paket 5): neue Datenkategorie 4.8, Sichtbarkeit für Trainer beider Mannschaften, Fristen; D07-Änderungen vom 27.12.2026 (Sterne/Karten/Sperren 3 Monate). |
+| [D05_Spieler_Elterninformation_v0.7.md](D05_Spieler_Elterninformation_v0.7.md) | 29.12.2026 | Abschnitt „Planung für die nächste Saison“; Frist Sterne/Karten/Sperren. |
+
 Alle offenen Rechtsfragen gesammelt: [`../JURISTISCHE_PRUEFUNG_UEBERSICHT_2026-12-25.md`](../JURISTISCHE_PRUEFUNG_UEBERSICHT_2026-12-25.md).
 
 Die Fassungen 0.2 bleiben unverändert daneben stehen, damit man die Änderungen vergleichen kann.

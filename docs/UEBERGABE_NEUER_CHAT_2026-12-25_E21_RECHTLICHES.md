@@ -27,7 +27,9 @@
 - Das Repository ist **öffentlich**: keine personenbezogenen Daten committen.
 - Sprache: Deutsch, „Du“, einfach.
 
-**Nachtrag 29.12.2026 – kein „Deploy PROD“ ohne Rücksprache:** Auf `develop` liegt E04 Paket 5b (Saisonplanung in der App), das noch nicht nach PROD darf: In PROD fehlen die Datenbankteile 5a und 5c, und die ergänzten Datenschutztexte sind noch nicht veröffentlicht. „Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit. **Vor jedem PROD-Deploy erst mit dem Product Owner klären.** Plan: `docs/prod-release/E04_PAKET_5_PROD_RELEASE_PLAN_2026-12-29.md` (Abschnitt 3).
+**Nachtrag 29.12.2026 – kein „Deploy PROD“ ohne Rücksprache:** Vor jedem „Deploy PROD“ erst mit dem Product Owner klären; der Workflow nimmt immer den ganzen `develop`-Stand mit. Anlass war E04 Paket 5b; Paket 5 (5a, 5b, 5c) ist seit 29.12.2026 in PROD (Lauf 52525666240). Die Regel gilt weiter.
+
+**Nachtrag 29.12.2026 – Entwürfe 0.7:** `D02_Datenschutzerklaerung_v0.7.md` und `D05_Spieler_Elterninformation_v0.7.md` ergänzen die Saisonplanung (Trainer beider Mannschaften sehen geplante Wechsel vorab). Die Information der Vereine und Eltern steht noch aus (Release-Plan E04 Paket 5, Abschnitt 3 Punkt 1); neue Prüffragen J-34, J-35.
 
 ## 3. Umgebung
 
