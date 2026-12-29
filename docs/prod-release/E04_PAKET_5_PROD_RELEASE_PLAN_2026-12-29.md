@@ -1,7 +1,7 @@
 # E04 Paket 5a, 5b und 5c – PROD-Release-Plan (Saisonplanung und gesammelter Wechsel)
 
 - **Stand:** 29.12.2026
-- **Status:** **Entwurf. Nichts in PROD ausgeführt.** Jeder Schritt braucht eine eigene Freigabe.
+- **Status:** **Begonnen am 29.12.2026, noch nichts in PROD ausgeführt.** Jeder Schritt braucht eine eigene Freigabe.
 - **Ziel:** Mitte April 2027, spätestens Ende April 2027. Ausführung der Wechsel ab 01.07.2027.
 - **PROD-Projekt:** `qdugtpzgefpswnnqbusd`. DEV: `pzazqvvoruqnqhcorbwx`.
 - **Grundlage:** `docs/E04_TECHNIKKONZEPT_PAKET_5_SAISONPLANUNG.md`, READMEs in `docs/e04-paket-5a/`, `5b/`, `5c/`.
@@ -23,12 +23,14 @@
 | 5a | Lokal und CI grün; DB-MIG-2026-E04-5A, Ledger `20261227125210`; Nachkontrolle bestanden |
 | 5b | 248 Prüfungen; Praxistest vom Product Owner am 29.12.2026 als bestanden gemeldet (DB-DATA-2026-E04-5B-DEV) |
 | 5c | Lokal und CI grün (Lauf 52493963283); DB-MIG-2026-E04-5C, Ledger `20261229113049`; Nachkontrolle bestanden |
-| Noch offen in DEV | Wochenprüfung einmal echt starten; Kartentext T-40 auf dem iPhone ansehen |
+| Wochenprüfung mit 5c | 29.12.2026 in DEV durchgelaufen (Lauf 52512897891): fällig nein; „unklar“ bestand schon vor 5c |
+| Kartentext T-40 | vom Product Owner am 29.12.2026 in DEV gesehen: „passt“ |
+| Nicht in DEV geprüft | echter Löschlauf 5c (nur in den Datenbanktests) |
 
 ## 3. Bedingungen vor dem Start
 
-1. **Datenschutz:** Vereine und Eltern haben die ergänzte Information, dass Trainer beider Mannschaften die Planung sehen (Konzept Abschnitt 4; Entwürfe 0.7 noch nicht veröffentlicht). Zuständig: Product Owner und E21-Chat.
-2. **Offene DEV-Punkte** aus Abschnitt 2 sind erledigt.
+1. **Datenschutz:** Vereine und Eltern haben die ergänzte Information, dass Trainer beider Mannschaften die Planung sehen (Konzept Abschnitt 4; Entwürfe 0.7 noch nicht veröffentlicht). Zuständig: Product Owner und E21-Chat. **29.12.2026, Product Owner:** „Unabhängig von den Texten mit prod Paket 5 starten“. P1 bis P6 laufen daher sofort. Vor P8 wird festgehalten, wie mit der Information umgegangen wird.
+2. **Offene DEV-Punkte:** keine, erledigt am 29.12.2026.
 3. **Umfang:** „Deploy PROD“ nimmt immer den ganzen `develop`-Stand mit. Umgekehrt nähme ein Deploy aus einem anderen Chat 5b mit.
 
 **Bis P8 gilt daher:** Kein „Deploy PROD“ aus einem anderen Chat, ohne vorher 5b zu klären. Ohne 5a in PROD hätte der Knopf „Wechsel planen“ keine Funktion dahinter; mit 5a, aber ohne Bedingung 1 wäre die Planung zu früh sichtbar.
@@ -37,8 +39,8 @@
 
 | Schritt | Inhalt | Wer |
 |---|---|---|
-| P1 | Lesende Vorprüfung in PROD mit `docs/e04-paket-5a/vorpruefung.sql` (md5 `9e848117055e3ad1b4562a483824c7ef`). Erwartet: Voraussetzungen `true`, 5a nicht vorhanden, 6 Stellen geprüft, 0 Abweichungen | Claude |
-| P2 | PROD-Dateien für 5a und 5c anlegen (Rumpf = DEV-Dateien) und den Testablauf damit in der PROD-Fassung wiederholen | Claude |
+| P1 | Lesende Vorprüfung in PROD mit `docs/e04-paket-5a/vorpruefung.sql` (md5 `9e848117055e3ad1b4562a483824c7ef`). Erwartet: Voraussetzungen `true`, 5a nicht vorhanden, 6 Stellen geprüft, 0 Abweichungen. Dazu `docs/e04-paket-5c/vorpruefung_vor_5a.sql`: Voraussetzungen `true`, 5c nicht vorhanden, Wochenprüfung 1 Treffer | Claude |
+| P2 | PROD-Dateien für 5a und 5c anlegen (Rumpf = DEV-Dateien) und den Testablauf damit in der PROD-Fassung wiederholen. **Erledigt 29.12.2026:** `supabase/migrations/20261229180000_e04_paket_5a_season_plan_prod.sql` (md5 `d5965ef4278a5b0eb4b7be630bda265f`) und `20261229181000_e04_paket_5c_plan_retention_prod.sql` (md5 `e327a87ca60ee1729ef10b0bf8d8146b`), Rückwege unter `supabase/rollback/` (md5 `fd36f47baad84a03a40e4e1ecdec105a`, `11b27b92a009ae76d84df1b9169434fd`); alle Prüfungen lokal mit diesen Dateien bestanden | Claude |
 | P3 | Sicherung von PROD unmittelbar vor P4 | Product Owner |
 | P4 | 5a einspielen, lesende Nachkontrolle wie in DEV | Claude |
 | P5 | Lesende Vorprüfung 5c (`docs/e04-paket-5c/vorpruefung.sql`, md5 `d029f95edc30feee1ee62a8ca5bd79f9`), dann 5c einspielen | Claude |

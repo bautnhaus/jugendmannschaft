@@ -35,10 +35,9 @@ select e21_private.retention_run_e04_plan(true, '<freigegebene Zahlen>'::jsonb);
 
 `E04_VARIANT=dev|prod bash docs/e04-paket-5c/test/run.sh` (PG-Umgebungsvariablen mit Superuser; legt `e04_5c_a_*` und `e04_5c_b_*` neu an). Teil A: alle 5a-Prüfungen, danach 21 Einzelprüfungen zu 5c. Teil B: echte E21-Kette mit Wochenprüfung und L5c.
 
-**Noch nicht geprüft:** Zähllauf und Wochenprüfung mit der echten Datenbank in DEV.
+**DEV (29.12.2026):** Wochenprüfung mit 5c läuft durch (Lauf 52512897891: fällig nein, unklar ja; „unklar“ bestand schon vor 5c). Kartentext T-40 vom Product Owner in der App gesehen: „passt“. Ein echter Löschlauf wurde nur in den Tests ausgeführt.
 
 ## Nächste Schritte (jeder mit eigener Freigabe)
 
-1. Wochenprüfung für DEV einmal starten (GitHub-Ablauf „E21 Wochenprüfung“, Umgebung `dev`; zählt nur).
-2. D07-Vermerk „Noch nicht umgesetzt“ im E21-Chat anpassen lassen.
-3. PROD zusammen mit 5a und 5b: `docs/prod-release/E04_PAKET_5_PROD_RELEASE_PLAN_2026-12-29.md`.
+1. D07-Vermerk „Noch nicht umgesetzt“ im E21-Chat anpassen lassen.
+2. PROD zusammen mit 5a und 5b: `docs/prod-release/E04_PAKET_5_PROD_RELEASE_PLAN_2026-12-29.md`.
