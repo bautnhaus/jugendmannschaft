@@ -87,7 +87,7 @@
 
 ### Technisch, noch nicht begonnen
 
-- **J-24 (technisch zu prüfen):** Kann ein vom Trainer von Hand entferntes Foto über eine ältere Sicherungsdatei zurückkommen? Der Schutz aus L3 greift nur für fristgerecht Gelöschtes.
+- ~~J-24~~ **technisch geklärt am 29.12.2026:** Fotos kommen über die Wiederherstellung nie zurück (`docs/e21-rechtstexte/j24-foto-wiederherstellung/ERGEBNIS.md`).
 - **L5** (Saisondaten: Training 2 Jahre, Spieltage/Historie 3 Jahre nach Saisonende): Konzept `docs/e21-loeschfristen/l5/KONZEPT.md` entschieden, zurückgestellt. Frühestens Mitte 2029 fällig. **Nicht mehr durch E04 blockiert:** Paket 3 (einschließlich 3c) ist seit 25.12.2026 abgeschlossen (DB-DATA-2026-E04-3C-PROD-TV, DB-READ-2026-12-25-E04-19). Offen bleibt aus dem Konzept: Saisons ohne Enddatum und das Zusammenspiel mit E04 Paket 4 (Saisonabschluss im Verein, Technikkonzept in Arbeit) vor der Umsetzung abgleichen.
 - **L6b** (Spieler-Stammdaten 3 volle Kalenderjahre nach Ausscheiden): noch kein Konzept.
 - Funktion zum Löschen aller Daten eines Vereins bei Beendigung (J-16).
@@ -96,4 +96,4 @@
 
 ## 6. Empfohlener nächster Schritt
 
-Der Product Owner klärt B-F7 und gibt die Übersicht weiter. Bis dahin sinnvoll und unabhängig von der Prüfung: **J-24 technisch klären** (nur Code lesen und lokal testen, keine Datenbank) oder ein **Konzept für L6b**. Beides erst nach Freigabe beginnen.
+Der Product Owner klärt B-F7 und gibt die Übersicht weiter. Bis dahin sinnvoll und unabhängig von der Prüfung: ein **Konzept für L6b** (J-24 ist erledigt). Beides erst nach Freigabe beginnen.
