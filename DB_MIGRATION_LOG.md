@@ -2794,6 +2794,24 @@ Postflight erfolgreich: `photo_path` ergänzt; bestehende Spieler-/Legacy-Daten 
 - **Nachkontrolle (nur lesend, SQL wörtlich im Chat vorgelegt; Freigabe „Ja, Nachkontrolle in PROD ausführen und Dokumentation auf develop pushen“):** neue Funktionen 8; angepasste Funktionen 11; Trigger 5; Abschluss für `authenticated` ausführbar `true`, für `anon` `false`; Protokoll für `authenticated` lesbar `false`, Einträge 0; Vereine 2, überführt 2, Vereinssaisons 2, davon abgeschlossen 0, Mannschaftssaisons 2, offene Sperren 0, offene Sperrausgleiche 0 (unverändert gegenüber DB-READ-2026-12-26-E04-21). ✅
 - **Rollback:** `supabase/rollback/20261226230000_e04_paket_4a_season_closure_prod_rollback.sql` (md5 `00388a0a56076f8c2bf62b6316c06955`), nicht ausgeführt. Bricht ab, sobald ein Abschluss protokolliert ist.
 
+### DB-MIG-2026-E04-5C – E04 Paket 5c: Löschfristen der Saisonplanung (DEV, 29.12.2026)
+
+- **Status:** In DEV ausgeführt am 29.12.2026, Projekt `pzazqvvoruqnqhcorbwx`. PROD nicht ausgeführt.
+- **Freigabe des Nutzers:** „Ja“ auf die Frage, ob die Migration 5c in DEV eingespielt und direkt danach die gezeigte Nachkontrolle ausgeführt werden darf.
+- **Quelle:** `docs/e04-paket-5c/migration_draft.sql` (md5 `be8ea53fd3a38d62945bb301dbe600b8`, Commit `7c1f817`). Nach der Ausführung als `supabase/migrations/20261229113049_e04_paket_5c_plan_retention_dev.sql` abgelegt (identisch, gleiche md5).
+- **Ausführung:** Supabase-MCP `apply_migration`, Name `e04_paket_5c_plan_retention_dev`, Ergebnis `success`. **Ledger-Version `20261229113049`**.
+- **Wirkung:** neu in `e21_private` die Tabellen `e04_plan_log_deleting` und `e04_executed_seasons` (leer, für Nutzer und `service_role` gesperrt) und die Funktionen `retention_run_e04_plan` (nur System) und `e04_plan_log_delete_allowed`; Trigger `e04_plan_log_no_delete` neu angelegt mit Ausnahme nur für den Löschlauf; je eine Textstelle in `e04_delete_club_season` und `e21_weekly_check` ergänzt. Keine Daten gelöscht oder geändert.
+- **Nachkontrolle (nur lesend, `docs/e04-paket-5c/nachkontrolle.sql`):** neue Tabellen 2, neue Funktionen 2, Schutzregeln am Protokoll 3 (davon 1 mit Ausnahme), beide Funktionen angepasst, Zugriff für Nutzer 0, Wochenprüfung nur für den Dienst, Merker 0, Ausnahmeliste 0, Planungen 0, Ausführungen 1 (unverändert gegenüber DB-READ-2026-12-29-E04-24). ✅
+- **Tests vorab:** lokal PostgreSQL 16 in beiden Fassungen (21 Einzelprüfungen, alle 5a-Prüfungen, E21-Kette mit Wochenprüfung); CI PostgreSQL 17.6 grün (Lauf 52493963283).
+- **Nicht ausgeführt:** Zähllauf und Wochenprüfung in DEV nach der Migration.
+- **Rollback:** `supabase/rollback/20261229113049_e04_paket_5c_plan_retention_dev_rollback.sql` (md5 `307185fef2e297c16e776841d5e6c860`), nicht ausgeführt. Bricht nach einem echten Löschlauf ab.
+
+### DB-READ-2026-12-29-E04-24 – DEV: E04 Paket 5c, Vorprüfung vor dem Einspielen (29.12.2026)
+
+- **Status:** nur gelesen, nichts geändert. Projekt DEV `pzazqvvoruqnqhcorbwx`. Freigabe „Ja“ (SQL wörtlich im Chat vorgelegt).
+- **Abfrage:** `docs/e04-paket-5c/vorpruefung.sql`. Keine Personendaten.
+- **Befund:** Voraussetzungen erfüllt; 5c und E21 L5c nicht vorhanden; beide Textstellen genau einmal gefunden; Verweise 0; nur der bekannte Lösch-Trigger; Planungen 0, Ausführungen 1 (aus dem Praxistest 5b).
+
 ### DB-DATA-2026-E04-5B-DEV – E04 Paket 5b: DEV-Praxistest Saisonplanung und gesammelter Wechsel (29.12.2026)
 
 - **Status:** Vom Product Owner in der DEV-App ausgeführt, Projekt `pzazqvvoruqnqhcorbwx`. Kein SQL, keine Schemaänderung, kein Ledger-Eintrag. PROD nicht betroffen.

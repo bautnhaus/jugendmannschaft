@@ -1,6 +1,6 @@
 # E04 Paket 5c – Löschfristen der Saisonplanung
 
-- **Status (29.12.2026):** Entwurf. Lokal (PostgreSQL 16) grün in DEV- und PROD-Fassung. **Nicht in DEV, nicht in PROD.**
+- **Status (29.12.2026):** **In DEV ausgeführt am 29.12.2026 (Ledger `20261229113049`, DB-MIG-2026-E04-5C). PROD nicht ausgeführt.** Lokal (PostgreSQL 16) grün in DEV- und PROD-Fassung, CI (PostgreSQL 17.6) grün (Lauf 52493963283).
 - **Anlass:** Vorgaben aus D07 vom 27.12.2026, die in 5a und 5b fehlten (Technikkonzept Paket 5, Abschnitt 4).
 - **Entscheidungen (29.12.2026):** T-39 A (jetzt, zusammen mit 5a und 5b nach PROD), T-40 A (Satz auf der Trainer-Karte).
 - **Löscht nichts von selbst.** Erst zählen, dann Freigabe der Zahlen, dann der echte Lauf mit genau diesen Zahlen.
@@ -35,10 +35,10 @@ select e21_private.retention_run_e04_plan(true, '<freigegebene Zahlen>'::jsonb);
 
 `E04_VARIANT=dev|prod bash docs/e04-paket-5c/test/run.sh` (PG-Umgebungsvariablen mit Superuser; legt `e04_5c_a_*` und `e04_5c_b_*` neu an). Teil A: alle 5a-Prüfungen, danach 21 Einzelprüfungen zu 5c. Teil B: echte E21-Kette mit Wochenprüfung und L5c.
 
-**Nicht getestet:** PostgreSQL 17.6 (läuft in der CI nach dem Hochladen) und die echte Datenbank in DEV.
+**Noch nicht geprüft:** Zähllauf und Wochenprüfung mit der echten Datenbank in DEV.
 
 ## Nächste Schritte (jeder mit eigener Freigabe)
 
-1. Dateien nach `develop` hochladen, CI.
-2. `vorpruefung.sql` in DEV lesen, dann Migration, Nachkontrolle, Dokumentation.
-3. D07-Vermerk „Noch nicht umgesetzt“ im E21-Chat anpassen lassen.
+1. Wochenprüfung für DEV einmal starten (GitHub-Ablauf „E21 Wochenprüfung“, Umgebung `dev`; zählt nur).
+2. D07-Vermerk „Noch nicht umgesetzt“ im E21-Chat anpassen lassen.
+3. PROD zusammen mit 5a und 5b: `docs/prod-release/E04_PAKET_5_PROD_RELEASE_PLAN_2026-12-29.md`.
