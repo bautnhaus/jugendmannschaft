@@ -1151,7 +1151,7 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 
 ## E-38 · Kontomenü oben rechts, „Verein“ statt „Mehr“
 
-**Status:** 🟢 Richtung entschieden am 30.12.2026: Vorschlag C („geht in die richtige Richtung“), Hinweis mit „Verlassen“ nur unter „Verein“, Initialen statt Platzhalter („So sollte es gemacht werden, wenn kein Bild vorhanden ist“). Schritt 1 umgesetzt, DEV-Praxistest offen. Schritt 2 offen. PROD offen.
+**Status:** 🟢 Richtung entschieden am 30.12.2026: Vorschlag C („geht in die richtige Richtung“), Hinweis mit „Verlassen“ nur unter „Verein“, Initialen statt Platzhalter („So sollte es gemacht werden, wenn kein Bild vorhanden ist“). Schritt 1 in DEV (`aa55315`), DEV-Praxistest laut Deiner Rückmeldung „Passt soweit“ (30.12.2026). Schritt 2a umgesetzt, DEV-Praxistest offen. Schritt 2b offen. PROD offen.
 
 **Problem:** Impressum und Datenschutz brauchen einen festen Platz, der auch ohne Anmeldung erreichbar ist. Konto, Darstellung und Abmelden lagen unter „Mehr“ zwischen den Vereinsthemen.
 
@@ -1161,7 +1161,8 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 2. **Avatar:** eigenes Bild, sonst Initialen aus erstem und letztem Namen (`--accent-fill`/`--on-accent`), ohne Namen das Symbol `person`. Gilt für Kopfzeile, Kontomenü, „Dein Konto“ und „Konto bearbeiten“.
 3. Der Reiter „Mehr“ heißt **„Verein“** (`shield`, wie der Platzhalter ohne Wappen; `home_work` verworfen nach Deiner Rückmeldung vom 30.12.2026). Trainer landen dort direkt auf „Verein / Mannschaft“.
 4. **Impressum und Datenschutz** stehen auch unter der Anmeldung und unter „Deine Einladung“.
-5. **Schritt 2, noch offen:** Der Superadmin startet bei „Vereine“ und hat daneben „Sicherung“. Der Hinweis auf die geöffnete Mannschaft mit „Verlassen“ steht nur unter „Verein“, für Superadmin und Vereinsadmin. Bis dahin behält der Superadmin „Mehr“ mit seinen heutigen Wegen.
+5. **Geöffnete Mannschaft (Schritt 2a):** Super- und Vereinsadmin sehen unter „Verein“ einen Hinweis (`info`) mit Mannschaft, Verein, Rolle und Knopf „Verlassen“, nicht auf den anderen Reitern und nicht auf „Dein Konto“. „Verlassen“ führt in die Ausgangslage nach der Anmeldung. Der Reiter heißt dabei auch beim Superadmin „Verein“. Anlass: Deine Rückmeldung aus dem DEV-Test vom 30.12.2026 – ohne Rückweg war kein Backup der ganzen App möglich.
+6. **Schritt 2b, noch offen:** Der Superadmin startet bei „Vereine“ und hat daneben „Sicherung“. Bis dahin behält er auf Plattformebene „Mehr“ mit den heutigen Wegen.
 
 **Umsetzung Schritt 1:** `index.html`, `impressum.html`, `datenschutz.html` (Entwurf mit Platzhaltern, `noindex`). Keine Datenbankänderung. Vor PROD müssen die Platzhalter ersetzt sein.
 

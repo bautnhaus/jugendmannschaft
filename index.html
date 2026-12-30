@@ -2321,6 +2321,10 @@ html[data-theme] .accountHead h2{margin:0;font-size:var(--dlg-title-fs);line-hei
 .accountHead p{margin:0;font-size:var(--fs-caption);color:var(--muted);overflow-wrap:anywhere}
 .accountMenuLabel{margin:var(--space-6) 0 var(--space-2);font-size:var(--label-fs);font-weight:var(--label-fw)}
 html[data-theme] .trainingSegmented.accountTheme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 var(--space-6)}
+html[data-theme] .notice.contextLeave{display:flex;align-items:center;gap:var(--space-4);margin:0 0 var(--space-5)}
+.contextLeave > div{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+html[data-theme] .contextLeave b{display:block}
+html[data-theme] .contextLeave button{flex:none;min-height:var(--size-lg)}
 .legalLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-6);margin-top:var(--space-3)}
 .legalLinks a{display:inline-flex;align-items:center;min-height:var(--size-lg);font-size:var(--fs-body-s);color:var(--text-soft)}
 #loginView{flex-direction:column}
@@ -2404,6 +2408,7 @@ html[data-theme] .trainingSegmented.accountTheme{display:grid;grid-template-colu
   <section id="settings" class="tab hidden">
   <div id="mehrHomeView" class="mehrView">
     <div class="toolbar trainingPageHeader mehrHomeHeader"><h2 id="mehrHomeTitle">Verein</h2></div>
+    <div class="contextLeaveSlot"></div>
     <div id="mehrNewsSlot"></div>
     <div id="mehrActiveContext" class="mehrContext muted small hidden"></div>
     <div class="playerListRows mehrMenu">
@@ -2415,6 +2420,7 @@ html[data-theme] .trainingSegmented.accountTheme{display:grid;grid-template-colu
   </div>
   <div id="mehrPageView" class="mehrView hidden">
     <div class="detailHeader mehrPageHeader"><button type="button" class="iconBack" aria-label="Zurück" onclick="window.backMehrPage()"><span class="material-symbols-outlined">arrow_back_ios_new</span></button><div><h2 id="mehrPageTitle">Einstellungen</h2><p id="mehrPageSubtitle" class="muted small pageHeaderSub">Wähle einen Bereich.</p></div></div>
+    <div class="contextLeaveSlot"></div>
     <div id="mehrPageMenu" class="playerListRows mehrMenu"></div>
     <div id="mehrPageContent"></div>
   </div>
@@ -3189,7 +3195,8 @@ async function uploadProfileAvatar(userId,dataUrl){
 function nameInitials(name){const w=String(name||'').trim().split(/\s+/).filter(x=>/\p{L}/u.test(x)).map(x=>x.match(/\p{L}/u)[0].toLocaleUpperCase('de-DE')[0]);return w.length>1?w[0]+w[w.length-1]:(w[0]||'');}
 function accountAvatarHtml(photo){return '<span class="accountAvatar" aria-hidden="true">'+(esc(nameInitials(currentProfileDisplayName))||notifSym('person'))+(photo?privateImageMarkup('profile-avatars',photo,''):'')+'</span>';}
 function renderAccountButton(){const b=$('accountButton');if(b)b.innerHTML=accountAvatarHtml($('myProfilePhotoPreview')?.dataset.photo||'');}
-function renderSettingsTab(){const sa=isSuperAdmin,name=sa?'Mehr':'Verein';if($('settingsTab'))$('settingsTab').textContent=name;if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent=name;if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent=sa?'more_horiz':'shield';if($('mehrHomeTitle'))$('mehrHomeTitle').textContent=name;}
+function adminTeamOpen(){return adminContextActive||openingAdminContext;}
+function renderSettingsTab(){const sa=isSuperAdmin&&!adminTeamOpen(),name=sa?'Mehr':'Verein';if($('settingsTab'))$('settingsTab').textContent=name;if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent=name;if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent=sa?'more_horiz':'shield';if($('mehrHomeTitle'))$('mehrHomeTitle').textContent=name;}
 window.openAccountMenu=()=>{
   if(!currentUser)return;
   const pref=window.themePreference.get();
@@ -3200,6 +3207,25 @@ window.openAccountMenu=()=>{
     +'<nav class="legalLinks" aria-label="Rechtliches"><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a></nav></div>');
 };
 window.chooseTheme=v=>{window.themePreference.set(v);document.querySelectorAll('[data-theme-choice]').forEach(b=>{const on=b.dataset.themeChoice===v;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));});};
+/* E-38 Hinweis unter „Verein“, solange Super- oder Vereinsadmin eine Mannschaft geöffnet haben. Nicht auf „Dein Konto“. */
+function renderContextLeave(page){
+  const open=adminContextActive&&!!team&&(isSuperAdmin||canManageClub)&&page!=='personal';
+  const place=[currentWelcomeTeamName||window.selectedAdminTeam?.name||'Mannschaft',currentWelcomeClub?.name].filter(Boolean).join(' · ');
+  document.querySelectorAll('.contextLeaveSlot').forEach(x=>{x.innerHTML=open?'<div class="notice contextLeave"><div><b>'+esc(place)+'</b>Geöffnet als '+(isSuperAdmin?'Superadmin':'Vereinsadmin')+'</div><button type="button" class="md" onclick="window.leaveAdminTeam()">Verlassen</button></div>':'';});
+}
+/* Zurück in die Ausgangslage nach der Anmeldung: Superadmin auf Plattformebene, Vereinsadmin im eigenen Verein. */
+let leavingAdminTeam=false;
+window.leaveAdminTeam=async()=>{
+  if(leavingAdminTeam||!adminContextActive)return;
+  leavingAdminTeam=true;document.querySelectorAll('.contextLeave button').forEach(b=>{b.disabled=true;});
+  try{
+    const {error}=await getClient().rpc('clear_team_context');if(error)throw error;
+    adminContextActive=false;openingAdminContext=false;contextReadOnly=false;window.selectedAdminTeam=null;
+    accountReturn=null;notifReturn=null;notifPrevTab=null;window.mehrCurrentPage='home';
+    await loadApp();window.openMehrPage('home');scrollPageTop();showStatus('Mannschaft verlassen.','ok');
+  }catch(e){console.warn('Mannschaft konnte nicht verlassen werden:',e?.message||e);showStatus('Die Mannschaft konnte nicht verlassen werden. Prüfe Deine Verbindung und versuche es noch einmal.','error');}
+  finally{leavingAdminTeam=false;document.querySelectorAll('.contextLeave button').forEach(b=>{b.disabled=false;});}
+};
 /* „Dein Konto“ öffnet sich über der aktuellen Seite; Zurück führt genau dorthin. */
 let accountReturn=null;
 window.openAccountPage=()=>{
@@ -6224,7 +6250,8 @@ window.openMehrPage=(page)=>{
   const hasClubOrPlatformAdmin=!!(canManageClub||isSuperAdmin||clubOnlyMode);
   // Die Mehr-Startseite zeigt nur Bereiche, die zur aktuellen Rolle passen.
   const homeRows=[...home.querySelectorAll('.mehrMenu > .playerListRow')];
-  if(homeRows[0])homeRows[0].style.display=isSuperAdmin?'':'none';
+  if(homeRows[0])homeRows[0].style.display=isSuperAdmin&&!adminTeamOpen()?'':'none';
+  renderContextLeave(page);
   // E-38: Wer nur „Verein / Mannschaft“ hat (Trainer), landet direkt dort.
   const clubIsRoot=isTeamWorkspace&&!isTeamAdmin&&!hasClubOrPlatformAdmin;
   if(clubIsRoot&&page==='home')page='club';
@@ -6414,7 +6441,7 @@ window.openMehrPage=(page)=>{
   }
   const prevMehrPage=window.mehrCurrentPage;window.mehrCurrentPage=page;
   {const level=window.mehrDrillLevel();if(prevMehrPage!==page||level<(window.mehrEntryLevel??-1))window.mehrEntryLevel=level;}
-  const context=$('mehrActiveContext');if(context){const text=$('headerSub')?.textContent||'';const show=page==='home'&&text&&text!=='Kader · Training · Spieltag';context.textContent=show?'Ausgewählt: '+text:'';context.classList.toggle('hidden',!show);}
+  const context=$('mehrActiveContext');if(context){const text=$('headerSub')?.textContent||'';const show=page==='home'&&!adminContextActive&&text&&text!=='Kader · Training · Spieltag';context.textContent=show?'Ausgewählt: '+text:'';context.classList.toggle('hidden',!show);}
   if(prevMehrPage!==page)scrollPageTop();
 };
 

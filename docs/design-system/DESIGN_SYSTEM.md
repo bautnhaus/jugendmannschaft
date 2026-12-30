@@ -129,7 +129,7 @@ Es werden ausschließlich **Material Symbols Outlined** verwendet, über `materi
 | Abwehr / Mittelfeld / Sturm | `shield` / `groups` / `sports_soccer` | Position unbekannt: `sports` |
 | Linker Fuß / rechter Fuß / beidfüßig | `barefoot` / `barefoot` gespiegelt / `all_inclusive` | |
 | Avatar ohne Foto | `account_circle` | Beim eigenen Konto stattdessen Initialen (E-38), ohne Namen `person` |
-| Verein | `shield` | Platzhalter ohne Wappen und (E-38) Reiter „Verein“, vorher „Mehr“. Der Superadmin behält bis Schritt 2 „Mehr“ mit `more_horiz` |
+| Verein | `shield` | Platzhalter ohne Wappen und (E-38) Reiter „Verein“, vorher „Mehr“. Der Superadmin behält auf Plattformebene bis Schritt 2b „Mehr“ mit `more_horiz` |
 | Foto hinzufügen / aufnehmen | `add_a_photo` / `photo_camera` | |
 | Person / Konto | `person` | statt Emoji |
 | Einstellungen | `settings` | statt Emoji |
