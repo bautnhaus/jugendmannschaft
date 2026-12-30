@@ -2240,8 +2240,6 @@ html[data-theme] .trainingPageHeader.isFlush{margin:0}
 html[data-theme] .pageHeaderSub{margin:var(--space-1) 0 0}
 html[data-theme] .detailHeader.isSpaced{margin-top:var(--space-5)}
 html[data-theme] .detailHeaderText{flex:1;min-width:0}
-html[data-theme] .themePreferenceCard{margin-top:var(--space-5)}
-html[data-theme] .themePreferenceCard select{width:100%;margin-top:var(--space-2)}
 html[data-theme] .formHelp{margin:var(--space-3) 0 0}
 /* C5-6 Verwaltung (12.12.2026): ersetzt Inline-Abstände und -Größen */
 html[data-theme] :is(button,.btn).isBlock{width:100%}
@@ -2308,6 +2306,25 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
 #notifications .rrRow > .notifIcon.tSuccess{color:var(--tone-success-fg)}
 #notifications .rrRow > .notifIcon.tDanger{color:var(--tone-danger-fg)}
 #notifications .rrRow > .notifChev{font-size:18px;color:var(--chev);align-self:center}
+/* E-38 Kontomenü oben rechts, Rechtliches unter der Anmeldung. Nur Tokens, keine Dark-Regel nötig. */
+.headerActions{display:flex;align-items:center;gap:var(--space-3)}
+html[data-theme] header button.accountButton{display:inline-flex;align-items:center;justify-content:center;width:var(--size-lg);height:var(--size-lg);min-height:0;margin:calc(-1 * var(--space-4)) calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) 0;padding:0;border:0;border-radius:var(--radius-pill);background:transparent}
+html[data-theme] header button.accountButton:focus-visible{outline:2px solid var(--header-fg);outline-offset:-2px}
+.accountAvatar{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--size-lg);height:var(--size-lg);overflow:hidden;border-radius:var(--radius-pill);background:var(--accent-fill);color:var(--on-accent);font-size:var(--fs-title-s);font-weight:var(--fw-semibold);line-height:1}
+.accountButton .accountAvatar{width:var(--size-xs);height:var(--size-xs);font-size:var(--fs-body-s)}
+.accountAvatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.accountAvatar img:not([src]){visibility:hidden}
+.profileAvatarPreview .accountAvatar{width:100%;height:100%;font-size:var(--fs-display)}
+.accountHead{display:flex;align-items:center;gap:var(--space-5);margin:0 0 var(--space-6);padding-right:var(--size-lg)}
+.accountHead > div{min-width:0}
+html[data-theme] .accountHead h2{margin:0;font-size:var(--dlg-title-fs);line-height:var(--lh-title);overflow-wrap:anywhere}
+.accountHead p{margin:0;font-size:var(--fs-caption);color:var(--muted);overflow-wrap:anywhere}
+.accountMenuLabel{margin:var(--space-6) 0 var(--space-2);font-size:var(--label-fs);font-weight:var(--label-fw)}
+html[data-theme] .trainingSegmented.accountTheme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 var(--space-6)}
+.legalLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--space-6);margin-top:var(--space-3)}
+.legalLinks a{display:inline-flex;align-items:center;min-height:var(--size-lg);font-size:var(--fs-body-s);color:var(--text-soft)}
+#loginView{flex-direction:column}
+@media(min-width:720px){.modal:has(.accountMenu){align-items:flex-start;justify-content:flex-end;padding:calc(var(--size-lg) + var(--space-5)) var(--space-5) var(--space-5)}.modal:has(.accountMenu) .modalbox{width:360px;border:1px solid var(--line);border-radius:var(--radius-card)}}
 #notifications .notifSr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 
@@ -2354,12 +2371,13 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
       <p id="inviteMsg" class="small muted"></p>
     </div>
   </div>
+  <nav class="legalLinks" aria-label="Rechtliches"><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a></nav>
 </div>
 
 <div id="appView" class="hidden">
-<header><h1>KADAssist</h1><small id="headerSub" class="hidden">Kader · Training · Spieltag</small><button type="button" id="notifBell" class="iconButton notifBell" aria-label="Benachrichtigungen" onclick="window.openNotifications()"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><span id="notifCount" class="notifCount hidden" aria-hidden="true"></span></button></header>
+<header><h1>KADAssist</h1><small id="headerSub" class="hidden">Kader · Training · Spieltag</small><div class="headerActions"><button type="button" id="notifBell" class="iconButton notifBell" aria-label="Benachrichtigungen" onclick="window.openNotifications()"><span class="material-symbols-outlined" aria-hidden="true">notifications</span><span id="notifCount" class="notifCount hidden" aria-hidden="true"></span></button><button type="button" id="accountButton" class="accountButton" aria-label="Dein Konto" aria-haspopup="dialog" onclick="window.openAccountMenu()"></button></div></header>
 <main>
-  <div class="tabs dashboardLegacyTabs"><button data-tab="dashboard">Dashboard</button><button data-tab="players">Spieler</button><button data-tab="trainings">Training</button><button data-tab="matchday">Spieltag</button><button id="settingsTab" data-tab="settings">Mehr</button></div>
+  <div class="tabs dashboardLegacyTabs"><button data-tab="dashboard">Dashboard</button><button data-tab="players">Spieler</button><button data-tab="trainings">Training</button><button data-tab="matchday">Spieltag</button><button id="settingsTab" data-tab="settings">Verein</button></div>
   <section id="dashboard" class="tab dashboardPage">
     <div class="dashboardWelcome">
       <h2 id="dashboardGreeting">Hallo!</h2>
@@ -2385,11 +2403,11 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
   <section id="matchday" class="tab hidden"><div class="card trainingPageCard"><div class="toolbar trainingPageHeader"><h2>Spieltage</h2><button class="primary iconAddButton" onclick="addMatchday()" aria-label="Spieltag anlegen" title="Spieltag anlegen"><span class="material-symbols-outlined" aria-hidden="true">add</span></button></div><div id="matchdayList"></div></div></section>
   <section id="settings" class="tab hidden">
   <div id="mehrHomeView" class="mehrView">
-    <div class="toolbar trainingPageHeader mehrHomeHeader"><h2>Mehr</h2></div>
+    <div class="toolbar trainingPageHeader mehrHomeHeader"><h2 id="mehrHomeTitle">Verein</h2></div>
     <div id="mehrNewsSlot"></div>
     <div id="mehrActiveContext" class="mehrContext muted small hidden"></div>
     <div class="playerListRows mehrMenu">
-      <button type="button" class="playerListRow" onclick="window.openMehrPage('personal')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">person</span></span></span><span class="playerListIdentity"><span class="playerListName">Dein Bereich</span><span class="muted small">Konto und Darstellung</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>
+      <button type="button" class="playerListRow" id="mehrPersonalRow" onclick="window.openMehrPage('personal')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">person</span></span></span><span class="playerListIdentity"><span class="playerListName">Dein Bereich</span><span class="muted small">Konto und Darstellung</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>
       <button type="button" class="playerListRow" onclick="window.openMehrPage('club')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">groups</span></span></span><span class="playerListIdentity"><span class="playerListName">Verein / Mannschaft</span><span class="muted small">Infos zu Verein und Mannschaft</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>
       <button type="button" class="playerListRow" onclick="window.openMehrPage('management')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">settings</span></span></span><span class="playerListIdentity"><span class="playerListName">Verwaltung</span><span class="muted small">Mitglieder, Kadergröße und Positionen</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>
       <button type="button" class="playerListRow" onclick="window.openMehrPage('data')"><span class="playerListAvatar"><span class="playerAvatar"><span class="material-symbols-outlined">database</span></span></span><span class="playerListIdentity"><span class="playerListName">Daten &amp; Sicherung</span><span class="muted small">Daten exportieren, wiederherstellen und prüfen</span></span><span class="material-symbols-outlined playerListChevron">arrow_forward_ios</span></button>
@@ -2403,18 +2421,7 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
   <div id="mehrLegacyContent" class="hidden">
   <div class="settingsSection">
     <div class="sectionHeading hidden"><div class="sectionIcon"><span class="material-symbols-outlined" aria-hidden="true">person</span></div><div><h2>Mein Konto</h2><p class="muted">Dein persönlicher Zugang zur Mannschafts-App.</p></div></div>
-    <div class="card accountCard"><p id="accountInfo" class="small muted"></p><div class="personalProfileSummary"><div class="profileAvatarPreview personalProfileAvatar" id="myProfilePhotoPreview"><span class="material-symbols-outlined">account_circle</span></div><div class="personalProfileSummaryText"><b id="myProfileNameDisplay">Profil</b><span class="muted small">Dein persönlicher Name und dein Profilbild</span></div><button type="button" class="personalProfilePhotoButton" onclick="openMyProfileEditor()"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span> Profil bearbeiten</button></div><p class="muted small">Profil, E-Mail und Passwort kannst du gemeinsam über „Profil bearbeiten“ verwalten.</p><button type="button" class="isBlock formField" onclick="logout()">Abmelden</button></div>
-    <div class="card themePreferenceCard">
-      <h3>Darstellung</h3>
-      <p class="muted small">Hell, dunkel oder wie dein Gerät. Gilt nur auf diesem Gerät.</p>
-      <label for="themePreferenceSelect">Farbschema</label>
-      <select id="themePreferenceSelect" aria-describedby="themePreferenceHelp">
-        <option value="system">Systemeinstellung</option>
-        <option value="light">Hell</option>
-        <option value="dark">Dunkel</option>
-      </select>
-      <p id="themePreferenceHelp" class="small muted formHelp">Systemeinstellung verwendet das Erscheinungsbild deines Geräts.</p>
-    </div>
+    <div class="card accountCard"><p id="accountInfo" class="small muted"></p><div class="personalProfileSummary"><div class="profileAvatarPreview personalProfileAvatar" id="myProfilePhotoPreview"><span class="material-symbols-outlined">account_circle</span></div><div class="personalProfileSummaryText"><b id="myProfileNameDisplay">Profil</b><span class="muted small">Dein persönlicher Name und dein Profilbild</span></div><button type="button" class="personalProfilePhotoButton" onclick="openMyProfileEditor()"><span class="material-symbols-outlined" aria-hidden="true">edit_square</span> Profil bearbeiten</button></div><p class="muted small">Profil, E-Mail und Passwort kannst du gemeinsam über „Profil bearbeiten“ verwalten.</p></div>
     <div class="card isSpaced" id="accountDeleteCard">
       <h3>Konto löschen</h3>
       <p class="muted small">Dein Konto wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.</p>
@@ -2442,7 +2449,7 @@ header button.iconButton.notifBell{position:relative;margin:calc(-1 * var(--spac
   <button type="button" data-tab="players"><span class="material-symbols-outlined">groups</span><span>Spieler</span></button>
   <button type="button" data-tab="trainings"><span class="material-symbols-outlined">calendar_month</span><span>Training</span></button>
   <button type="button" data-tab="matchday"><span class="material-symbols-outlined">emoji_events</span><span>Spieltag</span></button>
-  <button type="button" data-tab="settings" id="bottomSettingsTab"><span class="material-symbols-outlined" id="bottomSettingsIcon">person</span><span id="bottomSettingsLabel">Mehr</span></button>
+  <button type="button" data-tab="settings" id="bottomSettingsTab"><span class="material-symbols-outlined" id="bottomSettingsIcon">shield</span><span id="bottomSettingsLabel">Verein</span></button>
 </nav></div>
 <div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="modalbox" id="modalContent"></div></div><div id="photoSheet" class="photoSheetBackdrop" onclick="if(event.target===this)closePhotoSheet()"></div><div id="status" class="status"></div>
 
@@ -2885,7 +2892,7 @@ window.addTrainerToTeam=async()=>{
     showStatus('Mitglied konnte nicht eingeladen werden: '+(e?.message||e),'error');
   }
 };
-window.logout=async()=>{clearPrivateImageCache();notifItems=[];notifUnread=0;notifReturn=null;renderNotifBadge();clubMemberOnlyMode=false;currentProfileDisplayName='';currentWelcomeClub=null;currentWelcomeTeamName='';currentWelcomeSeasonName='';if(supabase&&contextReadOnly){try{await getClient().rpc('clear_team_context');}catch(e){console.warn('Mannschaftskontext konnte nicht gelöscht werden:',e);}}if(supabase)await supabase.auth.signOut();currentUser=null;team=null;season=null;clubOnlyMode=false;isSuperAdmin=false;currentClubId=null;canManageClub=false;contextReadOnly=false;adminContextActive=false;$('superAdminPanel')?.classList.add('hidden');$('clubAdminPanel')?.classList.add('hidden');$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');setLoginMsg('Abgemeldet.');};
+window.logout=async()=>{clearPrivateImageCache();notifItems=[];notifUnread=0;notifReturn=null;renderNotifBadge();clubMemberOnlyMode=false;accountReturn=null;if($('myProfilePhotoPreview'))$('myProfilePhotoPreview').dataset.photo='';currentProfileDisplayName='';renderAccountButton();currentWelcomeClub=null;currentWelcomeTeamName='';currentWelcomeSeasonName='';if(supabase&&contextReadOnly){try{await getClient().rpc('clear_team_context');}catch(e){console.warn('Mannschaftskontext konnte nicht gelöscht werden:',e);}}if(supabase)await supabase.auth.signOut();currentUser=null;team=null;season=null;clubOnlyMode=false;isSuperAdmin=false;currentClubId=null;canManageClub=false;contextReadOnly=false;adminContextActive=false;$('superAdminPanel')?.classList.add('hidden');$('clubAdminPanel')?.classList.add('hidden');$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');setLoginMsg('Abgemeldet.');};
 
 async function loadApp(){
   const c=getClient();
@@ -2903,6 +2910,7 @@ async function loadApp(){
   const {data:globalRoles,error:globalRoleError}=await c.from('global_user_roles').select('role').eq('user_id',currentUser.id);
   if(globalRoleError)throw globalRoleError;
   isSuperAdmin=(globalRoles||[]).some(x=>x.role==='super_admin');
+  renderSettingsTab();
   let {data:members,error:me}=await c.from('team_member_roles').select('team_id,user_id,role').eq('user_id',currentUser.id);
   if(me)throw me;
   // Vereinsadmins starten grundsätzlich in der Vereinsverwaltung, auch wenn sie
@@ -2968,10 +2976,8 @@ async function loadApp(){
       $('accountInfo').textContent=currentUser?.email?'Angemeldet als '+currentUser.email+' · Rolle: Superadmin':'Superadmin';
       if($('accountEmail'))$('accountEmail').value=currentUser?.email||'';
       if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';
-      if($('settingsTab'))$('settingsTab').textContent='Mehr';
       if($('settingsMainSub'))$('settingsMainSub').textContent='Wähle ausdrücklich einen Verein, bevor du dessen Mitglieder verwaltest.';
-      if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';
-      if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';
+      
       document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('hidden',b.dataset.tab!=='settings'));
       document.querySelectorAll('.adminOnly').forEach(x=>x.classList.add('hidden'));
       const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');
@@ -2994,14 +3000,12 @@ async function loadApp(){
     if(canManageClub){
       clubOnlyMode=true;team=null;season=null;role='club_admin';currentTeamRoles=[];
       state.trainers=[];state.players=[];state.inactivePlayers=[];state.trainings=[];state.trainingSeries=[];state.positions=[];state.positionRows=[];state.matchdays=[];
-      $('headerSub').textContent='Mehr';
+      $('headerSub').textContent='';
       $('accountInfo').textContent=currentUser?.email?'Angemeldet als '+currentUser.email+' · Rolle: Vereinsadmin':'';
       if($('accountEmail'))$('accountEmail').value=currentUser?.email||'';
       if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';
-      if($('settingsTab'))$('settingsTab').textContent='Mehr';
       if($('settingsMainSub'))$('settingsMainSub').textContent='Konto, Verein und weitere Einstellungen.';
-      if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';
-      if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';
+      
       document.querySelectorAll('[data-tab]').forEach(b=>{const allowed=b.dataset.tab==='settings';b.classList.toggle('hidden',!allowed);});
       document.querySelectorAll('.adminOnly').forEach(x=>x.classList.add('hidden'));
       const panel=$('clubAdminPanel');if(panel)panel.classList.remove('hidden');
@@ -3093,9 +3097,9 @@ async function loadApp(){
   currentMatchdayId=null;matchdaySelection=new Set();
   if($('recommendedSquadSizeInput'))$('recommendedSquadSizeInput').value=String(recommendedSquadSize);
   $('headerSub').textContent=(teamRow?.name||'Mannschaft')+(season?' · Saison '+season.name:'')+(contextReadOnly?' · Nur Ansicht ('+(isSuperAdmin?'Superadmin':'Vereinsadmin')+')':' · '+(role==='admin'?'Admin':'Trainer'));
-  $('accountInfo').textContent=currentUser?.email?`Angemeldet als ${currentUser.email} · Rolle: ${currentRoleLabel}`:'';if($('accountEmail'))$('accountEmail').value=currentUser?.email||'';if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsTab'))$('settingsTab').textContent='Mehr';if($('settingsMainSub'))$('settingsMainSub').textContent=role==='admin'?'Mannschaft und App verwalten.':'Verwalte hier deinen Zugang zur Mannschafts-App.';if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';
+  $('accountInfo').textContent=currentUser?.email?`Angemeldet als ${currentUser.email} · Rolle: ${currentRoleLabel}`:'';if($('accountEmail'))$('accountEmail').value=currentUser?.email||'';if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsMainSub'))$('settingsMainSub').textContent=role==='admin'?'Mannschaft und App verwalten.':'Verwalte hier deinen Zugang zur Mannschafts-App.';
   document.querySelectorAll('.adminOnly').forEach(x=>x.classList.toggle('hidden',role!=='admin'||(contextReadOnly&&!isSuperAdmin)||!!window.teamContextTransition));
-  if(contextReadOnly){if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if($('settingsTab'))$('settingsTab').textContent='Mehr';if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent='Mehr';if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent='more_horiz';if(isSuperAdmin){await loadSuperAdminClubs();const clubSelect=$('superAdminClubSelect');if(clubSelect&&currentClubId)clubSelect.value=currentClubId;await populateAdminContextTeams('superAdminTeamSelect',currentClubId);}else{await populateAdminContextTeams('clubAdminTeamSelect',currentClubId);}const teamSelect=$(isSuperAdmin?'superAdminTeamSelect':'clubAdminTeamSelect');if(teamSelect&&team)teamSelect.value=team;const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!canManageClub||contextReadOnly||!!window.teamContextTransition);const platform=$('superAdminPanel');if(platform&&isSuperAdmin)platform.classList.remove('hidden');}
+  if(contextReadOnly){if($('settingsMainHeading'))$('settingsMainHeading').textContent='Verwaltung';if(isSuperAdmin){await loadSuperAdminClubs();const clubSelect=$('superAdminClubSelect');if(clubSelect&&currentClubId)clubSelect.value=currentClubId;await populateAdminContextTeams('superAdminTeamSelect',currentClubId);}else{await populateAdminContextTeams('clubAdminTeamSelect',currentClubId);}const teamSelect=$(isSuperAdmin?'superAdminTeamSelect':'clubAdminTeamSelect');if(teamSelect&&team)teamSelect.value=team;const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!canManageClub||contextReadOnly||!!window.teamContextTransition);const platform=$('superAdminPanel');if(platform&&isSuperAdmin)platform.classList.remove('hidden');}
   $('loginView').classList.add('hidden');if(!window.teamContextTransition)$('appView').classList.remove('hidden');renderAll();refreshNotifCount();
 }
 
@@ -3181,23 +3185,50 @@ async function uploadProfileAvatar(userId,dataUrl){
   if(error)throw error;
   return path;
 }
+/* E-38 Kontomenü: eigenes Profilbild, sonst Initialen aus Vor- und Nachname, ohne Namen das Personen-Symbol. */
+function nameInitials(name){const w=String(name||'').trim().split(/\s+/).filter(x=>/\p{L}/u.test(x)).map(x=>x.match(/\p{L}/u)[0].toLocaleUpperCase('de-DE')[0]);return w.length>1?w[0]+w[w.length-1]:(w[0]||'');}
+function accountAvatarHtml(photo){return '<span class="accountAvatar" aria-hidden="true">'+(esc(nameInitials(currentProfileDisplayName))||notifSym('person'))+(photo?privateImageMarkup('profile-avatars',photo,''):'')+'</span>';}
+function renderAccountButton(){const b=$('accountButton');if(b)b.innerHTML=accountAvatarHtml($('myProfilePhotoPreview')?.dataset.photo||'');}
+function renderSettingsTab(){const sa=isSuperAdmin,name=sa?'Mehr':'Verein';if($('settingsTab'))$('settingsTab').textContent=name;if($('bottomSettingsLabel'))$('bottomSettingsLabel').textContent=name;if($('bottomSettingsIcon'))$('bottomSettingsIcon').textContent=sa?'more_horiz':'shield';if($('mehrHomeTitle'))$('mehrHomeTitle').textContent=name;}
+window.openAccountMenu=()=>{
+  if(!currentUser)return;
+  const pref=window.themePreference.get();
+  openModal('<div class="accountMenu"><div class="accountHead">'+accountAvatarHtml($('myProfilePhotoPreview')?.dataset.photo||'')+'<div><h2>'+esc(currentProfileDisplayName||'Dein Konto')+'</h2><p>'+esc(currentUser.email||'')+'</p><p>'+esc(dashboardContextRoleLabels().join(', '))+'</p></div></div>'
+    +'<div class="playerListRows"><button type="button" class="playerListRow" onclick="window.openAccountPage()"><span class="playerListAvatar"><span class="playerAvatar">'+notifSym('person')+'</span></span><span class="playerListIdentity"><span class="playerListName">Dein Konto</span><span class="muted small">Profil, E-Mail und Passwort</span></span>'+notifSym('arrow_forward_ios','playerListChevron')+'</button></div>'
+    +'<p class="accountMenuLabel" id="accountThemeLabel">Darstellung auf diesem Gerät</p><div class="trainingSegmented accountTheme" role="radiogroup" aria-labelledby="accountThemeLabel">'+[['system','Wie Gerät'],['light','Hell'],['dark','Dunkel']].map(([v,t])=>'<button type="button" role="radio" data-theme-choice="'+v+'" aria-checked="'+(v===pref)+'" class="'+(v===pref?'active':'')+'" onclick="window.chooseTheme(\''+v+'\')">'+t+'</button>').join('')+'</div>'
+    +'<button type="button" class="isBlock" onclick="closeModal();logout()">Abmelden</button>'
+    +'<nav class="legalLinks" aria-label="Rechtliches"><a href="./impressum.html">Impressum</a><a href="./datenschutz.html">Datenschutz</a></nav></div>');
+};
+window.chooseTheme=v=>{window.themePreference.set(v);document.querySelectorAll('[data-theme-choice]').forEach(b=>{const on=b.dataset.themeChoice===v;b.classList.toggle('active',on);b.setAttribute('aria-checked',String(on));});};
+/* „Dein Konto“ öffnet sich über der aktuellen Seite; Zurück führt genau dorthin. */
+let accountReturn=null;
+window.openAccountPage=()=>{
+  closeModal();
+  const tab=[...document.querySelectorAll('section.tab')].find(x=>!x.classList.contains('hidden'))?.id||'dashboard';
+  if(!(tab==='settings'&&window.mehrCurrentPage==='personal'))accountReturn={tab,page:window.mehrCurrentPage||'home',scrollY:window.scrollY};
+  if(tab!=='settings')showTab('settings');
+  window.openMehrPage('personal');scrollPageTop();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));
+};
+function closeAccountPage(){const r=accountReturn;accountReturn=null;window.openMehrPage(r.page==='personal'?'home':r.page);showTab(r.tab);window.scrollTo(0,r.scrollY);}
 async function loadMyProfile(){
   if(!currentUser)return;
   const {data,error}=await getClient().from('profiles').select('id,display_name,avatar_url').eq('id',currentUser.id).maybeSingle();
   if(error)throw error;
   const p=data||{};currentProfileDisplayName=String(p.display_name||'').trim();if($('myProfileName'))$('myProfileName').value=p.display_name||'';
-  const photo=$('myProfilePhotoPreview');if(photo){photo.dataset.photo=p.avatar_url||'';photo.innerHTML=p.avatar_url?privateImageMarkup('profile-avatars',p.avatar_url,'Profilbild'):'<span class="material-symbols-outlined">account_circle</span>';}
+  const photo=$('myProfilePhotoPreview');if(photo){photo.dataset.photo=p.avatar_url||'';photo.innerHTML=p.avatar_url?privateImageMarkup('profile-avatars',p.avatar_url,'Profilbild'):accountAvatarHtml('');}
   if($('myProfileNameDisplay'))$('myProfileNameDisplay').textContent=p.display_name||'Profil';
+  renderAccountButton();
 
 }
 window.openMyProfileEditor=()=>{
   if(!currentUser)return;
   const name=$('myProfileNameDisplay')?.textContent||'';const avatar=$('myProfilePhotoPreview')?.dataset.photo||'';
-  openModal('<h2>Konto bearbeiten</h2><div class="profileEditPhotoBlock"><div class="profilePhotoImageFrame"><div class="profileAvatarPreview" id="profileEditPhotoPreview" data-photo="'+esc(avatar)+'">'+(avatar?privateImageMarkup('profile-avatars',avatar,'Profilbild'):'<span class="material-symbols-outlined">account_circle</span>')+'</div><button id="profileEditPhotoRemoveButton" type="button" class="photoRemoveButton '+(avatar?'':'hidden')+'" aria-label="Profilbild entfernen" title="Profilbild entfernen" onclick="clearProfilePhoto()"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><input id="profileEditPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"><button id="profileEditPhotoActionButton" type="button" class="photoActionButton" onclick="document.getElementById(\'profileEditPhotoInput\').click()"><span class="material-symbols-outlined" aria-hidden="true">'+(avatar?'photo_camera':'add_a_photo')+'</span><span>'+(avatar?'Foto ändern':'Foto hinzufügen')+'</span></button></div><label>Persönlicher Name<input id="profileEditName" type="text" autocomplete="name" value="'+esc(name==='Profil'?'':name)+'" placeholder="Dein Name"></label><div class="sportSection"><div class="sportLabel">Anmeldedaten</div><label>E-Mail-Adresse<input id="profileEditEmail" type="email" autocomplete="email" value="'+esc(currentUser.email||'')+'"></label><label class="formField">Neues Passwort (optional)<input id="profileEditPassword" type="password" autocomplete="new-password" placeholder="Mindestens 6 Zeichen"></label><label class="formField">Neues Passwort wiederholen<input id="profileEditPasswordConfirm" type="password" autocomplete="new-password" placeholder="Passwort wiederholen"></label><p class="muted small">Wenn du die E-Mail-Adresse änderst, kann eine Bestätigung per E-Mail erforderlich sein. Lass beide Passwortfelder leer, wenn du dein Passwort nicht ändern möchtest.</p></div><div class="toolbar"><button type="button" class="primary" onclick="saveMyProfile()">Änderungen speichern</button></div>');
+  openModal('<h2>Konto bearbeiten</h2><div class="profileEditPhotoBlock"><div class="profilePhotoImageFrame"><div class="profileAvatarPreview" id="profileEditPhotoPreview" data-photo="'+esc(avatar)+'">'+(avatar?privateImageMarkup('profile-avatars',avatar,'Profilbild'):accountAvatarHtml(''))+'</div><button id="profileEditPhotoRemoveButton" type="button" class="photoRemoveButton '+(avatar?'':'hidden')+'" aria-label="Profilbild entfernen" title="Profilbild entfernen" onclick="clearProfilePhoto()"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><input id="profileEditPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"><button id="profileEditPhotoActionButton" type="button" class="photoActionButton" onclick="document.getElementById(\'profileEditPhotoInput\').click()"><span class="material-symbols-outlined" aria-hidden="true">'+(avatar?'photo_camera':'add_a_photo')+'</span><span>'+(avatar?'Foto ändern':'Foto hinzufügen')+'</span></button></div><label>Persönlicher Name<input id="profileEditName" type="text" autocomplete="name" value="'+esc(name==='Profil'?'':name)+'" placeholder="Dein Name"></label><div class="sportSection"><div class="sportLabel">Anmeldedaten</div><label>E-Mail-Adresse<input id="profileEditEmail" type="email" autocomplete="email" value="'+esc(currentUser.email||'')+'"></label><label class="formField">Neues Passwort (optional)<input id="profileEditPassword" type="password" autocomplete="new-password" placeholder="Mindestens 6 Zeichen"></label><label class="formField">Neues Passwort wiederholen<input id="profileEditPasswordConfirm" type="password" autocomplete="new-password" placeholder="Passwort wiederholen"></label><p class="muted small">Wenn du die E-Mail-Adresse änderst, kann eine Bestätigung per E-Mail erforderlich sein. Lass beide Passwortfelder leer, wenn du dein Passwort nicht ändern möchtest.</p></div><div class="toolbar"><button type="button" class="primary" onclick="saveMyProfile()">Änderungen speichern</button></div>');
   $('profileEditPhotoInput')?.addEventListener('change',async ev=>{const file=ev.target.files?.[0];if(!file)return;try{const data=await resizePhoto(file);const preview=$('profileEditPhotoPreview');preview.dataset.photo=data;preview.dataset.photoAction='replace';preview.innerHTML='<img src="'+data+'" alt="Vorschau Profilbild">';$('profileEditPhotoRemoveButton')?.classList.remove('hidden');updateProfilePhotoActionButton(true);}catch(e){showStatus(e.message||String(e),'error')}finally{ev.target.value='';}});
 };
 window.updateProfilePhotoActionButton=(hasPhoto)=>{const btn=$('profileEditPhotoActionButton');if(btn)btn.innerHTML=materialIcon(hasPhoto?'photo_camera':'add_a_photo')+'<span>'+(hasPhoto?'Foto ändern':'Foto hinzufügen')+'</span>';};
-window.clearProfilePhoto=()=>{const preview=$('profileEditPhotoPreview');if(!preview)return;preview.dataset.photo='';preview.dataset.photoAction='remove';preview.innerHTML='<span class="material-symbols-outlined">account_circle</span>';$('profileEditPhotoRemoveButton')?.classList.add('hidden');updateProfilePhotoActionButton(false);};
+window.clearProfilePhoto=()=>{const preview=$('profileEditPhotoPreview');if(!preview)return;preview.dataset.photo='';preview.dataset.photoAction='remove';preview.innerHTML=accountAvatarHtml('');$('profileEditPhotoRemoveButton')?.classList.add('hidden');updateProfilePhotoActionButton(false);};
 window.saveMyProfile=async()=>{
   if(!currentUser)return;
   const name=$('profileEditName')?.value.trim();if(!name){showStatus('Bitte einen Namen eingeben.','error');return;}
@@ -6173,6 +6204,7 @@ window.mehrCurrentPage='home';
 window.mehrDrillLevel=()=>{const panel=$('superAdminPanel'),legacy=$('mehrLegacyContent');if(!panel||!legacy)return -1;for(let e=panel;e&&e!==legacy;e=e.parentElement){if(e.classList.contains('hidden'))return -1;}if(legacy.classList.contains('hidden'))return -1;const v=id=>{const e=$(id);return!!e&&!e.classList.contains('hidden');};if(v('superAdminTeamSettingView'))return 4;if(v('superAdminTeamDetailView'))return 3;if(v('superAdminClubSubView'))return 2;if(v('superAdminClubDetailView'))return 1;if(v('superAdminClubListView'))return 0;return -1;};
 window.backMehrPage=()=>{
   const page=window.mehrCurrentPage||'home';
+  if(page==='personal'&&accountReturn){closeAccountPage();return;}
   if(notifReturn?.type==='mehr'&&notifReturn.page===page){const r=notifReturn;notifReturn=null;window.openNotifications(r.scrollY,true);return;}
   const level=window.mehrDrillLevel();
   if(level>(window.mehrEntryLevel??-1)){
@@ -6192,6 +6224,11 @@ window.openMehrPage=(page)=>{
   const hasClubOrPlatformAdmin=!!(canManageClub||isSuperAdmin||clubOnlyMode);
   // Die Mehr-Startseite zeigt nur Bereiche, die zur aktuellen Rolle passen.
   const homeRows=[...home.querySelectorAll('.mehrMenu > .playerListRow')];
+  if(homeRows[0])homeRows[0].style.display=isSuperAdmin?'':'none';
+  // E-38: Wer nur „Verein / Mannschaft“ hat (Trainer), landet direkt dort.
+  const clubIsRoot=isTeamWorkspace&&!isTeamAdmin&&!hasClubOrPlatformAdmin;
+  if(clubIsRoot&&page==='home')page='club';
+  $('mehrPageView')?.querySelector('.mehrPageHeader .iconBack')?.classList.toggle('hidden',clubIsRoot&&page==='club'&&notifReturn?.type!=='mehr');
   if(homeRows[2])homeRows[2].style.display=(isTeamAdmin||hasClubOrPlatformAdmin)?'':'none';
   if(homeRows[3])homeRows[3].style.display=(isTeamAdmin||canManageClub||isSuperAdmin)?'':'none';
   const restrictedTeamPages=['management','members','teams','squad','positions','trainers'];
@@ -6209,8 +6246,8 @@ window.openMehrPage=(page)=>{
   if(squad)squad.style.display='';if(positions)positions.style.display='';if(trainers)trainers.style.display='';if(data)data.style.display='';
   home.classList.add('hidden');pageView.classList.remove('hidden');menu.classList.remove('hidden');content.classList.add('hidden');menu.innerHTML='';content.innerHTML='';
   const config={
-    home:['Mehr','Konto, Verein und weitere Einstellungen.'],
-    personal:['Dein Bereich','Verwalte dein Konto und die Darstellung.'],
+    home:['Verein','Verein, Mannschaft und Verwaltung.'],
+    personal:['Dein Konto','Profil, E-Mail und Passwort.'],
     club:['Verein / Mannschaft','Infos zu Verein und Mannschaft.'],
     management:['Verwaltung','Wähle einen Verwaltungsbereich.'],
     members:['Mitglieder und Rollen','Mitglieder der Mannschaft und ihre Rollen.'],
@@ -6229,7 +6266,6 @@ window.openMehrPage=(page)=>{
       // Vereinsadmins verwenden dieselbe Vereinsdetailansicht wie Super Admins.
       // Das alte clubAdminPanel bleibt verborgen, damit keine zweite Oberfläche erscheint.
       showSection(club);
-      
       $('clubAdminPanel')?.classList.add('hidden');
       $('superAdminPanel')?.classList.remove('hidden');
       $('superAdminClubListView')?.classList.add('hidden');
@@ -6238,10 +6274,10 @@ window.openMehrPage=(page)=>{
       $('superAdminTeamSettingView')?.classList.add('hidden');
       $('superAdminClubDetailView')?.classList.remove('hidden');
       $('clubTeamCreateButton')?.classList.remove('hidden');
-      // Die Zurücknavigation führt Vereinsadmins zurück zu „Mehr“ und darf nicht
+      // Die Zurücknavigation führt Vereinsadmins zurück zu „Verein“ und darf nicht
       // die Super-Admin-Funktion zum Verlassen des Vereinskontexts auslösen.
       const clubBack=$('superAdminClubDetailView')?.querySelector('.detailHeader .iconBack');
-      if(clubBack){clubBack.setAttribute('aria-label','Zurück zu Mehr');clubBack.onclick=()=>window.openMehrPage('home');clubBack.classList.add('hidden');}
+      if(clubBack){clubBack.setAttribute('aria-label','Zurück zu Verein');clubBack.onclick=()=>window.openMehrPage('home');clubBack.classList.add('hidden');}
       // Plattformaktionen bleiben in dieser Ansicht verborgen; Vereinsdaten selbst
       // werden über die bestehende Vereinsmaske bearbeitet.
       const platformCreate=$('superAdminClubListView')?.querySelector('button[onclick="window.toggleClubCreateForm()"]');
@@ -6385,7 +6421,7 @@ window.openMehrPage=(page)=>{
 
 
 window.showTab=id=>{notifReturn=null;if(contextReadOnly&&['trainings','matchday','players'].includes(id)){/* selected admin context is read-only */}if(playerEventReturn&&!((id==='trainings'&&playerEventReturn.type==='training')||(id==='matchday'&&playerEventReturn.type==='matchday')))playerEventReturn=null;const tabChanged=!!document.getElementById(id)?.classList.contains('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='dashboard')renderDashboard();if(id==='players')renderPlayers();if(id==='trainings')renderTrainings();if(id==='matchday')renderMatchday();if(id==='settings'){window.openMehrPage(window.mehrCurrentPage||'home');if(clubOnlyMode){const panel=$('clubAdminPanel');if(panel)panel.classList.toggle('hidden',!currentClubId||!canManageClub||contextReadOnly||!!window.teamContextTransition);if(isSuperAdmin){const platformPanel=$('superAdminPanel');if(platformPanel)platformPanel.classList.remove('hidden');}if(currentClubId&&canManageClub)window.renderClubMembers();}else{renderPositionSettings();renderTrainerList();if(canManageClub)window.renderClubMembers();}}if(tabChanged)scrollPageTop();};
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(window.mehrCurrentPage==='personal')window.mehrCurrentPage='home';accountReturn=null;showTab(b.dataset.tab);}));
 /* E22 Benachrichtigungen (E-33). Glocke mit Zähler im Kopfbereich, Liste als eigene Seite.
    Laden beim App-Start, beim Zurückkehren in die App und beim Öffnen der Liste (keine Echtzeit).
    Texte nach Spezifikation §9a. Lesestatus nur über die RPCs e22_mark_notifications_read / e22_mark_all_notifications_read. */
@@ -6647,23 +6683,12 @@ try{
     root.setAttribute('data-theme',resolved);
     root.setAttribute('data-theme-preference',v);
     root.style.colorScheme=resolved;
-    const select=document.getElementById('themePreferenceSelect');
-    if(select && select.value!==v) select.value=v;
-    const help=document.getElementById('themePreferenceHelp');
-    if(help) help.textContent=v==='system'?'Systemeinstellung verwendet das Erscheinungsbild deines Geräts.':v==='dark'?'Dunkle Darstellung ist auf diesem Gerät aktiviert.':'Helle Darstellung ist auf diesem Gerät aktiviert.';
   }
   applyPreference(readPreference());
   // Systemwechsel (z. B. automatischer Dark Mode am Abend) live übernehmen.
   systemDark.addEventListener('change',function(){if(readPreference()==='system')applyPreference('system');});
-  document.addEventListener('change',function(e){
-    if(e.target && e.target.id==='themePreferenceSelect'){
-      const v=valid.has(e.target.value)?e.target.value:'system';
-      try{localStorage.setItem(KEY,v);}catch(_){}
-      applyPreference(v);
-    }
-  });
-  // Keep the preference control synchronized if the settings view is rendered later.
-  document.addEventListener('DOMContentLoaded',function(){applyPreference(readPreference());});
+  // Auswahl im Kontomenü (E-38)
+  window.themePreference={get:readPreference,set:function(value){const v=valid.has(value)?value:'system';try{localStorage.setItem(KEY,v);}catch(_){}applyPreference(v);}};
 })();
 </script>
 

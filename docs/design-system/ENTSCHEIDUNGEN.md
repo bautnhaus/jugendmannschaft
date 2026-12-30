@@ -1146,3 +1146,23 @@ Weiter genutzt ohne neue Bedeutung: `emoji_events` (Spieltag angelegt), `apparel
 **Symbole in „Geplante Wechsel“** (Deine Rückmeldung vom 29.12.2026): Bisher Pfeil für „geht“ und Person mit Plus für „kommt“. Jetzt ein Paar aus dem Katalog: `person_remove` („geht zu …“) und `person_add` („kommt aus …“). Gegenläufige Pfeile scheiden wegen E-27 aus.
 
 **Umsetzung:** `index.html`; Texte, Bilder und Seiten der Touren in `docs/prod-release/e04-p5-tour/` (`steps.json`, `coach.cjs`, `build_tour.py`), Vorlage aus `e06-tour`. Prüfungen: `tools/e37-check/check.cjs` 47/47, `tools/e34-check/check.cjs` 56/56, App-Prüfungen 5b 248 und 4b 105 ohne Fehler.
+
+---
+
+## E-38 · Kontomenü oben rechts, „Verein“ statt „Mehr“
+
+**Status:** 🟢 Richtung entschieden am 30.12.2026: Vorschlag C („geht in die richtige Richtung“), Hinweis mit „Verlassen“ nur unter „Verein“, Initialen statt Platzhalter („So sollte es gemacht werden, wenn kein Bild vorhanden ist“). Schritt 1 umgesetzt, DEV-Praxistest offen. Schritt 2 offen. PROD offen.
+
+**Problem:** Impressum und Datenschutz brauchen einen festen Platz, der auch ohne Anmeldung erreichbar ist. Konto, Darstellung und Abmelden lagen unter „Mehr“ zwischen den Vereinsthemen.
+
+**Festlegung:**
+
+1. **Kontomenü** rechts neben der Glocke (Antippfläche 44 px): Name, E-Mail, Rolle, „Dein Konto“, Darstellung (Wie Gerät, Hell, Dunkel), „Abmelden“, Impressum, Datenschutz. Auf dem Handy von unten, ab 720 px oben rechts.
+2. **Avatar:** eigenes Bild, sonst Initialen aus erstem und letztem Namen (`--accent-fill`/`--on-accent`), ohne Namen das Symbol `person`. Gilt für Kopfzeile, Kontomenü, „Dein Konto“ und „Konto bearbeiten“.
+3. Der Reiter „Mehr“ heißt **„Verein“** (`shield`, wie der Platzhalter ohne Wappen; `home_work` verworfen nach Deiner Rückmeldung vom 30.12.2026). Trainer landen dort direkt auf „Verein / Mannschaft“.
+4. **Impressum und Datenschutz** stehen auch unter der Anmeldung und unter „Deine Einladung“.
+5. **Schritt 2, noch offen:** Der Superadmin startet bei „Vereine“ und hat daneben „Sicherung“. Der Hinweis auf die geöffnete Mannschaft mit „Verlassen“ steht nur unter „Verein“, für Superadmin und Vereinsadmin. Bis dahin behält der Superadmin „Mehr“ mit seinen heutigen Wegen.
+
+**Umsetzung Schritt 1:** `index.html`, `impressum.html`, `datenschutz.html` (Entwurf mit Platzhaltern, `noindex`). Keine Datenbankänderung. Vor PROD müssen die Platzhalter ersetzt sein.
+
+**Prüfkriterien:** `tools/e38-check/check.cjs` (alle Rollen, 320 bis 1280 px, hell und dunkel).
